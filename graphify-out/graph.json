@@ -4052,7 +4052,7 @@
       "file_type": "code",
       "norm_label": "clonequiz()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L316"
+      "source_location": "L336"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_createquiz",
@@ -4076,7 +4076,7 @@
       "file_type": "code",
       "norm_label": "deletequiz()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L238"
+      "source_location": "L258"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_getuserquizzes",
@@ -4088,7 +4088,7 @@
       "file_type": "code",
       "norm_label": "getuserquizzes()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L186"
+      "source_location": "L206"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_getuserquizzescount",
@@ -4100,7 +4100,7 @@
       "file_type": "code",
       "norm_label": "getuserquizzescount()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L223"
+      "source_location": "L243"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_updatequizsettings",
@@ -4112,7 +4112,7 @@
       "file_type": "code",
       "norm_label": "updatequizsettings()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L288"
+      "source_location": "L308"
     },
     {
       "id": "agents_skills_ui_ux_pro_max_scripts_tests_test_style_taxonomy_read_rows",
@@ -5648,7 +5648,7 @@
       "file_type": "code",
       "norm_label": "getquizbyid()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L102"
+      "source_location": "L122"
     },
     {
       "id": "tgcloud_lib_services_session_service_advancegroupround",
@@ -58649,7 +58649,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L332",
+      "source_location": "L352",
       "weight": 1.0
     },
     {
@@ -58661,7 +58661,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L28",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -58673,7 +58673,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L29",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
@@ -58685,7 +58685,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L71",
+      "source_location": "L91",
       "weight": 1.0
     },
     {
@@ -118151,7 +118151,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L427",
+      "source_location": "L447",
       "weight": 1.0
     },
     {
@@ -118163,7 +118163,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L428",
+      "source_location": "L448",
       "weight": 1.0
     },
     {
@@ -118175,7 +118175,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L429",
+      "source_location": "L449",
       "weight": 1.0
     },
     {
@@ -118187,7 +118187,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L430",
+      "source_location": "L450",
       "weight": 1.0
     },
     {
@@ -118199,7 +118199,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L431",
+      "source_location": "L451",
       "weight": 1.0
     },
     {
@@ -118211,7 +118211,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L432",
+      "source_location": "L452",
       "weight": 1.0
     },
     {
@@ -118223,7 +118223,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L433",
+      "source_location": "L453",
       "weight": 1.0
     },
     {
@@ -120286,5 +120286,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "22f7a6f3d0d7de1e376f8729da2dd8f6cd46fabc"
+  "built_at_commit": "c8ffcc594fb50dd0bc378a79c1092b46a9c3b763"
 }

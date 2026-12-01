@@ -695,14 +695,14 @@ export default async function (message, ctx) {
     ) {
       let progressMsg = null;
       try {
-        progressMsg = await api.sendMessage({
-          chat_id: chatId,
-          text: getMessage('FILE_PROCESSING', lang),
-        });
-      } catch {}
-
-      try {
-        const bytes = await api.getFileContent(doc.file_id);
+        const [pMsg, bytes] = await Promise.all([
+          api.sendMessage({
+            chat_id: chatId,
+            text: getMessage('FILE_PROCESSING', lang),
+          }).catch(() => null),
+          api.getFileContent(doc.file_id),
+        ]);
+        progressMsg = pMsg;
         const result = parseQuizInput(bytes, fileName, lang);
 
         if (!result.success) {

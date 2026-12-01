@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1796145013.5993938,
-    "seen": 1796145062.3629158,
-    "ast_hash": "bca84e6376f6a48cada3b9a4fcd1767a",
+    "mtime": 1796145289.0805433,
+    "seen": 1796145330.1236851,
+    "ast_hash": "595b727b8ff9b393bbc13f0243c87e16",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/quiz_service.js": {
-    "mtime": 1796144765.1793995,
-    "seen": 1796144809.917006,
-    "ast_hash": "e51a6f1b8bd2a67333d12ec24f6bbfc2",
+    "mtime": 1796145286.5900302,
+    "seen": 1796145330.1288173,
+    "ast_hash": "f27311fcbe0861ab87cf5807dfe961a7",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {

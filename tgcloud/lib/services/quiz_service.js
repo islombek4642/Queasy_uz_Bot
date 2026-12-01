@@ -23,17 +23,37 @@ export async function createQuiz(ownerId, title, rawQuestions, options = {}) {
       const quizId = inserted.lastInsertRowid;
       if (!quizId) throw new Error('Failed to insert quiz into Turso');
 
-      const qStatements = rawQuestions.map((q, i) => {
-        let photoFileId = q.photoFileId || null;
-        if (!photoFileId && hasMathFormula(q.questionText)) {
-          photoFileId = generateLatexImageUrl(q.questionText, 300);
+      const CHUNK_SIZE = 50;
+      const qStatements = [];
+      for (let start = 0; start < rawQuestions.length; start += CHUNK_SIZE) {
+        const chunk = rawQuestions.slice(start, start + CHUNK_SIZE);
+        const placeholders = chunk.map(() => '(?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
+        const params = [];
+        for (let idx = 0; idx < chunk.length; idx++) {
+          const q = chunk[idx];
+          let photoFileId = q.photoFileId || null;
+          if (!photoFileId && hasMathFormula(q.questionText)) {
+            photoFileId = generateLatexImageUrl(q.questionText, 300);
+          }
+          params.push(
+            quizId,
+            start + idx,
+            q.questionText,
+            JSON.stringify(q.options),
+            q.correctOptionId,
+            q.explanation || null,
+            photoFileId,
+            q.photoCaption || null
+          );
         }
-        return {
-          sql: 'INSERT INTO questions (quiz_id, order_index, question_text, options_json, correct_option_id, explanation, photo_file_id, photo_caption) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-          params: [quizId, i, q.questionText, JSON.stringify(q.options), q.correctOptionId, q.explanation || null, photoFileId, q.photoCaption || null]
-        };
-      });
-      await turso.batch(qStatements);
+        qStatements.push({
+          sql: `INSERT INTO questions (quiz_id, order_index, question_text, options_json, correct_option_id, explanation, photo_file_id, photo_caption) VALUES ${placeholders}`,
+          params,
+        });
+      }
+      if (qStatements.length > 0) {
+        await turso.batch(qStatements);
+      }
 
       return {
         id: quizId,
