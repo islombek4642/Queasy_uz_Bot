@@ -99,18 +99,16 @@ export function unescapeHtmlEntities(text) {
     .replace(/&lt;\/?(?:span|div|p|b|i|u|font|br|strong|em)(?:\s[^&]*)?&gt;/gi, '');
 }
 
+const CHAR_NORM_MAP = { ...QUOTE_MAP, ...DASH_MAP };
+const CHAR_NORM_REGEX = /[\u2018\u2019\u201a\u201b`´ʻʼ«»–—―−]/g;
+
 /**
  * Normalizes Uzbek apostrophes (o', g', O', G') and Unicode quotes/dashes.
  */
 export function normalizeUzbekApostrophes(text) {
   if (!text) return '';
-  let res = unescapeHtmlEntities(text);
-  for (const [k, v] of Object.entries(QUOTE_MAP)) {
-    res = res.replaceAll(k, v);
-  }
-  for (const [k, v] of Object.entries(DASH_MAP)) {
-    res = res.replaceAll(k, v);
-  }
+  let res = text.includes('&') ? unescapeHtmlEntities(text) : text;
+  res = res.replace(CHAR_NORM_REGEX, (ch) => CHAR_NORM_MAP[ch] || ch);
   // Standardize multiple spaces
   res = res.replace(/[ \t]+/g, ' ');
   return res.trim();

@@ -725,29 +725,35 @@ export default async function (message, ctx) {
           await clearUserState(fromUser.id);
         }
 
+        const successText = getMessage('PARSER_SUCCESS', lang, {
+          title: newQuiz.title,
+          total: result.questions.length,
+          time: newQuiz.timeLimit,
+        });
+        const successMarkup = getQuizCardKeyboard(newQuiz, lang, true, false);
+
+        let edited = false;
         if (progressMsg?.message_id) {
           try {
-            await api.deleteMessage({ chat_id: chatId, message_id: progressMsg.message_id });
+            await api.editMessageText({
+              chat_id: chatId,
+              message_id: progressMsg.message_id,
+              text: successText,
+              parse_mode: 'HTML',
+              reply_markup: successMarkup,
+            });
+            edited = true;
           } catch {}
         }
 
-        await api.sendMessage({
-          chat_id: chatId,
-          text: getMessage('PARSER_SUCCESS', lang, {
-            title: newQuiz.title,
-            total: result.questions.length,
-            time: newQuiz.timeLimit,
-          }),
-          parse_mode: 'HTML',
-          reply_markup: getQuizCardKeyboard(newQuiz, lang, true, false),
-        });
-
-        await api.sendMessage({
-          chat_id: chatId,
-          text: getMessage('MAIN_MENU_CAPTION', lang),
-          parse_mode: 'HTML',
-          reply_markup: getMainKeyboard(lang, isAdmin),
-        });
+        if (!edited) {
+          await api.sendMessage({
+            chat_id: chatId,
+            text: successText,
+            parse_mode: 'HTML',
+            reply_markup: successMarkup,
+          });
+        }
       } catch (err) {
         if (progressMsg?.message_id) {
           try {
