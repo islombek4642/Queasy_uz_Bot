@@ -1,7 +1,7 @@
 # Graph Report - Queasy_uz_Bot  (2026-12-01)
 
 ## Corpus Check
-- 528 files · ~835,028 words
+- 528 files · ~835,039 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 99 file(s) not represented in the graph (top: .ttf 54, .csv 37, .css 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a8624047`
+- Built from commit: `47a4d5cc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

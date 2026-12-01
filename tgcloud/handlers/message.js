@@ -705,13 +705,12 @@ export default async function (message, ctx) {
         const bytes = await api.getFileContent(doc.file_id);
         const result = parseQuizInput(bytes, fileName, lang);
 
-        if (progressMsg?.message_id) {
-          try {
-            await api.deleteMessage({ chat_id: chatId, message_id: progressMsg.message_id });
-          } catch {}
-        }
-
         if (!result.success) {
+          if (progressMsg?.message_id) {
+            try {
+              await api.deleteMessage({ chat_id: chatId, message_id: progressMsg.message_id });
+            } catch {}
+          }
           await api.sendMessage({
             chat_id: chatId,
             text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,
@@ -722,7 +721,15 @@ export default async function (message, ctx) {
         }
 
         const newQuiz = await createQuiz(fromUser.id, result.title, result.questions);
-        await clearUserState(fromUser.id);
+        if (state && state !== STATES.IDLE) {
+          await clearUserState(fromUser.id);
+        }
+
+        if (progressMsg?.message_id) {
+          try {
+            await api.deleteMessage({ chat_id: chatId, message_id: progressMsg.message_id });
+          } catch {}
+        }
 
         await api.sendMessage({
           chat_id: chatId,

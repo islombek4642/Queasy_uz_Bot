@@ -3776,7 +3776,7 @@
       "file_type": "code",
       "norm_label": "clonequiz()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L317"
+      "source_location": "L316"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_createquiz",
@@ -3800,7 +3800,7 @@
       "file_type": "code",
       "norm_label": "deletequiz()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L239"
+      "source_location": "L238"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_getuserquizzes",
@@ -3812,7 +3812,7 @@
       "file_type": "code",
       "norm_label": "getuserquizzes()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L187"
+      "source_location": "L186"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_getuserquizzescount",
@@ -3824,7 +3824,7 @@
       "file_type": "code",
       "norm_label": "getuserquizzescount()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L224"
+      "source_location": "L223"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_updatequizsettings",
@@ -3836,7 +3836,7 @@
       "file_type": "code",
       "norm_label": "updatequizsettings()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L289"
+      "source_location": "L288"
     },
     {
       "id": "agents_skills_ui_ux_pro_max_scripts_tests_test_text_layout_resilience_read_rows",
@@ -5528,7 +5528,7 @@
       "file_type": "code",
       "norm_label": "getquizbyid()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L103"
+      "source_location": "L102"
     },
     {
       "id": "tgcloud_lib_services_session_service_advancegroupround",
@@ -58638,7 +58638,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L333",
+      "source_location": "L332",
       "weight": 1.0
     },
     {
@@ -58674,7 +58674,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L72",
+      "source_location": "L71",
       "weight": 1.0
     },
     {
@@ -118129,7 +118129,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L428",
+      "source_location": "L427",
       "weight": 1.0
     },
     {
@@ -118141,7 +118141,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L429",
+      "source_location": "L428",
       "weight": 1.0
     },
     {
@@ -118153,7 +118153,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L430",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -118165,7 +118165,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L431",
+      "source_location": "L430",
       "weight": 1.0
     },
     {
@@ -118177,7 +118177,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L432",
+      "source_location": "L431",
       "weight": 1.0
     },
     {
@@ -118189,7 +118189,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L433",
+      "source_location": "L432",
       "weight": 1.0
     },
     {
@@ -118201,7 +118201,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L434",
+      "source_location": "L433",
       "weight": 1.0
     },
     {
@@ -120264,5 +120264,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "a8624047115d302302e86bf4d3330b1007919e82"
+  "built_at_commit": "47a4d5cc7ad97ee162f366b8282e4aa41d5e6749"
 }

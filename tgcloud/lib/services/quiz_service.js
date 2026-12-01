@@ -35,14 +35,13 @@ export async function createQuiz(ownerId, title, rawQuestions, options = {}) {
       });
       await turso.batch(qStatements);
 
-      const quizRow = await turso.get('SELECT * FROM quizzes WHERE id = ?', [quizId]);
       return {
-        id: quizRow.id,
-        ownerId: quizRow.owner_id,
-        title: quizRow.title,
-        description: quizRow.description,
-        timeLimit: quizRow.time_limit,
-        shuffleOptions: Boolean(quizRow.shuffle_options),
+        id: quizId,
+        ownerId,
+        title: title.slice(0, 200),
+        description: options.description || null,
+        timeLimit,
+        shuffleOptions,
       };
     } catch (err) {
       console.warn('[quiz_service] Turso createQuiz fallback to local db:', err.message);
