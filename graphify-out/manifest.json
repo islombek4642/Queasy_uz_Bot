@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "tests/test_hybrid_parsers.mjs": {
-    "mtime": 1794330613.291505,
-    "seen": 1794655329.8636923,
-    "ast_hash": "c060f1ae079963817192415d32fb40ad",
+    "mtime": 1796144301.950058,
+    "seen": 1796144353.6289096,
+    "ast_hash": "31123acee9684838b9adba0e2bbf00f0",
     "semantic_hash": ""
   },
   "tests/test_keyboards_i18n.mjs": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/cleaner.js": {
-    "mtime": 1795537331.5522244,
-    "seen": 1795537963.859017,
-    "ast_hash": "b172403d7d99258eba1f706e4c3ec997",
+    "mtime": 1796144272.1126437,
+    "seen": 1796144353.6402965,
+    "ast_hash": "2faecd23c048cfd74d895204e71f67cf",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/docx_reader.js": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/legacy_parser.js": {
-    "mtime": 1795540273.7449281,
-    "seen": 1795540508.7902818,
-    "ast_hash": "42ed62a90185b6c83abc4891e51b9e34",
+    "mtime": 1796144293.6643014,
+    "seen": 1796144353.6405897,
+    "ast_hash": "0f34dfba4d69970040d0a4ba2712050d",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/parser_engine.js": {

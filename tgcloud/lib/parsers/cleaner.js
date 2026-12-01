@@ -147,7 +147,7 @@ export function stripExamHeadersAndPageNumbers(lines) {
  */
 export function fixBrokenLineJoins(lines) {
   const result = [];
-  const itemStartPattern = /^(?:::|\/\/|\d{1,4}[.)"']|#?[*+]?[a-fA-Fа-яА-Я][.)"']|====|\+\+\+\+|\?|\+|\=|\{|\}|~|to['']?g['']?ri|javob|correct|answers?)/i;
+  const itemStartPattern = /^(?:::|\/\/|\d{1,4}[.)"']|#?[*+]?[a-fA-Fа-яА-Я][.)"']|====|\+\+\+\+|\?|\+|\=|-(?!\d)|\{|\}|~|to['']?g['']?ri|javob|correct|answers?)/i;
 
   for (let i = 0; i < lines.length; i++) {
     const current = lines[i].trim();

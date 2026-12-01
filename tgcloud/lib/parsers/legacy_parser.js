@@ -103,6 +103,9 @@ export function parseLegacyFormat(lines) {
         if (currentQuestion === null) {
           currentQuestion = (pendingImage ? `${pendingImage} ` : '') + qText;
           pendingImage = '';
+        } else if (currentQuestion.includes('?') && qText.endsWith('?')) {
+          currentQuestion = (pendingImage ? `${pendingImage} ` : '') + qText;
+          pendingImage = '';
         } else {
           if (!currentQuestion) currentQuestion = qText;
           else currentQuestion += ` ${qText}`;
@@ -125,7 +128,7 @@ export function parseLegacyFormat(lines) {
         currentOptions.push(trimmed.slice(1).trim());
         currentCorrect = currentOptions.length - 1;
       }
-    } else if (trimmed.startsWith('=')) {
+    } else if (trimmed.startsWith('=') || trimmed.startsWith('-')) {
       if (currentQuestion !== null) {
         if (currentOptions.length < 12) {
           currentOptions.push(trimmed.slice(1).trim());

@@ -170,6 +170,27 @@ Balki
   console.log('✅ Parser: Legacy format (? / + / =) passed');
 }
 
+// 8b. Legacy Format with '-' wrong options (? / + / -) and skipped answerless '?' block
+{
+  const text = `
+? Javobsiz savol?
+? Variant 1
+? Variant 2
+? Diniy ongning asosiy mazmuni nimadan iborat?
+- Iqtisodiy qonuniyatlarni o'rganishdan
+- Davlat boshqaruvini tashkil etishdan
++ Ilohiy kuchga ishonch va hayot mazmuni haqidagi diniy tasavvurlardan
+- Tabiat hodisalarini faqat ilmiy tajriba bilan izohlashdan
+  `;
+  const res = parseQuizInput(text);
+  assert.strictEqual(res.success, true);
+  assert.strictEqual(res.questions.length, 1);
+  assert.strictEqual(res.questions[0].questionText, "Diniy ongning asosiy mazmuni nimadan iborat?");
+  assert.strictEqual(res.questions[0].options.length, 4);
+  assert.strictEqual(res.questions[0].correctOptionId, 2);
+  console.log('✅ Parser: Legacy format (? / + / -) passed');
+}
+
 // 9. Validator Error Detection
 {
   const invalidText = `
