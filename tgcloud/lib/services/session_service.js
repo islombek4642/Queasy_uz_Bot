@@ -377,13 +377,16 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
         // Agar muvaffaqiyatli Telegram file_id qaytgan bo'lsa, kelgusi testlar uchun Turso va lokal DB'ga keshlab qo'yamiz
         if (photoToSend && q.id && !photoToSend.startsWith('http')) {
           if (CONFIG.TURSO?.ENABLED) {
-            turso.run('UPDATE questions SET photo_file_id = ? WHERE id = ?', [photoToSend, q.id]).catch(() => {});
+            const table = session.mode === ACTIONS.MODE_MISTAKES ? 'user_mistakes' : 'questions';
+            turso.run(`UPDATE ${table} SET photo_file_id = ? WHERE id = ?`, [photoToSend, q.id]).catch(() => {});
           }
-          await db
-            .update(questions)
-            .set({ photoFileId: photoToSend })
-            .where(eq(questions.id, q.id))
-            .run();
+          if (session.mode !== ACTIONS.MODE_MISTAKES) {
+            await db
+              .update(questions)
+              .set({ photoFileId: photoToSend })
+              .where(eq(questions.id, q.id))
+              .run();
+          }
           q.photoFileId = photoToSend;
         }
       } else if (!photoToSend) {
@@ -400,54 +403,29 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
   const cleanText = sanitizeQuestionText(q.questionText);
   const questionTitle = truncateQuestion(prefix, cleanText, CONFIG.POLL.MAX_QUESTION_LENGTH);
 
-  // 3. Variantlar (tozalangan, formulalar Media Kanalga yuklanib rasmga o'girilgan va max 100 belgi limit)
+  // 3. Variantlar (tozalangan, formulalar 300 DPI URL orqali InputPollOption.media ga biriktirilgan va max 100 belgi limit)
   const sanitizedOpts = sanitizeOptionsList(q.options || []);
   const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
-  const hasAnyMathOption = sanitizedOpts.some((opt) => {
-    if (opt && typeof opt === 'object' && opt.media) return false;
-    const optText = typeof opt === 'object' ? opt.text : String(opt || '');
-    return hasMathFormula(optText);
-  });
-  let optMediaCh = null;
-  if (hasAnyMathOption) {
-    try {
-      optMediaCh = await getMediaChannel();
-    } catch {}
-  }
-
-  let options = (
-    await Promise.all(
-      sanitizedOpts.map(async (opt, idx) => {
-        const letter = letters[idx] || String(idx + 1);
-        // Agar variant allaqachon media obyektiga ega bo'lsa
-        if (opt && typeof opt === 'object' && opt.media) {
-          return truncateOption(opt, CONFIG.POLL.MAX_OPTION_LENGTH);
-        }
-        const optText = typeof opt === 'object' ? opt.text : String(opt || '');
-        // Agar variantda matematik/kimyoviy formula bo'lsa, Media Kanalga yuklab Telegram file_id olamiz
-        if (hasMathFormula(optText)) {
-          const cleanMathText = latexToReadableText(optText);
-          let mediaRef = generateLatexImageUrl(optText, 300);
-          if (optMediaCh && optMediaCh.channelId) {
-            try {
-              const uploaded = await renderAndUploadFormula({
-                api,
-                mediaChannelId: optMediaCh.channelId,
-                latexFormula: optText,
-                caption: `📝 Savol #${qNum} · ${letter}) ${cleanMathText}`.slice(0, 1024),
-              });
-              if (uploaded) mediaRef = uploaded;
-            } catch {}
-          }
-          return {
-            text: truncateOption(`${letter}) ${cleanMathText}`, CONFIG.POLL.MAX_OPTION_LENGTH),
-            media: { type: 'photo', media: mediaRef },
-          };
-        }
+  let options = sanitizedOpts
+    .map((opt, idx) => {
+      const letter = letters[idx] || String(idx + 1);
+      // Agar variant allaqachon media obyektiga ega bo'lsa
+      if (opt && typeof opt === 'object' && opt.media) {
         return truncateOption(opt, CONFIG.POLL.MAX_OPTION_LENGTH);
-      })
-    )
-  ).filter(Boolean);
+      }
+      const optText = typeof opt === 'object' ? opt.text : String(opt || '');
+      // Agar variantda matematik/kimyoviy formula bo'lsa, 300 DPI formula rasmini biriktiramiz (Media Kanal flood'isiz)
+      if (hasMathFormula(optText)) {
+        const cleanMathText = latexToReadableText(optText);
+        const formulaImgUrl = generateLatexImageUrl(optText, 300);
+        return {
+          text: truncateOption(`${letter}) ${cleanMathText}`, CONFIG.POLL.MAX_OPTION_LENGTH),
+          media: { type: 'photo', media: formulaImgUrl },
+        };
+      }
+      return truncateOption(opt, CONFIG.POLL.MAX_OPTION_LENGTH);
+    })
+    .filter(Boolean);
 
   if (options.length < CONFIG.POLL.MIN_OPTIONS) {
     options = [

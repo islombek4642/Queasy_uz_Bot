@@ -3860,7 +3860,7 @@
       "file_type": "code",
       "norm_label": "advancegroupround()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L788"
+      "source_location": "L766"
     },
     {
       "id": "tgcloud_lib_services_session_service_advancegrouproundbypollid",
@@ -3872,7 +3872,7 @@
       "file_type": "code",
       "norm_label": "advancegrouproundbypollid()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L839"
+      "source_location": "L817"
     },
     {
       "id": "tgcloud_lib_services_session_service_announcegrouplobby",
@@ -3884,7 +3884,7 @@
       "file_type": "code",
       "norm_label": "announcegrouplobby()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1398"
+      "source_location": "L1376"
     },
     {
       "id": "tgcloud_lib_services_session_service_clearusermistakes",
@@ -3896,7 +3896,7 @@
       "file_type": "code",
       "norm_label": "clearusermistakes()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1300"
+      "source_location": "L1278"
     },
     {
       "id": "tgcloud_lib_services_session_service_finishsession",
@@ -3908,7 +3908,7 @@
       "file_type": "code",
       "norm_label": "finishsession()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L880"
+      "source_location": "L858"
     },
     {
       "id": "tgcloud_lib_services_session_service_getusermistakescount",
@@ -3920,7 +3920,7 @@
       "file_type": "code",
       "norm_label": "getusermistakescount()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1269"
+      "source_location": "L1247"
     },
     {
       "id": "tgcloud_lib_services_session_service_handlelobbycancel",
@@ -3932,7 +3932,7 @@
       "file_type": "code",
       "norm_label": "handlelobbycancel()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1630"
+      "source_location": "L1608"
     },
     {
       "id": "tgcloud_lib_services_session_service_handlelobbyjoin",
@@ -3944,7 +3944,7 @@
       "file_type": "code",
       "norm_label": "handlelobbyjoin()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1485"
+      "source_location": "L1463"
     },
     {
       "id": "tgcloud_lib_services_session_service_handlelobbystart",
@@ -3956,7 +3956,7 @@
       "file_type": "code",
       "norm_label": "handlelobbystart()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1563"
+      "source_location": "L1541"
     },
     {
       "id": "tgcloud_lib_services_session_service_handlepollanswer",
@@ -3968,7 +3968,7 @@
       "file_type": "code",
       "norm_label": "handlepollanswer()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L616"
+      "source_location": "L594"
     },
     {
       "id": "tgcloud_lib_services_session_service_ischatadmin",
@@ -3980,7 +3980,7 @@
       "file_type": "code",
       "norm_label": "ischatadmin()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1380"
+      "source_location": "L1358"
     },
     {
       "id": "tgcloud_lib_services_session_service_logapperror",
@@ -4004,7 +4004,7 @@
       "file_type": "code",
       "norm_label": "resumequizsession()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1147"
+      "source_location": "L1125"
     },
     {
       "id": "tgcloud_lib_services_session_service_saveusermistake",
@@ -4016,7 +4016,7 @@
       "file_type": "code",
       "norm_label": "saveusermistake()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1207"
+      "source_location": "L1185"
     },
     {
       "id": "tgcloud_lib_services_session_service_sendnextquestionpoll",
@@ -4064,7 +4064,7 @@
       "file_type": "code",
       "norm_label": "stopsession()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1101"
+      "source_location": "L1079"
     },
     {
       "id": "tgcloud_lib_services_session_service_trysendquestionpoll",
@@ -9200,7 +9200,7 @@
       "file_type": "code",
       "norm_label": "getusermistakesgrouped()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1319"
+      "source_location": "L1297"
     },
     {
       "id": "tgcloud_lib_services_user_service_setuserlanguage",
@@ -63032,7 +63032,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L813",
+      "source_location": "L791",
       "weight": 1.0
     },
     {
@@ -63044,7 +63044,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L815",
+      "source_location": "L793",
       "weight": 1.0
     },
     {
@@ -63056,7 +63056,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L835",
+      "source_location": "L813",
       "weight": 1.0
     },
     {
@@ -63068,7 +63068,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L872",
+      "source_location": "L850",
       "weight": 1.0
     },
     {
@@ -63080,7 +63080,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L874",
+      "source_location": "L852",
       "weight": 1.0
     },
     {
@@ -63092,7 +63092,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L876",
+      "source_location": "L854",
       "weight": 1.0
     },
     {
@@ -63104,7 +63104,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1406",
+      "source_location": "L1384",
       "weight": 1.0
     },
     {
@@ -63116,19 +63116,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1408",
-      "weight": 1.0
-    },
-    {
-      "source": "tgcloud_lib_services_session_service_finishsession",
-      "target": "tgcloud_lib_services_session_service_getusermistakescount",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1019",
+      "source_location": "L1386",
       "weight": 1.0
     },
     {
@@ -63140,7 +63128,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1073",
+      "source_location": "L1051",
       "weight": 1.0
     },
     {
@@ -63152,7 +63140,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L951",
+      "source_location": "L929",
       "weight": 1.0
     },
     {
@@ -63164,7 +63152,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L960",
+      "source_location": "L938",
       "weight": 1.0
     },
     {
@@ -63176,7 +63164,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L961",
+      "source_location": "L939",
       "weight": 1.0
     },
     {
@@ -63188,7 +63176,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L972",
+      "source_location": "L950",
+      "weight": 1.0
+    },
+    {
+      "source": "tgcloud_lib_services_session_service_finishsession",
+      "target": "tgcloud_lib_services_session_service_getusermistakescount",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L997",
       "weight": 1.0
     },
     {
@@ -63200,7 +63200,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1642",
+      "source_location": "L1620",
       "weight": 1.0
     },
     {
@@ -63212,7 +63212,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1659",
+      "source_location": "L1637",
       "weight": 1.0
     },
     {
@@ -63224,7 +63224,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1507",
+      "source_location": "L1485",
       "weight": 1.0
     },
     {
@@ -63236,7 +63236,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1510",
+      "source_location": "L1488",
       "weight": 1.0
     },
     {
@@ -63248,7 +63248,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1575",
+      "source_location": "L1553",
       "weight": 1.0
     },
     {
@@ -63260,7 +63260,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1598",
+      "source_location": "L1576",
       "weight": 1.0
     },
     {
@@ -63272,7 +63272,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1599",
+      "source_location": "L1577",
       "weight": 1.0
     },
     {
@@ -63284,7 +63284,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1613",
+      "source_location": "L1591",
       "weight": 1.0
     },
     {
@@ -63296,7 +63296,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L626",
+      "source_location": "L604",
       "weight": 1.0
     },
     {
@@ -63308,7 +63308,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L688",
+      "source_location": "L666",
       "weight": 1.0
     },
     {
@@ -63320,7 +63320,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L719",
+      "source_location": "L697",
       "weight": 1.0
     },
     {
@@ -63332,7 +63332,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L784",
+      "source_location": "L762",
       "weight": 1.0
     },
     {
@@ -63344,7 +63344,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1187",
+      "source_location": "L1165",
       "weight": 1.0
     },
     {
@@ -63356,7 +63356,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1192",
+      "source_location": "L1170",
       "weight": 1.0
     },
     {
@@ -63368,7 +63368,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1195",
+      "source_location": "L1173",
       "weight": 1.0
     },
     {
@@ -63380,7 +63380,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1199",
+      "source_location": "L1177",
       "weight": 1.0
     },
     {
@@ -63488,7 +63488,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1139",
+      "source_location": "L1117",
       "weight": 1.0
     },
     {
@@ -63548,7 +63548,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L391",
+      "source_location": "L394",
       "weight": 1.0
     },
     {
@@ -63560,7 +63560,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L400",
+      "source_location": "L403",
       "weight": 1.0
     },
     {
@@ -63572,7 +63572,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L401",
+      "source_location": "L404",
       "weight": 1.0
     },
     {
@@ -63584,7 +63584,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L404",
+      "source_location": "L407",
       "weight": 1.0
     },
     {
@@ -63596,7 +63596,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L424",
+      "source_location": "L414",
       "weight": 1.0
     },
     {
@@ -63608,7 +63608,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L429",
+      "source_location": "L419",
       "weight": 1.0
     },
     {
@@ -63620,7 +63620,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L454",
+      "source_location": "L432",
       "weight": 1.0
     },
     {
@@ -63632,7 +63632,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L462",
+      "source_location": "L440",
       "weight": 1.0
     },
     {
@@ -63644,7 +63644,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L563",
+      "source_location": "L541",
       "weight": 1.0
     },
     {
@@ -127908,7 +127908,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1669",
+      "source_location": "L1647",
       "weight": 1.0
     },
     {
@@ -127920,7 +127920,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1670",
+      "source_location": "L1648",
       "weight": 1.0
     },
     {
@@ -127932,7 +127932,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1671",
+      "source_location": "L1649",
       "weight": 1.0
     },
     {
@@ -127944,7 +127944,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1672",
+      "source_location": "L1650",
       "weight": 1.0
     },
     {
@@ -127956,7 +127956,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1673",
+      "source_location": "L1651",
       "weight": 1.0
     },
     {
@@ -127968,7 +127968,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1674",
+      "source_location": "L1652",
       "weight": 1.0
     },
     {
@@ -127980,7 +127980,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1675",
+      "source_location": "L1653",
       "weight": 1.0
     },
     {
@@ -127992,7 +127992,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1676",
+      "source_location": "L1654",
       "weight": 1.0
     },
     {
@@ -128004,7 +128004,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1677",
+      "source_location": "L1655",
       "weight": 1.0
     },
     {
@@ -128016,7 +128016,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1678",
+      "source_location": "L1656",
       "weight": 1.0
     },
     {
@@ -128028,7 +128028,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1679",
+      "source_location": "L1657",
       "weight": 1.0
     },
     {
@@ -128040,7 +128040,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1680",
+      "source_location": "L1658",
       "weight": 1.0
     },
     {
@@ -128052,7 +128052,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1681",
+      "source_location": "L1659",
       "weight": 1.0
     },
     {
@@ -128064,7 +128064,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1682",
+      "source_location": "L1660",
       "weight": 1.0
     },
     {
@@ -128076,7 +128076,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1683",
+      "source_location": "L1661",
       "weight": 1.0
     },
     {
@@ -128088,7 +128088,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1684",
+      "source_location": "L1662",
       "weight": 1.0
     },
     {
@@ -128100,7 +128100,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1685",
+      "source_location": "L1663",
       "weight": 1.0
     },
     {
@@ -130523,5 +130523,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "eca8e641862b99b2cb2358d1d5072ae8c2567925"
+  "built_at_commit": "496ef2fd051252e82761080ae914f85f424fc1c3"
 }
