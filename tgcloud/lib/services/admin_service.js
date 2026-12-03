@@ -133,44 +133,181 @@ export async function getBotStatistics() {
   };
 }
 
-export async function listUsers(page = 0, pageSize = CONFIG.PAGINATION.USERS) {
-  const offset = Math.max(0, page * pageSize);
+const USER_SEARCH_WHERE =
+  "(LOWER(COALESCE(first_name, '')) LIKE ? OR LOWER(COALESCE(last_name, '')) LIKE ? OR LOWER(COALESCE(username, '')) LIKE ? OR CAST(telegram_id AS TEXT) LIKE ?)";
+
+const TASHKENT_OFFSET_MS = 5 * 3600 * 1000;
+
+function buildUserSearchQuery(search) {
+  const trimmed = String(search || '').trim();
+  if (!trimmed) return { trimmed: '', params: [] };
+  const pattern = `%${trimmed.toLowerCase()}%`;
+  return { trimmed, params: [pattern, pattern, pattern, pattern] };
+}
+
+function matchesUserSearch(user, trimmedSearch) {
+  const needle = trimmedSearch.toLowerCase();
+  return (
+    (user.firstName || '').toLowerCase().includes(needle) ||
+    (user.lastName || '').toLowerCase().includes(needle) ||
+    (user.username || '').toLowerCase().includes(needle) ||
+    String(user.telegramId ?? '').toLowerCase().includes(needle)
+  );
+}
+
+function toTashkentDateParts(ms) {
+  const d = new Date(ms + TASHKENT_OFFSET_MS);
+  const year = d.getUTCFullYear();
+  const monthIndex = d.getUTCMonth();
+  const dayNum = d.getUTCDate();
+  const m = String(monthIndex + 1).padStart(2, '0');
+  const day = String(dayNum).padStart(2, '0');
+  return {
+    year,
+    monthIndex,
+    dayNum,
+    dateKey: `${year}-${m}-${day}`,
+    label: `${day}.${m}`,
+  };
+}
+
+function toUnixSeconds(val) {
+  if (val instanceof Date) return Math.floor(val.getTime() / 1000);
+  const n = Number(val);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * Returns daily newUsers & sessions counts for the last `days` days (oldest to newest, UTC+5).
+ */
+export async function getAdminWeeklyTrends(days = 7) {
+  const safeDays = Math.max(1, Math.floor(Number(days) || 7));
+  const nowParts = toTashkentDateParts(Date.now());
+  const bucketMap = new Map();
+
+  for (let i = safeDays - 1; i >= 0; i--) {
+    const d = new Date(Date.UTC(nowParts.year, nowParts.monthIndex, nowParts.dayNum - i));
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    const dateKey = `${y}-${m}-${day}`;
+    bucketMap.set(dateKey, {
+      dateKey,
+      label: `${day}.${m}`,
+      newUsers: 0,
+      sessions: 0,
+    });
+  }
+
+  const oldestTashkentMidnightUtcMs =
+    Date.UTC(nowParts.year, nowParts.monthIndex, nowParts.dayNum - (safeDays - 1)) - TASHKENT_OFFSET_MS;
+  const cutoffSec = Math.floor(oldestTashkentMidnightUtcMs / 1000);
+
+  let userRows = [];
+  let sessionRows = [];
+  let fetchedFromTurso = false;
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
+      [userRows, sessionRows] = await Promise.all([
+        turso.all('SELECT created_at as createdAt FROM users WHERE created_at >= ?', [cutoffSec]),
+        turso.all('SELECT started_at as startedAt FROM quiz_sessions WHERE started_at >= ?', [cutoffSec]),
+      ]);
+      fetchedFromTurso = true;
+    } catch (err) {
+      console.warn('[admin_service] Turso getAdminWeeklyTrends fallback to local db:', err.message);
+    }
+  }
+
+  if (!fetchedFromTurso) {
+    [userRows, sessionRows] = await Promise.all([
+      db.select({ createdAt: users.createdAt }).from(users).where(sql`${users.createdAt} >= ${cutoffSec}`).all(),
+      db.select({ startedAt: quizSessions.startedAt }).from(quizSessions).where(sql`${quizSessions.startedAt} >= ${cutoffSec}`).all(),
+    ]);
+  }
+
+  for (const row of userRows || []) {
+    const sec = toUnixSeconds(row?.createdAt);
+    if (!sec) continue;
+    const { dateKey } = toTashkentDateParts(sec * 1000);
+    const bucket = bucketMap.get(dateKey);
+    if (bucket) bucket.newUsers += 1;
+  }
+
+  for (const row of sessionRows || []) {
+    const sec = toUnixSeconds(row?.startedAt);
+    if (!sec) continue;
+    const { dateKey } = toTashkentDateParts(sec * 1000);
+    const bucket = bucketMap.get(dateKey);
+    if (bucket) bucket.sessions += 1;
+  }
+
+  return Array.from(bucketMap.values());
+}
+
+export async function listUsers(page = 0, pageSize = CONFIG.PAGINATION.USERS, search = '') {
+  const safePage = Math.max(0, Number(page) || 0);
+  const actualPageSize = pageSize > 0 ? pageSize : (CONFIG.PAGINATION.USERS || 20);
+  const offset = safePage * actualPageSize;
+  const { trimmed, params } = buildUserSearchQuery(search);
+
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      const whereClause = trimmed ? `WHERE ${USER_SEARCH_WHERE}` : '';
       const list = await turso.all(
-        'SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username, created_at as createdAt FROM users ORDER BY created_at DESC, telegram_id DESC LIMIT ? OFFSET ?',
-        [pageSize, offset]
+        `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username, is_blocked as isBlocked, created_at as createdAt FROM users ${whereClause} ORDER BY created_at DESC, telegram_id DESC LIMIT ? OFFSET ?`,
+        [...params, actualPageSize, offset]
       );
-      return list || [];
+      return (list || []).map((u) => ({ ...u, isBlocked: Boolean(u.isBlocked) }));
     } catch (err) {
       console.warn('[admin_service] Turso listUsers fallback to local db:', err.message);
     }
   }
 
-  return await db
+  const baseQuery = db
     .select({
       telegramId: users.telegramId,
       firstName: users.firstName,
       lastName: users.lastName,
       username: users.username,
+      isBlocked: users.isBlocked,
       createdAt: users.createdAt,
     })
     .from(users)
-    .orderBy(desc(users.createdAt), desc(users.telegramId))
-    .limit(pageSize)
-    .offset(offset)
-    .all();
+    .orderBy(desc(users.createdAt), desc(users.telegramId));
+
+  if (trimmed) {
+    const allRows = await baseQuery.all();
+    return allRows.filter((u) => matchesUserSearch(u, trimmed)).slice(offset, offset + actualPageSize);
+  }
+
+  return await baseQuery.limit(actualPageSize).offset(offset).all();
 }
 
-export async function getUsersCount() {
+export async function getUsersCount(search = '') {
+  const { trimmed, params } = buildUserSearchQuery(search);
+
   if (CONFIG.TURSO?.ENABLED) {
     try {
-      const row = await turso.get('SELECT count(*) as count FROM users');
+      const whereClause = trimmed ? `WHERE ${USER_SEARCH_WHERE}` : '';
+      const row = await turso.get(`SELECT count(*) as count FROM users ${whereClause}`, params);
       return Number(row?.count || 0);
     } catch (err) {
       console.warn('[admin_service] Turso getUsersCount fallback to local db:', err.message);
     }
+  }
+
+  if (trimmed) {
+    const allRows = await db
+      .select({
+        telegramId: users.telegramId,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        username: users.username,
+      })
+      .from(users)
+      .all();
+    return allRows.filter((u) => matchesUserSearch(u, trimmed)).length;
   }
 
   return await db.$count(users);
@@ -370,6 +507,7 @@ export default {
   isUserAdmin,
   cleanupStaleSessions,
   getBotStatistics,
+  getAdminWeeklyTrends,
   listUsers,
   getUsersCount,
   setUserBlocked,

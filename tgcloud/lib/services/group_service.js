@@ -157,11 +157,28 @@ function deduplicateGroups(allActiveList) {
   });
 }
 
-export async function getGroupsCount() {
+/**
+ * Filters a list of group objects by title, username, or groupId (case-insensitive).
+ */
+export function filterGroupsBySearch(list, search) {
+  const trimmed = String(search || '').trim();
+  if (!trimmed) return list;
+  const needle = trimmed.toLowerCase();
+  return list.filter((g) => (
+    (g.title || '').toLowerCase().includes(needle) ||
+    (g.username || '').toLowerCase().includes(needle) ||
+    String(g.groupId ?? '').toLowerCase().includes(needle)
+  ));
+}
+
+export async function getGroupsCount(search = '') {
   if (CONFIG.TURSO?.ENABLED) {
     try {
-      const allActive = await turso.all('SELECT group_id, title FROM "groups" WHERE is_active = 1');
-      return deduplicateGroups((allActive || []).map(g => ({ groupId: g.group_id, title: g.title }))).length;
+      const allActive = await turso.all('SELECT group_id, title, username FROM "groups" WHERE is_active = 1');
+      const deduplicated = deduplicateGroups(
+        (allActive || []).map((g) => ({ groupId: g.group_id, title: g.title, username: g.username }))
+      );
+      return filterGroupsBySearch(deduplicated, search).length;
     } catch (err) {
       console.warn('[group_service] Turso getGroupsCount fallback to local db:', err.message);
     }
@@ -173,12 +190,14 @@ export async function getGroupsCount() {
     .where(eq(groups.isActive, true))
     .all();
 
-  return deduplicateGroups(allActive).length;
+  const deduplicated = deduplicateGroups(allActive);
+  return filterGroupsBySearch(deduplicated, search).length;
 }
 
-export async function listGroups(page = 0, pageSize = CONFIG.PAGINATION.GROUPS || 20) {
+export async function listGroups(page = 0, pageSize = CONFIG.PAGINATION.GROUPS || 20, search = '') {
+  const safePage = Math.max(0, Number(page) || 0);
   const actualPageSize = pageSize > 0 ? pageSize : 20;
-  const offset = page * actualPageSize;
+  const offset = safePage * actualPageSize;
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
@@ -191,8 +210,8 @@ export async function listGroups(page = 0, pageSize = CONFIG.PAGINATION.GROUPS |
         isActive: Boolean(g.is_active),
         createdAt: g.created_at,
       }));
-      const deduplicated = deduplicateGroups(formatted);
-      return deduplicated.slice(offset, offset + actualPageSize);
+      const filtered = filterGroupsBySearch(deduplicateGroups(formatted), search);
+      return filtered.slice(offset, offset + actualPageSize);
     } catch (err) {
       console.warn('[group_service] Turso listGroups fallback to local db:', err.message);
     }
@@ -205,8 +224,8 @@ export async function listGroups(page = 0, pageSize = CONFIG.PAGINATION.GROUPS |
     .orderBy(desc(groups.createdAt))
     .all();
 
-  const deduplicated = deduplicateGroups(allActive);
-  return deduplicated.slice(offset, offset + actualPageSize);
+  const filtered = filterGroupsBySearch(deduplicateGroups(allActive), search);
+  return filtered.slice(offset, offset + actualPageSize);
 }
 
 export default {
@@ -215,5 +234,6 @@ export default {
   getGroup,
   getGroupsCount,
   listGroups,
+  filterGroupsBySearch,
 };
 
