@@ -265,8 +265,9 @@ export function LeaderboardView() {
                 justifyContent: 'space-between',
                 borderRadius: 'var(--radius-lg)',
                 border: '2px solid var(--accent-primary)',
-                boxShadow: '0 8px 30px rgba(99, 102, 241, 0.4)',
-                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                boxShadow: 'var(--shadow-accent)',
+                backgroundColor: 'var(--surface-card-active)',
+                color: 'var(--text-primary)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
