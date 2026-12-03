@@ -164,10 +164,11 @@ export default {
   RANK_MASTER: 'Legendary Master',
   XP_PROGRESS_LABEL: 'To next level',
   STREAK_DAYS: '{days}-day streak',
+  STREAK_SAVED_GRACE: 'Saved by rest day',
   STREAK_KEEP_GOING: 'Solve a quiz today to keep your streak',
   EARNED_XP: '+{xp} XP earned',
-  ACCURACY_BONUS_100: '+30 XP (100% perfect bonus)',
-  ACCURACY_BONUS_80: '+15 XP (80%+ accuracy bonus)',
+  ACCURACY_BONUS_BADGE: '+{bonus} XP quality bonus',
+  REPUTATION_LABEL: 'Quality',
 
   // Social Sharing
   BTN_SHARE_TELEGRAM: 'Share with Friends',

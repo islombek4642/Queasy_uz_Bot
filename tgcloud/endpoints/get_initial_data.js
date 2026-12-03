@@ -65,6 +65,7 @@ export default async function (input, ctx) {
           photo_url: tgUser?.photo_url || (userRow?.username ? `https://t.me/i/userpic/320/${userRow.username}.jpg` : null),
           level: xpSummary.level,
           xp: xpSummary.xp,
+          reputation: xpSummary.reputation,
           lang: userRow?.lang || 'UZ',
           isAdmin,
         },
@@ -72,6 +73,7 @@ export default async function (input, ctx) {
         stats: {
           totalSolved: xpSummary.totalSolved,
           accuracy: xpSummary.accuracy,
+          reputation: xpSummary.reputation,
           globalRank: xpSummary.globalRank,
           weeklyActivity: xpSummary.weeklyActivity,
           streak: xpSummary.streak,

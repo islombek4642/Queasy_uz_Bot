@@ -164,10 +164,11 @@ export default {
   RANK_MASTER: 'Легендарный мастер',
   XP_PROGRESS_LABEL: 'До следующего уровня',
   STREAK_DAYS: 'Серия: {days} дн.',
+  STREAK_SAVED_GRACE: 'Сохранено выходным днём',
   STREAK_KEEP_GOING: 'Решите тест сегодня, чтобы сохранить серию',
   EARNED_XP: '+{xp} XP получено',
-  ACCURACY_BONUS_100: '+30 XP (бонус за 100%)',
-  ACCURACY_BONUS_80: '+15 XP (бонус за 80%+)',
+  ACCURACY_BONUS_BADGE: '+{bonus} XP бонус качества',
+  REPUTATION_LABEL: 'Качество',
 
   // Social Sharing
   BTN_SHARE_TELEGRAM: 'Поделиться с друзьями',

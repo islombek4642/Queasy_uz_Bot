@@ -1,5 +1,5 @@
 // tgcloud/lib/services/xp_service.js
-// Unified XP, Accuracy Bonus, Daily Streak, Weekly Activity, and Leaderboard aggregation
+// Unified Progressive XP, Reputation, Anti-Farming, Streak Saver, Weekly Activity, and Leaderboard
 
 import { db } from 'sdk';
 import { eq, and, sql } from 'sdk/db';
@@ -10,20 +10,67 @@ import turso from '../turso_client.js';
 const TASHKENT_OFFSET_SEC = 5 * 3600;
 const DAY_NAMES_UZ = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Jum', 'Shan'];
 const DAY_KEYS = ['DAY_SUN', 'DAY_MON', 'DAY_TUE', 'DAY_WED', 'DAY_THU', 'DAY_FRI', 'DAY_SAT'];
+const DAILY_QUIZ_XP_CAP = 2; // Max full-XP attempts per quiz_id per day
 
 /**
- * Pure helper: computes accuracy bonus XP for a finished quiz session.
- * Requires at least 3 answered questions so short aborts don't farm bonuses.
- * 100% -> +30 XP, >= 80% -> +15 XP, otherwise 0.
+ * Progressive level from XP: cumulative XP for level L = 50 * L * (L - 1)
  */
-export function computeSessionBonusXp(correctCount = 0, wrongCount = 0) {
+export function calculateLevelFromXp(xp = 0) {
+  const safeXp = Math.max(0, Number(xp) || 0);
+  return Math.max(1, Math.floor((1 + Math.sqrt(1 + (8 * safeXp) / 100)) / 2));
+}
+
+/**
+ * Quality & volume-based session XP & Reputation calculator.
+ */
+export function computeSessionXpAndRep(correctCount = 0, wrongCount = 0, mode = 'full') {
   const correct = Math.max(0, Number(correctCount) || 0);
   const wrong = Math.max(0, Number(wrongCount) || 0);
   const total = correct + wrong;
-  if (total < 3 || correct <= 0) return 0;
-  if (wrong === 0) return 30;
-  if (correct * 100 >= total * 80) return 15;
-  return 0;
+
+  if (total === 0 || correct <= 0) {
+    return { baseXp: 0, bonusXp: 0, totalXp: 0, reputation: 0 };
+  }
+
+  if (mode === 'mistakes' || mode === 'mode_mistakes') {
+    return {
+      baseXp: correct * 3,
+      bonusXp: 0,
+      totalXp: correct * 3,
+      reputation: correct >= 1 ? 2 : 0,
+    };
+  }
+
+  if (correct * 100 < total * 50) {
+    const baseXp = Math.floor(correct * 2.5);
+    return { baseXp, bonusXp: 0, totalXp: baseXp, reputation: 0 };
+  }
+
+  const baseXp = correct * 5;
+  let bonusXp = 0;
+  let reputation = 0;
+  const isPerfect = wrong === 0;
+  const isHigh = correct * 100 >= total * 80;
+
+  if (total >= 50) {
+    if (isPerfect) { bonusXp = 120; reputation = 35; }
+    else if (isHigh) { bonusXp = 80; reputation = 25; }
+    else { reputation = 10; }
+  } else if (total >= 25) {
+    if (isPerfect) { bonusXp = 60; reputation = 25; }
+    else if (isHigh) { bonusXp = 40; reputation = 18; }
+    else { reputation = 5; }
+  } else if (total >= 10) {
+    if (isPerfect) { bonusXp = 25; reputation = 12; }
+    else if (isHigh) { bonusXp = 15; reputation = 8; }
+  }
+
+  return {
+    baseXp,
+    bonusXp,
+    totalXp: baseXp + bonusXp,
+    reputation,
+  };
 }
 
 /**
@@ -38,35 +85,57 @@ export function toTashkentDayInfo(unixSec) {
 }
 
 /**
- * Pure helper: computes consecutive daily streak ending today or yesterday (UTC+5).
+ * Returns Unix timestamp (seconds) for Monday 00:00:00 UTC+5 of the current calendar week.
+ */
+export function getTashkentWeekStartSec(nowSec = Math.floor(Date.now() / 1000)) {
+  const localMs = (Number(nowSec) + TASHKENT_OFFSET_SEC) * 1000;
+  const d = new Date(localMs);
+  const day = d.getUTCDay(); // 0=Sun, 1=Mon, ...
+  const diffToMon = day === 0 ? 6 : day - 1;
+  d.setUTCDate(d.getUTCDate() - diffToMon);
+  d.setUTCHours(0, 0, 0, 0);
+  return Math.floor(d.getTime() / 1000) - TASHKENT_OFFSET_SEC;
+}
+
+/**
+ * Computes consecutive daily streak with a built-in Streak Saver (1 free rest day per 7 days).
  */
 export function computeDailyStreak(activeDateSet, nowSec = Math.floor(Date.now() / 1000)) {
   if (!activeDateSet || activeDateSet.size === 0) {
-    return { days: 0, solvedToday: false };
+    return { days: 0, solvedToday: false, savedByGrace: false };
   }
+
   const todayKey = toTashkentDayInfo(nowSec).dateKey;
   const yesterdayKey = toTashkentDayInfo(nowSec - 86400).dateKey;
   const solvedToday = activeDateSet.has(todayKey);
 
   if (!solvedToday && !activeDateSet.has(yesterdayKey)) {
-    return { days: 0, solvedToday: false };
+    return { days: 0, solvedToday: false, savedByGrace: false };
   }
 
   let cursorSec = solvedToday ? nowSec : nowSec - 86400;
   let days = 0;
-  while (days < 365) {
+  let savedByGrace = false;
+  let daysSinceLastGrace = 7; // Allows 1 rest day per 7-day window
+
+  for (let i = 0; i < 365; i++) {
     const key = toTashkentDayInfo(cursorSec).dateKey;
-    if (!activeDateSet.has(key)) break;
-    days += 1;
+    if (activeDateSet.has(key)) {
+      days += 1;
+      daysSinceLastGrace += 1;
+    } else if (daysSinceLastGrace >= 7 && activeDateSet.has(toTashkentDayInfo(cursorSec - 86400).dateKey)) {
+      // Streak Saver: 1 missed day bridged without breaking streak
+      savedByGrace = true;
+      daysSinceLastGrace = 0;
+    } else {
+      break;
+    }
     cursorSec -= 86400;
   }
 
-  return { days, solvedToday };
+  return { days, solvedToday, savedByGrace };
 }
 
-/**
- * Builds an empty 7-day UTC+5 Tashkent activity array (oldest -> newest).
- */
 function buildEmptyWeeklyDays(nowSec) {
   const days = [];
   for (let i = 6; i >= 0; i--) {
@@ -82,55 +151,93 @@ function buildEmptyWeeklyDays(nowSec) {
 }
 
 /**
- * Aggregates leaderboard stats across quiz_sessions, group_answers, and live_room_answers.
- * Returns sorted array descending by XP (no artificial 1000-row cap).
+ * Aggregates quiz_sessions with daily per-quiz anti-farm cap (top 2 attempts per quiz_id per day).
+ */
+export function aggregateSessionsWithAntiFarm(sessions = []) {
+  const userMap = new Map();
+  const dailyQuizMap = new Map(); // `${uid}:${quizId}:${dateKey}` -> array of { totalXp, rep, correct, wrong }
+
+  const ensureUser = (uid) => {
+    if (!userMap.has(uid)) {
+      userMap.set(uid, {
+        userId: uid,
+        xp: 0,
+        reputation: 0,
+        totalCorrect: 0,
+        totalAnswered: 0,
+        quizzesCount: 0,
+      });
+    }
+    return userMap.get(uid);
+  };
+
+  for (const s of sessions) {
+    const uid = Number(s.userId);
+    if (!uid) continue;
+    const c = Math.max(0, Number(s.correctCount) || 0);
+    const w = Math.max(0, Number(s.wrongCount) || 0);
+    if (c + w === 0) continue;
+
+    const cur = ensureUser(uid);
+    cur.totalCorrect += c;
+    cur.totalAnswered += c + w;
+    cur.quizzesCount += 1;
+
+    const { totalXp, reputation } = computeSessionXpAndRep(c, w, s.mode || 'full');
+    const qid = Number(s.quizId) || 0;
+    const dateKey = s.startedAt ? toTashkentDayInfo(s.startedAt).dateKey : 'unknown';
+
+    if (qid === 0 || s.mode === 'mistakes' || s.mode === 'mode_mistakes') {
+      cur.xp += totalXp;
+      cur.reputation += reputation;
+    } else {
+      const bucketKey = `${uid}:${qid}:${dateKey}`;
+      if (!dailyQuizMap.has(bucketKey)) dailyQuizMap.set(bucketKey, []);
+      dailyQuizMap.get(bucketKey).push({ totalXp, reputation });
+    }
+  }
+
+  for (const [bucketKey, attempts] of dailyQuizMap.entries()) {
+    const uid = Number(bucketKey.split(':')[0]);
+    const cur = ensureUser(uid);
+    attempts.sort((a, b) => b.totalXp - a.totalXp);
+    const counted = attempts.slice(0, DAILY_QUIZ_XP_CAP);
+    for (const a of counted) {
+      cur.xp += a.totalXp;
+      cur.reputation += a.reputation;
+    }
+  }
+
+  return userMap;
+}
+
+/**
+ * Aggregates leaderboard stats across quiz_sessions (with anti-farm), group_answers, and live_room_answers.
  */
 export async function getLeaderboardXpStats({ thresholdSec = 0 } = {}) {
   if (CONFIG.TURSO?.ENABLED) {
     try {
-      const userMap = new Map();
-      const ensureUser = (uid) => {
-        if (!userMap.has(uid)) {
-          userMap.set(uid, {
-            userId: uid,
-            totalCorrect: 0,
-            totalAnswered: 0,
-            bonusXp: 0,
-            quizzesCount: 0,
-          });
-        }
-        return userMap.get(uid);
-      };
-
       const sessSql = `
         SELECT
           user_id as userId,
-          COALESCE(SUM(CASE WHEN (correct_count + wrong_count) > 0 THEN 1 ELSE 0 END), 0) as quizzesCount,
-          COALESCE(SUM(correct_count), 0) as totalCorrect,
-          COALESCE(SUM(wrong_count), 0) as totalWrong,
-          COALESCE(SUM(
-            CASE
-              WHEN (correct_count + wrong_count) >= 3 AND wrong_count = 0 AND correct_count > 0 THEN 30
-              WHEN (correct_count + wrong_count) >= 3 AND (correct_count * 100) >= ((correct_count + wrong_count) * 80) THEN 15
-              ELSE 0
-            END
-          ), 0) as bonusXp
+          quiz_id as quizId,
+          mode,
+          correct_count as correctCount,
+          wrong_count as wrongCount,
+          started_at as startedAt
         FROM quiz_sessions
-        WHERE is_active = 0 ${thresholdSec > 0 ? 'AND started_at >= ?' : ''}
-        GROUP BY user_id
+        WHERE is_active = 0 AND (correct_count + wrong_count) > 0
+        ${thresholdSec > 0 ? 'AND started_at >= ?' : ''}
       `;
       const sessRows = await turso.all(sessSql, thresholdSec > 0 ? [thresholdSec] : []);
-      for (const r of sessRows || []) {
-        const uid = Number(r.userId);
-        if (!uid) continue;
-        const cur = ensureUser(uid);
-        const c = Number(r.totalCorrect) || 0;
-        const w = Number(r.totalWrong) || 0;
-        cur.totalCorrect += c;
-        cur.totalAnswered += c + w;
-        cur.bonusXp += Number(r.bonusXp) || 0;
-        cur.quizzesCount += Number(r.quizzesCount) || 0;
-      }
+      const userMap = aggregateSessionsWithAntiFarm(sessRows || []);
+
+      const ensureUser = (uid) => {
+        if (!userMap.has(uid)) {
+          userMap.set(uid, { userId: uid, xp: 0, reputation: 0, totalCorrect: 0, totalAnswered: 0, quizzesCount: 0 });
+        }
+        return userMap.get(uid);
+      };
 
       const aggAnswerTable = async (table, timeCol) => {
         try {
@@ -148,8 +255,12 @@ export async function getLeaderboardXpStats({ thresholdSec = 0 } = {}) {
             const uid = Number(r.userId);
             if (!uid) continue;
             const cur = ensureUser(uid);
-            cur.totalCorrect += Number(r.totalCorrect) || 0;
-            cur.totalAnswered += Number(r.totalAnswered) || 0;
+            const c = Number(r.totalCorrect) || 0;
+            const tot = Number(r.totalAnswered) || 0;
+            cur.totalCorrect += c;
+            cur.totalAnswered += tot;
+            cur.xp += c * 5;
+            cur.reputation += c * 2;
           }
         } catch (err) {
           console.warn(`[xp_service] ${table} aggregation warn:`, err?.message);
@@ -161,18 +272,16 @@ export async function getLeaderboardXpStats({ thresholdSec = 0 } = {}) {
         aggAnswerTable('live_room_answers', 'answered_at'),
       ]);
 
-      const sorted = Array.from(userMap.values()).map((s) => {
-        const xp = s.totalCorrect * 10 + s.bonusXp;
-        return {
-          id: s.userId,
-          xp,
-          level: Math.floor(xp / 100) + 1,
-          accuracy: s.totalAnswered > 0 ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0,
-          quizzesSolved: s.quizzesCount,
-        };
-      });
+      const sorted = Array.from(userMap.values()).map((s) => ({
+        id: s.userId,
+        xp: s.xp,
+        reputation: s.reputation,
+        level: calculateLevelFromXp(s.xp),
+        accuracy: s.totalAnswered > 0 ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0,
+        quizzesSolved: s.quizzesCount,
+      }));
 
-      sorted.sort((a, b) => b.xp - a.xp || b.accuracy - a.accuracy || a.id - b.id);
+      sorted.sort((a, b) => b.xp - a.xp || b.reputation - a.reputation || b.accuracy - a.accuracy || a.id - b.id);
       return sorted;
     } catch (err) {
       console.warn('[xp_service] Turso getLeaderboardXpStats fallback:', err?.message);
@@ -184,8 +293,11 @@ export async function getLeaderboardXpStats({ thresholdSec = 0 } = {}) {
     ? await db
         .select({
           userId: quizSessions.userId,
+          quizId: quizSessions.quizId,
+          mode: quizSessions.mode,
           correctCount: quizSessions.correctCount,
           wrongCount: quizSessions.wrongCount,
+          startedAt: quizSessions.startedAt,
         })
         .from(quizSessions)
         .where(and(eq(quizSessions.isActive, false), sql`${quizSessions.startedAt} >= ${thresholdSec}`))
@@ -193,45 +305,31 @@ export async function getLeaderboardXpStats({ thresholdSec = 0 } = {}) {
     : await db
         .select({
           userId: quizSessions.userId,
+          quizId: quizSessions.quizId,
+          mode: quizSessions.mode,
           correctCount: quizSessions.correctCount,
           wrongCount: quizSessions.wrongCount,
+          startedAt: quizSessions.startedAt,
         })
         .from(quizSessions)
         .where(eq(quizSessions.isActive, false))
         .all();
 
-  const userMap = new Map();
-  for (const s of finished || []) {
-    const uid = Number(s.userId);
-    if (!uid) continue;
-    if (!userMap.has(uid)) {
-      userMap.set(uid, { userId: uid, totalCorrect: 0, totalAnswered: 0, bonusXp: 0, quizzesCount: 0 });
-    }
-    const cur = userMap.get(uid);
-    const c = Number(s.correctCount) || 0;
-    const w = Number(s.wrongCount) || 0;
-    cur.totalCorrect += c;
-    cur.totalAnswered += c + w;
-    cur.bonusXp += computeSessionBonusXp(c, w);
-    if (c + w > 0) cur.quizzesCount += 1;
-  }
-
-  const sorted = Array.from(userMap.values()).map((s) => {
-    const xp = s.totalCorrect * 10 + s.bonusXp;
-    return {
-      id: s.userId,
-      xp,
-      level: Math.floor(xp / 100) + 1,
-      accuracy: s.totalAnswered > 0 ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0,
-      quizzesSolved: s.quizzesCount,
-    };
-  });
-  sorted.sort((a, b) => b.xp - a.xp || b.accuracy - a.accuracy || a.id - b.id);
+  const userMap = aggregateSessionsWithAntiFarm(finished || []);
+  const sorted = Array.from(userMap.values()).map((s) => ({
+    id: s.userId,
+    xp: s.xp,
+    reputation: s.reputation,
+    level: calculateLevelFromXp(s.xp),
+    accuracy: s.totalAnswered > 0 ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0,
+    quizzesSolved: s.quizzesCount,
+  }));
+  sorted.sort((a, b) => b.xp - a.xp || b.reputation - a.reputation || b.accuracy - a.accuracy || a.id - b.id);
   return sorted;
 }
 
 /**
- * Computes complete XP, level, accuracy, globalRank, 7-day Tashkent activity, and daily streak for one user.
+ * Computes complete XP, Reputation, Level, Accuracy, globalRank, 7-day Tashkent activity, and Streak for one user.
  */
 export async function getUserXpSummary(userId) {
   const uid = Number(userId) || 0;
@@ -243,14 +341,14 @@ export async function getUserXpSummary(userId) {
   if (!uid) {
     return {
       xp: 0,
+      reputation: 0,
       level: 1,
       accuracy: 0,
       totalSolved: 0,
       totalCorrect: 0,
-      bonusXp: 0,
       globalRank: '-',
       weeklyActivity: days.map((d) => ({ label: d.day, dayKey: d.dayKey, value: 0 })),
-      streak: { days: 0, solvedToday: false },
+      streak: { days: 0, solvedToday: false, savedByGrace: false },
     };
   }
 
@@ -258,21 +356,9 @@ export async function getUserXpSummary(userId) {
     try {
       const sixtyDaysAgo = nowSec - 60 * 86400;
 
-      const [sessAgg, groupAgg, liveAgg, recentSess, recentGroup, recentLive, allRanked] = await Promise.all([
-        turso.get(
-          `SELECT
-            COALESCE(SUM(CASE WHEN (correct_count + wrong_count) > 0 THEN 1 ELSE 0 END), 0) as quizzesCount,
-            COALESCE(SUM(correct_count), 0) as totalCorrect,
-            COALESCE(SUM(wrong_count), 0) as totalWrong,
-            COALESCE(SUM(
-              CASE
-                WHEN (correct_count + wrong_count) >= 3 AND wrong_count = 0 AND correct_count > 0 THEN 30
-                WHEN (correct_count + wrong_count) >= 3 AND (correct_count * 100) >= ((correct_count + wrong_count) * 80) THEN 15
-                ELSE 0
-              END
-            ), 0) as bonusXp
-          FROM quiz_sessions
-          WHERE user_id = ? AND is_active = 0`,
+      const [userSessions, groupAgg, liveAgg, recentGroup, recentLive, allRanked] = await Promise.all([
+        turso.all(
+          'SELECT quiz_id as quizId, mode, correct_count as correctCount, wrong_count as wrongCount, started_at as startedAt FROM quiz_sessions WHERE user_id = ? AND is_active = 0 AND (correct_count + wrong_count) > 0',
           [uid]
         ),
         turso.get(
@@ -284,10 +370,6 @@ export async function getUserXpSummary(userId) {
           [uid]
         ).catch(() => null),
         turso.all(
-          'SELECT correct_count as correctCount, started_at as ts FROM quiz_sessions WHERE user_id = ? AND is_active = 0 AND (correct_count + wrong_count) > 0 AND started_at >= ?',
-          [uid, sixtyDaysAgo]
-        ).catch(() => []),
-        turso.all(
           'SELECT is_correct as isCorrect, answered_at as ts FROM group_answers WHERE user_id = ? AND answered_at >= ?',
           [uid, sixtyDaysAgo]
         ).catch(() => []),
@@ -298,24 +380,24 @@ export async function getUserXpSummary(userId) {
         getLeaderboardXpStats({ thresholdSec: 0 }),
       ]);
 
-      const sessCorrect = Number(sessAgg?.totalCorrect) || 0;
-      const sessWrong = Number(sessAgg?.totalWrong) || 0;
+      const userMap = aggregateSessionsWithAntiFarm((userSessions || []).map((s) => ({ ...s, userId: uid })));
+      const sessStats = userMap.get(uid) || { xp: 0, reputation: 0, totalCorrect: 0, totalAnswered: 0, quizzesCount: 0 };
+
       const groupCorrect = Number(groupAgg?.totalCorrect) || 0;
       const groupTotal = Number(groupAgg?.totalAnswered) || 0;
       const liveCorrect = Number(liveAgg?.totalCorrect) || 0;
       const liveTotal = Number(liveAgg?.totalAnswered) || 0;
 
-      const totalCorrect = sessCorrect + groupCorrect + liveCorrect;
-      const totalAnswered = sessCorrect + sessWrong + groupTotal + liveTotal;
-      const bonusXp = Number(sessAgg?.bonusXp) || 0;
-      const xp = totalCorrect * 10 + bonusXp;
-      const level = Math.floor(xp / 100) + 1;
+      const totalCorrect = sessStats.totalCorrect + groupCorrect + liveCorrect;
+      const totalAnswered = sessStats.totalAnswered + groupTotal + liveTotal;
+      const xp = sessStats.xp + groupCorrect * 5 + liveCorrect * 5;
+      const reputation = sessStats.reputation + groupCorrect * 2 + liveCorrect * 2;
+      const level = calculateLevelFromXp(xp);
       const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
-      const totalSolved = Number(sessAgg?.quizzesCount) || 0;
 
-      for (const r of recentSess || []) {
-        if (!r.ts) continue;
-        const { dateKey } = toTashkentDayInfo(r.ts);
+      for (const r of userSessions || []) {
+        if (!r.startedAt || r.startedAt < sixtyDaysAgo) continue;
+        const { dateKey } = toTashkentDayInfo(r.startedAt);
         activeDates.add(dateKey);
         const dayObj = dayByKey.get(dateKey);
         if (dayObj) dayObj.correct += Number(r.correctCount) || 0;
@@ -334,11 +416,11 @@ export async function getUserXpSummary(userId) {
 
       return {
         xp,
+        reputation,
         level,
         accuracy,
-        totalSolved,
+        totalSolved: sessStats.quizzesCount,
         totalCorrect,
-        bonusXp,
         globalRank,
         weeklyActivity: days.map((d) => ({ label: d.day, dayKey: d.dayKey, value: d.correct })),
         streak,
@@ -351,6 +433,8 @@ export async function getUserXpSummary(userId) {
   // Drizzle fallback
   const finished = await db
     .select({
+      quizId: quizSessions.quizId,
+      mode: quizSessions.mode,
       correctCount: quizSessions.correctCount,
       wrongCount: quizSessions.wrongCount,
       startedAt: quizSessions.startedAt,
@@ -359,17 +443,12 @@ export async function getUserXpSummary(userId) {
     .where(and(eq(quizSessions.userId, uid), eq(quizSessions.isActive, false)))
     .all();
 
-  let totalCorrect = 0;
-  let totalAnswered = 0;
-  let bonusXp = 0;
-  let totalSolved = 0;
+  const userMap = aggregateSessionsWithAntiFarm((finished || []).map((s) => ({ ...s, userId: uid })));
+  const sessStats = userMap.get(uid) || { xp: 0, reputation: 0, totalCorrect: 0, totalAnswered: 0, quizzesCount: 0 };
+
   for (const s of finished || []) {
     const c = Number(s.correctCount) || 0;
     const w = Number(s.wrongCount) || 0;
-    totalCorrect += c;
-    totalAnswered += c + w;
-    bonusXp += computeSessionBonusXp(c, w);
-    if (c + w > 0) totalSolved += 1;
     if (s.startedAt && c + w > 0) {
       const { dateKey } = toTashkentDayInfo(s.startedAt);
       activeDates.add(dateKey);
@@ -378,19 +457,16 @@ export async function getUserXpSummary(userId) {
     }
   }
 
-  const xp = totalCorrect * 10 + bonusXp;
-  const level = Math.floor(xp / 100) + 1;
-  const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
   const allRanked = await getLeaderboardXpStats({ thresholdSec: 0 });
   const rankIdx = allRanked.findIndex((r) => r.id === uid);
 
   return {
-    xp,
-    level,
-    accuracy,
-    totalSolved,
-    totalCorrect,
-    bonusXp,
+    xp: sessStats.xp,
+    reputation: sessStats.reputation,
+    level: calculateLevelFromXp(sessStats.xp),
+    accuracy: sessStats.totalAnswered > 0 ? Math.round((sessStats.totalCorrect / sessStats.totalAnswered) * 100) : 0,
+    totalSolved: sessStats.quizzesCount,
+    totalCorrect: sessStats.totalCorrect,
     globalRank: rankIdx !== -1 ? rankIdx + 1 : '-',
     weeklyActivity: days.map((d) => ({ label: d.day, dayKey: d.dayKey, value: d.correct })),
     streak: computeDailyStreak(activeDates, nowSec),
@@ -398,10 +474,12 @@ export async function getUserXpSummary(userId) {
 }
 
 export default {
-  computeSessionBonusXp,
+  calculateLevelFromXp,
+  computeSessionXpAndRep,
   computeDailyStreak,
+  getTashkentWeekStartSec,
   toTashkentDayInfo,
+  aggregateSessionsWithAntiFarm,
   getLeaderboardXpStats,
   getUserXpSummary,
 };
-

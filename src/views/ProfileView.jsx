@@ -44,6 +44,11 @@ export function ProfileView({ initialData, onOpenAdmin }) {
             <div style={{ marginTop: '6px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <Badge variant="primary" size="sm">{t('LEVEL')} {progress.level}</Badge>
               <Badge variant="success" size="sm">{userXp} {t('XP')}</Badge>
+              {Number(initialData?.stats?.reputation || initialData?.user?.reputation || 0) > 0 && (
+                <Badge size="sm" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                  {t('REPUTATION_LABEL')}: {initialData?.stats?.reputation || initialData?.user?.reputation || 0}
+                </Badge>
+              )}
               <Badge size="sm" style={{ backgroundColor: `${progress.rankColor}22`, color: progress.rankColor, border: `1px solid ${progress.rankColor}44` }}>
                 {t(progress.rankKey)}
               </Badge>

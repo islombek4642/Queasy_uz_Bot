@@ -49,6 +49,7 @@ export function ArenaView({
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [isRetryingMistakes, setIsRetryingMistakes] = useState(false);
   const [inactivityStopped, setInactivityStopped] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
   const [tournamentResult, setTournamentResult] = useState(null);
@@ -293,8 +294,8 @@ export function ArenaView({
         submitSoloResult({
           sessionId: sessionIdRef.current,
           quizId: quizId || 0,
-          isMistakesMode: Boolean(customQuestions),
-          mode: Boolean(customQuestions) ? 'mistakes' : mode,
+          isMistakesMode: Boolean(customQuestions || isRetryingMistakes),
+          mode: (customQuestions || isRetryingMistakes) ? 'mistakes' : mode,
           correctCount: finalCorrect,
           wrongCount: finalWrong,
           timeSpent: elapsed,
@@ -568,10 +569,12 @@ export function ArenaView({
         liveRoomResult={liveRoomResult}
         liveRoomCode={liveRoomCode}
         inactivityStopped={inactivityStopped}
+        quizMode={(customQuestions || isRetryingMistakes) ? 'mistakes' : mode}
         failedQuestionsCount={failedQuestionsRef.current.length}
         onRetryMistakes={() => {
           const pool = [...failedQuestionsRef.current];
           if (pool.length === 0) return;
+          setIsRetryingMistakes(true);
           const shouldShuffle = quiz?.shuffleOptions !== false;
           const preparedMistakes = pool.map((q) => {
             if (shouldShuffle && Array.isArray(q.options) && q.options.length >= 2) {
@@ -610,6 +613,7 @@ export function ArenaView({
           }
         }}
         onRetry={() => {
+          setIsRetryingMistakes(false);
           setCurrentIndex(0);
           setCorrectCount(0);
           setWrongCount(0);

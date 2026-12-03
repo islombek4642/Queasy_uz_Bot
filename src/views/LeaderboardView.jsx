@@ -220,6 +220,7 @@ export function LeaderboardView() {
                       </div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                         {t('LEVEL')} {u.level || 1} • {u.accuracy || 0}% {t('STATS_ACCURACY')}
+                        {u.reputation > 0 ? ` • ${t('REPUTATION_LABEL')}: ${u.reputation}` : ''}
                       </div>
                     </div>
                   </div>

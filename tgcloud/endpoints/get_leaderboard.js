@@ -3,7 +3,7 @@ import { db } from 'sdk';
 import { eq, and, sql, desc, inArray } from 'sdk/db';
 import { users, quizSessions } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
-import { getLeaderboardXpStats } from '../lib/services/xp_service.js';
+import { getLeaderboardXpStats, getTashkentWeekStartSec } from '../lib/services/xp_service.js';
 import turso from '../lib/turso_client.js';
 
 export default async function (input, ctx) {
@@ -17,7 +17,7 @@ export default async function (input, ctx) {
     if (timeframe === 'today' || timeframe === 'daily') {
       thresholdSec = nowSec - 86400;
     } else if (timeframe === 'week' || timeframe === 'weekly') {
-      thresholdSec = nowSec - 7 * 86400;
+      thresholdSec = getTashkentWeekStartSec(nowSec);
     } else if (timeframe === 'month' || timeframe === 'monthly') {
       thresholdSec = nowSec - 30 * 86400;
     }
@@ -60,6 +60,7 @@ export default async function (input, ctx) {
           name: rawName,
           username: profile?.username || '',
           xp: stat.xp,
+          reputation: stat.reputation || 0,
           level: stat.level,
           accuracy: stat.accuracy,
           quizzesSolved: stat.quizzesSolved,
@@ -82,6 +83,7 @@ export default async function (input, ctx) {
             name: rawName,
             username: profile?.username || ctx?.initData?.user?.username || '',
             xp: stat.xp,
+            reputation: stat.reputation || 0,
             level: stat.level,
             accuracy: stat.accuracy,
             quizzesSolved: stat.quizzesSolved,
@@ -237,6 +239,7 @@ export default async function (input, ctx) {
           name: rawName,
           username: profile?.username || ctx?.initData?.user?.username || '',
           xp: stat.xp,
+          reputation: stat.reputation || 0,
           level: stat.level,
           accuracy: stat.accuracy,
           quizzesSolved: stat.quizzesSolved,

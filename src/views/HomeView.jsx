@@ -203,11 +203,17 @@ export function HomeView({
             />
           </div>
           {stats?.streak && (stats.streak.days > 0 || !stats.streak.solvedToday) && (
-            <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.73rem' }}>
+            <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.73rem', flexWrap: 'wrap' }}>
               {stats.streak.days > 0 ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: '700', color: 'var(--color-warning)', fontVariantNumeric: 'tabular-nums' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700', color: 'var(--color-warning)', fontVariantNumeric: 'tabular-nums' }}>
                   <Icon icon="solar:fire-bold-duotone" width="15" height="15" />
                   {t('STREAK_DAYS', { days: stats.streak.days })}
+                  {stats.streak.savedByGrace && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--color-success)', fontSize: '0.7rem' }}>
+                      <Icon icon="solar:shield-check-bold-duotone" width="13" height="13" />
+                      {t('STREAK_SAVED_GRACE')}
+                    </span>
+                  )}
                 </span>
               ) : (
                 <span />

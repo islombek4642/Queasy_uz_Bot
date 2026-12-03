@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "src/components/quiz/ResultCard.jsx": {
-    "mtime": 1796317914.4296076,
-    "seen": 1796317977.7607753,
-    "ast_hash": "f0736c6db6d737f99eb819502be86fcd",
+    "mtime": 1796319259.3814652,
+    "seen": 1796319340.6604218,
+    "ast_hash": "6266d3becea6423252ac9bb0b0078434",
     "semantic_hash": ""
   },
   "src/components/quiz/TimerRing.jsx": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1796317934.1545503,
-    "seen": 1796317977.7628074,
-    "ast_hash": "512585327bc8f1d60ae54c4b555b6244",
+    "mtime": 1796319247.0626972,
+    "seen": 1796319340.6631336,
+    "ast_hash": "66c6461bdb1d32328c0a1aa0d1416f53",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1796317931.940857,
-    "seen": 1796317977.7628102,
-    "ast_hash": "dd14b9a6b19076fd8a9f18d84852adbf",
+    "mtime": 1796319244.5776727,
+    "seen": 1796319340.6631372,
+    "ast_hash": "b5c97c21a265adc35cc36027ad776881",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1796317907.891811,
-    "seen": 1796317977.7628126,
-    "ast_hash": "0e091bc1788bd9a4dd34901c6cf315ea",
+    "mtime": 1796319241.7624757,
+    "seen": 1796319340.66314,
+    "ast_hash": "cea42c9b6737d23e3a1d23e02d5e7eec",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/views/ArenaView.jsx": {
-    "mtime": 1796318150.553027,
-    "seen": 1796318193.5290885,
-    "ast_hash": "bb41900e273233c7469274910203fc43",
+    "mtime": 1796319282.8594446,
+    "seen": 1796319340.664235,
+    "ast_hash": "e96cde919f271d5ec0ba722628d27eb8",
     "semantic_hash": ""
   },
   "src/views/GroupHostView.jsx": {
@@ -522,15 +522,15 @@
     "semantic_hash": ""
   },
   "src/views/HomeView.jsx": {
-    "mtime": 1796316810.0486553,
-    "seen": 1796316868.2306857,
-    "ast_hash": "90e7be4cf9077709b9fc9fc40fc212f4",
+    "mtime": 1796319261.8284893,
+    "seen": 1796319340.6643937,
+    "ast_hash": "1e6b0e367cd76ce52e3ad10aebd11ddb",
     "semantic_hash": ""
   },
   "src/views/LeaderboardView.jsx": {
-    "mtime": 1796316195.021829,
-    "seen": 1796316234.3045137,
-    "ast_hash": "bb610ca87a9f8775baf5854d44c6f873",
+    "mtime": 1796319264.2311814,
+    "seen": 1796319340.6645515,
+    "ast_hash": "58c788273f476e8d76c46c1b9a057bd6",
     "semantic_hash": ""
   },
   "src/views/MyQuizzesView.jsx": {
@@ -540,15 +540,15 @@
     "semantic_hash": ""
   },
   "src/views/ProfileView.jsx": {
-    "mtime": 1796315648.2931626,
-    "seen": 1796315731.0792837,
-    "ast_hash": "18436235f51923e8a2249e739b52f3d4",
+    "mtime": 1796319285.3349457,
+    "seen": 1796319340.665031,
+    "ast_hash": "092d7c0e6aa1d1b57f6c210058e1542d",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_initial_data.js": {
-    "mtime": 1796316783.3396196,
-    "seen": 1796316868.2403913,
-    "ast_hash": "a096f3f782436b8e81abb817f8ba2e73",
+    "mtime": 1796319227.6900299,
+    "seen": 1796319340.6751952,
+    "ast_hash": "b87d605c5320e27e2f6e164d90734b1f",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_quiz_detail.js": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_leaderboard.js": {
-    "mtime": 1796316761.8935332,
-    "seen": 1796316868.240737,
-    "ast_hash": "07b0eb0518f214e16e3a7d9877a666e0",
+    "mtime": 1796319239.3150642,
+    "seen": 1796319340.6753526,
+    "ast_hash": "cd5082ac618268b8627a791ab5d19c6b",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/save_custom_quiz.js": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/utils/gamification.js": {
-    "mtime": 1796316755.373393,
-    "seen": 1796316868.229722,
-    "ast_hash": "4afdb495cff0f9f6c41215575e1c449c",
+    "mtime": 1796319210.717515,
+    "seen": 1796319340.6637669,
+    "ast_hash": "ed5caf7801d6ccbce44713ac217e7d2d",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-12-queasy-mini-app-phase4.md": {
@@ -3702,15 +3702,15 @@
     "semantic_hash": ""
   },
   "tests/test_xp_system.mjs": {
-    "mtime": 1796316835.4836512,
-    "seen": 1796316868.238717,
-    "ast_hash": "9b41968daaeaa8e131cdfa10276566f0",
+    "mtime": 1796319287.5056777,
+    "seen": 1796319340.6734824,
+    "ast_hash": "7c8e86b2197fdc699af42c93aa403f7a",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/xp_service.js": {
-    "mtime": 1796317603.1172037,
-    "seen": 1796317647.3743074,
-    "ast_hash": "6469c544f269b7dd4a236a50f8986905",
+    "mtime": 1796319218.156823,
+    "seen": 1796319340.6843364,
+    "ast_hash": "6b8d8d8501d6c939b88f98c6c930eb2c",
     "semantic_hash": ""
   }
 }

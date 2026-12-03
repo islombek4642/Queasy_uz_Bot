@@ -19,6 +19,7 @@ export function ResultCard({
   liveRoomResult = null,
   liveRoomCode = null,
   inactivityStopped = false,
+  quizMode = 'full',
   failedQuestionsCount = 0,
   onRetryMistakes = null,
   onRetry,
@@ -28,7 +29,7 @@ export function ResultCard({
   const totalQuestions = correctCount + wrongCount;
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const isHighPerformance = accuracy >= 70;
-  const sessionXp = calculateSessionXp(correctCount, wrongCount);
+  const sessionXp = calculateSessionXp(correctCount, wrongCount, quizMode);
 
   useEffect(() => {
     if (isHighPerformance) {
@@ -208,7 +209,7 @@ export function ResultCard({
                   }}
                 >
                   <Icon icon="solar:star-bold-duotone" width="13" height="13" />
-                  {sessionXp.bonusXp === 30 ? t('ACCURACY_BONUS_100') : t('ACCURACY_BONUS_80')}
+                  {t('ACCURACY_BONUS_BADGE', { bonus: sessionXp.bonusXp })}
                 </span>
               )}
             </div>
