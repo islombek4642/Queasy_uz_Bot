@@ -105,7 +105,7 @@ export async function getLeaderboardXpStats({ thresholdSec = 0 } = {}) {
       const sessSql = `
         SELECT
           user_id as userId,
-          COUNT(*) as quizzesCount,
+          COALESCE(SUM(CASE WHEN (correct_count + wrong_count) > 0 THEN 1 ELSE 0 END), 0) as quizzesCount,
           COALESCE(SUM(correct_count), 0) as totalCorrect,
           COALESCE(SUM(wrong_count), 0) as totalWrong,
           COALESCE(SUM(
@@ -213,7 +213,7 @@ export async function getLeaderboardXpStats({ thresholdSec = 0 } = {}) {
     cur.totalCorrect += c;
     cur.totalAnswered += c + w;
     cur.bonusXp += computeSessionBonusXp(c, w);
-    cur.quizzesCount += 1;
+    if (c + w > 0) cur.quizzesCount += 1;
   }
 
   const sorted = Array.from(userMap.values()).map((s) => {
@@ -261,7 +261,7 @@ export async function getUserXpSummary(userId) {
       const [sessAgg, groupAgg, liveAgg, recentSess, recentGroup, recentLive, allRanked] = await Promise.all([
         turso.get(
           `SELECT
-            COUNT(*) as quizzesCount,
+            COALESCE(SUM(CASE WHEN (correct_count + wrong_count) > 0 THEN 1 ELSE 0 END), 0) as quizzesCount,
             COALESCE(SUM(correct_count), 0) as totalCorrect,
             COALESCE(SUM(wrong_count), 0) as totalWrong,
             COALESCE(SUM(
@@ -284,7 +284,7 @@ export async function getUserXpSummary(userId) {
           [uid]
         ).catch(() => null),
         turso.all(
-          'SELECT correct_count as correctCount, started_at as ts FROM quiz_sessions WHERE user_id = ? AND is_active = 0 AND started_at >= ?',
+          'SELECT correct_count as correctCount, started_at as ts FROM quiz_sessions WHERE user_id = ? AND is_active = 0 AND (correct_count + wrong_count) > 0 AND started_at >= ?',
           [uid, sixtyDaysAgo]
         ).catch(() => []),
         turso.all(
@@ -362,13 +362,15 @@ export async function getUserXpSummary(userId) {
   let totalCorrect = 0;
   let totalAnswered = 0;
   let bonusXp = 0;
+  let totalSolved = 0;
   for (const s of finished || []) {
     const c = Number(s.correctCount) || 0;
     const w = Number(s.wrongCount) || 0;
     totalCorrect += c;
     totalAnswered += c + w;
     bonusXp += computeSessionBonusXp(c, w);
-    if (s.startedAt) {
+    if (c + w > 0) totalSolved += 1;
+    if (s.startedAt && c + w > 0) {
       const { dateKey } = toTashkentDayInfo(s.startedAt);
       activeDates.add(dateKey);
       const dayObj = dayByKey.get(dateKey);
@@ -386,7 +388,7 @@ export async function getUserXpSummary(userId) {
     xp,
     level,
     accuracy,
-    totalSolved: (finished || []).length,
+    totalSolved,
     totalCorrect,
     bonusXp,
     globalRank: rankIdx !== -1 ? rankIdx + 1 : '-',
