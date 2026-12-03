@@ -261,12 +261,18 @@ ${KATEX_JS}
 
     .katex-display-wrapper {
       margin: 8px 0;
+      padding: 4px 2px;
       text-align: center;
       max-width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
-      scrollbar-width: thin;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .katex-display-wrapper::-webkit-scrollbar {
+      display: none;
     }
 
     .katex-inline-wrapper {
@@ -274,10 +280,7 @@ ${KATEX_JS}
       vertical-align: middle;
       margin: 0 2px;
       max-width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: thin;
-      -webkit-overflow-scrolling: touch;
+      overflow: visible;
     }
 
     .options-grid {
