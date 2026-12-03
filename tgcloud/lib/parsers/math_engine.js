@@ -313,6 +313,34 @@ export async function renderAndUploadFormula({ api, mediaChannelId, latexFormula
   return imageUrl;
 }
 
+/**
+ * Converts simple LaTeX math expressions into clean Unicode text for plain-text poll option fallbacks.
+ */
+export function latexToReadableText(text) {
+  if (!text || typeof text !== 'string') return '';
+  return text
+    .replace(/\$/g, '')
+    .replace(/\\(?:dfrac|tfrac|frac)\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '$1/$2')
+    .replace(/\\sqrt\s*\{([^{}]+)\}/g, '√$1')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\alpha\b/g, 'α')
+    .replace(/\\beta\b/g, 'β')
+    .replace(/\\gamma\b/g, 'γ')
+    .replace(/\\infty\b/g, '∞')
+    .replace(/\\le\b/g, '≤')
+    .replace(/\\ge\b/g, '≥')
+    .replace(/\\ne\b/g, '≠')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\cdot\b/g, '·')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\^\{([^{}]+)\}/g, '^$1')
+    .replace(/_\{([^{}]+)\}/g, '_$1')
+    .replace(/\\(?:left|right|text)\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export default {
   hasMathFormula,
   ommlToLatex,
@@ -320,4 +348,5 @@ export default {
   formatLatexForRender,
   generateLatexImageUrl,
   renderAndUploadFormula,
+  latexToReadableText,
 };

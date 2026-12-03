@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {
-    "mtime": 1796316757.598678,
-    "seen": 1796316868.251116,
-    "ast_hash": "025e8bd855ef76243fc1499655905def",
+    "mtime": 1796321019.4433513,
+    "seen": 1796321077.7681282,
+    "ast_hash": "977c47bb2290cddaf8ce8471276b215e",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/user_service.js": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/math_engine.js": {
-    "mtime": 1792602360.7462225,
-    "seen": 1792603404.812732,
-    "ast_hash": "53b3fefdcd8c405b11da960ee9be453c",
+    "mtime": 1796321017.534088,
+    "seen": 1796321077.7664905,
+    "ast_hash": "e7d9afc09b57b0c0efdb0be8117cbc89",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/pdf_reader.js": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "src/views/GroupHostView.jsx": {
-    "mtime": 1796320211.434718,
-    "seen": 1796320257.1586566,
-    "ast_hash": "47d5a8b7c377586ff516da9de421d7cc",
+    "mtime": 1796320452.5234632,
+    "seen": 1796321077.7458563,
+    "ast_hash": "a72571a6062d3ed80304832397ff0c3a",
     "semantic_hash": ""
   },
   "src/views/HomeView.jsx": {
@@ -2934,9 +2934,9 @@
     "semantic_hash": ""
   },
   "tests/test_poll_modernization.mjs": {
-    "mtime": 1792268063.9222069,
-    "seen": 1792331448.738971,
-    "ast_hash": "6f5c5f767e5252113e6b3b882a750e7d",
+    "mtime": 1796321033.2054405,
+    "seen": 1796321077.7538645,
+    "ast_hash": "0aa6125db911f8df2e9aad9de47dbeb8",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/export_quiz_data.js": {

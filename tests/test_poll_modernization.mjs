@@ -2,7 +2,7 @@
 import assert from 'assert';
 import { sanitizeOptionsList } from '../tgcloud/lib/parsers/sanitizer.js';
 import { truncateOption } from '../tgcloud/lib/utils/poll_helpers.js';
-import { hasMathFormula, generateLatexImageUrl } from '../tgcloud/lib/parsers/math_engine.js';
+import { hasMathFormula, generateLatexImageUrl, latexToReadableText } from '../tgcloud/lib/parsers/math_engine.js';
 import { CONFIG } from '../tgcloud/lib/constants/config.js';
 
 console.log('🧪 Starting Poll Modernization Unit Tests...\n');
@@ -89,5 +89,11 @@ assert.strictEqual(modernPayload.members_only, true);
 assert.strictEqual(modernPayload.media.media, 'header_file_id');
 assert.strictEqual(modernPayload.options.length, 4);
 console.log('✅ Modern poll payload validation passed');
+
+// 8. Test latexToReadableText fallback formatting
+assert.strictEqual(latexToReadableText('$\\frac{1}{3}$'), '1/3');
+assert.strictEqual(latexToReadableText('-$\\sqrt{2}$'), '-√2');
+assert.strictEqual(latexToReadableText('$\\pi + \\alpha$'), 'π + α');
+console.log('✅ latexToReadableText fallback formatting passed');
 
 console.log('\n🎉 ALL POLL TESTS PASSED!');

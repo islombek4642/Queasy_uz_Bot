@@ -14,7 +14,7 @@ import { truncateQuestion, truncateOption, truncateExplanation, escapeHtml, form
 import { sanitizeQuestionText, sanitizeOptionsList } from '../parsers/sanitizer.js';
 import { getMediaChannel } from './admin_service.js';
 import { getOrCreateUser } from './user_service.js';
-import { hasMathFormula, renderAndUploadFormula, generateLatexImageUrl } from '../parsers/math_engine.js';
+import { hasMathFormula, renderAndUploadFormula, generateLatexImageUrl, latexToReadableText } from '../parsers/math_engine.js';
 import turso from '../turso_client.js';
 
 export async function logAppError(source, msg, details = null) {
@@ -410,7 +410,7 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
       const optText = typeof opt === 'object' ? opt.text : String(opt || '');
       // Agar variantda matematik/kimyoviy formula bo'lsa, avtomatik 300 DPI rasm biriktiramiz
       if (hasMathFormula(optText)) {
-        const cleanMathText = optText.replace(/\$/g, '').trim();
+        const cleanMathText = latexToReadableText(optText);
         const formulaImgUrl = generateLatexImageUrl(optText, 300);
         return {
           text: truncateOption(`${letter}) ${cleanMathText}`, CONFIG.POLL.MAX_OPTION_LENGTH),
@@ -471,15 +471,17 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
       }
     }
 
-    // Convert any structured options to plain strings for standard sendPoll
+    // Try sending InputPollOption objects (with media) first; fall back to plain stringOptions if unsupported
+    const hasOptionMedia = options.some((o) => o && typeof o === 'object' && o.media);
     const stringOptions = options.map((o) => (typeof o === 'object' ? (o.text || String(o)) : String(o)));
+    const primaryOptions = hasOptionMedia ? options : stringOptions;
 
     try {
       pollMsg = await api.sendPoll({
         chat_id: session.chatId,
         question: questionTitle,
         question_parse_mode: 'HTML',
-        options: stringOptions,
+        options: primaryOptions,
         is_anonymous: false,
         type: 'quiz',
         correct_option_id: correctOptionId,
@@ -490,21 +492,21 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
         reply_markup: nextBtnMarkup,
       });
     } catch (htmlErr) {
-        // HTML parse fallback without parse_mode
-        console.warn(`[sendNextQuestionPoll] HTML parse mode failed, falling back to plain text:`, htmlErr?.message);
-        pollMsg = await api.sendPoll({
-          chat_id: session.chatId,
-          question: questionTitle,
-          options: stringOptions,
-          is_anonymous: false,
-          type: 'quiz',
-          correct_option_id: correctOptionId,
-          explanation,
-          shuffle_options: shuffleOptions,
-          open_period: Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION)),
-          reply_markup: nextBtnMarkup,
-        });
-      }
+      // Fallback: plain string options & no parse_mode
+      console.warn(`[sendNextQuestionPoll] Primary sendPoll failed, falling back to plain stringOptions:`, htmlErr?.message);
+      pollMsg = await api.sendPoll({
+        chat_id: session.chatId,
+        question: questionTitle,
+        options: stringOptions,
+        is_anonymous: false,
+        type: 'quiz',
+        correct_option_id: correctOptionId,
+        explanation,
+        shuffle_options: shuffleOptions,
+        open_period: Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION)),
+        reply_markup: nextBtnMarkup,
+      });
+    }
 
     if (pollMsg && pollMsg.poll) {
       await db
