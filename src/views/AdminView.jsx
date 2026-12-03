@@ -1,0 +1,576 @@
+// src/views/AdminView.jsx
+import React, { useState, useEffect, useCallback } from 'react';
+import { Icon } from '@iconify/react';
+import { useTranslation } from '../hooks/useTranslation.js';
+import { useTelegram } from '../hooks/useTelegram.js';
+import { Card } from '../components/common/Card.jsx';
+import { Badge } from '../components/common/Badge.jsx';
+import { WeeklyTrendChart, ActiveDistributionBar } from '../components/admin/AdminCharts.jsx';
+import { fetchAdminDashboard, fetchAdminEntities } from '../services/quizService.js';
+
+const PAGE_SIZE = 20;
+
+function formatShortDate(value) {
+  if (!value) return '-';
+  let ms = NaN;
+  if (value instanceof Date) {
+    ms = value.getTime();
+  } else if (typeof value === 'number') {
+    ms = value < 1e12 ? value * 1000 : value;
+  } else {
+    ms = Date.parse(value);
+  }
+  if (!Number.isFinite(ms)) return '-';
+  const d = new Date(ms);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  return `${dd}.${mm}.${yyyy}`;
+}
+
+function getInitial(label) {
+  const str = String(label || '?').trim();
+  return (str[0] || '?').toUpperCase();
+}
+
+function StatsSkeleton() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+        {[0, 1, 2, 3].map((i) => (
+          <Card key={i} style={{ padding: '14px', height: '86px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div style={{ width: '55%', height: '12px', borderRadius: 'var(--radius-xs)', backgroundColor: 'var(--bg-secondary)' }} />
+            <div style={{ width: '40%', height: '22px', borderRadius: 'var(--radius-xs)', backgroundColor: 'var(--bg-secondary)' }} />
+          </Card>
+        ))}
+      </div>
+      <Card style={{ padding: '16px', height: '190px', backgroundColor: 'var(--surface-card)' }}>
+        <div style={{ width: '45%', height: '14px', borderRadius: 'var(--radius-xs)', backgroundColor: 'var(--bg-secondary)' }} />
+      </Card>
+      <Card style={{ padding: '16px', height: '120px', backgroundColor: 'var(--surface-card)' }}>
+        <div style={{ width: '50%', height: '14px', borderRadius: 'var(--radius-xs)', backgroundColor: 'var(--bg-secondary)' }} />
+      </Card>
+    </div>
+  );
+}
+
+function DirectorySkeleton() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Card key={i} style={{ padding: '12px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ width: '36px', height: '36px', borderRadius: 'var(--radius-full)', backgroundColor: 'var(--bg-secondary)', flexShrink: 0 }} />
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ width: '50%', height: '12px', borderRadius: 'var(--radius-xs)', backgroundColor: 'var(--bg-secondary)' }} />
+            <div style={{ width: '35%', height: '10px', borderRadius: 'var(--radius-xs)', backgroundColor: 'var(--bg-secondary)' }} />
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function ErrorRetryCard({ message, retryLabel, onRetry }) {
+  return (
+    <Card style={{ padding: '20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+      <Icon icon="solar:danger-triangle-bold-duotone" width="28" height="28" style={{ color: 'var(--color-error)' }} />
+      <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>{message}</div>
+      <button
+        onClick={onRetry}
+        style={{
+          padding: '8px 16px',
+          borderRadius: 'var(--radius-sm)',
+          backgroundColor: 'var(--accent-primary)',
+          color: '#fff',
+          fontWeight: '600',
+          fontSize: '0.82rem',
+          border: 'none',
+          cursor: 'pointer',
+        }}
+      >
+        {retryLabel}
+      </button>
+    </Card>
+  );
+}
+
+export function AdminView({ onBack }) {
+  const { t } = useTranslation();
+  const { haptic } = useTelegram();
+
+  const [activeTab, setActiveTab] = useState('stats'); // 'stats' | 'users' | 'groups'
+
+  // Dashboard state
+  const [dashboard, setDashboard] = useState(null);
+  const [dashLoading, setDashLoading] = useState(true);
+  const [dashError, setDashError] = useState(false);
+
+  // Directory (users/groups) state
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(0);
+  const [entities, setEntities] = useState({ items: [], total: 0, page: 0, pageSize: PAGE_SIZE, hasMore: false });
+  const [dirLoading, setDirLoading] = useState(false);
+  const [dirError, setDirError] = useState(false);
+
+  const loadDashboard = useCallback(async () => {
+    setDashLoading(true);
+    setDashError(false);
+    try {
+      const data = await fetchAdminDashboard();
+      setDashboard(data);
+    } catch {
+      setDashError(true);
+    } finally {
+      setDashLoading(false);
+    }
+  }, []);
+
+  const loadEntities = useCallback(async (type, targetPage, searchTerm) => {
+    setDirLoading(true);
+    setDirError(false);
+    try {
+      const data = await fetchAdminEntities({
+        type,
+        page: targetPage,
+        pageSize: PAGE_SIZE,
+        search: searchTerm,
+      });
+      setEntities(data || { items: [], total: 0, page: targetPage, pageSize: PAGE_SIZE, hasMore: false });
+    } catch {
+      setDirError(true);
+    } finally {
+      setDirLoading(false);
+    }
+  }, []);
+
+  // Load dashboard on mount
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  // Debounce search input (300ms) and reset page to 0
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPage(0);
+      setDebouncedSearch(searchInput.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Fetch directory whenever tab is users/groups, page, or debouncedSearch changes
+  useEffect(() => {
+    if (activeTab === 'users' || activeTab === 'groups') {
+      loadEntities(activeTab, page, debouncedSearch);
+    }
+  }, [activeTab, page, debouncedSearch, loadEntities]);
+
+  const handleTabChange = (tab) => {
+    if (tab === activeTab) return;
+    haptic.selection();
+    setActiveTab(tab);
+    setPage(0);
+    setSearchInput('');
+    setDebouncedSearch('');
+  };
+
+  const handleRefresh = () => {
+    haptic.selection();
+    if (activeTab === 'stats') {
+      loadDashboard();
+    } else {
+      loadEntities(activeTab, page, debouncedSearch);
+    }
+  };
+
+  const stats = dashboard?.stats || {};
+  const totalPages = Math.max(1, Math.ceil((entities.total || 0) / (entities.pageSize || PAGE_SIZE)));
+
+  const kpiItems = [
+    {
+      key: 'users',
+      icon: 'solar:users-group-rounded-bold-duotone',
+      color: 'var(--accent-primary)',
+      label: t('ADMIN_KPI_USERS'),
+      value: stats.totalUsers ?? 0,
+      sub: `+${stats.todayUsers ?? 0} ${t('ADMIN_KPI_TODAY')}`,
+    },
+    {
+      key: 'groups',
+      icon: 'solar:chat-round-dots-bold-duotone',
+      color: 'var(--color-success)',
+      label: t('ADMIN_KPI_GROUPS'),
+      value: stats.activeGroups ?? 0,
+      sub: null,
+    },
+    {
+      key: 'quizzes',
+      icon: 'solar:document-text-bold-duotone',
+      color: 'var(--color-warning)',
+      label: t('ADMIN_KPI_QUIZZES'),
+      value: stats.totalQuizzes ?? 0,
+      sub: null,
+    },
+    {
+      key: 'sessions',
+      icon: 'solar:play-circle-bold-duotone',
+      color: '#8b5cf6',
+      label: t('ADMIN_KPI_SESSIONS'),
+      value: stats.totalSessions ?? 0,
+      sub: `${stats.activeTotalSessions ?? 0} ${t('ADMIN_KPI_ACTIVE_NOW')}`,
+    },
+  ];
+
+  return (
+    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }} className="animate-fade-in">
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+          <button
+            onClick={() => {
+              haptic.selection();
+              onBack?.();
+            }}
+            aria-label="Back"
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: 'var(--radius-sm)',
+              border: '1px solid var(--surface-border)',
+              backgroundColor: 'var(--bg-secondary)',
+              color: 'var(--text-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              cursor: 'pointer',
+            }}
+          >
+            <Icon icon="solar:arrow-left-linear" width="20" height="20" />
+          </button>
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1.2 }}>
+              {t('ADMIN_PANEL_TITLE')}
+            </h2>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {t('ADMIN_PANEL_SUBTITLE')}
+            </div>
+          </div>
+        </div>
+
+        <button
+          onClick={handleRefresh}
+          aria-label="Refresh"
+          style={{
+            width: '36px',
+            height: '36px',
+            borderRadius: 'var(--radius-sm)',
+            border: '1px solid var(--surface-border)',
+            backgroundColor: 'var(--bg-secondary)',
+            color: 'var(--text-primary)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            cursor: 'pointer',
+          }}
+        >
+          <Icon icon="solar:refresh-linear" width="18" height="18" />
+        </button>
+      </div>
+
+      {/* Segmented Tab Bar */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
+          gap: '4px',
+          padding: '4px',
+          borderRadius: 'var(--radius-md)',
+          backgroundColor: 'var(--bg-secondary)',
+          border: '1px solid var(--surface-border)',
+        }}
+      >
+        {[
+          { id: 'stats', label: t('ADMIN_TAB_STATS') },
+          { id: 'users', label: t('ADMIN_TAB_USERS') },
+          { id: 'groups', label: t('ADMIN_TAB_GROUPS') },
+        ].map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => handleTabChange(tab.id)}
+              style={{
+                padding: '8px 6px',
+                borderRadius: 'var(--radius-sm)',
+                border: 'none',
+                fontWeight: '700',
+                fontSize: '0.82rem',
+                backgroundColor: isActive ? 'var(--accent-primary)' : 'transparent',
+                color: isActive ? '#fff' : 'var(--text-secondary)',
+                transition: 'all var(--transition-fast)',
+                cursor: 'pointer',
+              }}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Content: Statistics */}
+      {activeTab === 'stats' && (
+        dashLoading ? (
+          <StatsSkeleton />
+        ) : dashError ? (
+          <ErrorRetryCard
+            message={t('ADMIN_ERR_LOAD')}
+            retryLabel={t('ADMIN_BTN_RETRY')}
+            onRetry={loadDashboard}
+          />
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+              {kpiItems.map((kpi) => (
+                <Card key={kpi.key} style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: '600', color: 'var(--text-secondary)' }}>
+                      {kpi.label}
+                    </span>
+                    <Icon icon={kpi.icon} width="18" height="18" style={{ color: kpi.color, flexShrink: 0 }} />
+                  </div>
+                  <div style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
+                    {Number(kpi.value).toLocaleString()}
+                  </div>
+                  {kpi.sub && (
+                    <div style={{ fontSize: '0.72rem', fontWeight: '600', color: kpi.color, fontVariantNumeric: 'tabular-nums' }}>
+                      {kpi.sub}
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+
+            <WeeklyTrendChart data={dashboard?.weeklyTrends || []} t={t} />
+            <ActiveDistributionBar stats={stats} t={t} />
+          </div>
+        )
+      )}
+
+      {/* Tab Content: Users & Groups Directory */}
+      {(activeTab === 'users' || activeTab === 'groups') && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {/* Search Input */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '0 12px',
+              height: '42px',
+              borderRadius: 'var(--radius-sm)',
+              backgroundColor: 'var(--bg-secondary)',
+              border: '1px solid var(--surface-border)',
+            }}
+          >
+            <Icon icon="solar:magnifer-linear" width="18" height="18" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={activeTab === 'users' ? t('ADMIN_SEARCH_USERS') : t('ADMIN_SEARCH_GROUPS')}
+              style={{
+                flex: 1,
+                border: 'none',
+                outline: 'none',
+                backgroundColor: 'transparent',
+                color: 'var(--text-primary)',
+                fontSize: '0.85rem',
+                minWidth: 0,
+              }}
+            />
+            {searchInput && (
+              <button
+                onClick={() => setSearchInput('')}
+                aria-label="Clear search"
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  padding: '2px',
+                }}
+              >
+                <Icon icon="solar:close-circle-linear" width="16" height="16" />
+              </button>
+            )}
+          </div>
+
+          {dirLoading ? (
+            <DirectorySkeleton />
+          ) : dirError ? (
+            <ErrorRetryCard
+              message={t('ADMIN_ERR_LOAD')}
+              retryLabel={t('ADMIN_BTN_RETRY')}
+              onRetry={() => loadEntities(activeTab, page, debouncedSearch)}
+            />
+          ) : !entities.items || entities.items.length === 0 ? (
+            <Card style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+              {activeTab === 'users' ? t('ADMIN_EMPTY_USERS') : t('ADMIN_EMPTY_GROUPS')}
+            </Card>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {entities.items.map((item) => {
+                const isUser = activeTab === 'users';
+                const id = isUser ? item.telegramId : item.groupId;
+                const displayName = isUser
+                  ? [item.firstName, item.lastName].filter(Boolean).join(' ') || `User ${id}`
+                  : item.title || `Group ${id}`;
+                const usernameLabel = item.username ? `@${item.username}` : t('ADMIN_NO_USERNAME');
+
+                return (
+                  <Card
+                    key={id}
+                    style={{
+                      padding: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: 'var(--radius-full)',
+                        backgroundColor: 'var(--bg-secondary)',
+                        border: '1px solid var(--surface-border)',
+                        color: 'var(--accent-primary)',
+                        fontWeight: '700',
+                        fontSize: '0.88rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {getInitial(displayName)}
+                    </div>
+
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span
+                          style={{
+                            fontWeight: '700',
+                            fontSize: '0.88rem',
+                            color: 'var(--text-primary)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {displayName}
+                        </span>
+                        {isUser && item.isBlocked && (
+                          <Badge variant="error" size="sm">{t('ADMIN_BLOCKED_BADGE')}</Badge>
+                        )}
+                      </div>
+
+                      <div
+                        style={{
+                          marginTop: '2px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          fontSize: '0.75rem',
+                          color: 'var(--text-muted)',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {usernameLabel}
+                        </span>
+                        <span>•</span>
+                        <span style={{ fontVariantNumeric: 'tabular-nums' }}>ID: {id}</span>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        fontSize: '0.73rem',
+                        color: 'var(--text-muted)',
+                        fontVariantNumeric: 'tabular-nums',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {formatShortDate(item.createdAt)}
+                    </div>
+                  </Card>
+                );
+              })}
+
+              {/* Pagination Footer */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  paddingTop: '4px',
+                }}
+              >
+                <button
+                  disabled={page <= 0}
+                  onClick={() => {
+                    haptic.selection();
+                    setPage((p) => Math.max(0, p - 1));
+                  }}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: page <= 0 ? 'var(--text-muted)' : 'var(--text-primary)',
+                    fontWeight: '600',
+                    fontSize: '0.8rem',
+                    opacity: page <= 0 ? 0.5 : 1,
+                    cursor: page <= 0 ? 'default' : 'pointer',
+                  }}
+                >
+                  {t('ADMIN_BTN_PREV')}
+                </button>
+
+                <span style={{ fontSize: '0.78rem', fontWeight: '600', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                  {t('ADMIN_PAGE_INFO', { page: page + 1, totalPages, total: entities.total || 0 })}
+                </span>
+
+                <button
+                  disabled={!entities.hasMore}
+                  onClick={() => {
+                    haptic.selection();
+                    setPage((p) => p + 1);
+                  }}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: !entities.hasMore ? 'var(--text-muted)' : 'var(--text-primary)',
+                    fontWeight: '600',
+                    fontSize: '0.8rem',
+                    opacity: !entities.hasMore ? 0.5 : 1,
+                    cursor: !entities.hasMore ? 'default' : 'pointer',
+                  }}
+                >
+                  {t('ADMIN_BTN_NEXT')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -21,6 +21,7 @@ const QuizCreatorView = React.lazy(() => import('./views/QuizCreatorView.jsx').t
 const TournamentView = React.lazy(() => import('./views/TournamentView.jsx').then(m => ({ default: m.TournamentView })));
 const LiveRoomView = React.lazy(() => import('./views/LiveRoomView.jsx').then(m => ({ default: m.LiveRoomView })));
 const QuizDetailView = React.lazy(() => import('./views/QuizDetailView.jsx').then(m => ({ default: m.QuizDetailView })));
+const AdminView = React.lazy(() => import('./views/AdminView.jsx').then(m => ({ default: m.AdminView })));
 import {
   NAV_HOME,
   NAV_MY_QUIZZES,
@@ -36,6 +37,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(NAV_HOME);
   const [showKiutView, setShowKiutView] = useState(false);
   const [showMistakesView, setShowMistakesView] = useState(false);
+  const [showAdminView, setShowAdminView] = useState(false);
   const [activeQuizId, setActiveQuizId] = useState(null);
   const [activeCustomQuestions, setActiveCustomQuestions] = useState(null);
   const [activeCustomTitle, setActiveCustomTitle] = useState(null);
@@ -251,6 +253,10 @@ export default function App() {
       );
     }
 
+    if (showAdminView && (initialData?.isAdmin || initialData?.user?.isAdmin)) {
+      return <AdminView onBack={() => setShowAdminView(false)} />;
+    }
+
     if (showCreator) {
       return (
         <QuizCreatorView
@@ -306,7 +312,7 @@ export default function App() {
 
         return <LeaderboardView />;
       case NAV_PROFILE:
-        return <ProfileView initialData={initialData} />;
+        return <ProfileView initialData={initialData} onOpenAdmin={() => setShowAdminView(true)} />;
       case NAV_HOME:
       default:
         return (
@@ -316,6 +322,7 @@ export default function App() {
             onNavigateToTab={(tab) => {
               setShowKiutView(false);
               setShowMistakesView(false);
+              setShowAdminView(false);
               setShowCreator(false);
               setInspectQuizId(null);
               setEditQuizId(null);
@@ -347,10 +354,11 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <BottomNav
-        activeTab={showKiutView || showMistakesView || showCreator || inspectQuizId ? null : activeTab}
+        activeTab={showKiutView || showMistakesView || showCreator || inspectQuizId || showAdminView ? null : activeTab}
         onSelectTab={(tab) => {
           setShowKiutView(false);
           setShowMistakesView(false);
+          setShowAdminView(false);
           setShowCreator(false);
           setInspectQuizId(null);
           setEditQuizId(null);

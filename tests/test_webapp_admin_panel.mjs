@@ -22,6 +22,10 @@ import * as endpoints from '../src/constants/endpoints.js';
 import uzLocale from '../src/i18n/locales/uz.js';
 import ruLocale from '../src/i18n/locales/ru.js';
 import enLocale from '../src/i18n/locales/en.js';
+import {
+  buildTrendGeometry,
+  computeDistributionSegments,
+} from '../src/components/admin/adminChartUtils.js';
 
 console.log('🧪 Testing WebApp Admin Panel Services (admin_service & group_service)...\n');
 
@@ -521,6 +525,76 @@ for (const [lang, locale] of [
   }
 }
 console.log('✅ Admin endpoints & uz/ru/en i18n keys verified');
+
+// ==========================================
+// 9. Admin Chart Geometry & Distribution Utils (Task 4)
+// ==========================================
+{
+  // Empty array safety
+  const emptyGeom = buildTrendGeometry([]);
+  assert.strictEqual(emptyGeom.maxVal, 1, 'Empty data must default maxVal to 1');
+  assert.strictEqual(emptyGeom.points.length, 0);
+  assert.strictEqual(emptyGeom.usersPolyline, '');
+  assert.strictEqual(emptyGeom.sessionsPolyline, '');
+  assert.strictEqual(emptyGeom.yTicks.length, 3);
+  for (const tick of emptyGeom.yTicks) {
+    assert.ok(Number.isFinite(tick.y), 'yTick.y must be finite');
+  }
+
+  // All-zero values -> no NaN
+  const zeroData = [
+    { dateKey: '2026-12-01', label: '01.12', newUsers: 0, sessions: 0 },
+    { dateKey: '2026-12-02', label: '02.12', newUsers: 0, sessions: 0 },
+    { dateKey: '2026-12-03', label: '03.12', newUsers: 0, sessions: 0 },
+  ];
+  const zeroGeom = buildTrendGeometry(zeroData);
+  assert.strictEqual(zeroGeom.maxVal, 1, 'All-zero data must clamp maxVal to 1');
+  assert.strictEqual(zeroGeom.points.length, 3);
+  for (const pt of zeroGeom.points) {
+    assert.ok(Number.isFinite(pt.x) && !Number.isNaN(pt.x), 'point x must not be NaN');
+    assert.ok(Number.isFinite(pt.yUsers) && !Number.isNaN(pt.yUsers), 'point yUsers must not be NaN');
+    assert.ok(Number.isFinite(pt.ySessions) && !Number.isNaN(pt.ySessions), 'point ySessions must not be NaN');
+  }
+  assert.ok(!zeroGeom.usersPolyline.includes('NaN'), 'usersPolyline must not contain NaN');
+  assert.ok(!zeroGeom.sessionsPolyline.includes('NaN'), 'sessionsPolyline must not contain NaN');
+
+  // Normal values
+  const normalData = [
+    { dateKey: '2026-12-01', label: '01.12', newUsers: 5, sessions: 10 },
+    { dateKey: '2026-12-02', label: '02.12', newUsers: 10, sessions: 20 },
+  ];
+  const normalGeom = buildTrendGeometry(normalData, 320, 160, { top: 14, right: 12, bottom: 26, left: 28 });
+  assert.strictEqual(normalGeom.maxVal, 20);
+  assert.strictEqual(normalGeom.points[1].ySessions, 14, 'Max value point should sit at padding.top');
+  assert.ok(normalGeom.points[0].yUsers > normalGeom.points[1].yUsers, 'Higher newUsers should have smaller SVG y');
+  assert.strictEqual(normalGeom.yTicks[0].value, 0);
+  assert.strictEqual(normalGeom.yTicks[1].value, 10);
+  assert.strictEqual(normalGeom.yTicks[2].value, 20);
+
+  // Distribution segments: zero active
+  const zeroDist = computeDistributionSegments({
+    botPrivateSessions: 0,
+    botGroupSessions: 0,
+    webappSoloSessions: 0,
+    webappLiveSessions: 0,
+  });
+  assert.strictEqual(zeroDist.total, 0);
+  assert.strictEqual(zeroDist.segments.length, 4);
+  assert.ok(zeroDist.segments.every((s) => s.pct === 0 && s.count === 0));
+
+  // Distribution segments: non-zero summing cleanly to 100
+  const activeDist = computeDistributionSegments({
+    botPrivateSessions: 1,
+    botGroupSessions: 1,
+    webappSoloSessions: 1,
+    webappLiveSessions: 0,
+  });
+  assert.strictEqual(activeDist.total, 3);
+  const pctSum = activeDist.segments.reduce((acc, s) => acc + s.pct, 0);
+  assert.strictEqual(pctSum, 100, 'Distribution segment percentages must sum cleanly to 100');
+
+  console.log('✅ Admin chart geometry & distribution utils verified');
+}
 
 console.log('\n🎉 ALL WEBAPP ADMIN PANEL TESTS PASSED!');
 

@@ -11,10 +11,12 @@ import { AchievementGrid } from '../components/profile/AchievementGrid.jsx';
 import { calculateLevelProgress } from '../utils/gamification.js';
 import { THEME_DARK, THEME_LIGHT, THEME_AUTO } from '../constants/theme.js';
 
-export function ProfileView({ initialData }) {
+export function ProfileView({ initialData, onOpenAdmin }) {
   const { t, lang, setLang, supportedLangs } = useTranslation();
   const { user, haptic } = useTelegram();
   const { theme, setTheme } = useTheme();
+
+  const isAdmin = Boolean(initialData?.isAdmin || initialData?.user?.isAdmin);
 
   const stats = initialData?.stats || { totalSolved: 0, accuracy: 0, globalRank: '-' };
   const userXp = initialData?.user?.xp || 0;
@@ -100,6 +102,56 @@ export function ProfileView({ initialData }) {
           </div>
         </Card>
       </div>
+
+      {/* Admin Panel Entry (visible to bot admins only) */}
+      {isAdmin && (
+        <Card style={{ padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--bg-secondary)',
+                border: '1px solid var(--surface-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Icon icon="solar:shield-user-bold-duotone" width="22" height="22" style={{ color: 'var(--accent-primary)' }} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: '700', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                {t('ADMIN_PANEL_TITLE')}
+              </div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {t('ADMIN_PANEL_SUBTITLE')}
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              haptic.selection();
+              onOpenAdmin?.();
+            }}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 'var(--radius-sm)',
+              backgroundColor: 'var(--accent-primary)',
+              color: '#fff',
+              fontWeight: '700',
+              fontSize: '0.8rem',
+              border: 'none',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            {t('ADMIN_OPEN_BTN')}
+          </button>
+        </Card>
+      )}
 
       {/* Achievements & Badges Card */}
       <Card style={{ padding: '16px' }}>
