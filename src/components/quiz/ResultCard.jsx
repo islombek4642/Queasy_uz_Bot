@@ -19,6 +19,8 @@ export function ResultCard({
   liveRoomResult = null,
   liveRoomCode = null,
   inactivityStopped = false,
+  failedQuestionsCount = 0,
+  onRetryMistakes = null,
   onRetry,
   onBackHome,
 }) {
@@ -305,8 +307,27 @@ export function ResultCard({
 
       {/* Action Buttons: Full-width vertical stack ensures comfortable fit on all mobile screens */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', width: '100%', marginTop: '4px' }}>
+        {!liveRoomCode && failedQuestionsCount > 0 && typeof onRetryMistakes === 'function' && (
+          <Button
+            variant="primary"
+            size="md"
+            icon="solar:shield-warning-bold"
+            onClick={onRetryMistakes}
+            fullWidth
+            style={{
+              height: '46px',
+              fontSize: '0.96rem',
+              fontWeight: '800',
+              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+              boxShadow: '0 4px 16px rgba(245, 158, 11, 0.3)',
+            }}
+          >
+            {t('BTN_RETRY_MISTAKES', { count: failedQuestionsCount })}
+          </Button>
+        )}
+
         <Button
-          variant="primary"
+          variant={(!liveRoomCode && failedQuestionsCount > 0 && typeof onRetryMistakes === 'function') ? 'secondary' : 'primary'}
           size="md"
           icon="solar:restart-bold"
           onClick={onRetry}

@@ -52,6 +52,7 @@ export default {
   WRONG_COUNT: 'Xato javoblar',
   TIME_SPENT: 'Sarflangan vaqt',
   BTN_RETRY: 'Qayta urinish',
+  BTN_RETRY_MISTAKES: 'Xatolarni yechish ({count})',
   BTN_SHARE: 'Do\'stlarga ulashish',
   BTN_BACK_HOME: 'Bosh sahifaga qaytish',
 

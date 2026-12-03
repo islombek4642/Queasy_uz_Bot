@@ -52,6 +52,7 @@ export default {
   WRONG_COUNT: 'Mistakes',
   TIME_SPENT: 'Time Taken',
   BTN_RETRY: 'Play Again',
+  BTN_RETRY_MISTAKES: 'Retry Mistakes ({count})',
   BTN_SHARE: 'Share with Friends',
   BTN_BACK_HOME: 'Back to Home',
 

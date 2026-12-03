@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "src/components/quiz/ResultCard.jsx": {
-    "mtime": 1796316812.0469468,
-    "seen": 1796316868.2261066,
-    "ast_hash": "d33bbe72e6c0d91b09570a549450c242",
+    "mtime": 1796317914.4296076,
+    "seen": 1796317977.7607753,
+    "ast_hash": "f0736c6db6d737f99eb819502be86fcd",
     "semantic_hash": ""
   },
   "src/components/quiz/TimerRing.jsx": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1796316798.1896212,
-    "seen": 1796316868.229075,
-    "ast_hash": "716511e25bd279b5462da56b110fe6a8",
+    "mtime": 1796317934.1545503,
+    "seen": 1796317977.7628074,
+    "ast_hash": "512585327bc8f1d60ae54c4b555b6244",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1796316796.1837838,
-    "seen": 1796316868.2290785,
-    "ast_hash": "d422fe0b64acb3c939bf99f4aa64bc91",
+    "mtime": 1796317931.940857,
+    "seen": 1796317977.7628102,
+    "ast_hash": "dd14b9a6b19076fd8a9f18d84852adbf",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1796316794.2136455,
-    "seen": 1796316868.2290812,
-    "ast_hash": "30eb4546dac789bd732cdf08a05aadc7",
+    "mtime": 1796317907.891811,
+    "seen": 1796317977.7628126,
+    "ast_hash": "0e091bc1788bd9a4dd34901c6cf315ea",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/views/ArenaView.jsx": {
-    "mtime": 1795543184.5828469,
-    "seen": 1795543392.3085043,
-    "ast_hash": "372ec5f5021aed4c8d90880770b89141",
+    "mtime": 1796317916.3238146,
+    "seen": 1796317977.7644782,
+    "ast_hash": "3552ae8ec3af800a3248d610d69f7371",
     "semantic_hash": ""
   },
   "src/views/GroupHostView.jsx": {

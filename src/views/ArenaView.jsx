@@ -316,13 +316,17 @@ export function ArenaView({
     setWrongCount((prev) => prev + 1);
     consecutiveMissesRef.current += 1;
 
-    if (!customQuestions && currentQ) {
+    if (!liveRoomCode && currentQ) {
       failedQuestionsRef.current.push({
+        id: currentQ.id,
+        mistakeId: currentQ.mistakeId,
         questionText: currentQ.questionText,
         options: currentQ.options || [],
         correctOptionId: currentQ.correctOptionId ?? 0,
         explanation: currentQ.explanation || null,
-        originalQuizId: quizId || null,
+        photoFileId: currentQ.photoFileId || null,
+        imageUrl: currentQ.imageUrl || null,
+        originalQuizId: currentQ.originalQuizId || quizId || null,
       });
     }
 
@@ -462,13 +466,17 @@ export function ArenaView({
       haptic.notification('error');
       wrongCountRef.current += 1;
       setWrongCount((prev) => prev + 1);
-      if (!customQuestions && currentQ) {
+      if (!liveRoomCode && currentQ) {
         failedQuestionsRef.current.push({
+          id: currentQ.id,
+          mistakeId: currentQ.mistakeId,
           questionText: currentQ.questionText,
           options: currentQ.options || [],
           correctOptionId: currentQ.correctOptionId ?? 0,
           explanation: currentQ.explanation || null,
-          originalQuizId: quizId || null,
+          photoFileId: currentQ.photoFileId || null,
+          imageUrl: currentQ.imageUrl || null,
+          originalQuizId: currentQ.originalQuizId || quizId || null,
         });
       }
     }
@@ -560,10 +568,54 @@ export function ArenaView({
         liveRoomResult={liveRoomResult}
         liveRoomCode={liveRoomCode}
         inactivityStopped={inactivityStopped}
+        failedQuestionsCount={failedQuestionsRef.current.length}
+        onRetryMistakes={() => {
+          const pool = [...failedQuestionsRef.current];
+          if (pool.length === 0) return;
+          const shouldShuffle = quiz?.shuffleOptions !== false;
+          const preparedMistakes = pool.map((q) => {
+            if (shouldShuffle && Array.isArray(q.options) && q.options.length >= 2) {
+              const shuf = shuffleQuestionOptions(q.options, q.correctOptionId ?? 0);
+              return { ...q, options: shuf.options, correctOptionId: shuf.correctOptionId };
+            }
+            return q;
+          });
+          setQuestions(preparedMistakes);
+          setCurrentIndex(0);
+          setCorrectCount(0);
+          setWrongCount(0);
+          correctCountRef.current = 0;
+          wrongCountRef.current = 0;
+          consecutiveMissesRef.current = 0;
+          setInactivityStopped(false);
+          setTournamentResult(null);
+          setLiveRoomResult(null);
+          failedQuestionsRef.current = [];
+          resolvedMistakeIdsRef.current = [];
+          setIsFinished(false);
+          setIsRevealed(false);
+          setSelectedOption(null);
+          setLiveScoreAwarded(null);
+          setServerCorrectId(null);
+          startTimeRef.current = Date.now();
+          sessionIdRef.current = null;
+          if (!tournamentShareCode) {
+            startSoloSession({
+              quizId: quiz?.id || quizId || 0,
+              mode: 'mistakes',
+              totalQuestions: preparedMistakes.length,
+            }).then((res) => {
+              if (res?.sessionId) sessionIdRef.current = res.sessionId;
+            }).catch(() => {});
+          }
+          resetTimer();
+        }}
         onRetry={() => {
           setCurrentIndex(0);
           setCorrectCount(0);
           setWrongCount(0);
+          correctCountRef.current = 0;
+          wrongCountRef.current = 0;
           consecutiveMissesRef.current = 0;
           setInactivityStopped(false);
           setTournamentResult(null);

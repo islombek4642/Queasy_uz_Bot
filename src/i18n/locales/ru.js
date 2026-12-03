@@ -52,6 +52,7 @@ export default {
   WRONG_COUNT: 'Ошибки',
   TIME_SPENT: 'Затраченное время',
   BTN_RETRY: 'Повторить',
+  BTN_RETRY_MISTAKES: 'Работа над ошибками ({count})',
   BTN_SHARE: 'Поделиться с друзьями',
   BTN_BACK_HOME: 'На главную',
 
