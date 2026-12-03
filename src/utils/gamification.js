@@ -1,5 +1,22 @@
 // src/utils/gamification.js
 
+export function calculateSessionXp(correctCount = 0, wrongCount = 0) {
+  const correct = Math.max(0, Number(correctCount) || 0);
+  const wrong = Math.max(0, Number(wrongCount) || 0);
+  const total = correct + wrong;
+  const baseXp = correct * 10;
+  let bonusXp = 0;
+  if (total >= 3 && correct > 0) {
+    if (wrong === 0) bonusXp = 30;
+    else if (correct * 100 >= total * 80) bonusXp = 15;
+  }
+  return {
+    baseXp,
+    bonusXp,
+    totalXp: baseXp + bonusXp,
+  };
+}
+
 export function calculateLevelProgress(xp = 0) {
   const safeXp = Math.max(0, Number(xp) || 0);
   const level = Math.floor(safeXp / 100) + 1;

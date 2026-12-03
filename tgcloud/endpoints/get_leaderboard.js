@@ -3,6 +3,7 @@ import { db } from 'sdk';
 import { eq, and, sql, desc, inArray } from 'sdk/db';
 import { users, quizSessions } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
+import { getLeaderboardXpStats } from '../lib/services/xp_service.js';
 import turso from '../lib/turso_client.js';
 
 export default async function (input, ctx) {
@@ -22,82 +23,12 @@ export default async function (input, ctx) {
     }
 
     if (CONFIG.TURSO?.ENABLED) {
-      let sessionsQuery = 'SELECT user_id as userId, correct_count as correctCount, wrong_count as wrongCount FROM quiz_sessions WHERE is_active = 0';
-      const params = [];
-      if (thresholdSec > 0) {
-        sessionsQuery += ' AND started_at >= ?';
-        params.push(thresholdSec);
-      }
-      sessionsQuery += ' LIMIT 1000';
-
-      let finishedSessions = (await turso.all(sessionsQuery, params)) || [];
+      let sortedStats = await getLeaderboardXpStats({ thresholdSec });
 
       // If weekly/monthly has no data yet, gracefully fallback to all-time so leaderboard is never blank
-      if (finishedSessions.length === 0 && thresholdSec > 0) {
-        finishedSessions = (await turso.all('SELECT user_id as userId, correct_count as correctCount, wrong_count as wrongCount FROM quiz_sessions WHERE is_active = 0 LIMIT 1000')) || [];
+      if (sortedStats.length === 0 && thresholdSec > 0) {
+        sortedStats = await getLeaderboardXpStats({ thresholdSec: 0 });
       }
-
-      const userStatsMap = new Map();
-      for (const s of finishedSessions) {
-        const uid = Number(s.userId);
-        if (!uid) continue;
-
-        if (!userStatsMap.has(uid)) {
-          userStatsMap.set(uid, {
-            userId: uid,
-            totalCorrect: 0,
-            totalAnswered: 0,
-            quizzesCount: 0,
-          });
-        }
-        const cur = userStatsMap.get(uid);
-        const correct = Number(s.correctCount) || 0;
-        const wrong = Number(s.wrongCount) || 0;
-        cur.totalCorrect += correct;
-        cur.totalAnswered += correct + wrong;
-        cur.quizzesCount += 1;
-      }
-
-      // Also aggregate group tournament answers
-      try {
-        let groupQuery = 'SELECT user_id as userId, is_correct as isCorrect FROM group_answers';
-        const groupParams = [];
-        if (thresholdSec > 0 && finishedSessions.length > 0) {
-          groupQuery += ' WHERE answered_at >= ?';
-          groupParams.push(thresholdSec);
-        }
-        groupQuery += ' LIMIT 2000';
-        const groupAnswersRows = (await turso.all(groupQuery, groupParams)) || [];
-        for (const g of groupAnswersRows) {
-          const uid = Number(g.userId);
-          if (!uid) continue;
-          if (!userStatsMap.has(uid)) {
-            userStatsMap.set(uid, {
-              userId: uid,
-              totalCorrect: 0,
-              totalAnswered: 0,
-              quizzesCount: 0,
-            });
-          }
-          const cur = userStatsMap.get(uid);
-          const isCorrect = Number(g.isCorrect) === 1;
-          if (isCorrect) cur.totalCorrect += 1;
-          cur.totalAnswered += 1;
-        }
-      } catch (gErr) {
-        console.warn('[get_leaderboard] group answers aggregation warn:', gErr?.message);
-      }
-
-
-      const sortedStats = Array.from(userStatsMap.values()).map((s) => ({
-        id: s.userId,
-        xp: s.totalCorrect * 10,
-        level: Math.floor((s.totalCorrect * 10) / 100) + 1,
-        accuracy: s.totalAnswered > 0 ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0,
-        quizzesSolved: s.quizzesCount,
-      }));
-
-      sortedStats.sort((a, b) => b.xp - a.xp);
 
       const top10Stats = sortedStats.slice(0, 10);
       const neededUserIds = new Set(top10Stats.map((s) => s.id));

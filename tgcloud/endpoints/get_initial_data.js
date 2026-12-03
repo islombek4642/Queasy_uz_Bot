@@ -5,6 +5,7 @@ import { users, quizzes, questions, quizSessions } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
 import turso from '../lib/turso_client.js';
 import { isUserAdmin } from '../lib/services/admin_service.js';
+import { getUserXpSummary } from '../lib/services/xp_service.js';
 
 export default async function (input, ctx) {
   const tgUser = ctx?.initData?.user;
@@ -30,15 +31,18 @@ export default async function (input, ctx) {
         userRow = await turso.get('SELECT * FROM users WHERE telegram_id = ?', [userId]);
       }
 
-      const rawQuizzes = await turso.all(`
-        SELECT q.id, q.title, q.description, q.time_limit, q.shuffle_options, count(qst.id) as question_count
-        FROM quizzes q
-        LEFT JOIN questions qst ON qst.quiz_id = q.id
-        WHERE q.owner_id = ?
-        GROUP BY q.id
-        ORDER BY q.id DESC
-        LIMIT 20
-      `, [userId]);
+      const [rawQuizzes, xpSummary] = await Promise.all([
+        turso.all(`
+          SELECT q.id, q.title, q.description, q.time_limit, q.shuffle_options, count(qst.id) as question_count
+          FROM quizzes q
+          LEFT JOIN questions qst ON qst.quiz_id = q.id
+          WHERE q.owner_id = ?
+          GROUP BY q.id
+          ORDER BY q.id DESC
+          LIMIT 20
+        `, [userId]),
+        getUserXpSummary(userId),
+      ]);
 
       const myQuizzes = (rawQuizzes || []).map(q => ({
         id: q.id,
@@ -49,65 +53,7 @@ export default async function (input, ctx) {
         shuffleOptions: Boolean(q.shuffle_options),
       }));
 
-      const rawSessions = await turso.all(
-        'SELECT id, correct_count, wrong_count, started_at FROM quiz_sessions WHERE user_id = ? AND is_active = 0 ORDER BY id DESC LIMIT 200',
-        [userId]
-      );
-
-      let totalCorrect = 0;
-      let totalAnswered = 0;
-      (rawSessions || []).forEach(s => {
-        totalCorrect += Number(s.correct_count || 0);
-        totalAnswered += Number(s.correct_count || 0) + Number(s.wrong_count || 0);
-      });
-
-      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
-      const xp = totalCorrect * 10;
-      const level = Math.floor(xp / 100) + 1;
       const fullName = [userRow?.first_name, userRow?.last_name].filter(Boolean).join(' ') || tgUser?.first_name || 'Foydalanuvchi';
-
-      let globalRank = '-';
-      if ((rawSessions || []).length > 0) {
-        try {
-          const rankRow = await turso.get(
-            'SELECT COUNT(*) as higher_count FROM (SELECT user_id, SUM(correct_count) as tc FROM quiz_sessions WHERE is_active = 0 GROUP BY user_id HAVING tc > ?)',
-            [totalCorrect]
-          );
-          globalRank = (Number(rankRow?.higher_count) || 0) + 1;
-        } catch (rErr) {
-          console.warn('[get_initial_data] rank calc err:', rErr.message);
-          globalRank = '-';
-        }
-      }
-
-      // Calculate last 7 days activity
-      const nowSec = Math.floor(Date.now() / 1000);
-      const days = [];
-      const dayNames = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Jum', 'Shan'];
-      const dayKeys = ['DAY_SUN', 'DAY_MON', 'DAY_TUE', 'DAY_WED', 'DAY_THU', 'DAY_FRI', 'DAY_SAT'];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date((nowSec - i * 86400) * 1000);
-        const dayIdx = d.getDay();
-        days.push({
-          day: dayNames[dayIdx],
-          dayKey: dayKeys[dayIdx],
-          dateKey: d.toISOString().slice(0, 10),
-          correct: 0,
-        });
-      }
-
-      (rawSessions || []).forEach(s => {
-        if (s.started_at) {
-          const sDate = new Date(Number(s.started_at) * 1000).toISOString().slice(0, 10);
-          const found = days.find(d => d.dateKey === sDate);
-          if (found) {
-            found.correct += Number(s.correct_count || 0);
-          }
-        }
-      });
-
-      const weeklyActivity = days.map(d => ({ label: d.day, dayKey: d.dayKey, value: d.correct }));
-
       const isAdmin = isUserAdmin(userId);
 
       return {
@@ -117,17 +63,18 @@ export default async function (input, ctx) {
           name: fullName,
           username: userRow?.username || tgUser.username,
           photo_url: tgUser?.photo_url || (userRow?.username ? `https://t.me/i/userpic/320/${userRow.username}.jpg` : null),
-          level,
-          xp,
+          level: xpSummary.level,
+          xp: xpSummary.xp,
           lang: userRow?.lang || 'UZ',
           isAdmin,
         },
         myQuizzes,
         stats: {
-          totalSolved: (rawSessions || []).length,
-          accuracy,
-          globalRank,
-          weeklyActivity,
+          totalSolved: xpSummary.totalSolved,
+          accuracy: xpSummary.accuracy,
+          globalRank: xpSummary.globalRank,
+          weeklyActivity: xpSummary.weeklyActivity,
+          streak: xpSummary.streak,
         },
       };
     } catch (err) {

@@ -6,6 +6,7 @@ import { useTranslation } from '../../hooks/useTranslation.js';
 import { Card } from '../common/Card.jsx';
 import { Button } from '../common/Button.jsx';
 import { APP_CONFIG } from '../../constants/config.js';
+import { calculateSessionXp } from '../../utils/gamification.js';
 
 export function ResultCard({
   quizTitle,
@@ -25,6 +26,7 @@ export function ResultCard({
   const totalQuestions = correctCount + wrongCount;
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const isHighPerformance = accuracy >= 70;
+  const sessionXp = calculateSessionXp(correctCount, wrongCount);
 
   useEffect(() => {
     if (isHighPerformance) {
@@ -169,6 +171,46 @@ export function ResultCard({
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px' }}>
             {t('ACCURACY_LABEL')}
           </div>
+          {sessionXp.totalXp > 0 && (
+            <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '3px 9px',
+                  borderRadius: 'var(--radius-full)',
+                  backgroundColor: 'rgba(99, 102, 241, 0.14)',
+                  color: 'var(--accent-primary)',
+                  fontSize: '0.74rem',
+                  fontWeight: '700',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                <Icon icon="solar:bolt-bold-duotone" width="14" height="14" />
+                {t('EARNED_XP', { xp: sessionXp.totalXp })}
+              </span>
+              {sessionXp.bonusXp > 0 && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '3px 9px',
+                    borderRadius: 'var(--radius-full)',
+                    backgroundColor: 'var(--color-success-bg)',
+                    color: 'var(--color-success)',
+                    fontSize: '0.72rem',
+                    fontWeight: '700',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  <Icon icon="solar:star-bold-duotone" width="13" height="13" />
+                  {sessionXp.bonusXp === 30 ? t('ACCURACY_BONUS_100') : t('ACCURACY_BONUS_80')}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Detailed Stats */}

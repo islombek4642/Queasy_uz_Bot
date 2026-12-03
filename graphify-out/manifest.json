@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {
-    "mtime": 1795544051.4490013,
-    "seen": 1795544132.0774403,
-    "ast_hash": "2dea861ada9711a09554de452b49b5d4",
+    "mtime": 1796316757.598678,
+    "seen": 1796316868.251116,
+    "ast_hash": "025e8bd855ef76243fc1499655905def",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/user_service.js": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "src/components/quiz/ResultCard.jsx": {
-    "mtime": 1792080732.8595297,
-    "seen": 1792080792.0511303,
-    "ast_hash": "12436dbcda505f54248416ea5b36f014",
+    "mtime": 1796316812.0469468,
+    "seen": 1796316868.2261066,
+    "ast_hash": "d33bbe72e6c0d91b09570a549450c242",
     "semantic_hash": ""
   },
   "src/components/quiz/TimerRing.jsx": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1796315419.2883923,
-    "seen": 1796315731.0770564,
-    "ast_hash": "c4d6b7b5067ccee9d679b12a22fc6198",
+    "mtime": 1796316798.1896212,
+    "seen": 1796316868.229075,
+    "ast_hash": "716511e25bd279b5462da56b110fe6a8",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1796315418.3176377,
-    "seen": 1796315731.0770593,
-    "ast_hash": "2d89866db0ee3ef32796abe0435fecab",
+    "mtime": 1796316796.1837838,
+    "seen": 1796316868.2290785,
+    "ast_hash": "d422fe0b64acb3c939bf99f4aa64bc91",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1796315417.395177,
-    "seen": 1796315731.0770621,
-    "ast_hash": "4ca462df476172626a267972f718f6a5",
+    "mtime": 1796316794.2136455,
+    "seen": 1796316868.2290812,
+    "ast_hash": "30eb4546dac789bd732cdf08a05aadc7",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "src/views/HomeView.jsx": {
-    "mtime": 1792265846.956614,
-    "seen": 1792265893.1193278,
-    "ast_hash": "4bcf1da41ceebf79bbbf3f096646de4c",
+    "mtime": 1796316810.0486553,
+    "seen": 1796316868.2306857,
+    "ast_hash": "90e7be4cf9077709b9fc9fc40fc212f4",
     "semantic_hash": ""
   },
   "src/views/LeaderboardView.jsx": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_initial_data.js": {
-    "mtime": 1796315284.0058162,
-    "seen": 1796315731.0886576,
-    "ast_hash": "e3f1d7065de0e078dab261423960a168",
+    "mtime": 1796316783.3396196,
+    "seen": 1796316868.2403913,
+    "ast_hash": "a096f3f782436b8e81abb817f8ba2e73",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_quiz_detail.js": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_leaderboard.js": {
-    "mtime": 1792262653.8110695,
-    "seen": 1792262806.0355995,
-    "ast_hash": "ffae7a8625799f11581ec8e297784e9e",
+    "mtime": 1796316761.8935332,
+    "seen": 1796316868.240737,
+    "ast_hash": "07b0eb0518f214e16e3a7d9877a666e0",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/save_custom_quiz.js": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/utils/gamification.js": {
-    "mtime": 1791746239.2383854,
-    "seen": 1791746373.1181045,
-    "ast_hash": "e5601cc832021bbf559843c9240e8c02",
+    "mtime": 1796316755.373393,
+    "seen": 1796316868.229722,
+    "ast_hash": "4afdb495cff0f9f6c41215575e1c449c",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-12-queasy-mini-app-phase4.md": {
@@ -3699,6 +3699,18 @@
     "mtime": 1796314898.2497435,
     "seen": 1796315731.1688266,
     "ast_hash": "04420a8a1a844155cfe95e2b5e452ef8",
+    "semantic_hash": ""
+  },
+  "tests/test_xp_system.mjs": {
+    "mtime": 1796316835.4836512,
+    "seen": 1796316868.238717,
+    "ast_hash": "9b41968daaeaa8e131cdfa10276566f0",
+    "semantic_hash": ""
+  },
+  "tgcloud/lib/services/xp_service.js": {
+    "mtime": 1796316836.322947,
+    "seen": 1796316868.2512732,
+    "ast_hash": "c9f50a0f466e99fb93b345346c66f030",
     "semantic_hash": ""
   }
 }

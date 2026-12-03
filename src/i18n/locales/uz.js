@@ -162,6 +162,11 @@ export default {
   RANK_SCHOLAR: 'Bilimdon',
   RANK_MASTER: 'Afsonaviy Usta',
   XP_PROGRESS_LABEL: 'Keyingi darajagacha',
+  STREAK_DAYS: '{days} kun seriya',
+  STREAK_KEEP_GOING: 'Bugun test yechib seriyani davom ettiring',
+  EARNED_XP: '+{xp} XP olindi',
+  ACCURACY_BONUS_100: '+30 XP (100% mukammal bonus)',
+  ACCURACY_BONUS_80: '+15 XP (80%+ aniqlik bonusi)',
 
   // Social Sharing
   BTN_SHARE_TELEGRAM: 'Do\'stlarga Ulashish',

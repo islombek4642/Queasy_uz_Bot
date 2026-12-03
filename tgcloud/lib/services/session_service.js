@@ -743,6 +743,13 @@ export async function handlePollAnswer(api, pollAnswer) {
       .where(eq(quizSessions.id, session.id))
       .run();
 
+    if (CONFIG.TURSO?.ENABLED && session.chatId) {
+      turso.run(
+        'UPDATE quiz_sessions SET correct_count = ?, wrong_count = ?, current_index = ?, last_poll_sent_at = unixepoch() WHERE chat_id = ? AND is_active = 1',
+        [nextCorrect, nextWrong, nextIndex, session.chatId]
+      ).catch(() => {});
+    }
+
     // Advance to next question immediately
     await sendNextQuestionPoll(api, session.id);
   }
@@ -857,8 +864,8 @@ export async function finishSession(api, sessionId, isStopped = false) {
 
   if (CONFIG.TURSO?.ENABLED && session?.chatId) {
     turso.run(
-      'UPDATE quiz_sessions SET is_active = 0 WHERE chat_id = ? AND is_active = 1',
-      [session.chatId]
+      'UPDATE quiz_sessions SET is_active = 0, correct_count = ?, wrong_count = ?, current_index = ? WHERE chat_id = ? AND is_active = 1',
+      [session.correctCount || 0, session.wrongCount || 0, session.currentIndex || 0, session.chatId]
     ).catch(() => {});
   }
 

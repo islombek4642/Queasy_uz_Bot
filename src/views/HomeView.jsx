@@ -182,12 +182,12 @@ export function HomeView({
 
         {/* Level XP Progress Bar */}
         <div style={{ marginTop: '14px', background: 'rgba(0, 0, 0, 0.2)', padding: '10px 12px', borderRadius: 'var(--radius-sm)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <Icon icon="solar:shield-star-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
               {t('LEVEL')} {progress.level} • {t(progress.rankKey)}
             </span>
-            <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
+            <span style={{ fontWeight: '700', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
               {progress.currentLevelXp} / {progress.nextLevelXp} XP ({progress.percentage}%)
             </span>
           </div>
@@ -202,6 +202,23 @@ export function HomeView({
               }}
             />
           </div>
+          {stats?.streak && (stats.streak.days > 0 || !stats.streak.solvedToday) && (
+            <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.73rem' }}>
+              {stats.streak.days > 0 ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: '700', color: 'var(--color-warning)', fontVariantNumeric: 'tabular-nums' }}>
+                  <Icon icon="solar:fire-bold-duotone" width="15" height="15" />
+                  {t('STREAK_DAYS', { days: stats.streak.days })}
+                </span>
+              ) : (
+                <span />
+              )}
+              {!stats.streak.solvedToday && (
+                <span style={{ color: 'var(--text-secondary)', fontWeight: '600', textAlign: 'right' }}>
+                  {t('STREAK_KEEP_GOING')}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Stats Row */}
