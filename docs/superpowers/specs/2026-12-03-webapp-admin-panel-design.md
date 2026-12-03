@@ -90,3 +90,4 @@ Hozirda Telegram bot ichida mavjud bo‘lgan Admin Panel’ning **analitika va m
 ## 5. Tekshiruv va Testlar
 - Backend unit/integration testlari: admin ruxsati (`FORBIDDEN` oddiy userga, `200` adminga), `getBotStatistics`, `getAdminWeeklyTrends`, `listUsers` / `listGroups` qidiruv va sahifalash.
 - Frontend build: `npm run build` xatosiz o‘tishi va `node tests/run_all.mjs` barcha testlar yashil bo‘lishi.
+

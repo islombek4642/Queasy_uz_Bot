@@ -212,3 +212,4 @@ Expected: `38 passed, 0 failed` (yangi test bilan) va `vite build` xatosiz yakun
 git add src/components/admin/AdminCharts.jsx src/views/AdminView.jsx src/views/ProfileView.jsx src/App.jsx tests/test_webapp_admin_panel.mjs
 git commit -m "feat(webapp): implement AdminView with custom SVG charts and user/group directory"
 ```
+
