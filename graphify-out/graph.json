@@ -599,18 +599,6 @@
       "source_location": "L3"
     },
     {
-      "id": "src_components_quiz_progressbar_progressbar",
-      "label": "ProgressBar()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "quizService.js",
-      "file_type": "code",
-      "norm_label": "progressbar()",
-      "source_file": "src/components/quiz/ProgressBar.jsx",
-      "source_location": "L4"
-    },
-    {
       "id": "src_services_api_callendpoint",
       "label": "callEndpoint()",
       "_callable": true,
@@ -635,18 +623,6 @@
       "source_location": "L19"
     },
     {
-      "id": "src_services_quizservice_createliveroom",
-      "label": "createLiveRoom()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "quizService.js",
-      "file_type": "code",
-      "norm_label": "createliveroom()",
-      "source_file": "src/services/quizService.js",
-      "source_location": "L91"
-    },
-    {
       "id": "src_services_quizservice_createtournament",
       "label": "createTournament()",
       "_callable": true,
@@ -669,18 +645,6 @@
       "norm_label": "deletequiz()",
       "source_file": "src/services/quizService.js",
       "source_location": "L59"
-    },
-    {
-      "id": "src_services_quizservice_fetchgroupsessions",
-      "label": "fetchGroupSessions()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "quizService.js",
-      "file_type": "code",
-      "norm_label": "fetchgroupsessions()",
-      "source_file": "src/services/quizService.js",
-      "source_location": "L51"
     },
     {
       "id": "src_services_quizservice_fetchlivequestion",
@@ -765,18 +729,6 @@
       "norm_label": "toggleliveready()",
       "source_file": "src/services/quizService.js",
       "source_location": "L119"
-    },
-    {
-      "id": "src_views_grouphostview_grouphostview",
-      "label": "GroupHostView()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "quizService.js",
-      "file_type": "code",
-      "norm_label": "grouphostview()",
-      "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L13"
     },
     {
       "id": "src_views_liveroomview_liveroomview",
@@ -1367,6 +1319,18 @@
       "source_location": "L9"
     },
     {
+      "id": "src_components_quiz_progressbar_progressbar",
+      "label": "ProgressBar()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "ArenaView.jsx",
+      "file_type": "code",
+      "norm_label": "progressbar()",
+      "source_file": "src/components/quiz/ProgressBar.jsx",
+      "source_location": "L4"
+    },
+    {
       "id": "src_components_quiz_resultcard_resultcard",
       "label": "ResultCard()",
       "_callable": true,
@@ -1401,6 +1365,30 @@
       "norm_label": "usequiztimer()",
       "source_file": "src/hooks/useQuizTimer.js",
       "source_location": "L3"
+    },
+    {
+      "id": "src_services_quizservice_createliveroom",
+      "label": "createLiveRoom()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "ArenaView.jsx",
+      "file_type": "code",
+      "norm_label": "createliveroom()",
+      "source_file": "src/services/quizService.js",
+      "source_location": "L91"
+    },
+    {
+      "id": "src_services_quizservice_fetchgroupsessions",
+      "label": "fetchGroupSessions()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "ArenaView.jsx",
+      "file_type": "code",
+      "norm_label": "fetchgroupsessions()",
+      "source_file": "src/services/quizService.js",
+      "source_location": "L51"
     },
     {
       "id": "src_services_quizservice_startsolosession",
@@ -1497,6 +1485,18 @@
       "norm_label": "arenaview()",
       "source_file": "src/views/ArenaView.jsx",
       "source_location": "L27"
+    },
+    {
+      "id": "src_views_grouphostview_grouphostview",
+      "label": "GroupHostView()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "ArenaView.jsx",
+      "file_type": "code",
+      "norm_label": "grouphostview()",
+      "source_file": "src/views/GroupHostView.jsx",
+      "source_location": "L14"
     },
     {
       "id": "scripts_insert_missing_rows_main",
@@ -2157,6 +2157,18 @@
       "norm_label": "header()",
       "source_file": "src/components/navigation/Header.jsx",
       "source_location": "L10"
+    },
+    {
+      "id": "src_components_profile_achievementgrid_achievementgrid",
+      "label": "AchievementGrid()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 177,
+      "community_name": "ProfileView.jsx",
+      "file_type": "code",
+      "norm_label": "achievementgrid()",
+      "source_file": "src/components/profile/AchievementGrid.jsx",
+      "source_location": "L9"
     },
     {
       "id": "src_context_telegramcontext_telegramprovider",
@@ -7943,18 +7955,6 @@
       "source_location": "L9"
     },
     {
-      "id": "src_components_profile_achievementgrid_achievementgrid",
-      "label": "AchievementGrid()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 45,
-      "community_name": "useTelegram",
-      "file_type": "code",
-      "norm_label": "achievementgrid()",
-      "source_file": "src/components/profile/AchievementGrid.jsx",
-      "source_location": "L9"
-    },
-    {
       "id": "src_components_quiz_kiutexplorermodal_kiutexplorermodal",
       "label": "KiutExplorerModal()",
       "_callable": true,
@@ -10538,17 +10538,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_components_quiz_progressbar",
-      "label": "ProgressBar.jsx",
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "quizService.js",
-      "file_type": "code",
-      "norm_label": "progressbar.jsx",
-      "source_file": "src/components/quiz/ProgressBar.jsx",
-      "source_location": "L1"
-    },
-    {
       "id": "src_constants_endpoints",
       "label": "endpoints.js",
       "_origin": "ast",
@@ -10832,17 +10821,6 @@
       "file_type": "code",
       "norm_label": "quizservice.js",
       "source_file": "src/services/quizService.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_views_grouphostview",
-      "label": "GroupHostView.jsx",
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "quizService.js",
-      "file_type": "code",
-      "norm_label": "grouphostview.jsx",
-      "source_file": "src/views/GroupHostView.jsx",
       "source_location": "L1"
     },
     {
@@ -15770,6 +15748,17 @@
       "source_location": "L7"
     },
     {
+      "id": "src_components_quiz_progressbar",
+      "label": "ProgressBar.jsx",
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "ArenaView.jsx",
+      "file_type": "code",
+      "norm_label": "progressbar.jsx",
+      "source_file": "src/components/quiz/ProgressBar.jsx",
+      "source_location": "L1"
+    },
+    {
       "id": "src_components_quiz_timerring",
       "label": "TimerRing.jsx",
       "_origin": "ast",
@@ -15824,6 +15813,18 @@
       "norm_label": "1. react arenaview: oxirgi savolda natija 1 ball kam hisoblanishi (stale state closure bug)",
       "source_file": "AUDIT_REPORT.md",
       "source_location": "L22"
+    },
+    {
+      "id": "audit_report_8_mini_app_frontendining_katta_hajmi_666_6_kb_bitta_faylda",
+      "label": "8. Mini App Frontendining Katta Hajmi (666.6 kB bitta faylda)",
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "ArenaView.jsx",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "8. mini app frontendining katta hajmi (666.6 kb bitta faylda)",
+      "source_file": "AUDIT_REPORT.md",
+      "source_location": "L105"
     },
     {
       "id": "docs_superpowers_plans_2026_10_13_audit_fixes_task_4_frontend_arenaview_stale_state_closure_resolution",
@@ -29661,18 +29662,6 @@
       "source_location": "L1"
     },
     {
-      "id": "audit_report_8_mini_app_frontendining_katta_hajmi_666_6_kb_bitta_faylda",
-      "label": "8. Mini App Frontendining Katta Hajmi (666.6 kB bitta faylda)",
-      "_origin": "ast",
-      "community": 28,
-      "community_name": "HomeView.jsx",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "8. mini app frontendining katta hajmi (666.6 kb bitta faylda)",
-      "source_file": "AUDIT_REPORT.md",
-      "source_location": "L105"
-    },
-    {
       "id": "docs_superpowers_plans_2026_10_11_queasy_mini_app_phase3_2_frontend_services_constants",
       "label": "2. Frontend Services & Constants",
       "_origin": "ast",
@@ -39705,6 +39694,17 @@
       "file_type": "code",
       "norm_label": "usetranslation.js",
       "source_file": "src/hooks/useTranslation.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_views_grouphostview",
+      "label": "GroupHostView.jsx",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "useTelegram",
+      "file_type": "code",
+      "norm_label": "grouphostview.jsx",
+      "source_file": "src/views/GroupHostView.jsx",
       "source_location": "L1"
     },
     {
@@ -60345,7 +60345,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L123",
+      "source_location": "L132",
       "weight": 1.0
     },
     {
@@ -60357,7 +60357,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L138",
+      "source_location": "L147",
       "weight": 1.0
     },
     {
@@ -60369,7 +60369,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -60381,7 +60381,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -60393,7 +60393,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L162",
+      "source_location": "L171",
       "weight": 1.0
     },
     {
@@ -60405,7 +60405,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L173",
+      "source_location": "L182",
       "weight": 1.0
     },
     {
@@ -60417,7 +60417,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L279",
+      "source_location": "L288",
+      "weight": 1.0
+    },
+    {
+      "source": "src_views_grouphostview_grouphostview",
+      "target": "src_components_common_modal_modal",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/views/GroupHostView.jsx",
+      "source_location": "L298",
       "weight": 1.0
     },
     {
@@ -60429,7 +60441,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L33",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -60441,7 +60453,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L56",
+      "source_location": "L65",
       "weight": 1.0
     },
     {
@@ -60453,7 +60465,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L76",
+      "source_location": "L85",
       "weight": 1.0
     },
     {
@@ -68363,6 +68375,18 @@
       "context": "import",
       "source_file": "src/views/GroupHostView.jsx",
       "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_views_grouphostview",
+      "target": "src_components_common_modal_modal",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/views/GroupHostView.jsx",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -79140,6 +79164,18 @@
       "context": "import",
       "source_file": "src/views/GroupHostView.jsx",
       "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_views_grouphostview",
+      "target": "src_components_common_modal",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/views/GroupHostView.jsx",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -117711,7 +117747,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/views/GroupHostView.jsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -130405,5 +130441,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "695701694778f97d1807ac0d1bc9d5440a457a95"
+  "built_at_commit": "c2f49d829d3374d4bac9592f673e708f97f71667"
 }

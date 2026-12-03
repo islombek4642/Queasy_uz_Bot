@@ -9,6 +9,7 @@ import { Badge } from '../components/common/Badge.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { ProgressBar } from '../components/quiz/ProgressBar.jsx';
 import { QuizModeModal } from '../components/quiz/QuizModeModal.jsx';
+import { Modal } from '../components/common/Modal.jsx';
 
 export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
   const [loading, setLoading] = useState(true);
   const [creatingLive, setCreatingLive] = useState(false);
   const [cancellingCode, setCancellingCode] = useState(null);
+  const [confirmCancelCode, setConfirmCancelCode] = useState(null);
   const [showCreateWizard, setShowCreateWizard] = useState(false);
   const [modeModalQuizId, setModeModalQuizId] = useState(null);
 
@@ -48,8 +50,15 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
     return () => clearInterval(interval);
   }, []);
 
-  const handleCancelRoom = async (roomCode) => {
-    if (!window.confirm(t('CONFIRM_CANCEL_ROOM'))) return;
+  const handleCancelRoom = (roomCode) => {
+    haptic.impact('light');
+    setConfirmCancelCode(roomCode);
+  };
+
+  const executeCancelRoom = async () => {
+    const roomCode = confirmCancelCode;
+    if (!roomCode) return;
+    setConfirmCancelCode(null);
     haptic.impact('medium');
     setCancellingCode(roomCode);
     try {
@@ -284,6 +293,27 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
         onClose={() => setShowCreateWizard(false)}
         onConfirmMode={handleConfirmBattleMode}
       />
+
+      {/* Cancel Room Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(confirmCancelCode)}
+        onClose={() => setConfirmCancelCode(null)}
+        title={t('BTN_CANCEL')}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.5, margin: 0 }}>
+            {t('CONFIRM_CANCEL_ROOM')}
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <Button variant="secondary" onClick={() => setConfirmCancelCode(null)} fullWidth>
+              {t('BTN_BACK')}
+            </Button>
+            <Button variant="danger" onClick={executeCancelRoom} fullWidth>
+              {t('BTN_CANCEL')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
