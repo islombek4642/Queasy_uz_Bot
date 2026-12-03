@@ -4,6 +4,7 @@ import { eq, desc, and, sql } from 'sdk/db';
 import { users, quizzes, questions, quizSessions } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
 import turso from '../lib/turso_client.js';
+import { isUserAdmin } from '../lib/services/admin_service.js';
 
 export default async function (input, ctx) {
   const tgUser = ctx?.initData?.user;
@@ -11,6 +12,7 @@ export default async function (input, ctx) {
 
   if (!userId) {
     return {
+      isAdmin: false,
       user: { id: 0, name: 'Guest', level: 1, xp: 0 },
       myQuizzes: [],
       stats: { totalSolved: 0, accuracy: 0, globalRank: '-' },
@@ -106,7 +108,10 @@ export default async function (input, ctx) {
 
       const weeklyActivity = days.map(d => ({ label: d.day, dayKey: d.dayKey, value: d.correct }));
 
+      const isAdmin = isUserAdmin(userId);
+
       return {
+        isAdmin,
         user: {
           id: userId,
           name: fullName,
@@ -115,6 +120,7 @@ export default async function (input, ctx) {
           level,
           xp,
           lang: userRow?.lang || 'UZ',
+          isAdmin,
         },
         myQuizzes,
         stats: {
@@ -208,7 +214,10 @@ export default async function (input, ctx) {
     }
   }
 
+  const isAdmin = isUserAdmin(userId);
+
   return {
+    isAdmin,
     user: {
       id: userId,
       name: fullName,
@@ -217,6 +226,7 @@ export default async function (input, ctx) {
       level,
       xp,
       lang: userRow?.lang || 'UZ',
+      isAdmin,
     },
     myQuizzes,
     stats: {

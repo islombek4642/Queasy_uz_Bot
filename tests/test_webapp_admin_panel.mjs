@@ -15,20 +15,27 @@ import {
   getGroupsCount,
   filterGroupsBySearch,
 } from '../tgcloud/lib/services/group_service.js';
+import getInitialData from '../tgcloud/endpoints/get_initial_data.js';
+import getAdminDashboard from '../tgcloud/endpoints/get_admin_dashboard.js';
+import getAdminEntities from '../tgcloud/endpoints/get_admin_entities.js';
 
 console.log('🧪 Testing WebApp Admin Panel Services (admin_service & group_service)...\n');
 
 const origTursoAll = turso.all.bind(turso);
 const origTursoGet = turso.get.bind(turso);
+const origTursoRun = turso.run.bind(turso);
 const origDbSelect = db.select.bind(db);
 const origDbCount = db.$count.bind(db);
+const origDbUpdate = db.update.bind(db);
 const origTursoEnabled = CONFIG.TURSO.ENABLED;
 
 function restoreAll() {
   turso.all = origTursoAll;
   turso.get = origTursoGet;
+  turso.run = origTursoRun;
   db.select = origDbSelect;
   db.$count = origDbCount;
+  db.update = origDbUpdate;
   CONFIG.TURSO.ENABLED = origTursoEnabled;
 }
 
@@ -251,6 +258,194 @@ try {
   assert.strictEqual(dList[0].groupId, -10099999);
 
   console.log('✅ listGroups & getGroupsCount (search + page < 0 + deduplication) verified');
+} finally {
+  restoreAll();
+}
+
+// ==========================================
+// 4. Protected Admin Endpoints Auth (FORBIDDEN)
+// ==========================================
+try {
+  const unauthContexts = [
+    {},
+    { initData: { user: { id: 0 } } },
+    { initData: { user: { id: 999999999 } } },
+  ];
+
+  for (const ctx of unauthContexts) {
+    await assert.rejects(
+      () => getAdminDashboard({}, ctx),
+      (err) => err?.code === 'FORBIDDEN' && err?.message === 'Access denied',
+      'getAdminDashboard must reject non-admin/guest with FORBIDDEN'
+    );
+    await assert.rejects(
+      () => getAdminEntities({ type: 'users' }, ctx),
+      (err) => err?.code === 'FORBIDDEN' && err?.message === 'Access denied',
+      'getAdminEntities must reject non-admin/guest with FORBIDDEN'
+    );
+  }
+
+  console.log('✅ get_admin_dashboard & get_admin_entities FORBIDDEN checks verified');
+} finally {
+  restoreAll();
+}
+
+// ==========================================
+// 5. get_admin_dashboard (Admin success)
+// ==========================================
+try {
+  CONFIG.TURSO.ENABLED = true;
+  const adminId = CONFIG.ADMINS[0];
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  turso.run = async () => ({ rowsAffected: 0 });
+  db.update = () => ({ set: () => ({ where: () => ({ run: async () => ({}) }) }) });
+  turso.get = async (sql) => {
+    if (sql.includes('FROM users')) return { count: 42 };
+    if (sql.includes('FROM quizzes')) return { count: 15 };
+    if (sql.includes('FROM quiz_sessions')) return { count: 7 };
+    if (sql.includes('FROM live_rooms')) return { count: 2 };
+    return { count: 0 };
+  };
+  turso.all = async (sql) => {
+    if (sql.includes('FROM "groups"') || sql.includes('FROM groups')) {
+      return [{ group_id: -100111, title: 'G1', username: 'g1', added_by: 1, is_active: 1, created_at: nowSec }];
+    }
+    if (sql.includes('FROM users')) {
+      return [{ createdAt: nowSec }];
+    }
+    if (sql.includes('FROM quiz_sessions')) {
+      return [{ startedAt: nowSec }, { startedAt: nowSec }];
+    }
+    return [];
+  };
+
+  const res = await getAdminDashboard({}, { initData: { user: { id: adminId } } });
+  assert.ok(res && typeof res === 'object', 'Dashboard response must be an object');
+  assert.ok(res.stats && typeof res.stats === 'object', 'Dashboard must include stats');
+  assert.strictEqual(res.stats.totalUsers, 42);
+  assert.strictEqual(res.stats.activeGroups, 1);
+  assert.ok(Array.isArray(res.weeklyTrends), 'Dashboard must include weeklyTrends array');
+  assert.strictEqual(res.weeklyTrends.length, 7);
+
+  console.log('✅ get_admin_dashboard admin success verified');
+} finally {
+  restoreAll();
+}
+
+// ==========================================
+// 6. get_admin_entities (users & groups + search & pagination)
+// ==========================================
+try {
+  CONFIG.TURSO.ENABLED = true;
+  const adminId = CONFIG.ADMINS[0];
+
+  turso.all = async (sql, params) => {
+    if (sql.includes('FROM users')) {
+      return [
+        { telegramId: 101, firstName: 'Ali', lastName: 'V', username: 'ali', isBlocked: 0, createdAt: 1000 },
+        { telegramId: 102, firstName: 'Alisher', lastName: 'K', username: 'alisher', isBlocked: 0, createdAt: 900 },
+      ];
+    }
+    if (sql.includes('FROM "groups"') || sql.includes('FROM groups')) {
+      return [
+        { group_id: -1001, title: 'Math 1', username: 'math1', added_by: 1, is_active: 1, created_at: 100 },
+        { group_id: -1002, title: 'Math 2', username: 'math2', added_by: 1, is_active: 1, created_at: 200 },
+        { group_id: -1003, title: 'Math 3', username: 'math3', added_by: 1, is_active: 1, created_at: 300 },
+      ];
+    }
+    return [];
+  };
+  turso.get = async () => ({ count: 5 });
+
+  const usersRes = await getAdminEntities(
+    { type: 'users', page: 0, pageSize: 2, search: '  ali  ' },
+    { initData: { user: { id: adminId } } }
+  );
+  assert.strictEqual(usersRes.items.length, 2);
+  assert.strictEqual(usersRes.total, 5);
+  assert.strictEqual(usersRes.page, 0);
+  assert.strictEqual(usersRes.pageSize, 2);
+  assert.strictEqual(usersRes.hasMore, true);
+
+  const groupsRes = await getAdminEntities(
+    { type: 'groups', page: 1, pageSize: 2, search: 'math' },
+    { initData: { user: { id: adminId } } }
+  );
+  assert.strictEqual(groupsRes.items.length, 1);
+  assert.strictEqual(groupsRes.total, 3);
+  assert.strictEqual(groupsRes.page, 1);
+  assert.strictEqual(groupsRes.pageSize, 2);
+  assert.strictEqual(groupsRes.hasMore, false);
+
+  // Clamping page & pageSize bounds
+  const clampedRes = await getAdminEntities(
+    { type: 'users', page: -3, pageSize: 200 },
+    { initData: { user: { id: adminId } } }
+  );
+  assert.strictEqual(clampedRes.page, 0);
+  assert.strictEqual(clampedRes.pageSize, 50);
+
+  console.log('✅ get_admin_entities (users & groups + search & pagination) verified');
+} finally {
+  restoreAll();
+}
+
+// ==========================================
+// 7. get_initial_data isAdmin flag
+// ==========================================
+try {
+  // Guest (!userId)
+  const guestRes = await getInitialData({}, {});
+  assert.strictEqual(guestRes.isAdmin, false, 'Guest must receive isAdmin: false');
+
+  // Turso path: non-admin & admin
+  CONFIG.TURSO.ENABLED = true;
+  turso.get = async (sql) => {
+    if (sql.includes('FROM users')) {
+      return { telegram_id: 1, first_name: 'Test', last_name: null, username: 'test', lang: 'UZ' };
+    }
+    return { higher_count: 0 };
+  };
+  turso.all = async () => [];
+
+  const nonAdminTurso = await getInitialData({}, { initData: { user: { id: 999999999, first_name: 'User' } } });
+  assert.strictEqual(nonAdminTurso.isAdmin, false, 'Non-admin (Turso) must receive top-level isAdmin: false');
+  assert.strictEqual(nonAdminTurso.user.isAdmin, false, 'Non-admin (Turso) must receive user.isAdmin: false');
+
+  const adminId = CONFIG.ADMINS[0];
+  const adminTurso = await getInitialData({}, { initData: { user: { id: adminId, first_name: 'Admin' } } });
+  assert.strictEqual(adminTurso.isAdmin, true, 'Admin (Turso) must receive top-level isAdmin: true');
+  assert.strictEqual(adminTurso.user.isAdmin, true, 'Admin (Turso) must receive user.isAdmin: true');
+
+  // Drizzle fallback path
+  CONFIG.TURSO.ENABLED = false;
+  db.select = () => ({
+    from: () => ({
+      where: () => ({
+        get: async () => ({ telegramId: adminId, firstName: 'Admin', lastName: null, username: 'admin', lang: 'UZ' }),
+        orderBy: () => ({
+          limit: () => ({
+            all: async () => [],
+          }),
+        }),
+        limit: () => ({
+          all: async () => [],
+        }),
+      }),
+    }),
+  });
+  db.$count = async () => 0;
+
+  const nonAdminDrizzle = await getInitialData({}, { initData: { user: { id: 999999999, first_name: 'User' } } });
+  assert.strictEqual(nonAdminDrizzle.isAdmin, false, 'Non-admin (Drizzle) must receive top-level isAdmin: false');
+  assert.strictEqual(nonAdminDrizzle.user.isAdmin, false, 'Non-admin (Drizzle) must receive user.isAdmin: false');
+
+  const adminDrizzle = await getInitialData({}, { initData: { user: { id: adminId, first_name: 'Admin' } } });
+  assert.strictEqual(adminDrizzle.isAdmin, true, 'Admin (Drizzle) must receive top-level isAdmin: true');
+  assert.strictEqual(adminDrizzle.user.isAdmin, true, 'Admin (Drizzle) must receive user.isAdmin: true');
+
+  console.log('✅ get_initial_data isAdmin (guest, Turso, Drizzle) verified');
 } finally {
   restoreAll();
 }
