@@ -743,6 +743,18 @@
       "source_location": "L45"
     },
     {
+      "id": "tgcloud_lib_services_admin_service_getmediachannel",
+      "label": "getMediaChannel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "schema.js",
+      "file_type": "code",
+      "norm_label": "getmediachannel()",
+      "source_file": "tgcloud/lib/services/admin_service.js",
+      "source_location": "L405"
+    },
+    {
       "id": "tgcloud_lib_services_admin_service_getuserscount",
       "label": "getUsersCount()",
       "_callable": true,
@@ -3263,12 +3275,24 @@
       "source_location": "L78"
     },
     {
+      "id": "tgcloud_lib_parsers_math_engine_latextoreadabletext",
+      "label": "latexToReadableText()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "latextoreadabletext()",
+      "source_file": "tgcloud/lib/parsers/math_engine.js",
+      "source_location": "L327"
+    },
+    {
       "id": "tgcloud_lib_parsers_sanitizer_cleaninvisiblecharacters",
       "label": "cleanInvisibleCharacters()",
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "cleaninvisiblecharacters()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3280,7 +3304,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "cleanpunctuationandartifacts()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3292,7 +3316,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "decodehtmlentities()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3304,7 +3328,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "normalizemathslashes()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3316,7 +3340,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "repairintegralformulas()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3328,7 +3352,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "sanitizeoptionslist()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3340,7 +3364,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "sanitizequestiontext()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3352,7 +3376,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "stripimagetags()",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -3364,11 +3388,155 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "validatequestion()",
       "source_file": "tgcloud/lib/parsers/validator.js",
       "source_location": "L17"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_advancegroupround",
+      "label": "advanceGroupRound()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "advancegroupround()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L740"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_advancegrouproundbypollid",
+      "label": "advanceGroupRoundByPollId()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "advancegrouproundbypollid()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L791"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_finishsession",
+      "label": "finishSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "finishsession()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L832"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_getusermistakescount",
+      "label": "getUserMistakesCount()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "getusermistakescount()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1221"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_handlepollanswer",
+      "label": "handlePollAnswer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "handlepollanswer()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L568"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_logapperror",
+      "label": "logAppError()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "logapperror()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L20"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_saveusermistake",
+      "label": "saveUserMistake()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "saveusermistake()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1159"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_sendnextquestionpoll",
+      "label": "sendNextQuestionPoll()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "sendnextquestionpoll()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L263"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_stopsession",
+      "label": "stopSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "stopsession()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1053"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_trysendquestionpoll",
+      "label": "_trySendQuestionPoll()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "_trysendquestionpoll()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L320"
+    },
+    {
+      "id": "tgcloud_lib_utils_poll_helpers_escapehtml",
+      "label": "escapeHtml()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "escapehtml()",
+      "source_file": "tgcloud/lib/utils/poll_helpers.js",
+      "source_location": "L58"
+    },
+    {
+      "id": "tgcloud_lib_utils_poll_helpers_formatparticipantname",
+      "label": "formatParticipantName()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "formatparticipantname()",
+      "source_file": "tgcloud/lib/utils/poll_helpers.js",
+      "source_location": "L71"
     },
     {
       "id": "tgcloud_lib_utils_poll_helpers_truncateexplanation",
@@ -3376,7 +3544,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "truncateexplanation()",
       "source_file": "tgcloud/lib/utils/poll_helpers.js",
@@ -3388,7 +3556,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "truncateoption()",
       "source_file": "tgcloud/lib/utils/poll_helpers.js",
@@ -3400,7 +3568,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "truncatequestion()",
       "source_file": "tgcloud/lib/utils/poll_helpers.js",
@@ -3801,306 +3969,6 @@
       "norm_label": "statsskeleton()",
       "source_file": "src/views/AdminView.jsx",
       "source_location": "L36"
-    },
-    {
-      "id": "tgcloud_lib_keyboards_mode_keyboard_getstopkeyboard",
-      "label": "getStopKeyboard()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "getstopkeyboard()",
-      "source_file": "tgcloud/lib/keyboards/mode_keyboard.js",
-      "source_location": "L31"
-    },
-    {
-      "id": "tgcloud_lib_parsers_math_engine_latextoreadabletext",
-      "label": "latexToReadableText()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "latextoreadabletext()",
-      "source_file": "tgcloud/lib/parsers/math_engine.js",
-      "source_location": "L327"
-    },
-    {
-      "id": "tgcloud_lib_services_admin_service_getmediachannel",
-      "label": "getMediaChannel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "getmediachannel()",
-      "source_file": "tgcloud/lib/services/admin_service.js",
-      "source_location": "L405"
-    },
-    {
-      "id": "tgcloud_lib_services_quiz_service_getquizbyid",
-      "label": "getQuizById()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "getquizbyid()",
-      "source_file": "tgcloud/lib/services/quiz_service.js",
-      "source_location": "L122"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_advancegroupround",
-      "label": "advanceGroupRound()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "advancegroupround()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L766"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_advancegrouproundbypollid",
-      "label": "advanceGroupRoundByPollId()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "advancegrouproundbypollid()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L817"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_announcegrouplobby",
-      "label": "announceGroupLobby()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "announcegrouplobby()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1376"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_clearusermistakes",
-      "label": "clearUserMistakes()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "clearusermistakes()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1278"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_finishsession",
-      "label": "finishSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "finishsession()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L858"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_getusermistakescount",
-      "label": "getUserMistakesCount()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "getusermistakescount()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1247"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_handlelobbycancel",
-      "label": "handleLobbyCancel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "handlelobbycancel()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1608"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_handlelobbyjoin",
-      "label": "handleLobbyJoin()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "handlelobbyjoin()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1463"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_handlelobbystart",
-      "label": "handleLobbyStart()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "handlelobbystart()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1541"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_handlepollanswer",
-      "label": "handlePollAnswer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "handlepollanswer()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L594"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_ischatadmin",
-      "label": "isChatAdmin()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "ischatadmin()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1358"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_logapperror",
-      "label": "logAppError()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "logapperror()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L20"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_resumequizsession",
-      "label": "resumeQuizSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "resumequizsession()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1125"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_saveusermistake",
-      "label": "saveUserMistake()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "saveusermistake()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1185"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_sendnextquestionpoll",
-      "label": "sendNextQuestionPoll()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "sendnextquestionpoll()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L263"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_shufflequestionoptions",
-      "label": "shuffleQuestionOptions()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "shufflequestionoptions()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L40"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_startquizsession",
-      "label": "startQuizSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "startquizsession()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L59"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_stopsession",
-      "label": "stopSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "stopsession()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1079"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service_trysendquestionpoll",
-      "label": "_trySendQuestionPoll()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "_trysendquestionpoll()",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L320"
-    },
-    {
-      "id": "tgcloud_lib_utils_poll_helpers_escapehtml",
-      "label": "escapeHtml()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "escapehtml()",
-      "source_file": "tgcloud/lib/utils/poll_helpers.js",
-      "source_location": "L58"
-    },
-    {
-      "id": "tgcloud_lib_utils_poll_helpers_formatparticipantname",
-      "label": "formatParticipantName()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "formatparticipantname()",
-      "source_file": "tgcloud/lib/utils/poll_helpers.js",
-      "source_location": "L71"
     },
     {
       "id": "tgcloud_lib_turso_client_formatarg",
@@ -6515,90 +6383,6 @@
       "source_location": "L38"
     },
     {
-      "id": "scripts_upload_and_attach_quiz_photos_collectsources",
-      "label": "collectSources()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "collectsources()",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L13"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_collectsources_walk",
-      "label": "walk()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "walk()",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L15"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_norm",
-      "label": "norm()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "norm()",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L69"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_processquiz1899",
-      "label": "processQuiz1899()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "processquiz1899()",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L123"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_sleep",
-      "label": "sleep()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "sleep()",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L11"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_tursopipeline",
-      "label": "tursoPipeline()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "tursopipeline()",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L35"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_uploadbatchdirect",
-      "label": "uploadBatchDirect()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "uploadbatchdirect()",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L73"
-    },
-    {
       "id": "scripts_apply_final_26_faculties_batchinsertcategories",
       "label": "batchInsertCategories()",
       "_callable": true,
@@ -7461,6 +7245,90 @@
       "norm_label": "wrapinframe()",
       "source_file": ".agents/skills/brainstorming/scripts/server.cjs",
       "source_location": "L263"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_collectsources",
+      "label": "collectSources()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "collectsources()",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L13"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_collectsources_walk",
+      "label": "walk()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "walk()",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L15"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_norm",
+      "label": "norm()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "norm()",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L69"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_processquiz1899",
+      "label": "processQuiz1899()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "processquiz1899()",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L123"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_sleep",
+      "label": "sleep()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "sleep()",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L11"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_tursopipeline",
+      "label": "tursoPipeline()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "tursopipeline()",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L35"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_uploadbatchdirect",
+      "label": "uploadBatchDirect()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "uploadbatchdirect()",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L73"
     },
     {
       "id": "tgcloud_lib_parsers_legacy_parser_ismathequationoption",
@@ -9023,6 +8891,18 @@
       "source_location": "L8"
     },
     {
+      "id": "tgcloud_lib_keyboards_mode_keyboard_getstopkeyboard",
+      "label": "getStopKeyboard()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "getstopkeyboard()",
+      "source_file": "tgcloud/lib/keyboards/mode_keyboard.js",
+      "source_location": "L31"
+    },
+    {
       "id": "tgcloud_lib_keyboards_quiz_keyboard_getconfirmdeletekeyboard",
       "label": "getConfirmDeleteKeyboard()",
       "_callable": true,
@@ -9107,18 +8987,6 @@
       "source_location": "L7"
     },
     {
-      "id": "tgcloud_lib_services_channel_service_checkusersubscribed",
-      "label": "checkUserSubscribed()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "callback_query.js",
-      "file_type": "code",
-      "norm_label": "checkusersubscribed()",
-      "source_file": "tgcloud/lib/services/channel_service.js",
-      "source_location": "L99"
-    },
-    {
       "id": "tgcloud_lib_services_quiz_service_clonequiz",
       "label": "cloneQuiz()",
       "_callable": true,
@@ -9153,6 +9021,18 @@
       "norm_label": "deletequiz()",
       "source_file": "tgcloud/lib/services/quiz_service.js",
       "source_location": "L258"
+    },
+    {
+      "id": "tgcloud_lib_services_quiz_service_getquizbyid",
+      "label": "getQuizById()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "getquizbyid()",
+      "source_file": "tgcloud/lib/services/quiz_service.js",
+      "source_location": "L122"
     },
     {
       "id": "tgcloud_lib_services_quiz_service_getuserquizzes",
@@ -9191,6 +9071,30 @@
       "source_location": "L308"
     },
     {
+      "id": "tgcloud_lib_services_session_service_announcegrouplobby",
+      "label": "announceGroupLobby()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "announcegrouplobby()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1350"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_clearusermistakes",
+      "label": "clearUserMistakes()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "clearusermistakes()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1252"
+    },
+    {
       "id": "tgcloud_lib_services_session_service_getusermistakesgrouped",
       "label": "getUserMistakesGrouped()",
       "_callable": true,
@@ -9200,7 +9104,91 @@
       "file_type": "code",
       "norm_label": "getusermistakesgrouped()",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1297"
+      "source_location": "L1271"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_handlelobbycancel",
+      "label": "handleLobbyCancel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "handlelobbycancel()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1582"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_handlelobbyjoin",
+      "label": "handleLobbyJoin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "handlelobbyjoin()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1437"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_handlelobbystart",
+      "label": "handleLobbyStart()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "handlelobbystart()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1515"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_ischatadmin",
+      "label": "isChatAdmin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "ischatadmin()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1332"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_resumequizsession",
+      "label": "resumeQuizSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "resumequizsession()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L1099"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_shufflequestionoptions",
+      "label": "shuffleQuestionOptions()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "shufflequestionoptions()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L40"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service_startquizsession",
+      "label": "startQuizSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "startquizsession()",
+      "source_file": "tgcloud/lib/services/session_service.js",
+      "source_location": "L59"
     },
     {
       "id": "tgcloud_lib_services_user_service_setuserlanguage",
@@ -9465,6 +9453,18 @@
       "norm_label": "addrequiredchannel()",
       "source_file": "tgcloud/lib/services/channel_service.js",
       "source_location": "L56"
+    },
+    {
+      "id": "tgcloud_lib_services_channel_service_checkusersubscribed",
+      "label": "checkUserSubscribed()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "test_performance_and_caching.mjs",
+      "file_type": "code",
+      "norm_label": "checkusersubscribed()",
+      "source_file": "tgcloud/lib/services/channel_service.js",
+      "source_location": "L99"
     },
     {
       "id": "tgcloud_lib_services_channel_service_deleterequiredchannel",
@@ -23319,7 +23319,7 @@
       "label": "test_poll_truncation_formatting.mjs",
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "test_poll_truncation_formatting.mjs",
       "source_file": "tests/test_poll_truncation_formatting.mjs",
@@ -23330,10 +23330,32 @@
       "label": "test_question_sanitizer.mjs",
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "test_question_sanitizer.mjs",
       "source_file": "tests/test_question_sanitizer.mjs",
+      "source_location": "L1"
+    },
+    {
+      "id": "tgcloud_handlers_poll",
+      "label": "poll.js",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "poll.js",
+      "source_file": "tgcloud/handlers/poll.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "tgcloud_handlers_poll_answer",
+      "label": "poll_answer.js",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "poll_answer.js",
+      "source_file": "tgcloud/handlers/poll_answer.js",
       "source_location": "L1"
     },
     {
@@ -23341,7 +23363,7 @@
       "label": "sanitizer.js",
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "sanitizer.js",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -23352,7 +23374,7 @@
       "label": "HTML_ENTITIES",
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "html_entities",
       "source_file": "tgcloud/lib/parsers/sanitizer.js",
@@ -23363,10 +23385,21 @@
       "label": "validator.js",
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "validator.js",
       "source_file": "tgcloud/lib/parsers/validator.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "tgcloud_lib_services_session_service",
+      "label": "session_service.js",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "session_service.js",
+      "file_type": "code",
+      "norm_label": "session_service.js",
+      "source_file": "tgcloud/lib/services/session_service.js",
       "source_location": "L1"
     },
     {
@@ -23374,7 +23407,7 @@
       "label": "poll_helpers.js",
       "_origin": "ast",
       "community": 18,
-      "community_name": "validator.js",
+      "community_name": "session_service.js",
       "file_type": "code",
       "norm_label": "poll_helpers.js",
       "source_file": "tgcloud/lib/utils/poll_helpers.js",
@@ -24675,134 +24708,6 @@
       "norm_label": "task 6: full system verification, unit tests & cloud sync",
       "source_file": "docs/superpowers/plans/2026-10-13-audit-fixes.md",
       "source_location": "L241"
-    },
-    {
-      "id": "tgcloud_handlers_poll",
-      "label": "poll.js",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "poll.js",
-      "source_file": "tgcloud/handlers/poll.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "tgcloud_handlers_poll_answer",
-      "label": "poll_answer.js",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "poll_answer.js",
-      "source_file": "tgcloud/handlers/poll_answer.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "tgcloud_lib_services_session_service",
-      "label": "session_service.js",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "session_service.js",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "tgcloud_schema_groupanswers",
-      "label": "groupAnswers",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "code",
-      "norm_label": "groupanswers",
-      "source_file": "tgcloud/schema.js",
-      "source_location": "L105"
-    },
-    {
-      "id": "ai_agent_resume_instructions_2_bugungi_sessiyada_to_liq_bajarilgan_ishlar_completed_work",
-      "label": "2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work)",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "2. bugungi sessiyada to'liq bajarilgan ishlar (completed work)",
-      "source_file": "AI_AGENT_RESUME_INSTRUCTIONS.md",
-      "source_location": "L19"
-    },
-    {
-      "id": "systematic_debugging_report_10_poll_helpers_js_telegram_profil_havolasi_ustuvorligi_inversiyasi_test_poll_truncation_formatting_mjs_xatosi",
-      "label": "10. `poll_helpers.js`: Telegram Profil Havolasi Ustuvorligi Inversiyasi (`test_poll_truncation_formatting.mjs` xatosi)",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "10. `poll_helpers.js`: telegram profil havolasi ustuvorligi inversiyasi (`test_poll_truncation_formatting.mjs` xatosi)",
-      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
-      "source_location": "L232"
-    },
-    {
-      "id": "systematic_debugging_report_11_math_engine_js_generatelateximageurl_url_encoding_sababli_test_sinovi_qulashi",
-      "label": "11. `math_engine.js`: `generateLatexImageUrl` URL-Encoding Sababli Test Sinovi Qulashi",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "11. `math_engine.js`: `generatelateximageurl` url-encoding sababli test sinovi qulashi",
-      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
-      "source_location": "L249"
-    },
-    {
-      "id": "systematic_debugging_report_12_session_service_js_telegram_429_rate_limit_kelganda_sessiyaning_barvaqt_tugatilishi_dead_code",
-      "label": "12. `session_service.js`: Telegram 429 Rate Limit Kelganda Sessiyaning Barvaqt Tugatilishi (Dead Code)",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "12. `session_service.js`: telegram 429 rate limit kelganda sessiyaning barvaqt tugatilishi (dead code)",
-      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
-      "source_location": "L264"
-    },
-    {
-      "id": "systematic_debugging_report_13_quizdetailview_jsx_app_jsx_dan_kelgan_onstartquiz_va_oneditquiz_prop_larining_yo_qotilishi",
-      "label": "13. `QuizDetailView.jsx`: `App.jsx` dan Kelgan `onStartQuiz` va `onEditQuiz` Prop'larining Yo'qotilishi",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "13. `quizdetailview.jsx`: `app.jsx` dan kelgan `onstartquiz` va `oneditquiz` prop'larining yo'qotilishi",
-      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
-      "source_location": "L282"
-    },
-    {
-      "id": "systematic_debugging_report_14_get_quiz_detail_js_savollar_tartibi_order_by_buzilishi_va_maxfiy_testlar_himoyasi_yo_qligi",
-      "label": "14. `get_quiz_detail.js`: Savollar Tartibi (`ORDER BY`) Buzilishi va Maxfiy Testlar Himoyasi Yo'qligi",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "14. `get_quiz_detail.js`: savollar tartibi (`order by`) buzilishi va maxfiy testlar himoyasi yo'qligi",
-      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
-      "source_location": "L291"
-    },
-    {
-      "id": "systematic_debugging_report_iii_mantiqiy_va_aloqa_xatoliklari_medium_logic_severity",
-      "label": "\ud83d\udfe1 III. Mantiqiy va Aloqa Xatoliklari (Medium & Logic Severity)",
-      "_origin": "ast",
-      "community": 192,
-      "community_name": "session_service.js",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "\ud83d\udfe1 iii. mantiqiy va aloqa xatoliklari (medium & logic severity)",
-      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
-      "source_location": "L230"
     },
     {
       "id": "docs_superpowers_specs_2026_10_13_group_host_fixes_design",
@@ -31311,39 +31216,6 @@
       "source_location": "L8"
     },
     {
-      "id": "scripts_upload_and_attach_quiz_photos",
-      "label": "upload_and_attach_quiz_photos.mjs",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "upload_and_attach_quiz_photos.mjs",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L1"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_creds",
-      "label": "creds",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "creds",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L31"
-    },
-    {
-      "id": "scripts_upload_and_attach_quiz_photos_tgcloudsources",
-      "label": "tgcloudSources",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "upload_and_attach_quiz_photos.mjs",
-      "file_type": "code",
-      "norm_label": "tgcloudsources",
-      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
-      "source_location": "L33"
-    },
-    {
       "id": "agents_skills_test_driven_development_skill",
       "label": "test-driven-development/SKILL.md",
       "_origin": "ast",
@@ -34823,6 +34695,39 @@
       "source_location": "L64"
     },
     {
+      "id": "scripts_upload_and_attach_quiz_photos",
+      "label": "upload_and_attach_quiz_photos.mjs",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "upload_and_attach_quiz_photos.mjs",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_creds",
+      "label": "creds",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "creds",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L31"
+    },
+    {
+      "id": "scripts_upload_and_attach_quiz_photos_tgcloudsources",
+      "label": "tgcloudSources",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "code",
+      "norm_label": "tgcloudsources",
+      "source_file": "scripts/upload_and_attach_quiz_photos.mjs",
+      "source_location": "L33"
+    },
+    {
       "id": "tests_test_math_engine",
       "label": "test_math_engine.mjs",
       "_origin": "ast",
@@ -35074,6 +34979,78 @@
       "norm_label": "_formulafileidcache",
       "source_file": "tgcloud/lib/parsers/math_engine.js",
       "source_location": "L282"
+    },
+    {
+      "id": "systematic_debugging_report_10_poll_helpers_js_telegram_profil_havolasi_ustuvorligi_inversiyasi_test_poll_truncation_formatting_mjs_xatosi",
+      "label": "10. `poll_helpers.js`: Telegram Profil Havolasi Ustuvorligi Inversiyasi (`test_poll_truncation_formatting.mjs` xatosi)",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "10. `poll_helpers.js`: telegram profil havolasi ustuvorligi inversiyasi (`test_poll_truncation_formatting.mjs` xatosi)",
+      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
+      "source_location": "L232"
+    },
+    {
+      "id": "systematic_debugging_report_11_math_engine_js_generatelateximageurl_url_encoding_sababli_test_sinovi_qulashi",
+      "label": "11. `math_engine.js`: `generateLatexImageUrl` URL-Encoding Sababli Test Sinovi Qulashi",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11. `math_engine.js`: `generatelateximageurl` url-encoding sababli test sinovi qulashi",
+      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
+      "source_location": "L249"
+    },
+    {
+      "id": "systematic_debugging_report_12_session_service_js_telegram_429_rate_limit_kelganda_sessiyaning_barvaqt_tugatilishi_dead_code",
+      "label": "12. `session_service.js`: Telegram 429 Rate Limit Kelganda Sessiyaning Barvaqt Tugatilishi (Dead Code)",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "12. `session_service.js`: telegram 429 rate limit kelganda sessiyaning barvaqt tugatilishi (dead code)",
+      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
+      "source_location": "L264"
+    },
+    {
+      "id": "systematic_debugging_report_13_quizdetailview_jsx_app_jsx_dan_kelgan_onstartquiz_va_oneditquiz_prop_larining_yo_qotilishi",
+      "label": "13. `QuizDetailView.jsx`: `App.jsx` dan Kelgan `onStartQuiz` va `onEditQuiz` Prop'larining Yo'qotilishi",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "13. `quizdetailview.jsx`: `app.jsx` dan kelgan `onstartquiz` va `oneditquiz` prop'larining yo'qotilishi",
+      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
+      "source_location": "L282"
+    },
+    {
+      "id": "systematic_debugging_report_14_get_quiz_detail_js_savollar_tartibi_order_by_buzilishi_va_maxfiy_testlar_himoyasi_yo_qligi",
+      "label": "14. `get_quiz_detail.js`: Savollar Tartibi (`ORDER BY`) Buzilishi va Maxfiy Testlar Himoyasi Yo'qligi",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "14. `get_quiz_detail.js`: savollar tartibi (`order by`) buzilishi va maxfiy testlar himoyasi yo'qligi",
+      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
+      "source_location": "L291"
+    },
+    {
+      "id": "systematic_debugging_report_iii_mantiqiy_va_aloqa_xatoliklari_medium_logic_severity",
+      "label": "\ud83d\udfe1 III. Mantiqiy va Aloqa Xatoliklari (Medium & Logic Severity)",
+      "_origin": "ast",
+      "community": 351,
+      "community_name": "test_poll_modernization.mjs",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "\ud83d\udfe1 iii. mantiqiy va aloqa xatoliklari (medium & logic severity)",
+      "source_file": "SYSTEMATIC_DEBUGGING_REPORT.md",
+      "source_location": "L230"
     },
     {
       "id": "agents_skills_ui_taste_reference_audit_1_accessibility",
@@ -46242,6 +46219,29 @@
       "norm_label": "quiz_service.js",
       "source_file": "tgcloud/lib/services/quiz_service.js",
       "source_location": "L1"
+    },
+    {
+      "id": "tgcloud_schema_groupanswers",
+      "label": "groupAnswers",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "code",
+      "norm_label": "groupanswers",
+      "source_file": "tgcloud/schema.js",
+      "source_location": "L105"
+    },
+    {
+      "id": "ai_agent_resume_instructions_2_bugungi_sessiyada_to_liq_bajarilgan_ishlar_completed_work",
+      "label": "2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work)",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "callback_query.js",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2. bugungi sessiyada to'liq bajarilgan ishlar (completed work)",
+      "source_file": "AI_AGENT_RESUME_INSTRUCTIONS.md",
+      "source_location": "L19"
     },
     {
       "id": "docs_superpowers_plans_2026_10_10_centralized_constants_and_i18n_task_2_refactor_keyboards_to_zero_hardcode_and_multi_language",
@@ -63032,7 +63032,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L791",
+      "source_location": "L765",
       "weight": 1.0
     },
     {
@@ -63044,7 +63044,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L793",
+      "source_location": "L767",
       "weight": 1.0
     },
     {
@@ -63056,7 +63056,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L813",
+      "source_location": "L787",
       "weight": 1.0
     },
     {
@@ -63068,7 +63068,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L850",
+      "source_location": "L824",
       "weight": 1.0
     },
     {
@@ -63080,7 +63080,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L852",
+      "source_location": "L826",
       "weight": 1.0
     },
     {
@@ -63092,7 +63092,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L854",
+      "source_location": "L828",
       "weight": 1.0
     },
     {
@@ -63104,7 +63104,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1384",
+      "source_location": "L1358",
       "weight": 1.0
     },
     {
@@ -63116,7 +63116,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1386",
+      "source_location": "L1360",
       "weight": 1.0
     },
     {
@@ -63128,7 +63128,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1051",
+      "source_location": "L1025",
       "weight": 1.0
     },
     {
@@ -63140,7 +63140,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L929",
+      "source_location": "L903",
       "weight": 1.0
     },
     {
@@ -63152,7 +63152,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L938",
+      "source_location": "L912",
       "weight": 1.0
     },
     {
@@ -63164,7 +63164,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L939",
+      "source_location": "L913",
       "weight": 1.0
     },
     {
@@ -63176,7 +63176,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L950",
+      "source_location": "L924",
       "weight": 1.0
     },
     {
@@ -63188,7 +63188,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L997",
+      "source_location": "L971",
       "weight": 1.0
     },
     {
@@ -63200,7 +63200,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1620",
+      "source_location": "L1594",
       "weight": 1.0
     },
     {
@@ -63212,7 +63212,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1637",
+      "source_location": "L1611",
       "weight": 1.0
     },
     {
@@ -63224,7 +63224,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1485",
+      "source_location": "L1459",
       "weight": 1.0
     },
     {
@@ -63236,7 +63236,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1488",
+      "source_location": "L1462",
       "weight": 1.0
     },
     {
@@ -63248,7 +63248,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1553",
+      "source_location": "L1527",
       "weight": 1.0
     },
     {
@@ -63260,7 +63260,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1576",
+      "source_location": "L1550",
       "weight": 1.0
     },
     {
@@ -63272,7 +63272,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1577",
+      "source_location": "L1551",
       "weight": 1.0
     },
     {
@@ -63284,7 +63284,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1591",
+      "source_location": "L1565",
       "weight": 1.0
     },
     {
@@ -63296,7 +63296,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L604",
+      "source_location": "L578",
       "weight": 1.0
     },
     {
@@ -63308,7 +63308,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L666",
+      "source_location": "L640",
       "weight": 1.0
     },
     {
@@ -63320,7 +63320,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L697",
+      "source_location": "L671",
       "weight": 1.0
     },
     {
@@ -63332,7 +63332,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L762",
+      "source_location": "L736",
       "weight": 1.0
     },
     {
@@ -63344,7 +63344,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1165",
+      "source_location": "L1139",
       "weight": 1.0
     },
     {
@@ -63356,7 +63356,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1170",
+      "source_location": "L1144",
       "weight": 1.0
     },
     {
@@ -63368,7 +63368,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1173",
+      "source_location": "L1147",
       "weight": 1.0
     },
     {
@@ -63380,7 +63380,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1177",
+      "source_location": "L1151",
       "weight": 1.0
     },
     {
@@ -63488,7 +63488,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1117",
+      "source_location": "L1091",
       "weight": 1.0
     },
     {
@@ -63517,30 +63517,6 @@
     },
     {
       "source": "tgcloud_lib_services_session_service_trysendquestionpoll",
-      "target": "tgcloud_lib_services_admin_service_getmediachannel",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L368",
-      "weight": 1.0
-    },
-    {
-      "source": "tgcloud_lib_services_session_service_trysendquestionpoll",
-      "target": "tgcloud_lib_parsers_math_engine_renderanduploadformula",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L370",
-      "weight": 1.0
-    },
-    {
-      "source": "tgcloud_lib_services_session_service_trysendquestionpoll",
       "target": "tgcloud_lib_parsers_math_engine_generatelateximageurl",
       "relation": "calls",
       "_origin": "ast",
@@ -63548,7 +63524,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L394",
+      "source_location": "L369",
       "weight": 1.0
     },
     {
@@ -63560,7 +63536,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L403",
+      "source_location": "L377",
       "weight": 1.0
     },
     {
@@ -63572,7 +63548,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L404",
+      "source_location": "L378",
       "weight": 1.0
     },
     {
@@ -63584,7 +63560,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L407",
+      "source_location": "L381",
       "weight": 1.0
     },
     {
@@ -63596,7 +63572,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L414",
+      "source_location": "L388",
       "weight": 1.0
     },
     {
@@ -63608,7 +63584,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L419",
+      "source_location": "L393",
       "weight": 1.0
     },
     {
@@ -63620,7 +63596,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L432",
+      "source_location": "L406",
       "weight": 1.0
     },
     {
@@ -63632,7 +63608,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L440",
+      "source_location": "L414",
       "weight": 1.0
     },
     {
@@ -63644,7 +63620,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L541",
+      "source_location": "L515",
       "weight": 1.0
     },
     {
@@ -127908,7 +127884,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1647",
+      "source_location": "L1621",
       "weight": 1.0
     },
     {
@@ -127920,7 +127896,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1648",
+      "source_location": "L1622",
       "weight": 1.0
     },
     {
@@ -127932,7 +127908,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1649",
+      "source_location": "L1623",
       "weight": 1.0
     },
     {
@@ -127944,7 +127920,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1650",
+      "source_location": "L1624",
       "weight": 1.0
     },
     {
@@ -127956,7 +127932,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1651",
+      "source_location": "L1625",
       "weight": 1.0
     },
     {
@@ -127968,7 +127944,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1652",
+      "source_location": "L1626",
       "weight": 1.0
     },
     {
@@ -127980,7 +127956,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1653",
+      "source_location": "L1627",
       "weight": 1.0
     },
     {
@@ -127992,7 +127968,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1654",
+      "source_location": "L1628",
       "weight": 1.0
     },
     {
@@ -128004,7 +127980,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1655",
+      "source_location": "L1629",
       "weight": 1.0
     },
     {
@@ -128016,7 +127992,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1656",
+      "source_location": "L1630",
       "weight": 1.0
     },
     {
@@ -128028,7 +128004,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1657",
+      "source_location": "L1631",
       "weight": 1.0
     },
     {
@@ -128040,7 +128016,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1658",
+      "source_location": "L1632",
       "weight": 1.0
     },
     {
@@ -128052,7 +128028,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1659",
+      "source_location": "L1633",
       "weight": 1.0
     },
     {
@@ -128064,7 +128040,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1660",
+      "source_location": "L1634",
       "weight": 1.0
     },
     {
@@ -128076,7 +128052,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1661",
+      "source_location": "L1635",
       "weight": 1.0
     },
     {
@@ -128088,7 +128064,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1662",
+      "source_location": "L1636",
       "weight": 1.0
     },
     {
@@ -128100,7 +128076,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/session_service.js",
-      "source_location": "L1663",
+      "source_location": "L1637",
       "weight": 1.0
     },
     {
@@ -130523,5 +130499,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "496ef2fd051252e82761080ae914f85f424fc1c3"
+  "built_at_commit": "7aab127655e03470f95eaebf06503f1de8f9f3a3"
 }

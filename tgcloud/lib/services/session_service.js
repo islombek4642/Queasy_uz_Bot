@@ -363,36 +363,10 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
     }
   }
 
-  if ((!photoToSend || photoToSend.startsWith('http')) && hasMathFormula(q.questionText)) {
+  if (!photoToSend && hasMathFormula(q.questionText)) {
     try {
-      const mediaCh = await getMediaChannel();
-      if (mediaCh && mediaCh.channelId) {
-        photoToSend = await renderAndUploadFormula({
-          api,
-          mediaChannelId: mediaCh.channelId,
-          latexFormula: q.questionText,
-          caption: `📝 Savol #${qNum} (ID: ${q.id || ''})`,
-        });
-
-        // Agar muvaffaqiyatli Telegram file_id qaytgan bo'lsa, kelgusi testlar uchun Turso va lokal DB'ga keshlab qo'yamiz
-        if (photoToSend && q.id && !photoToSend.startsWith('http')) {
-          if (CONFIG.TURSO?.ENABLED) {
-            const table = session.mode === ACTIONS.MODE_MISTAKES ? 'user_mistakes' : 'questions';
-            turso.run(`UPDATE ${table} SET photo_file_id = ? WHERE id = ?`, [photoToSend, q.id]).catch(() => {});
-          }
-          if (session.mode !== ACTIONS.MODE_MISTAKES) {
-            await db
-              .update(questions)
-              .set({ photoFileId: photoToSend })
-              .where(eq(questions.id, q.id))
-              .run();
-          }
-          q.photoFileId = photoToSend;
-        }
-      } else if (!photoToSend) {
-        // Agar maxsus media kanal ulanmagan bo'lsa, to'g'ridan-to'g'ri CodeCogs 300 DPI rasm URL'idan foydalanamiz
-        photoToSend = generateLatexImageUrl(q.questionText, 300);
-      }
+      // Matematik formulalar uchun Media Kanalni to'ldirmasdan to'g'ridan-to'g'ri 300 DPI CodeCogs URL ishlatamiz
+      photoToSend = generateLatexImageUrl(q.questionText, 300);
     } catch (mathErr) {
       console.error(`[sendNextQuestionPoll] Auto math formula render error for question ${qNum}:`, mathErr?.message);
     }

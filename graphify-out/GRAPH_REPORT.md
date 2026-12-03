@@ -1,17 +1,17 @@
 # Graph Report - Queasy_uz_Bot  (2026-12-03)
 
 ## Corpus Check
-- 577 files · ~884,311 words
+- 577 files · ~884,203 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 105 file(s) not represented in the graph (top: .ttf 54, .csv 37, (none) 5)
 
 ## Summary
-- 4354 nodes · 6825 edges · 384 communities (267 shown, 117 thin omitted)
+- 4354 nodes · 6823 edges · 382 communities (265 shown, 117 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 352 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `496ef2fd`
+- Built from commit: `7aab1276`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,6 @@
 - schema.js
 - 🟠 II. Xavfsizlik va Ruxsatsiz Boshqaruv (High & Security Severity)
 - Database (`db`)
-- upload_and_attach_quiz_photos.mjs
 - test_zero_question_and_options_integrity.mjs
 - Telegram Serverless QuizBot (Queasy_uz_Bot) - Yakuniy To'liq Spetsifikatsiya (Spec v4)
 - Centralized Constants & Zero-Hardcode i18n Design Specification
@@ -34,7 +33,7 @@
 - Review Focus
 - Proposed Changes
 - parser_engine.js
-- validator.js
+- session_service.js
 - test_keyboards_i18n.mjs
 - validate_data.py
 - Proposed Changes
@@ -206,7 +205,6 @@
 - Review Focus
 - Card
 - Review Focus
-- session_service.js
 - 3.3. View Refactoring
 - using-superpowers/SKILL.md
 - Sections
@@ -408,11 +406,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (384 total, 117 thin omitted)
+## Communities (382 total, 117 thin omitted)
 
 ### Community 0 - "schema.js"
 Cohesion: 0.05
-Nodes (79): Project Git, Branch, and Database Operations, Review Focus, Task 1: Backend Admin & Group Service Extensions + Weekly Trends, Task 2: Admin Endpoints & `get_initial_data` `isAdmin` Flag, Task 3: Frontend API Service & Multi-language Copy (`i18n`), 3.1. Servislar (`tgcloud/lib/services/`), 5. Tekshiruv va Testlar, dumpOriginalData() (+71 more)
+Nodes (80): Project Git, Branch, and Database Operations, Review Focus, Task 1: Backend Admin & Group Service Extensions + Weekly Trends, Task 2: Admin Endpoints & `get_initial_data` `isAdmin` Flag, Task 3: Frontend API Service & Multi-language Copy (`i18n`), 3.1. Servislar (`tgcloud/lib/services/`), 5. Tekshiruv va Testlar, dumpOriginalData() (+72 more)
 
 ### Community 1 - "🟠 II. Xavfsizlik va Ruxsatsiz Boshqaruv (High & Security Severity)"
 Cohesion: 0.09
@@ -421,10 +419,6 @@ Nodes (21): 15. `get_initial_data.js`: Local DB Fallback'da `globalRank` 1 deb Q
 ### Community 2 - "Database (`db`)"
 Cohesion: 0.05
 Nodes (33): Database — the rules that bite, Deploy & migrate workflow, Endpoints — the Mini App's server side, Layout, Mini App front-end, Module system — the rules that bite, Platform SDK (`import … from 'sdk'`), What this project is (+25 more)
-
-### Community 3 - "upload_and_attach_quiz_photos.mjs"
-Cohesion: 0.31
-Nodes (9): collectSources(), walk(), creds, norm(), processQuiz1899(), sleep(), tgcloudSources, tursoPipeline() (+1 more)
 
 ### Community 4 - "test_zero_question_and_options_integrity.mjs"
 Cohesion: 0.11
@@ -439,16 +433,16 @@ Cohesion: 0.12
 Nodes (16): 1.1 Mavjud Muammolar, 1.2 Qat'iy Cheklovlar & Talablar, 1. Muammo va Talablar, 2.1 Yangi Kalitlar Ro'yxati (`tgcloud/lib/constants/messages.js`), 2. Konstantalar Arxitekturasi va Yangi Kalitlar Katalogi, 3.1 Klaviaturalar (`tgcloud/lib/keyboards/`), 3.2 Handlers (`tgcloud/handlers/`), 3.3 Services (`tgcloud/lib/services/`) (+8 more)
 
 ### Community 7 - "callback_query.js"
-Cohesion: 0.12
-Nodes (31): Task 2: Refactor Keyboards to Zero-Hardcode and Multi-Language, ACTIONS, STATES, getMessage(), isButtonMatch(), getAdminChannelsKeyboard(), getAdminConfirmBroadcastKeyboard(), getAdminDashboardKeyboard() (+23 more)
+Cohesion: 0.10
+Nodes (43): 2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work), Task 2: Refactor Keyboards to Zero-Hardcode and Multi-Language, ACTIONS, STATES, getMessage(), isButtonMatch(), getAdminChannelsKeyboard(), getAdminConfirmBroadcastKeyboard() (+35 more)
 
 ### Community 8 - "package.json"
 Cohesion: 0.07
 Nodes (26): dependencies, canvas-confetti, @iconify/react, katex, react, react-dom, devDependencies, vite (+18 more)
 
 ### Community 9 - "test_performance_and_caching.mjs"
-Cohesion: 0.16
-Nodes (19): 3.8 Parallel Nested Data Fetching, Parallel Nested Data Fetching, testKiutCatalogNavigation(), testPerformanceAndCaching(), addRequiredChannel(), deleteRequiredChannel(), getRequiredChannels(), invalidateChannelsCache() (+11 more)
+Cohesion: 0.15
+Nodes (20): 3.8 Parallel Nested Data Fetching, Parallel Nested Data Fetching, testKiutCatalogNavigation(), testPerformanceAndCaching(), addRequiredChannel(), checkUserSubscribed(), deleteRequiredChannel(), getRequiredChannels() (+12 more)
 
 ### Community 10 - "quizService.js"
 Cohesion: 0.11
@@ -482,9 +476,9 @@ Nodes (6): 1. Achievements & Gamification Engine (`src/constants/achievements.js
 Cohesion: 0.06
 Nodes (51): RFC-1950, RFC-1951, Task 4: Hybrid Parser Engine with Smart Validation, abcLines, abcResult, blockLines, blockResult, entityLines (+43 more)
 
-### Community 18 - "validator.js"
-Cohesion: 0.28
-Nodes (13): cleanInvisibleCharacters(), cleanPunctuationAndArtifacts(), decodeHtmlEntities(), HTML_ENTITIES, normalizeMathSlashes(), repairIntegralFormulas(), sanitizeOptionsList(), sanitizeQuestionText() (+5 more)
+### Community 18 - "session_service.js"
+Cohesion: 0.17
+Nodes (26): latexToReadableText(), cleanInvisibleCharacters(), cleanPunctuationAndArtifacts(), decodeHtmlEntities(), HTML_ENTITIES, normalizeMathSlashes(), repairIntegralFormulas(), sanitizeOptionsList() (+18 more)
 
 ### Community 19 - "test_keyboards_i18n.mjs"
 Cohesion: 0.12
@@ -1150,10 +1144,6 @@ Nodes (15): Task 4: Custom SVG Charts (`AdminCharts.jsx`) & `AdminView.jsx` (`ui
 Cohesion: 0.22
 Nodes (8): Audit Fixes, Security & Performance Implementation Plan, Global Constraints, Review Focus, Task 1: Backend Security & Authorization Enforcement, Task 2: Backend Group Sessions Filter & Tournament Timestamp, Task 3: Backend Leaderboard & N+1 Query Parallelization, Task 5: Frontend Code Splitting & Dead Code Elimination, Task 6: Full System Verification, Unit Tests & Cloud Sync
 
-### Community 192 - "session_service.js"
-Cohesion: 0.12
-Nodes (33): 2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work), 10. `poll_helpers.js`: Telegram Profil Havolasi Ustuvorligi Inversiyasi (`test_poll_truncation_formatting.mjs` xatosi), 11. `math_engine.js`: `generateLatexImageUrl` URL-Encoding Sababli Test Sinovi Qulashi, 12. `session_service.js`: Telegram 429 Rate Limit Kelganda Sessiyaning Barvaqt Tugatilishi (Dead Code), 13. `QuizDetailView.jsx`: `App.jsx` dan Kelgan `onStartQuiz` va `onEditQuiz` Prop'larining Yo'qotilishi, 14. `get_quiz_detail.js`: Savollar Tartibi (`ORDER BY`) Buzilishi va Maxfiy Testlar Himoyasi Yo'qligi, 🟡 III. Mantiqiy va Aloqa Xatoliklari (Medium & Logic Severity), getStopKeyboard() (+25 more)
-
 ### Community 193 - "3.3. View Refactoring"
 Cohesion: 0.10
 Nodes (20): 1. Overview & Problem Statement, 2. Architecture & Data Flow, 3.1.1. `tgcloud/endpoints/submit_live_room_result.js` (NEW), 3.1.2. `tgcloud/endpoints/finish_live_room.js` (NEW), 3.1.3. `tgcloud/endpoints/get_live_room_state.js` (UPDATED), 3.1.4. `tgcloud/endpoints/get_group_sessions.js` (UPDATED), 3.1. Backend Endpoints (`tgcloud/endpoints/`), 3.2.1. `src/constants/endpoints.js` (+12 more)
@@ -1335,8 +1325,8 @@ Cohesion: 0.18
 Nodes (10): 1. Accessibility, 2. Performance, 3. Appearance and theming, 4. Platform navigation and interaction, 5. Device adaptivity and keyboard, Audit a native iOS interface, Establish native coverage, Five diagnostic dimensions (+2 more)
 
 ### Community 351 - "test_poll_modernization.mjs"
-Cohesion: 0.10
-Nodes (28): formatted, pureFormatted, cleanedStrings, cleanedStructured, generatedModernOptions, generatedPlain, letters, longOpt (+20 more)
+Cohesion: 0.06
+Nodes (43): collectSources(), walk(), creds, norm(), processQuiz1899(), sleep(), tgcloudSources, tursoPipeline() (+35 more)
 
 ### Community 352 - "Five diagnostic dimensions"
 Cohesion: 0.20
@@ -1493,7 +1483,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `RFC-6455`, `RFC-1951`, `RFC-1950` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `schema.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.05373134328358209 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05315904139433551 - nodes in this community are weakly interconnected._
 - **Why does `Task 1: Backend Admin & Group Service Extensions + Weekly Trends` connect `schema.js` to `core.py`?**
   _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useTelegram()` (e.g. with `Task 4: Telegram WebApp SDK Integration & Haptic Hook` and `Task 4: Custom SVG Charts (`AdminCharts.jsx`) & `AdminView.jsx` (`ui-taste` Compliant)`) actually correct?**
