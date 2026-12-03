@@ -19,7 +19,7 @@ export default async function (input, ctx) {
         LEFT JOIN quizzes q ON q.id = m.original_quiz_id
         WHERE m.user_id = ?
         ORDER BY m.id DESC
-        LIMIT 100
+        LIMIT 1000
       `, [currentUserId]);
 
       if (!rawRows || rawRows.length === 0) {
@@ -86,7 +86,7 @@ export default async function (input, ctx) {
       .from(userMistakes)
       .where(eq(userMistakes.userId, currentUserId))
       .orderBy(desc(userMistakes.id))
-      .limit(100)
+      .limit(1000)
       .all();
 
 
