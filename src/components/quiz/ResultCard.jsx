@@ -9,6 +9,7 @@ import { APP_CONFIG } from '../../constants/config.js';
 import { calculateSessionXp } from '../../utils/gamification.js';
 
 export function ResultCard({
+  quiz = null,
   quizTitle,
   quizId,
   correctCount,
@@ -26,6 +27,8 @@ export function ResultCard({
   onBackHome,
 }) {
   const { t } = useTranslation();
+  const resolvedQuizTitle = quizTitle || quiz?.title || 'Viktorina';
+  const resolvedQuizId = quizId ?? quiz?.id ?? null;
   const totalQuestions = correctCount + wrongCount;
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const isHighPerformance = accuracy >= 70;
@@ -49,7 +52,7 @@ export function ResultCard({
       const shareLink = `https://t.me/${APP_CONFIG.BOT_USERNAME}/app?startapp=${tournamentShareCode}`;
       const text = encodeURIComponent(
         t('TOURNAMENT_SHARE_CAPTION', {
-          title: quizTitle || 'Viktorina',
+          title: resolvedQuizTitle,
           score: correctCount,
           total: totalQuestions,
           rank: tournamentResult.rank || 1,
@@ -58,10 +61,13 @@ export function ResultCard({
       );
       shareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareLink)}&text=${text}`;
     } else {
+      const targetUrl = resolvedQuizId
+        ? `https://t.me/${APP_CONFIG.BOT_USERNAME}?start=quiz_${resolvedQuizId}`
+        : `https://t.me/${APP_CONFIG.BOT_USERNAME}`;
       const text = encodeURIComponent(
-        t('SHARE_QUIZ_CAPTION', { title: quizTitle, score: accuracy })
+        t('SHARE_QUIZ_CAPTION', { title: resolvedQuizTitle, score: accuracy })
       );
-      shareUrl = `https://t.me/share/url?url=https://t.me/${APP_CONFIG.BOT_USERNAME}?start=quiz_${quizId}&text=${text}`;
+      shareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${text}`;
     }
 
     if (window.Telegram?.WebApp?.openTelegramLink) {
@@ -153,9 +159,9 @@ export function ResultCard({
             overflow: 'hidden',
             textOverflow: 'ellipsis',
           }}
-          title={quizTitle}
+          title={resolvedQuizTitle}
         >
-          {quizTitle}
+          {resolvedQuizTitle}
         </p>
 
         {/* Accuracy Gauge */}
