@@ -10,6 +10,7 @@ import { getMessage } from '../lib/constants/messages.js';
 import turso from '../lib/turso_client.js';
 import { generateQuizHtml } from '../lib/templates/quiz_html_template.js';
 import { bytesToBase64 } from '../lib/utils/unzip.js';
+import { hasMathFormula } from '../lib/parsers/math_engine.js';
 
 import {
   getUser,
@@ -996,22 +997,34 @@ export default async function (callbackQuery, ctx) {
     await answer(getMessage('DOWNLOADING_HTML_FILE', lang));
 
     try {
-      // Resolve any Telegram photoFileIds to Base64 data URLs for offline HTML export
-      const questionsWithOfflineMedia = [];
-      for (const q of (quiz.questions || [])) {
-        let photoFileId = q.photoFileId || null;
-        if (photoFileId && !photoFileId.startsWith('http') && !photoFileId.startsWith('data:')) {
-          try {
-            const imgBytes = await api.getFileContent(photoFileId);
-            if (imgBytes && imgBytes.length > 0) {
-              const b64 = bytesToBase64(imgBytes);
-              photoFileId = `data:image/jpeg;base64,${b64}`;
+      // Resolve real non-formula Telegram photoFileIds to Base64 data URLs in parallel batches;
+      // Math formula questions already render natively offline via embedded KaTeX in quiz_html_template.js.
+      const questionsWithOfflineMedia = (quiz.questions || []).map((q) => {
+        const isCachedMathImage = Boolean(q.photoFileId && !q.photoCaption && hasMathFormula(q.questionText));
+        return {
+          ...q,
+          photoFileId: isCachedMathImage ? null : (q.photoFileId || null),
+        };
+      });
+
+      const toFetch = questionsWithOfflineMedia.filter(
+        (q) => q.photoFileId && !q.photoFileId.startsWith('http') && !q.photoFileId.startsWith('data:')
+      );
+      const BATCH_SIZE = 10;
+      for (let i = 0; i < toFetch.length; i += BATCH_SIZE) {
+        const batch = toFetch.slice(i, i + BATCH_SIZE);
+        await Promise.all(
+          batch.map(async (q) => {
+            try {
+              const imgBytes = await api.getFileContent(q.photoFileId);
+              if (imgBytes && imgBytes.length > 0) {
+                q.photoFileId = `data:image/jpeg;base64,${bytesToBase64(imgBytes)}`;
+              }
+            } catch (e) {
+              console.warn('[HTML Export] Failed to fetch photo_file_id:', e?.message);
             }
-          } catch (e) {
-            console.warn('[HTML Export] Failed to fetch photo_file_id:', e?.message);
-          }
-        }
-        questionsWithOfflineMedia.push({ ...q, photoFileId });
+          })
+        );
       }
 
       const htmlString = generateQuizHtml({
