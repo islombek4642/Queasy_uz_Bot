@@ -1,17 +1,17 @@
-# Graph Report - Queasy_uz_Bot  (2026-12-01)
+# Graph Report - Queasy_uz_Bot  (2026-12-03)
 
 ## Corpus Check
-- 528 files · ~835,105 words
+- 575 files · ~880,948 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 99 file(s) not represented in the graph (top: .ttf 54, .csv 37, .css 4)
+- Unclassified: 105 file(s) not represented in the graph (top: .ttf 54, .csv 37, (none) 5)
 
 ## Summary
-- 4025 nodes · 6268 edges · 355 communities (241 shown, 114 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 301 edges (avg confidence: 0.9)
+- 4329 nodes · 6750 edges · 401 communities (278 shown, 123 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 342 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c8ffcc59`
+- Built from commit: `c087f147`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,7 @@
 - schema.js
 - 🟠 II. Xavfsizlik va Ruxsatsiz Boshqaruv (High & Security Severity)
 - Database (`db`)
-- session_service.js
+- validator.js
 - test_zero_question_and_options_integrity.mjs
 - Telegram Serverless QuizBot (Queasy_uz_Bot) - Yakuniy To'liq Spetsifikatsiya (Spec v4)
 - Centralized Constants & Zero-Hardcode i18n Design Specification
@@ -31,19 +31,19 @@
 - Review Focus
 - ref_fs
 - Tasks
-- sanitizeOptionsList
+- Review Focus
 - Proposed Changes
 - test_cleaner_syntax.mjs
 - DesignSystemGenerator
 - search
 - validate_data.py
 - Proposed Changes
-- parser_engine.js
+- parseQuizInput
 - pdf_reader.js
 - Telegram Serverless QuizBot (Queasy_uz_Bot) - Yakuniy Implementatsiya Rejasi (PLAN v4)
 - Subagent-Driven Development
 - core.py
-- test_design_system_mode.py
+- format_ascii_box
 - test_poll_modernization.mjs
 - search_stack
 - Test-Driven Development (TDD)
@@ -53,11 +53,11 @@
 - test_clone_and_options_limit.mjs
 - server.cjs
 - Upgrade to Prisma ORM 7
-- test_core.py
-- test_quiz_html_export.mjs
+- BM25
+- test_group_commands.mjs
 - Relation Queries
 - Removed Features
-- .generate
+- TestReasoningContract
 - Prisma SQL Driver Adapter Implementation
 - Troubleshooting Prisma Compute
 - Advanced v4 Patterns
@@ -117,7 +117,7 @@
 - Customization & Theming
 - Condition-Based Waiting
 - TypeScript Advanced Types
-- ref_node_path
+- attach_photos_in_turso.mjs
 - test_messages_parity.mjs
 - prisma db execute
 - Prisma Platform CLI App Deploy
@@ -169,7 +169,7 @@
 - Prisma Compute
 - prisma-orm-setup/SKILL.md
 - Registry Authoring and Addresses
-- test_core_data_quality.py
+- ref_node_path
 - Tailwind Design System (v4)
 - codex-tools.md
 - Skill authoring best practices
@@ -181,7 +181,7 @@
 - client-api-mapping
 - Prisma MongoDB Upgrade Path
 - Forms & Inputs
-- callEndpoint
+- Review Focus
 - stop-server.sh
 - Diagnosing Superpowers
 - Superpowers session diagnosis bundle
@@ -190,9 +190,9 @@
 - prisma debug
 - verify-cutover-checklist
 - Prisma ORM setup
-- _select_palette_for_mode
+- test_design_system_mode.py
 - ProfileView.jsx
-- pathlib
+- TestThresholdGate
 - 🤖 AI Agent Uchun Qoldirilgan Ishlarni Davom Ettirish Yo'riqnomasi (Resume Guide)
 - Gemini CLI Tool Mapping
 - Hermes Agent Tool Mapping
@@ -204,7 +204,7 @@
 - detect_framework
 - detect_framework
 - HomeView.jsx
-- _palette_is_dark
+- Card
 - Review Focus
 - turbo_migrate_all.mjs
 - 3.3. View Refactoring
@@ -214,13 +214,13 @@
 - Skill Discovery Optimization (SDO)
 - Bulletproofing Skills Against Rationalization
 - Review Focus
-- docx_reader.js
+- embed_images_in_all_docx.mjs
 - Pressure Test 1: Emergency Production Fix
 - Pressure Test 2: Sunk Cost + Exhaustion
 - Pressure Test 3: Authority + Social Pressure
 - turbo_import_turso.mjs
 - quiz_service.js
-- csv
+- ui-taste/SKILL.md
 - clean_all_docx_entities.mjs
 - Web Interface Guidelines
 - anthropic-best-practices.md
@@ -326,42 +326,87 @@
 - server-parallel-fetching.md
 - server-serialization.md
 - vercel-react-best-practices/rules/_template.md
-- normalize_all_categories.mjs
-- Review Focus
-- _style_is_dark_primary
+- test_keyboards_i18n.mjs
+- math_engine.js
+- main.jsx
 - TestStackFlagWithDesignSystem
 - Icons
 - sanitize_all_kiut_database.mjs
-- Prisma Client Setup
+- ios-design/SKILL.md
 - Turso Cloud (LibSQL) Migration Implementation Plan
 - import_missing_to_turso.mjs
 - companionUrl
 - read_rows
 - ingest_kiut_tests.mjs
 - render-graphs.js
-- restore_original_timestamps.mjs
+- ios-design/MANIFEST.json
 - test_image_display_system.mjs
 - populate_kiut_test_folder.mjs
+- ui-taste/MANIFEST.json
+- WebApp Admin Panel — Dizayn Spetsifikatsiyasi
 - migrate_questions_multithread.mjs
 - ref_node_sqlite
-- execute_prefix_standardization.mjs
-- test_leaderboard.mjs
+- Five diagnostic dimensions
+- sanitizeOptionsList
+- Five diagnostic dimensions
+- Five diagnostic dimensions
+- iOS Design: iPhone UI/UX
 - 8. Advanced Patterns
+- Quick Reference
 - apply_final_26_faculties.mjs
-- main
+- polish.md
 - Prisma Postgres setup
+- UI Taste by Uizze
+- Uizze image-first → 1:1 UI workflow
+- Critical Rules
+- Uizze image-first → 1:1 UI workflow
+- .generate
+- fast_import_turso.mjs
+- quiz_html_template.js
+- parser_engine.js
+- Uizze Overdrive
+- Uizze Overdrive
+- test_skill_script_paths.py
+- Research that changes the implementation
+- Native iOS interfaces
+- New interface or major redesign
+- Product and dashboard interfaces
+- Research that changes the implementation
+- CatalogSummaryLineEndingsTest
+- split_values
+- test_admin_media_channel.mjs
+- Uizze craft checks
+- Native verification: screens, flows and motion
+- Uizze craft checks
+- Native verification: screens, flows and motion
+- TestMetricMath
+- migrate_questions_turbo.mjs
+- Anti-slop craft: consistency, navigation and motion
+- Coherent image and illustration assets
+- Mobile controls and forms
+- State and measured responsiveness
+- Evidence for visual completion
+- Anti-slop craft: consistency, navigation and motion
+- Simplify an interface
+- Coherent image and illustration assets
+- Mobile controls and forms
+- State and measured responsiveness
+- Evidence for visual completion
+- TestFixtureValidation
+- ios-design/MODIFICATIONS.md
+- ui-taste/MODIFICATIONS.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `getMessage()` - 63 edges
-2. `useTelegram()` - 50 edges
-3. `search()` - 45 edges
-4. `react` - 43 edges
-5. `useTranslation()` - 43 edges
-6. `Button()` - 41 edges
-7. `CONFIG` - 40 edges
-8. `DesignSystemGenerator` - 38 edges
-9. `turso` - 37 edges
-10. `search_stack()` - 35 edges
+2. `useTelegram()` - 53 edges
+3. `search()` - 48 edges
+4. `useTranslation()` - 46 edges
+5. `react` - 45 edges
+6. `Card()` - 44 edges
+7. `Button()` - 41 edges
+8. `CONFIG` - 41 edges
+9. `DesignSystemGenerator` - 38 edges
+10. `turso` - 38 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `5.4 Don't Define Components Inside Components` --references--> `Avatar()`  [INFERRED]
@@ -378,11 +423,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (355 total, 114 thin omitted)
+## Communities (401 total, 123 thin omitted)
 
 ### Community 0 - "schema.js"
-Cohesion: 0.23
-Nodes (15): FALLBACK_OPTIONS, CONFIG, ERRORS, turso, botSettings, groupTournaments, liveRoomAnswers, liveRooms (+7 more)
+Cohesion: 0.20
+Nodes (16): FALLBACK_OPTIONS, FALLBACK_OPTIONS, CONFIG, ERRORS, turso, botSettings, groupTournaments, liveRoomAnswers (+8 more)
 
 ### Community 1 - "🟠 II. Xavfsizlik va Ruxsatsiz Boshqaruv (High & Security Severity)"
 Cohesion: 0.07
@@ -392,9 +437,9 @@ Nodes (27): 10. `poll_helpers.js`: Telegram Profil Havolasi Ustuvorligi Inversiy
 Cohesion: 0.05
 Nodes (33): Database — the rules that bite, Deploy & migrate workflow, Endpoints — the Mini App's server side, Layout, Mini App front-end, Module system — the rules that bite, Platform SDK (`import … from 'sdk'`), What this project is (+25 more)
 
-### Community 3 - "session_service.js"
-Cohesion: 0.16
-Nodes (28): 2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work), getStopKeyboard(), validateQuestion(), validateQuizQuestions(), getMediaChannel(), getQuizById(), advanceGroupRound(), advanceGroupRoundByPollId() (+20 more)
+### Community 3 - "validator.js"
+Cohesion: 0.47
+Nodes (7): validateQuestion(), validateQuizQuestions(), escapeHtml(), formatParticipantName(), truncateExplanation(), truncateOption(), truncateQuestion()
 
 ### Community 4 - "test_zero_question_and_options_integrity.mjs"
 Cohesion: 0.11
@@ -410,19 +455,19 @@ Nodes (16): 1.1 Mavjud Muammolar, 1.2 Qat'iy Cheklovlar & Talablar, 1. Muammo va
 
 ### Community 7 - "callback_query.js"
 Cohesion: 0.08
-Nodes (43): Task 2: Refactor Keyboards to Zero-Hardcode and Multi-Language, bcastKbdEn, bcastKbdRu, bcastKbdUz, chKbdEn, chKbdRu, chKbdUz, delKbdEn (+35 more)
+Nodes (59): 2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work), Task 2: Refactor Keyboards to Zero-Hardcode and Multi-Language, allButtonsRu, allButtonsUz, downloadBtnRu, downloadBtnUz, html, kbRu (+51 more)
 
 ### Community 8 - "package.json"
-Cohesion: 0.07
-Nodes (26): dependencies, canvas-confetti, @iconify/react, katex, react, react-dom, devDependencies, vite (+18 more)
+Cohesion: 0.08
+Nodes (24): dependencies, canvas-confetti, @iconify/react, katex, react, react-dom, devDependencies, vite (+16 more)
 
 ### Community 9 - "user_service.js"
 Cohesion: 0.13
 Nodes (25): Parallel Nested Data Fetching, testKiutCatalogNavigation(), testPerformanceAndCaching(), addRequiredChannel(), checkUserSubscribed(), deleteRequiredChannel(), getRequiredChannels(), invalidateChannelsCache() (+17 more)
 
 ### Community 10 - "quizService.js"
-Cohesion: 0.18
-Nodes (23): EP_CLONE_QUIZ, EP_CREATE_LIVE_ROOM, EP_CREATE_TOURNAMENT, EP_DELETE_QUIZ, EP_FINISH_LIVE_ROOM, EP_GET_GROUP_SESSIONS, EP_GET_INITIAL_DATA, EP_GET_KIUT_CATALOG (+15 more)
+Cohesion: 0.11
+Nodes (38): 8. Mini App Frontendining Katta Hajmi (666.6 kB bitta faylda), Task 5: LiveRoomView Complete Lifecycle (Lobby, Active, and Podium / Leaderboard), Task 5: Zero-PIN Lobby & Synchronous Arena Flow (`LiveRoomView.jsx` and `ArenaView.jsx`), EP_CLONE_QUIZ, EP_CREATE_LIVE_ROOM, EP_CREATE_TOURNAMENT, EP_DELETE_QUIZ, EP_FINISH_LIVE_ROOM (+30 more)
 
 ### Community 11 - "Queasy Telegram Mini App (Web App) Arxitektura va Dizayn Spetsifikatsiyasi"
 Cohesion: 0.12
@@ -433,16 +478,16 @@ Cohesion: 0.22
 Nodes (8): Centralized Constants & Zero-Hardcode i18n Implementation Plan, Global Constraints, Review Focus, Task 1: Expand `MESSAGES` Catalog with 100% Coverage for UZ, RU, and EN, Task 3: Refactor Services and Inline Query, Task 4: Refactor Callback Query Handler (`callback_query.js`), Task 5: Refactor Message Handler (`message.js`), Task 6: Audit, AST Graph Update, and Verification
 
 ### Community 13 - "ref_fs"
-Cohesion: 0.18
-Nodes (9): DB_PATH, DUMP_DIR, execSQL(), LOCAL_DB_PATH, main(), migrateTable(), tursoPipeline(), files (+1 more)
+Cohesion: 0.15
+Nodes (11): DB_PATH, DUMP_DIR, main(), scan(), execSQL(), LOCAL_DB_PATH, main(), migrateTable() (+3 more)
 
 ### Community 14 - "Tasks"
 Cohesion: 0.13
 Nodes (14): Global Constraints, Queasy Mini App (Phase 1: MVP Foundation & Solo Arena) Implementation Plan, Review Focus, Task 10: Build, Integration Verification & Cloud Deployment, Task 1: Scaffolding Vite + React Frontend and Dependencies, Task 2: CSS Design Tokens & Theme Engine (Dark, Light, Auto), Task 3: Zero-Hardcode Constants & Tri-Lingual i18n System, Task 4: Telegram WebApp SDK Integration & Haptic Hook (+6 more)
 
-### Community 15 - "sanitizeOptionsList"
-Cohesion: 0.12
-Nodes (22): Global Constraints, Review Focus, Task 1: Enhance Option Sanitization for Structured InputPollOption, Task 2: Implement Modernized `sendPoll` Dispatcher with Resilient Fallback, Task 3: Comprehensive Verification and Deployment, Telegram Poll Modernization Implementation Plan, 1. Overview & Goals, 2. Architecture & Data Flow (+14 more)
+### Community 15 - "Review Focus"
+Cohesion: 0.13
+Nodes (13): Global Constraints, Review Focus, Task 1: Enhance Option Sanitization for Structured InputPollOption, Task 2: Implement Modernized `sendPoll` Dispatcher with Resilient Fallback, Task 3: Comprehensive Verification and Deployment, Telegram Poll Modernization Implementation Plan, 1. Overview & Goals, 2. Architecture & Data Flow (+5 more)
 
 ### Community 16 - "Proposed Changes"
 Cohesion: 0.29
@@ -453,28 +498,28 @@ Cohesion: 0.15
 Nodes (19): Task 4: Hybrid Parser Engine with Smart Validation, abcLines, abcResult, blockLines, blockResult, entityLines, preprocessed, unglued (+11 more)
 
 ### Community 18 - "DesignSystemGenerator"
-Cohesion: 0.14
+Cohesion: 0.16
 Nodes (3): DesignSystemGenerator, TestReasoningMatch, TestEndToEndCoherence
 
 ### Community 19 - "search"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (10): search(), _style_search_destination(), TestDiagnosticsContracts, TestSearchDomains, TestStyleTaxonomy, Instructions file, Muse Tool Mapping, Skill invocation (+2 more)
 
 ### Community 20 - "validate_data.py"
-Cohesion: 0.08
-Nodes (37): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), _catalog_date(), _check_app_interface_contract(), _check_catalog_contract(), _check_catalog_summary() (+29 more)
+Cohesion: 0.07
+Nodes (43): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract() (+35 more)
 
 ### Community 21 - "Proposed Changes"
 Cohesion: 0.29
 Nodes (6): 1. Constants & Endpoints, 2. Backend Serverless Endpoints (`tgcloud/endpoints/`), 3. Frontend Views & Components, 4. Verification & Deployment, Phase 2: Group Host Hub, Live Leaderboard & Mini App Quiz Creator, Proposed Changes
 
-### Community 22 - "parser_engine.js"
-Cohesion: 0.15
-Nodes (15): CHECKPOINT_FILE, DB_FILE, main(), parseLegacyQuiz(), sleep(), uploadImagesBatch(), batchWithRetry(), main() (+7 more)
+### Community 22 - "parseQuizInput"
+Cohesion: 0.22
+Nodes (12): CHECKPOINT_FILE, DB_FILE, main(), parseLegacyQuiz(), sleep(), uploadImagesBatch(), batchWithRetry(), main() (+4 more)
 
 ### Community 23 - "pdf_reader.js"
-Cohesion: 0.26
-Nodes (11): decodePdfHex(), decodePdfLiteral(), ENDSTREAM_KW, extractLinesFromPdf(), extractTextFromStreamContent(), findSubarray(), STREAM_KW, inflateRaw() (+3 more)
+Cohesion: 0.15
+Nodes (18): RFC-1950, RFC-1951, decodePdfHex(), decodePdfLiteral(), ENDSTREAM_KW, extractLinesFromPdf(), extractTextFromStreamContent(), findSubarray() (+10 more)
 
 ### Community 24 - "Telegram Serverless QuizBot (Queasy_uz_Bot) - Yakuniy Implementatsiya Rejasi (PLAN v4)"
 Cohesion: 0.20
@@ -488,17 +533,17 @@ Nodes (39): 1. Take the task, 2. Work the steps, 3. The completion contract, 4. 
 Cohesion: 0.07
 Nodes (23): _contains_phrase(), _domain_keywords(), _exact_match_diagnostic(), _exact_row_identity(), _file_signature(), _legacy_successor_guidance(), _load_csv(), _load_csv_snapshot() (+15 more)
 
-### Community 27 - "test_design_system_mode.py"
-Cohesion: 0.10
-Nodes (11): ansi_ljust(), _filter_anti_patterns_for_mode(), format_ascii_box(), add_wrapped(), wrap_text(), format_markdown(), hex_to_ansi(), _mode_support_labels() (+3 more)
+### Community 27 - "format_ascii_box"
+Cohesion: 0.13
+Nodes (9): ansi_ljust(), format_ascii_box(), add_wrapped(), wrap_text(), format_markdown(), hex_to_ansi(), _mode_support_labels(), section_header() (+1 more)
 
 ### Community 28 - "test_poll_modernization.mjs"
 Cohesion: 0.12
-Nodes (22): formatted, pureFormatted, cleanedStrings, cleanedStructured, generatedModernOptions, generatedPlain, letters, longOpt (+14 more)
+Nodes (15): cleanedStrings, cleanedStructured, generatedModernOptions, generatedPlain, letters, longOpt, mathOptionsRaw, modernPayload (+7 more)
 
 ### Community 29 - "search_stack"
-Cohesion: 0.09
-Nodes (6): _exact_stack_identifier(), search_stack(), _rows(), TestNativeDesktopStackFreshness, _rows(), TestWebStackFreshness
+Cohesion: 0.07
+Nodes (10): _exact_stack_identifier(), search_stack(), _rows(), TestNativeDesktopStackFreshness, read_rows(), read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval (+2 more)
 
 ### Community 30 - "Test-Driven Development (TDD)"
 Cohesion: 0.06
@@ -522,19 +567,19 @@ Nodes (19): abcParsed, abcText, dbPath, legacyParsed, legacyText, mockOver12Q, r
 
 ### Community 35 - "server.cjs"
 Cohesion: 0.07
-Nodes (40): bootstrapPage(), brandMarkup(), clients, CONTENT_DIR, crypto, debounceTimers, escapeHtmlText(), frameTemplate (+32 more)
+Nodes (38): bootstrapPage(), brandMarkup(), clients, CONTENT_DIR, crypto, debounceTimers, escapeHtmlText(), frameTemplate (+30 more)
 
 ### Community 36 - "Upgrade to Prisma ORM 7"
 Cohesion: 0.08
 Nodes (25): 1. Update package.json for ESM-first projects, 2. Update tsconfig.json, 3. Update schema.prisma, 4. Create prisma.config.ts, 5. Install a driver adapter (SQL providers only), 6. Update client instantiation, 7. Replace Prisma.validator with satisfies, 8. Run migrations and generate (+17 more)
 
-### Community 37 - "test_core.py"
-Cohesion: 0.12
+### Community 37 - "BM25"
+Cohesion: 0.13
 Nodes (5): BM25, _get_bm25(), _suggest_identities(), TestBm25CoreBehavior, TestTokenizer
 
-### Community 38 - "test_quiz_html_export.mjs"
-Cohesion: 0.07
-Nodes (26): downloadQuizAsHtml(), cmdBotDirected, cmdCreate, cmdOther, cmdQuiz, cmdQuizHelp, cmdQuizId, cmdQuizStats (+18 more)
+### Community 38 - "test_group_commands.mjs"
+Cohesion: 0.13
+Nodes (11): cmdBotDirected, cmdCreate, cmdOther, cmdQuiz, cmdQuizHelp, cmdQuizId, cmdQuizStats, cmdStop (+3 more)
 
 ### Community 39 - "Relation Queries"
 Cohesion: 0.08
@@ -557,16 +602,16 @@ Cohesion: 0.10
 Nodes (19): Advanced v4 Patterns, Best Practices, Container Queries, Custom Utilities with `@utility`, Do's, Don'ts, Namespace Overrides, Pattern 5: Native CSS Animations (v4) (+11 more)
 
 ### Community 45 - "useTelegram"
-Cohesion: 0.30
-Nodes (22): Component Selection, @iconify/react, react, Badge(), Button(), Card(), Modal(), Pagination() (+14 more)
+Cohesion: 0.25
+Nodes (25): Component Selection, @iconify/react, react, Badge(), Button(), Modal(), Pagination(), Spinner() (+17 more)
 
 ### Community 46 - "admin_service.js"
-Cohesion: 0.13
-Nodes (16): testBroadcast(), broadcastMessage(), cleanupStaleSessions(), getBotStatistics(), getUsersCount(), isUserAdmin(), listUsers(), removeMediaChannel() (+8 more)
+Cohesion: 0.09
+Nodes (35): Review Focus, Task 1: Backend Admin & Group Service Extensions + Weekly Trends, Task 2: Admin Endpoints & `get_initial_data` `isAdmin` Flag, Task 3: Frontend API Service & Multi-language Copy (`i18n`), 3.1. Servislar (`tgcloud/lib/services/`), 5. Tekshiruv va Testlar, testBroadcast(), origDbCount (+27 more)
 
 ### Community 47 - "Prisma ORM 7 CLI reference"
-Cohesion: 0.09
-Nodes (21): AI Safety Checkpoint, Boundary: Platform and Compute, Bun Runtime, Client Generation, Command Categories, Current Command Behavior, Current Prisma CLI Setup, Database Operations (+13 more)
+Cohesion: 0.17
+Nodes (12): AI Safety Checkpoint, Boundary: Platform and Compute, Command Categories, Current Command Behavior, Current Prisma CLI Setup, Environment Variables, How to Use, New Configuration File (+4 more)
 
 ### Community 48 - "Raw Queries"
 Cohesion: 0.09
@@ -626,7 +671,7 @@ Nodes (19): Bulletproofing Elements, Creation Log: Systematic Debugging Skill, E
 
 ### Community 62 - "App.jsx"
 Cohesion: 0.12
-Nodes (23): App(), ArenaView, GroupHostView, KiutView, LeaderboardView, LiveRoomView, MistakesView, MyQuizzesView (+15 more)
+Nodes (23): AdminView, App(), ArenaView, GroupHostView, KiutView, LeaderboardView, LiveRoomView, MistakesView (+15 more)
 
 ### Community 63 - "Session diagnosis: <session-id>"
 Cohesion: 0.11
@@ -722,7 +767,7 @@ Nodes (14): All or nothing, Best Practices, Handle errors, Interactive Transacti
 
 ### Community 86 - "upload_and_attach_quiz_photos.mjs"
 Cohesion: 0.15
-Nodes (17): collectSources(), walk(), creds, norm(), processQuiz1899(), sleep(), tgcloudSources, tursoPipeline() (+9 more)
+Nodes (18): collectSources(), walk(), creds, norm(), processQuiz1899(), sleep(), tgcloudSources, tursoPipeline() (+10 more)
 
 ### Community 88 - "Using Git Worktrees"
 Cohesion: 0.13
@@ -745,8 +790,8 @@ Cohesion: 0.06
 Nodes (30): 10. `submit_tournament_result.js` Timestamp Formatidagi Noaniqlik, 1. Umumiy Xulosa (Executive Summary), 2. Aniqlangan Muammolar va Buglar (Detailed Findings), 2. Guruh Viktorinalari So'rovi Xatosi (Solo Sessiyalar Guruh Sessiyalarini To'sib Qo'yishi), 3. Bot va WebApp Taqqoslanishi (Parity Matrix), 3. Jonli Xonani (Live Room) Begona O'yinchilar Boshqarib Yuborishi (IDOR / Ruxsatsiz Boshlash), 4. Leaderboard (Peshqadamlar) Mantiqiy Qatag'oni va Noto'g'ri Reyting, 4. Tuzatish Bo'yicha Tavsiyalar Rejasi (Action Plan) (+22 more)
 
 ### Community 93 - "startServer"
-Cohesion: 0.22
-Nodes (9): broadcast(), computeAcceptKey(), decodeFrame(), encodeFrame(), handleMessage(), handleUpgrade(), isAllowedWebSocketOrigin(), startServer() (+1 more)
+Cohesion: 0.18
+Nodes (11): broadcast(), computeAcceptKey(), decodeFrame(), encodeFrame(), handleMessage(), handleUpgrade(), isAllowedWebSocketOrigin(), preferredPort() (+3 more)
 
 ### Community 94 - "Dispatching Parallel Agents"
 Cohesion: 0.14
@@ -776,13 +821,13 @@ Nodes (12): Common Mistakes, Condition-Based Waiting, Core Pattern, waitForEvent
 Cohesion: 0.14
 Nodes (13): 1. Generics, 2. Conditional Types, 3. Mapped Types, 4. Template Literal Types, 5. Utility Types, Best Practices, Common Pitfalls, Core Concepts (+5 more)
 
-### Community 102 - "ref_node_path"
-Cohesion: 0.15
-Nodes (9): findTgcloudCliSrc(), main(), LOCAL_DB_PATH, main(), migrateSmallTable(), tursoPipeline(), failedFiles, files (+1 more)
+### Community 102 - "attach_photos_in_turso.mjs"
+Cohesion: 0.23
+Nodes (7): main(), sleep(), tursoPipeline(), uploadImagesBatch(), failedFiles, files, testsDir
 
 ### Community 103 - "test_messages_parity.mjs"
-Cohesion: 0.07
-Nodes (25): LanguageContext, translations, appContent, arenaContent, groupHostContent, groupSessionsContent, liveRoomContent, modalContent (+17 more)
+Cohesion: 0.08
+Nodes (23): appContent, arenaContent, groupHostContent, groupSessionsContent, liveRoomContent, modalContent, schemaContent, startContent (+15 more)
 
 ### Community 104 - "prisma db execute"
 Cohesion: 0.15
@@ -797,7 +842,7 @@ Cohesion: 0.15
 Nodes (13): 1. Schema Configuration, 2. Environment Variable, Client setup, Common Issues, Driver Adapters, ID Field Requirement, "Invalid ObjectID", Migrations vs Introspection (+5 more)
 
 ### Community 107 - "SQLite Setup"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (12): 1. Schema Configuration, 2. Config Configuration, 3. Environment Variable, Common Issues, Connection String Format, "Database file not found", Driver Adapter, Limitations (+4 more)
 
 ### Community 108 - "prisma-postgres-setup/SKILL.md"
@@ -869,15 +914,15 @@ Cohesion: 0.17
 Nodes (12): Advanced: Skills with executable code, [Analysis Title], Anti-patterns to avoid, Avoid offering too many options, Avoid Windows-style paths, Conditional workflow pattern, Examples pattern, Executive summary (+4 more)
 
 ### Community 125 - "design_system.py"
-Cohesion: 0.08
-Nodes (10): _detect_page_type(), format_page_override_md(), generate_design_system(), _generate_intelligent_overrides(), persist_design_system(), safe_slug(), _write_persisted_file(), format_output() (+2 more)
+Cohesion: 0.06
+Nodes (14): _detect_page_type(), format_page_override_md(), generate_design_system(), _generate_intelligent_overrides(), persist_design_system(), safe_slug(), _write_persisted_file(), apply_decision_rules() (+6 more)
 
 ### Community 126 - "Brainstorming Ideas Into Designs"
 Cohesion: 0.18
 Nodes (10): After the Design (architectural path), Anti-Pattern: "Too Simple To Need Approval", Brainstorming Ideas Into Designs, Checklist, Establish Shared Understanding, Process Flow, Red Flags, The Process (+2 more)
 
 ### Community 127 - "CockroachDB Setup"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (10): 1. Schema Configuration, 2. Config Configuration, 3. Environment Variable, CockroachDB Setup, Common Issues, Driver Adapter, ID Generation, Prerequisites (+2 more)
 
 ### Community 128 - "Chat & Messaging"
@@ -886,7 +931,7 @@ Nodes (18): Accordion, Base vs Radix, Button / trigger as non-button element (ba
 
 ### Community 129 - "ArenaView.jsx"
 Cohesion: 0.10
-Nodes (30): 1. React ArenaView: Oxirgi Savolda Natija 1 Ball Kam Hisoblanishi (Stale State Closure Bug), Task 4: Frontend ArenaView Stale State Closure Resolution, Task 4: ArenaView & App.jsx Live Room Flow & Loop Trap Elimination, Task 4: Simplify `GroupHostView.jsx` and Entry Point Routing, 3.1. Backend: `tgcloud/endpoints/submit_solo_result.js`, 3.2. Backend: `tgcloud/endpoints/get_user_mistakes.js`, 3.3. Frontend: `src/views/ArenaView.jsx`, 3.4. Frontend: `src/views/HomeView.jsx` va `src/App.jsx` (+22 more)
+Nodes (31): 1. React ArenaView: Oxirgi Savolda Natija 1 Ball Kam Hisoblanishi (Stale State Closure Bug), Task 5: Guruh Turniri Ko'rinishi va Natijalar Ekranini yaratish (`TournamentView.jsx`), Task 4: Frontend ArenaView Stale State Closure Resolution, Task 4: ArenaView & App.jsx Live Room Flow & Loop Trap Elimination, Task 4: Simplify `GroupHostView.jsx` and Entry Point Routing, 3.1. Backend: `tgcloud/endpoints/submit_solo_result.js`, 3.2. Backend: `tgcloud/endpoints/get_user_mistakes.js`, 3.3. Frontend: `src/views/ArenaView.jsx` (+23 more)
 
 ### Community 130 - "React Composition Patterns"
 Cohesion: 0.18
@@ -902,7 +947,7 @@ Nodes (11): Avoid assuming tools are installed, Create verifiable intermediate o
 
 ### Community 133 - "ref_node_fs"
 Cohesion: 0.05
-Nodes (25): current, setRes, settingsStore, groupSessionsContent, liveStateContent, appContent, hostContent, serviceContent (+17 more)
+Nodes (25): groupSessionsContent, liveStateContent, appContent, hostContent, serviceContent, mockSessions, nowSec, ranked (+17 more)
 
 ### Community 134 - "canvas-design/SKILL.md"
 Cohesion: 0.20
@@ -977,16 +1022,16 @@ Cohesion: 0.22
 Nodes (9): Avoid, Decision Tree, Preferred Workflow, Prisma Compute, Prisma Compute CLI Surface, Rules by Priority, Send Feedback and Report CLI Issues, Source-of-Truth Order (+1 more)
 
 ### Community 152 - "prisma-orm-setup/SKILL.md"
-Cohesion: 0.31
-Nodes (3): Edge connections, Node.js connections, Prisma Postgres with Prisma ORM 7
+Cohesion: 0.13
+Nodes (9): 1. Install dependencies, 2. Add generator block, 3. Generate Prisma Client, 4. Instantiate Prisma Client, 5. Use a single instance, Prisma Client Setup, Edge connections, Node.js connections (+1 more)
 
 ### Community 153 - "Registry Authoring and Addresses"
 Cohesion: 0.22
 Nodes (9): Address Schemes, Build and Verify, GitHub Registries, Include, Item Definitions, Mental Model, Registry Authoring and Addresses, Registry Dependencies (+1 more)
 
-### Community 154 - "test_core_data_quality.py"
-Cohesion: 0.16
-Nodes (10): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _check_chart_contract(), _check_typography_contract(), _configured_font_names() (+2 more)
+### Community 154 - "ref_node_path"
+Cohesion: 0.15
+Nodes (9): verifyVisualEvidence(), verifyVisualEvidence(), findTgcloudCliSrc(), main(), batchExecute(), canonicalFaculties, formatArg(), main() (+1 more)
 
 ### Community 155 - "Tailwind Design System (v4)"
 Cohesion: 0.22
@@ -1032,9 +1077,9 @@ Nodes (8): Decision table, Hand-off rule, If staying on v6: hygiene (a deliberat
 Cohesion: 0.25
 Nodes (8): Buttons inside inputs use InputGroup + InputGroupAddon, Contents, Field validation and disabled states, FieldSet + FieldLegend for grouping related fields, Forms & Inputs, Forms use FieldGroup + Field, InputGroup requires InputGroupInput/InputGroupTextarea, Option sets (2–7 choices) use ToggleGroup
 
-### Community 166 - "callEndpoint"
-Cohesion: 0.12
-Nodes (25): 8. Mini App Frontendining Katta Hajmi (666.6 kB bitta faylda), Global Constraints, Review Focus, Task 1: Backend Endpoints for Live Room Score & Completion, Task 2: Backend Enhancements for State & Catalog Availability, Task 3: Frontend Constants, Services & Localization, Task 5: LiveRoomView Complete Lifecycle (Lobby, Active, and Podium / Leaderboard), Task 6: GroupHostView & TournamentView Enhancements (+17 more)
+### Community 166 - "Review Focus"
+Cohesion: 0.22
+Nodes (8): Global Constraints, Review Focus, Task 1: Backend Endpoints for Live Room Score & Completion, Task 2: Backend Enhancements for State & Catalog Availability, Task 3: Frontend Constants, Services & Localization, Task 6: GroupHostView & TournamentView Enhancements, Task 7: Verification, Knowledge Graph Sync & Final Validation, WebApp Group Host, Tournament & Live Room Fixes Implementation Plan
 
 ### Community 167 - "stop-server.sh"
 Cohesion: 0.52
@@ -1068,17 +1113,13 @@ Nodes (6): Checklist, Ground rules, Priority, References, verify-cutover-checkli
 Cohesion: 0.29
 Nodes (7): 1. Detect the starting point, 2. Handle requested major upgrades separately, 3. Bootstrap a new Prisma 8 application, 4. Load the installed Prisma 8 guidance, 5. Set up or repair an earlier version, 6. Connect and verify, Prisma ORM setup
 
-### Community 176 - "_select_palette_for_mode"
-Cohesion: 0.16
-Nodes (6): _button_outline_text_color(), _contrast_ratio(), _derive_dark_palette(), format_master_md(), _select_palette_for_mode(), TestPaletteSelection
+### Community 176 - "test_design_system_mode.py"
+Cohesion: 0.07
+Nodes (15): _button_outline_text_color(), _contrast_ratio(), _derive_dark_palette(), _filter_anti_patterns_for_mode(), format_master_md(), _palette_is_dark(), _query_wants_dark(), _relative_luminance() (+7 more)
 
 ### Community 177 - "ProfileView.jsx"
-Cohesion: 0.10
-Nodes (24): Chat & Messaging → [chat.md](./rules/chat.md), CLI, Component Structure → [composition.md](./rules/composition.md), Critical Rules, Forms & Inputs → [forms.md](./rules/forms.md), Icons → [icons.md](./rules/icons.md), Styling & Tailwind → [styling.md](./rules/styling.md), Use Components, Not Custom Markup → [composition.md](./rules/composition.md) (+16 more)
-
-### Community 178 - "pathlib"
-Cohesion: 0.06
-Nodes (8): CatalogSummaryLineEndingsTest, _load_generator(), TestFixtureValidation, TestMetricMath, TestThresholdGate, resolve(), shipped_invocations(), SkillScriptPathsTest
+Cohesion: 0.19
+Nodes (13): Don't Define Components Inside Components, Global Constraints, WebApp Admin Panel Implementation Plan, Avatar(), Header(), THEME_AUTO, THEME_DARK, THEME_LIGHT (+5 more)
 
 ### Community 179 - "🤖 AI Agent Uchun Qoldirilgan Ishlarni Davom Ettirish Yo'riqnomasi (Resume Guide)"
 Cohesion: 0.18
@@ -1109,20 +1150,20 @@ Cohesion: 0.29
 Nodes (6): 1. Backend Serverless Endpoints (`tgcloud/endpoints/`), 3. Frontend Views & Components, 4. i18n & Zero Hardcoding, 5. Verification & Deployment, Phase 3: Quiz Studio & Advanced Management, Proposed Changes
 
 ### Community 186 - "tgcloud_lib_constants_secrets"
-Cohesion: 0.11
-Nodes (16): main(), sleep(), tursoPipeline(), uploadImagesBatch(), CHECKPOINT_FILE, main(), MISSING_FILE, parseLegacyQuiz() (+8 more)
+Cohesion: 0.15
+Nodes (11): INTAKE_MAP, main(), normalizeCategory(), sleep(), tursoPipeline(), main(), MISSING_FILE, tursoQuery() (+3 more)
 
 ### Community 189 - "HomeView.jsx"
 Cohesion: 0.14
 Nodes (21): 2. Frontend Services & Constants, Bot va Web App Xatolar Sinxronizatsiyasi (Mistakes Sync) Implementatsiya Rejasi, Global Constraints, Review Focus, Task 1: Backend Endpointlari Mantiqini Tekshiruvchi Unit-Test Yaratish, Task 2: Backend Endpointlarini Refaktoring Qilish, Task 3: Frontend Arena View Komponentini Yangilash, Task 4: Frontend State Refresh va HomeView Integratsiyasi (+13 more)
 
-### Community 190 - "_palette_is_dark"
-Cohesion: 0.31
-Nodes (3): _palette_is_dark(), _relative_luminance(), TestLuminance
+### Community 190 - "Card"
+Cohesion: 0.29
+Nodes (15): Task 4: Custom SVG Charts (`AdminCharts.jsx`) & `AdminView.jsx` (`ui-taste` Compliant), ActiveDistributionBar(), WeeklyTrendChart(), buildTrendGeometry(), computeDistributionSegments(), DEFAULT_PADDING, Card(), fetchAdminDashboard() (+7 more)
 
 ### Community 191 - "Review Focus"
-Cohesion: 0.22
-Nodes (8): Audit Fixes, Security & Performance Implementation Plan, Global Constraints, Review Focus, Task 1: Backend Security & Authorization Enforcement, Task 2: Backend Group Sessions Filter & Tournament Timestamp, Task 3: Backend Leaderboard & N+1 Query Parallelization, Task 5: Frontend Code Splitting & Dead Code Elimination, Task 6: Full System Verification, Unit Tests & Cloud Sync
+Cohesion: 0.11
+Nodes (15): Audit Fixes, Security & Performance Implementation Plan, Global Constraints, Review Focus, Task 1: Backend Security & Authorization Enforcement, Task 2: Backend Group Sessions Filter & Tournament Timestamp, Task 3: Backend Leaderboard & N+1 Query Parallelization, Task 5: Frontend Code Splitting & Dead Code Elimination, Task 6: Full System Verification, Unit Tests & Cloud Sync (+7 more)
 
 ### Community 192 - "turbo_migrate_all.mjs"
 Cohesion: 0.43
@@ -1153,12 +1194,12 @@ Cohesion: 0.33
 Nodes (6): Address "Spirit vs Letter" Arguments, Build Rationalization Table, Bulletproofing Skills Against Rationalization, Close Every Loophole Explicitly, Create Red Flags List, Update SDO for Violation Symptoms
 
 ### Community 199 - "Review Focus"
-Cohesion: 0.18
-Nodes (10): Global Constraints, Review Focus, Task 1: Ma'lumotlar bazasi sxemasini kengaytirish (`tgcloud/schema.js`), Task 2: Backend API endpointlarini yaratish (`tgcloud/endpoints/`), Task 3: Lokalizatsiya matnlarini qo'shish (`uz.js`, `ru.js`), Task 4: Frontend API xizmatlari va Deep-Link Routerni ulash (`quizService.js`, `App.jsx`), Task 5: Guruh Turniri Ko'rinishi va Natijalar Ekranini yaratish (`TournamentView.jsx`), Task 6: `GroupHostView.jsx` sahifasini yangilash (+2 more)
-
-### Community 200 - "docx_reader.js"
 Cohesion: 0.20
-Nodes (15): buildDocxWithEmbeddedImages(), CACHE_DIR, escapeXml(), fetchImageWithCache(), getDocXml(), getImageDimensions(), main(), sleep() (+7 more)
+Nodes (9): Global Constraints, Review Focus, Task 1: Ma'lumotlar bazasi sxemasini kengaytirish (`tgcloud/schema.js`), Task 2: Backend API endpointlarini yaratish (`tgcloud/endpoints/`), Task 3: Lokalizatsiya matnlarini qo'shish (`uz.js`, `ru.js`), Task 4: Frontend API xizmatlari va Deep-Link Routerni ulash (`quizService.js`, `App.jsx`), Task 6: `GroupHostView.jsx` sahifasini yangilash, Task 7: Build, Sinov va Serverless Sinxronizatsiya (+1 more)
+
+### Community 200 - "embed_images_in_all_docx.mjs"
+Cohesion: 0.36
+Nodes (9): buildDocxWithEmbeddedImages(), CACHE_DIR, escapeXml(), fetchImageWithCache(), getDocXml(), getImageDimensions(), main(), sleep() (+1 more)
 
 ### Community 201 - "Pressure Test 1: Emergency Production Fix"
 Cohesion: 0.40
@@ -1177,12 +1218,8 @@ Cohesion: 0.33
 Nodes (7): CHECKPOINT_FILE, insertQuizWithQuestions(), main(), MISSING_FILE, parseLegacyQuiz(), sleep(), tursoPipeline()
 
 ### Community 205 - "quiz_service.js"
-Cohesion: 0.21
-Nodes (7): FALLBACK_OPTIONS, cloneQuiz(), createQuiz(), deleteQuiz(), getUserQuizzes(), getUserQuizzesCount(), updateQuizSettings()
-
-### Community 206 - "csv"
-Cohesion: 0.16
-Nodes (4): read_rows(), read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval
+Cohesion: 0.28
+Nodes (6): cloneQuiz(), createQuiz(), deleteQuiz(), getUserQuizzes(), getUserQuizzesCount(), updateQuizSettings()
 
 ### Community 207 - "clean_all_docx_entities.mjs"
 Cohesion: 0.60
@@ -1256,17 +1293,17 @@ Nodes (4): Pattern, Reference, Skill Types, Technique
 Cohesion: 0.50
 Nodes (4): Example: TDD Skill Bulletproofing, Initial Test (Failed), Iteration 1 - Add Counter, Iteration 2 - Add Foundational Principle
 
-### Community 321 - "normalize_all_categories.mjs"
-Cohesion: 0.53
-Nodes (5): INTAKE_MAP, main(), normalizeCategory(), sleep(), tursoPipeline()
+### Community 321 - "test_keyboards_i18n.mjs"
+Cohesion: 0.12
+Nodes (15): bcastKbdEn, bcastKbdRu, bcastKbdUz, chKbdEn, chKbdRu, chKbdUz, delKbdEn, delKbdRu (+7 more)
 
-### Community 329 - "Review Focus"
-Cohesion: 0.25
-Nodes (7): Global Constraints, Review Focus, Simplified Group Live Battle Implementation Plan, Task 1: Database Schema & Live Room Creation Updates, Task 2: Anti-Cheat Question Delivery & Server-Authoritative Scoring Endpoints, Task 3: Refactor `QuizModeModal.jsx` into 2-Step Wizard, Task 6: Full Regression Verification & Deployment Preparation
+### Community 329 - "math_engine.js"
+Cohesion: 0.26
+Nodes (12): formatted, pureFormatted, isMathEquationOption(), parseLegacyFormat(), commit(), cleanOmmlText(), formatLatexForRender(), generateLatexImageUrl() (+4 more)
 
-### Community 330 - "_style_is_dark_primary"
-Cohesion: 0.21
-Nodes (4): _query_wants_dark(), _resolve_color_mode(), _style_is_dark_primary(), TestModeResolution
+### Community 330 - "main.jsx"
+Cohesion: 0.16
+Nodes (10): Pattern 4: Responsive Grid System, katex, react-dom, APP_CONFIG, TelegramContext, TelegramProvider(), ThemeProvider(), LanguageContext (+2 more)
 
 ### Community 332 - "Icons"
 Cohesion: 0.40
@@ -1275,10 +1312,6 @@ Nodes (4): Icons, Icons in Button use data-icon attribute, No sizing classes on 
 ### Community 333 - "sanitize_all_kiut_database.mjs"
 Cohesion: 0.29
 Nodes (6): browserLauncherForPlatform(), maybeOpenBrowser(), ARGS_FILE, CHECKPOINT_FILE, main(), sleep()
-
-### Community 334 - "Prisma Client Setup"
-Cohesion: 0.33
-Nodes (6): 1. Install dependencies, 2. Add generator block, 3. Generate Prisma Client, 4. Instantiate Prisma Client, 5. Use a single instance, Prisma Client Setup
 
 ### Community 335 - "Turso Cloud (LibSQL) Migration Implementation Plan"
 Cohesion: 0.33
@@ -1293,28 +1326,36 @@ Cohesion: 0.33
 Nodes (6): chmodOwnerOnly(), companionUrl(), generateToken(), initialToken(), onListen(), urlHostForHttp()
 
 ### Community 338 - "read_rows"
-Cohesion: 0.13
-Nodes (6): read_rows(), split_values(), style_identities(), TestGeneratedCatalogContract, TestLandingAndStackContract, TestStyleIdentityContract
+Cohesion: 0.23
+Nodes (3): read_rows(), TestGeneratedCatalogContract, TestLandingAndStackContract
 
 ### Community 340 - "ingest_kiut_tests.mjs"
-Cohesion: 0.20
-Nodes (5): CHECKPOINT_FILE, main(), scan(), sendBatch(), sleep()
+Cohesion: 0.15
+Nodes (8): Project Git, Branch, and Database Operations, CHECKPOINT_FILE, main(), scan(), sendBatch(), sleep(), dumpOriginalData(), restore()
 
 ### Community 341 - "render-graphs.js"
 Cohesion: 0.60
 Nodes (5): combineGraphs(), extractDotBlocks(), extractGraphBody(), main(), renderToSvg()
 
-### Community 342 - "restore_original_timestamps.mjs"
-Cohesion: 0.67
-Nodes (3): Project Git, Branch, and Database Operations, dumpOriginalData(), restore()
+### Community 342 - "ios-design/MANIFEST.json"
+Cohesion: 0.17
+Nodes (11): designAuthority, designStack, commit, license, version, evidenceMode, included, name (+3 more)
 
 ### Community 343 - "test_image_display_system.mjs"
-Cohesion: 0.11
-Nodes (18): RFC-1950, RFC-1951, arenaViewCode, b64, batQ, callbackQueryCode, db, getMediaCode (+10 more)
+Cohesion: 0.17
+Nodes (11): arenaViewCode, b64, batQ, callbackQueryCode, db, getMediaCode, mediaImageCode, q1899Photos (+3 more)
 
 ### Community 344 - "populate_kiut_test_folder.mjs"
 Cohesion: 0.83
 Nodes (3): main(), normalize(), walk()
+
+### Community 345 - "ui-taste/MANIFEST.json"
+Cohesion: 0.17
+Nodes (11): designAuthority, designStack, commit, license, version, evidenceMode, included, name (+3 more)
+
+### Community 347 - "WebApp Admin Panel — Dizayn Spetsifikatsiyasi"
+Cohesion: 0.17
+Nodes (11): 1. Maqsad va Qamrov (Scope), 2. Xavfsizlik va Autentifikatsiya, 3.2. Endpointlar (`tgcloud/endpoints/`), 3. Backend Arxitekturasi, 4.1. Navigatsiya va Fayllar, 4.2. `ui-taste` Anti-Slop Qoidalari, 4.3. Diagrammalar (Custom SVG — Tashqi kutubxonasiz), 4. Frontend Arxitekturasi va `ui-taste` Standartlari (+3 more)
 
 ### Community 348 - "migrate_questions_multithread.mjs"
 Cohesion: 0.48
@@ -1322,47 +1363,199 @@ Nodes (6): buildStatements(), LOCAL_DB_PATH, main(), getNextBatch(), worker(), t
 
 ### Community 349 - "ref_node_sqlite"
 Cohesion: 0.10
-Nodes (17): db, updates, db, dist, finalRows, rows, updates, db (+9 more)
+Nodes (18): db, updates, batchInsertCategories(), canonicalFaculties, formatArg(), main(), siteIndex, sleep() (+10 more)
 
-### Community 350 - "execute_prefix_standardization.mjs"
-Cohesion: 0.48
-Nodes (6): batchInsertCategories(), canonicalFaculties, formatArg(), main(), siteIndex, sleep()
+### Community 350 - "Five diagnostic dimensions"
+Cohesion: 0.18
+Nodes (10): 1. Accessibility, 2. Performance, 3. Appearance and theming, 4. Platform navigation and interaction, 5. Device adaptivity and keyboard, Audit a native iOS interface, Establish native coverage, Five diagnostic dimensions (+2 more)
 
-### Community 354 - "test_leaderboard.mjs"
-Cohesion: 0.33
-Nodes (3): mockSessions, nowSec, ranked
+### Community 351 - "sanitizeOptionsList"
+Cohesion: 0.42
+Nodes (9): cleanInvisibleCharacters(), cleanPunctuationAndArtifacts(), decodeHtmlEntities(), HTML_ENTITIES, normalizeMathSlashes(), repairIntegralFormulas(), sanitizeOptionsList(), sanitizeQuestionText() (+1 more)
+
+### Community 352 - "Five diagnostic dimensions"
+Cohesion: 0.20
+Nodes (10): 1. Accessibility, 2. Performance, 3. Theming and system consistency, 4. Responsive layout and input, 5. Implementation integrity, Audit an implemented web interface, Establish scope and evidence, Five diagnostic dimensions (+2 more)
+
+### Community 353 - "Five diagnostic dimensions"
+Cohesion: 0.20
+Nodes (10): 1. Accessibility, 2. Performance, 3. Appearance and theming, 4. Platform navigation and interaction, 5. Device adaptivity and keyboard, Audit a native iOS interface, Establish native coverage, Five diagnostic dimensions (+2 more)
+
+### Community 354 - "iOS Design: iPhone UI/UX"
+Cohesion: 0.22
+Nodes (9): Build and check the affected states, Consult product references, Define navigation and state, Establish hierarchy and adaptive layout, Establish the task and constraints, Image first, then implement natively, iOS Design: iPhone UI/UX, Research before choosing the target (+1 more)
 
 ### Community 355 - "8. Advanced Patterns"
 Cohesion: 0.40
 Nodes (5): 8.1 Do Not Put Effect Events in Dependency Arrays, 8.2 Initialize App Once, Not Per Mount, 8.3 Store Event Handlers in Refs, 8.4 useEffectEvent for Stable Callback Refs, 8. Advanced Patterns
 
+### Community 356 - "Quick Reference"
+Cohesion: 0.22
+Nodes (9): Bun Runtime, Client Generation, Database Operations, Local Development Database, Migrations (Development), Migrations (Production), Project Setup, Quick Reference (+1 more)
+
 ### Community 357 - "apply_final_26_faculties.mjs"
 Cohesion: 0.48
 Nodes (6): batchInsertCategories(), formatArg(), main(), siteFaculties, siteIndex, sleep()
+
+### Community 358 - "polish.md"
+Cohesion: 0.25
+Nodes (6): Establish the system and evidence, Inspect and refine actual surfaces, Refine an existing interface, Reinspect and finish, Set a constrained visual target, Triage the whole path
 
 ### Community 359 - "Prisma Postgres setup"
 Cohesion: 0.40
 Nodes (5): 1. Inspect the project, 2. Reuse or obtain a database, 3. Connect the application, 4. Configure the ORM and verify, Prisma Postgres setup
 
+### Community 361 - "UI Taste by Uizze"
+Cohesion: 0.22
+Nodes (9): Authentication, Finish, Image first, then implement, Optional Uizze evidence, Prerequisites, Research before choosing the target, Select the workflow, UI Taste by Uizze (+1 more)
+
+### Community 362 - "Uizze image-first → 1:1 UI workflow"
+Cohesion: 0.25
+Nodes (8): 1. Establish direction and product truth, 2. Make and inspect the target before UI implementation, 3. Implement the target 1:1, 4. Render, compare, correct, 5. Report only evidenced fidelity, Choose the applicable path, Optional Uizze references and materials, Uizze image-first → 1:1 UI workflow
+
+### Community 363 - "Critical Rules"
+Cohesion: 0.25
+Nodes (8): Chat & Messaging → [chat.md](./rules/chat.md), CLI, Component Structure → [composition.md](./rules/composition.md), Critical Rules, Forms & Inputs → [forms.md](./rules/forms.md), Icons → [icons.md](./rules/icons.md), Styling & Tailwind → [styling.md](./rules/styling.md), Use Components, Not Custom Markup → [composition.md](./rules/composition.md)
+
+### Community 364 - "Uizze image-first → 1:1 UI workflow"
+Cohesion: 0.25
+Nodes (8): 1. Establish direction and product truth, 2. Make and inspect the target before UI implementation, 3. Implement the target 1:1, 4. Render, compare, correct, 5. Report only evidenced fidelity, Choose the applicable path, Optional Uizze references and materials, Uizze image-first → 1:1 UI workflow
+
+### Community 366 - "fast_import_turso.mjs"
+Cohesion: 0.36
+Nodes (6): CHECKPOINT_FILE, main(), MISSING_FILE, parseLegacyQuiz(), sleep(), tursoPipeline()
+
+### Community 367 - "quiz_html_template.js"
+Cohesion: 0.43
+Nodes (5): downloadQuizAsHtml(), KATEX_CSS, KATEX_JS, escapeHtml(), generateQuizHtml()
+
+### Community 368 - "parser_engine.js"
+Cohesion: 0.39
+Nodes (3): parseBlockFormat(), parseGiftFormat(), detectFormatAndParse()
+
+### Community 369 - "Uizze Overdrive"
+Cohesion: 0.29
+Nodes (7): Choose the result before the technique, Choose the smallest suitable implementation, Freeze the visual result before UI code, Implement a resilient enhancement, Match ambition to the surface, Uizze Overdrive, Verify the actual experience
+
+### Community 370 - "Uizze Overdrive"
+Cohesion: 0.29
+Nodes (7): Choose the result before the technique, Choose the smallest suitable implementation, Freeze the visual result before UI code, Implement a resilient enhancement, Match ambition to the surface, Uizze Overdrive, Verify the actual experience
+
+### Community 371 - "test_skill_script_paths.py"
+Cohesion: 0.38
+Nodes (3): resolve(), shipped_invocations(), SkillScriptPathsTest
+
+### Community 372 - "Research that changes the implementation"
+Cohesion: 0.33
+Nodes (6): Build a new interface or flow, Discover and select automatically, Improve an existing screen, Research that changes the implementation, Stop when evidence is sufficient, Study a component in its screen context
+
+### Community 373 - "Native iOS interfaces"
+Cohesion: 0.33
+Nodes (6): Choose a native visual target, Implement the target with native behavior, Native iOS interfaces, Render, compare and verify, States, Structure and controls
+
+### Community 374 - "New interface or major redesign"
+Cohesion: 0.33
+Nodes (6): Build the chosen direction, Commit a buildable contract, Complete and verify, Establish what must remain true, New interface or major redesign, Resolve the surface and the direction
+
+### Community 375 - "Product and dashboard interfaces"
+Cohesion: 0.33
+Nodes (6): Build the target, not a new interpretation, Finish, Product and dashboard interfaces, Set the task and visual target, States and behavior, Structure
+
+### Community 376 - "Research that changes the implementation"
+Cohesion: 0.33
+Nodes (6): Build a new interface or flow, Discover and select automatically, Improve an existing screen, Research that changes the implementation, Stop when evidence is sufficient, Study a component in its screen context
+
+### Community 378 - "split_values"
+Cohesion: 0.47
+Nodes (3): split_values(), style_identities(), TestStyleIdentityContract
+
+### Community 379 - "test_admin_media_channel.mjs"
+Cohesion: 0.33
+Nodes (3): current, setRes, settingsStore
+
+### Community 380 - "Uizze craft checks"
+Cohesion: 0.40
+Nodes (5): Close the loop, Detect habitual design, Establish the visual target, Inspect the built interface, Uizze craft checks
+
+### Community 381 - "Native verification: screens, flows and motion"
+Cohesion: 0.40
+Nodes (5): Choose a task-sized matrix, Close the loop with evidence, Exercise the whole affected flow, Motion needs a recording and interaction, Native verification: screens, flows and motion
+
+### Community 382 - "Uizze craft checks"
+Cohesion: 0.40
+Nodes (5): Close the loop, Detect habitual design, Establish the visual target, Inspect the built interface, Uizze craft checks
+
+### Community 383 - "Native verification: screens, flows and motion"
+Cohesion: 0.40
+Nodes (5): Choose a task-sized matrix, Close the loop with evidence, Exercise the whole affected flow, Motion needs a recording and interaction, Native verification: screens, flows and motion
+
+### Community 385 - "migrate_questions_turbo.mjs"
+Cohesion: 0.70
+Nodes (4): LOCAL_DB_PATH, main(), migrateSmallTable(), tursoPipeline()
+
+### Community 386 - "Anti-slop craft: consistency, navigation and motion"
+Cohesion: 0.50
+Nodes (4): Anti-slop craft: consistency, navigation and motion, Anti-slop laws, Motion laws, Navigation laws
+
+### Community 387 - "Coherent image and illustration assets"
+Cohesion: 0.50
+Nodes (4): Coherent image and illustration assets, Define the set before generating it, Integrate and inspect, Size for the actual placement
+
+### Community 388 - "Mobile controls and forms"
+Cohesion: 0.50
+Nodes (4): Choose the control by the task, Forms must survive the keyboard, Mobile controls and forms, Sheets and navigation retain context
+
+### Community 389 - "State and measured responsiveness"
+Cohesion: 0.50
+Nodes (4): Loading should preserve orientation, Measure → change → measure again, Put state where its lifetime belongs, State and measured responsiveness
+
+### Community 390 - "Evidence for visual completion"
+Cohesion: 0.50
+Nodes (4): Check integrity when execution is available, Define the checks before the final pass, Evidence for visual completion, Save a reviewable receipt
+
+### Community 391 - "Anti-slop craft: consistency, navigation and motion"
+Cohesion: 0.50
+Nodes (4): Anti-slop craft: consistency, navigation and motion, Anti-slop laws, Motion laws, Navigation laws
+
+### Community 392 - "Simplify an interface"
+Cohesion: 0.50
+Nodes (3): Find the excess, Preserve clarity, Simplify an interface
+
+### Community 393 - "Coherent image and illustration assets"
+Cohesion: 0.50
+Nodes (4): Coherent image and illustration assets, Define the set before generating it, Integrate and inspect, Size for the actual placement
+
+### Community 394 - "Mobile controls and forms"
+Cohesion: 0.50
+Nodes (4): Choose the control by the task, Forms must survive the keyboard, Mobile controls and forms, Sheets and navigation retain context
+
+### Community 395 - "State and measured responsiveness"
+Cohesion: 0.50
+Nodes (4): Loading should preserve orientation, Measure → change → measure again, Put state where its lifetime belongs, State and measured responsiveness
+
+### Community 396 - "Evidence for visual completion"
+Cohesion: 0.50
+Nodes (4): Check integrity when execution is available, Define the checks before the final pass, Evidence for visual completion, Save a reviewable receipt
+
 ## Knowledge Gaps
 - **3 isolated node(s):** `RFC-6455`, `RFC-1951`, `RFC-1950`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2411 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **114 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2599 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **123 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Review Focus` connect `callEndpoint` to `ArenaView.jsx`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Why does `search()` connect `search` to `BM25`, `Commands`, `.generate`, `._multi_domain_search`, `admin_service.js`, `search_stack`, `validate_data.py`, `detect_domain`, `core.py`, `design_system.py`?**
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `getMessage()` (e.g. with `Global Constraints` and `3.2 Handlers (`tgcloud/handlers/`)`) actually correct?**
   _`getMessage()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6455`, `RFC-1951`, `RFC-1950` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `🟠 II. Xavfsizlik va Ruxsatsiz Boshqaruv (High & Security Severity)` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
-- **Why does `Task 1: Backend Endpoints for Live Room Score & Completion` connect `callEndpoint` to `test_core.py`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `search()` (e.g. with ``search` — Search registries` and `Muse Tool Mapping`) actually correct?**
-  _`search()` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Task 1: Backend Admin & Group Service Extensions + Weekly Trends` connect `admin_service.js` to `search`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `useTelegram()` (e.g. with `Task 4: Telegram WebApp SDK Integration & Haptic Hook` and `Task 4: Custom SVG Charts (`AdminCharts.jsx`) & `AdminView.jsx` (`ui-taste` Compliant)`) actually correct?**
+  _`useTelegram()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Database (`db`)` be split into smaller, more focused modules?**
   _Cohesion score 0.0545876887340302 - nodes in this community are weakly interconnected._
