@@ -608,7 +608,6 @@ export function ArenaView({
               if (res?.sessionId) sessionIdRef.current = res.sessionId;
             }).catch(() => {});
           }
-          resetTimer();
         }}
         onRetry={() => {
           setCurrentIndex(0);

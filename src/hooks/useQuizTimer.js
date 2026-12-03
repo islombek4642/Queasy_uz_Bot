@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 export function useQuizTimer(initialTime = 30, onTimeout) {
   const [timeLeft, setTimeLeft] = useState(initialTime);
   const [isRunning, setIsRunning] = useState(false);
+  const [runTick, setRunTick] = useState(0);
   const timerRef = useRef(null);
   const onTimeoutRef = useRef(onTimeout);
 
@@ -18,6 +19,7 @@ export function useQuizTimer(initialTime = 30, onTimeout) {
     const t = typeof newTime === 'number' ? newTime : initialTime;
     setTimeLeft(t);
     setIsRunning(true);
+    setRunTick((n) => n + 1);
   }, [initialTime]);
 
   const pause = useCallback(() => {
@@ -60,7 +62,7 @@ export function useQuizTimer(initialTime = 30, onTimeout) {
         timerRef.current = null;
       }
     };
-  }, [isRunning]);
+  }, [isRunning, runTick]);
 
   return {
     timeLeft,

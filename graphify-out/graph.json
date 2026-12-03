@@ -60166,7 +60166,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/ArenaView.jsx",
-      "source_location": "L656",
+      "source_location": "L655",
       "weight": 1.0
     },
     {
@@ -60178,7 +60178,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/ArenaView.jsx",
-      "source_location": "L766",
+      "source_location": "L765",
       "weight": 1.0
     },
     {
@@ -60190,7 +60190,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/ArenaView.jsx",
-      "source_location": "L769",
+      "source_location": "L768",
       "weight": 1.0
     },
     {
@@ -60202,7 +60202,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/ArenaView.jsx",
-      "source_location": "L844",
+      "source_location": "L843",
       "weight": 1.0
     },
     {
@@ -60214,7 +60214,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/ArenaView.jsx",
-      "source_location": "L854",
+      "source_location": "L853",
       "weight": 1.0
     },
     {
@@ -60226,7 +60226,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/ArenaView.jsx",
-      "source_location": "L879",
+      "source_location": "L878",
       "weight": 1.0
     },
     {
@@ -60238,7 +60238,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/ArenaView.jsx",
-      "source_location": "L914",
+      "source_location": "L913",
       "weight": 1.0
     },
     {
@@ -130096,5 +130096,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "f7e0a341241b367961c19c35e95420a00015b7e7"
+  "built_at_commit": "4a14fb1cd341330330657c985f9d968f4b4dad87"
 }

@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useQuizTimer.js": {
-    "mtime": 1792072178.8353212,
-    "seen": 1792080792.0511534,
-    "ast_hash": "9f49c2c9af4cfb1c2e5d68a7788b2157",
+    "mtime": 1796318148.7544365,
+    "seen": 1796318193.5266037,
+    "ast_hash": "20e4327abbca0dcff7de72eb8b1483e0",
     "semantic_hash": ""
   },
   "src/hooks/useTelegram.js": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/views/ArenaView.jsx": {
-    "mtime": 1796317916.3238146,
-    "seen": 1796317977.7644782,
-    "ast_hash": "3552ae8ec3af800a3248d610d69f7371",
+    "mtime": 1796318150.553027,
+    "seen": 1796318193.5290885,
+    "ast_hash": "bb41900e273233c7469274910203fc43",
     "semantic_hash": ""
   },
   "src/views/GroupHostView.jsx": {
