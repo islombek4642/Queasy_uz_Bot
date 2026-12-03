@@ -22,6 +22,8 @@ import {
   EP_SUBMIT_LIVE_ROOM_RESULT,
   EP_FINISH_LIVE_ROOM,
   EP_TOGGLE_LIVE_READY,
+  EP_GET_ADMIN_DASHBOARD,
+  EP_GET_ADMIN_ENTITIES,
 } from '../constants/endpoints.js';
 
 
@@ -116,6 +118,14 @@ export async function finishLiveRoom(roomCode, status = 'finished') {
 
 export async function toggleLiveReady(roomCode, isReady, userId = null) {
   return await callEndpoint(EP_TOGGLE_LIVE_READY, { roomCode, isReady, userId });
+}
+
+export async function fetchAdminDashboard() {
+  return await callEndpoint(EP_GET_ADMIN_DASHBOARD);
+}
+
+export async function fetchAdminEntities({ type = 'users', page = 0, pageSize = 20, search = '' } = {}) {
+  return await callEndpoint(EP_GET_ADMIN_ENTITIES, { type, page, pageSize, search });
 }
 
 

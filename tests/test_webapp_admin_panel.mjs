@@ -18,6 +18,10 @@ import {
 import getInitialData from '../tgcloud/endpoints/get_initial_data.js';
 import getAdminDashboard from '../tgcloud/endpoints/get_admin_dashboard.js';
 import getAdminEntities from '../tgcloud/endpoints/get_admin_entities.js';
+import * as endpoints from '../src/constants/endpoints.js';
+import uzLocale from '../src/i18n/locales/uz.js';
+import ruLocale from '../src/i18n/locales/ru.js';
+import enLocale from '../src/i18n/locales/en.js';
 
 console.log('🧪 Testing WebApp Admin Panel Services (admin_service & group_service)...\n');
 
@@ -449,6 +453,74 @@ try {
 } finally {
   restoreAll();
 }
+
+// ==========================================
+// 8. Admin Endpoints & i18n Keys (Task 3)
+// ==========================================
+assert.strictEqual(
+  endpoints.EP_GET_ADMIN_DASHBOARD,
+  'get_admin_dashboard',
+  'endpoints.js must export EP_GET_ADMIN_DASHBOARD = "get_admin_dashboard"'
+);
+assert.strictEqual(
+  endpoints.EP_GET_ADMIN_ENTITIES,
+  'get_admin_entities',
+  'endpoints.js must export EP_GET_ADMIN_ENTITIES = "get_admin_entities"'
+);
+
+const REQUIRED_ADMIN_I18N_KEYS = [
+  'ADMIN_PANEL_TITLE',
+  'ADMIN_PANEL_SUBTITLE',
+  'ADMIN_OPEN_BTN',
+  'ADMIN_TAB_STATS',
+  'ADMIN_TAB_USERS',
+  'ADMIN_TAB_GROUPS',
+  'ADMIN_KPI_USERS',
+  'ADMIN_KPI_TODAY',
+  'ADMIN_KPI_GROUPS',
+  'ADMIN_KPI_QUIZZES',
+  'ADMIN_KPI_SESSIONS',
+  'ADMIN_KPI_ACTIVE_NOW',
+  'ADMIN_CHART_WEEKLY_TITLE',
+  'ADMIN_CHART_NEW_USERS',
+  'ADMIN_CHART_SESSIONS',
+  'ADMIN_CHART_ACTIVE_DIST',
+  'ADMIN_CHART_NO_ACTIVE',
+  'ADMIN_DIST_BOT_PRIVATE',
+  'ADMIN_DIST_BOT_GROUP',
+  'ADMIN_DIST_WEBAPP_SOLO',
+  'ADMIN_DIST_WEBAPP_LIVE',
+  'ADMIN_SEARCH_USERS',
+  'ADMIN_SEARCH_GROUPS',
+  'ADMIN_EMPTY_USERS',
+  'ADMIN_EMPTY_GROUPS',
+  'ADMIN_ERR_LOAD',
+  'ADMIN_BTN_RETRY',
+  'ADMIN_BTN_PREV',
+  'ADMIN_BTN_NEXT',
+  'ADMIN_PAGE_INFO',
+  'ADMIN_BLOCKED_BADGE',
+  'ADMIN_NO_USERNAME',
+];
+
+for (const [lang, locale] of [
+  ['uz', uzLocale],
+  ['ru', ruLocale],
+  ['en', enLocale],
+]) {
+  for (const key of REQUIRED_ADMIN_I18N_KEYS) {
+    assert.strictEqual(
+      typeof locale[key],
+      'string',
+      `${lang}.js must define ${key} as a string`
+    );
+    assert.ok(
+      locale[key].trim().length > 0,
+      `${lang}.js key ${key} must be non-empty`
+    );
+  }
+}
+console.log('✅ Admin endpoints & uz/ru/en i18n keys verified');
 
 console.log('\n🎉 ALL WEBAPP ADMIN PANEL TESTS PASSED!');
 
