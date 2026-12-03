@@ -298,7 +298,7 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
       <Modal
         isOpen={Boolean(confirmCancelCode)}
         onClose={() => setConfirmCancelCode(null)}
-        title={t('BTN_CANCEL')}
+        title={t('BTN_CANCEL_ROOM')}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.5, margin: 0 }}>
@@ -309,7 +309,7 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
               {t('BTN_BACK')}
             </Button>
             <Button variant="danger" onClick={executeCancelRoom} fullWidth>
-              {t('BTN_CANCEL')}
+              {t('BTN_CANCEL_ROOM')}
             </Button>
           </div>
         </div>
