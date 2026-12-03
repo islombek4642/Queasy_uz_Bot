@@ -374,8 +374,11 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
           caption: `📝 Savol #${qNum} (ID: ${q.id || ''})`,
         });
 
-        // Agar muvaffaqiyatli Telegram file_id qaytgan bo'lsa, kelgusi testlar uchun keshlab qo'yamiz
+        // Agar muvaffaqiyatli Telegram file_id qaytgan bo'lsa, kelgusi testlar uchun Turso va lokal DB'ga keshlab qo'yamiz
         if (photoToSend && q.id && !photoToSend.startsWith('http')) {
+          if (CONFIG.TURSO?.ENABLED) {
+            turso.run('UPDATE questions SET photo_file_id = ? WHERE id = ?', [photoToSend, q.id]).catch(() => {});
+          }
           await db
             .update(questions)
             .set({ photoFileId: photoToSend })
