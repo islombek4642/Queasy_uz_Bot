@@ -400,29 +400,54 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
   const cleanText = sanitizeQuestionText(q.questionText);
   const questionTitle = truncateQuestion(prefix, cleanText, CONFIG.POLL.MAX_QUESTION_LENGTH);
 
-  // 3. Variantlar (tozalangan, formulalar rasmga o'girilgan va max 100 belgi limit)
+  // 3. Variantlar (tozalangan, formulalar Media Kanalga yuklanib rasmga o'girilgan va max 100 belgi limit)
   const sanitizedOpts = sanitizeOptionsList(q.options || []);
   const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
-  let options = sanitizedOpts
-    .map((opt, idx) => {
-      const letter = letters[idx] || String(idx + 1);
-      // Agar variant allaqachon media obyektiga ega bo'lsa
-      if (opt && typeof opt === 'object' && opt.media) {
+  const hasAnyMathOption = sanitizedOpts.some((opt) => {
+    if (opt && typeof opt === 'object' && opt.media) return false;
+    const optText = typeof opt === 'object' ? opt.text : String(opt || '');
+    return hasMathFormula(optText);
+  });
+  let optMediaCh = null;
+  if (hasAnyMathOption) {
+    try {
+      optMediaCh = await getMediaChannel();
+    } catch {}
+  }
+
+  let options = (
+    await Promise.all(
+      sanitizedOpts.map(async (opt, idx) => {
+        const letter = letters[idx] || String(idx + 1);
+        // Agar variant allaqachon media obyektiga ega bo'lsa
+        if (opt && typeof opt === 'object' && opt.media) {
+          return truncateOption(opt, CONFIG.POLL.MAX_OPTION_LENGTH);
+        }
+        const optText = typeof opt === 'object' ? opt.text : String(opt || '');
+        // Agar variantda matematik/kimyoviy formula bo'lsa, Media Kanalga yuklab Telegram file_id olamiz
+        if (hasMathFormula(optText)) {
+          const cleanMathText = latexToReadableText(optText);
+          let mediaRef = generateLatexImageUrl(optText, 300);
+          if (optMediaCh && optMediaCh.channelId) {
+            try {
+              const uploaded = await renderAndUploadFormula({
+                api,
+                mediaChannelId: optMediaCh.channelId,
+                latexFormula: optText,
+                caption: `📝 Savol #${qNum} · ${letter}) ${cleanMathText}`.slice(0, 1024),
+              });
+              if (uploaded) mediaRef = uploaded;
+            } catch {}
+          }
+          return {
+            text: truncateOption(`${letter}) ${cleanMathText}`, CONFIG.POLL.MAX_OPTION_LENGTH),
+            media: { type: 'photo', media: mediaRef },
+          };
+        }
         return truncateOption(opt, CONFIG.POLL.MAX_OPTION_LENGTH);
-      }
-      const optText = typeof opt === 'object' ? opt.text : String(opt || '');
-      // Agar variantda matematik/kimyoviy formula bo'lsa, avtomatik 300 DPI rasm biriktiramiz
-      if (hasMathFormula(optText)) {
-        const cleanMathText = latexToReadableText(optText);
-        const formulaImgUrl = generateLatexImageUrl(optText, 300);
-        return {
-          text: truncateOption(`${letter}) ${cleanMathText}`, CONFIG.POLL.MAX_OPTION_LENGTH),
-          media: { type: 'photo', media: formulaImgUrl },
-        };
-      }
-      return truncateOption(opt, CONFIG.POLL.MAX_OPTION_LENGTH);
-    })
-    .filter(Boolean);
+      })
+    )
+  ).filter(Boolean);
 
   if (options.length < CONFIG.POLL.MIN_OPTIONS) {
     options = [

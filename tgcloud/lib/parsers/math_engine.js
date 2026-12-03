@@ -279,6 +279,8 @@ export function generateLatexImageUrl(latex, dpi = 300) {
   return `https://latex.codecogs.com/png.image?${encodeURIComponent(fullLatex)}`;
 }
 
+const _formulaFileIdCache = new Map();
+
 /**
  * Renders formula and uploads it to Telegram Media Channel (CDN)
  * Returns the Telegram file_id (or falls back to high-res image URL)
@@ -293,6 +295,11 @@ export async function renderAndUploadFormula({ api, mediaChannelId, latexFormula
     return imageUrl;
   }
 
+  const cacheKey = `${mediaChannelId}:${imageUrl}`;
+  if (_formulaFileIdCache.has(cacheKey)) {
+    return _formulaFileIdCache.get(cacheKey);
+  }
+
   try {
     const sent = await api.sendPhoto({
       chat_id: mediaChannelId,
@@ -303,6 +310,7 @@ export async function renderAndUploadFormula({ api, mediaChannelId, latexFormula
     if (sent && sent.photo && sent.photo.length > 0) {
       // Pick highest resolution photo file_id
       const bestPhoto = sent.photo[sent.photo.length - 1];
+      _formulaFileIdCache.set(cacheKey, bestPhoto.file_id);
       return bestPhoto.file_id;
     }
   } catch (err) {

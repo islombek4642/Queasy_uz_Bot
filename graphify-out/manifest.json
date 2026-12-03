@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {
-    "mtime": 1796321458.0562174,
-    "seen": 1796321502.1120207,
-    "ast_hash": "1c754beadc4c0bc5cdb63608f7c9ecf4",
+    "mtime": 1796321577.1395679,
+    "seen": 1796321628.7729244,
+    "ast_hash": "9001715b8cbedb28d658d23a3e214be0",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/user_service.js": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/math_engine.js": {
-    "mtime": 1796321017.534088,
-    "seen": 1796321077.7664905,
-    "ast_hash": "e7d9afc09b57b0c0efdb0be8117cbc89",
+    "mtime": 1796321587.4501946,
+    "seen": 1796321628.77027,
+    "ast_hash": "4231de957776906ef651f32359075ad3",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/pdf_reader.js": {
