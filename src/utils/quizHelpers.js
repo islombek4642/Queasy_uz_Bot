@@ -52,4 +52,20 @@ export function shuffleArray(array) {
   return arr;
 }
 
-export default { shuffleQuestionOptions, shuffleArray };
+/**
+ * Extracts a displayable image source for WebApp question cards.
+ * Skips auto-generated CodeCogs LaTeX URLs because WebApp renders math natively via KaTeX.
+ */
+export function extractDisplayPhotoSrc(q) {
+  if (!q) return null;
+  let src = q.photoFileId || q.imageUrl || null;
+  if (!src && typeof q.questionText === 'string') {
+    const m = q.questionText.match(/<img[^>]*src=["']([^"']+)["'][^>]*>/i);
+    if (m) src = m[1];
+  }
+  if (!src || typeof src !== 'string') return null;
+  if (src.includes('latex.codecogs.com')) return null;
+  return src;
+}
+
+export default { shuffleQuestionOptions, shuffleArray, extractDisplayPhotoSrc };

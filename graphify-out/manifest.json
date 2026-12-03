@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/views/ArenaView.jsx": {
-    "mtime": 1796319282.8594446,
-    "seen": 1796319340.664235,
-    "ast_hash": "e96cde919f271d5ec0ba722628d27eb8",
+    "mtime": 1796319877.3044457,
+    "seen": 1796319922.859827,
+    "ast_hash": "4a4fc06686ee43975549bc97d5a832c8",
     "semantic_hash": ""
   },
   "src/views/GroupHostView.jsx": {
@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "src/utils/quizHelpers.js": {
-    "mtime": 1792602760.4986427,
-    "seen": 1792603404.8125005,
-    "ast_hash": "4c7d2ac0a17623a203d37d8a24c8be55",
+    "mtime": 1796319868.5699422,
+    "seen": 1796319922.8594255,
+    "ast_hash": "ff28e58e45b1ef727e52dedabc977f75",
     "semantic_hash": ""
   },
   "src/views/TournamentView.jsx": {
@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "src/views/QuizDetailView.jsx": {
-    "mtime": 1795543212.30988,
-    "seen": 1795543392.3101106,
-    "ast_hash": "345b173e61bfa6226ee86af5af49c11d",
+    "mtime": 1796319879.523583,
+    "seen": 1796319922.861708,
+    "ast_hash": "24dc85567d4a83513b9743c7bfe13f0e",
     "semantic_hash": ""
   },
   "tests/test_poll_modernization.mjs": {

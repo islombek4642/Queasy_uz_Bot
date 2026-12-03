@@ -14,7 +14,7 @@ import {
   fetchLiveQuestion,
   submitLiveAnswer,
 } from '../services/quizService.js';
-import { shuffleQuestionOptions, shuffleArray } from '../utils/quizHelpers.js';
+import { shuffleQuestionOptions, shuffleArray, extractDisplayPhotoSrc } from '../utils/quizHelpers.js';
 import { TimerRing } from '../components/quiz/TimerRing.jsx';
 import { ProgressBar } from '../components/quiz/ProgressBar.jsx';
 import { OptionCard } from '../components/quiz/OptionCard.jsx';
@@ -848,10 +848,7 @@ export function ArenaView({
         </h3>
 
         {(() => {
-          const photoSrc = currentQ?.photoFileId || currentQ?.imageUrl || (() => {
-            const m = currentQ?.questionText?.match(/<img[^>]*src=["']([^"']+)["'][^>]*>/i);
-            return m ? m[1] : null;
-          })();
+          const photoSrc = extractDisplayPhotoSrc(currentQ);
           return photoSrc ? (
             <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'center' }}>
               <MediaImage
