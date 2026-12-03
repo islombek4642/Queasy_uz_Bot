@@ -1008,6 +1008,7 @@ ${KATEX_JS}
                   <input type="number" id="rangeEndInput" class="input-box" value="${Math.min(25, questions.length || 1)}" min="1">
                 </div>
               </div>
+              <div id="rangeErrorMsg" style="display: none; color: var(--danger); font-size: 0.78rem; margin-top: 8px; font-weight: 600;"></div>
             </div>
           </div>
 
@@ -1352,6 +1353,7 @@ ${KATEX_JS}
     const rangePillsContainer = document.getElementById('rangePillsContainer');
     const rangeStartInput = document.getElementById('rangeStartInput');
     const rangeEndInput = document.getElementById('rangeEndInput');
+    const rangeErrorMsg = document.getElementById('rangeErrorMsg');
     const randomSubConfig = document.getElementById('randomSubConfig');
     const randomPillsContainer = document.getElementById('randomPillsContainer');
     const randomCountInput = document.getElementById('randomCountInput');
@@ -1471,6 +1473,8 @@ ${KATEX_JS}
           rangeStartInput.value = start;
           rangeEndInput.value = end;
           rangeConfig = [start, end];
+          if (rangeErrorMsg) rangeErrorMsg.style.display = 'none';
+          rangeEndInput.style.borderColor = '';
           selectMode('range');
         });
         rangePillsContainer.appendChild(pill);
@@ -1482,11 +1486,15 @@ ${KATEX_JS}
       rangeStartInput.addEventListener('input', () => {
         rangeConfig[0] = Math.max(1, Number(rangeStartInput.value) || 1);
         rangePillsContainer.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+        if (rangeErrorMsg) rangeErrorMsg.style.display = 'none';
+        rangeEndInput.style.borderColor = '';
         selectMode('range');
       });
       rangeEndInput.addEventListener('input', () => {
         rangeConfig[1] = Math.min(totalQ, Math.max(1, Number(rangeEndInput.value) || totalQ));
         rangePillsContainer.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+        if (rangeErrorMsg) rangeErrorMsg.style.display = 'none';
+        rangeEndInput.style.borderColor = '';
         selectMode('range');
       });
 
@@ -1595,13 +1603,21 @@ ${KATEX_JS}
       if (selectedQuizMode === 'range') {
         const rawStart = Number(rangeStartInput ? rangeStartInput.value : rangeConfig[0]);
         const rawEnd = Number(rangeEndInput ? rangeEndInput.value : rangeConfig[1]);
-        let start = Math.max(1, Math.min(pool.length, rawStart || 1));
-        let end = Math.max(1, Math.min(pool.length, rawEnd || pool.length));
-        if (start > end) {
-          const tmp = start;
-          start = end;
-          end = tmp;
+        const start = Math.max(1, Math.min(pool.length, rawStart || 1));
+        const end = Math.max(1, Math.min(pool.length, rawEnd || pool.length));
+        if (!rawEnd || start > end) {
+          if (rangeErrorMsg) {
+            rangeErrorMsg.textContent = "⚠️ Tugash raqami boshlanish raqamidan (" + start + ") katta yoki teng bo'lishi kerak (masalan, " + start + " - " + pool.length + ").";
+            rangeErrorMsg.style.display = 'block';
+          }
+          if (rangeEndInput) {
+            rangeEndInput.style.borderColor = 'var(--danger)';
+            rangeEndInput.focus();
+          }
+          return;
         }
+        if (rangeErrorMsg) rangeErrorMsg.style.display = 'none';
+        if (rangeEndInput) rangeEndInput.style.borderColor = '';
         rangeConfig = [start, end];
         configuredQuestions = pool.slice(start - 1, end);
       } else if (selectedQuizMode === 'random') {
