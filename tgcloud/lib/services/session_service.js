@@ -183,7 +183,11 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
     return { success: false, error: getMessage('ERR_QUIZ_EMPTY', lang) };
   }
 
-  // Deactivate any previous active sessions in this chat
+  // Clean up previous inactive sessions & deactivate any active sessions in this chat to prevent SQLite disk bloat
+  try {
+    await db.run(sql`DELETE FROM group_answers WHERE session_id IN (SELECT id FROM quiz_sessions WHERE chat_id = ${chatId} AND is_active = 0)`);
+    await db.delete(quizSessions).where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, false))).run();
+  } catch {}
   await db
     .update(quizSessions)
     .set({ isActive: false })
@@ -838,9 +842,10 @@ export async function finishSession(api, sessionId, isStopped = false) {
 
   if (!session || !session.isActive) return;
 
+  const shouldClearPayload = !isStopped || (session.currentIndex >= session.totalQuestions);
   const res = await db
     .update(quizSessions)
-    .set({ isActive: false })
+    .set(shouldClearPayload ? { isActive: false, selectedQuestionsJson: '[]' } : { isActive: false })
     .where(and(eq(quizSessions.id, sessionId), eq(quizSessions.isActive, true)))
     .run();
 
