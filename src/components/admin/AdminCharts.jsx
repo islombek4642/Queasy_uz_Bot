@@ -249,7 +249,7 @@ export function ActiveDistributionBar({ stats, t }) {
               ))}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {segments.map((seg) => (
               <div
                 key={seg.key}
