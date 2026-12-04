@@ -1131,6 +1131,21 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
       .where(eq(quizSessions.id, session.id))
       .run();
 
+    if (CONFIG.TURSO?.ENABLED) {
+      try {
+        await turso.run(
+          'UPDATE quiz_sessions SET is_active = 0 WHERE user_id = ? AND is_active = 1',
+          [session.userId]
+        );
+        await turso.run(
+          'UPDATE quiz_sessions SET is_active = 1, last_poll_sent_at = unixepoch(), current_index = ? WHERE id = (SELECT id FROM quiz_sessions WHERE chat_id = ? AND quiz_id = ? ORDER BY id DESC LIMIT 1)',
+          [session.currentIndex || 0, session.chatId, session.quizId || 0]
+        );
+      } catch (err) {
+        console.warn('[session_service] Turso resumeQuizSession sync error:', err.message);
+      }
+    }
+
     const user = await db
       .select()
       .from(users)
