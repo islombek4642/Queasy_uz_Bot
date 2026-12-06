@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/legacy_parser.js": {
-    "mtime": 1796573514.2165878,
-    "seen": 1796573528.65493,
-    "ast_hash": "8b0936bf3277fc68025569590fea6fc1",
+    "mtime": 1796575598.8974676,
+    "seen": 1796575633.6391542,
+    "ast_hash": "6e72cbc227226bc6e75074e6aefef2b4",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/parser_engine.js": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/en.js": {
-    "mtime": 1796575215.650449,
-    "seen": 1796575248.6696002,
-    "ast_hash": "736860c685801f18242948d5b093a012",
+    "mtime": 1796575438.498743,
+    "seen": 1796575633.637362,
+    "ast_hash": "df44dbf3bd8a0f610408867eeedbaa80",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/ru.js": {
-    "mtime": 1796575215.4955525,
-    "seen": 1796575248.6696033,
-    "ast_hash": "8bdba434a434901bbafefc0384ffd5b1",
+    "mtime": 1796575438.3502505,
+    "seen": 1796575633.6373658,
+    "ast_hash": "fc44713e5de02cec74e00551e6981e87",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/uz.js": {
-    "mtime": 1796575215.340358,
-    "seen": 1796575248.669606,
-    "ast_hash": "3888efda9d7140e8a2b6cbaf399bac23",
+    "mtime": 1796575438.1894627,
+    "seen": 1796575633.6373682,
+    "ast_hash": "aeca7ecc1fde21ecf95c143de354a294",
     "semantic_hash": ""
   },
   "tests/test_admin_media_channel.mjs": {
@@ -3828,9 +3828,9 @@
     "semantic_hash": ""
   },
   "tests/test_txt_exporter.mjs": {
-    "mtime": 1796575245.220547,
-    "seen": 1796575248.6625178,
-    "ast_hash": "9a6b7d4be43b6dab4ebcaa1a5964a262",
+    "mtime": 1796575608.7793567,
+    "seen": 1796575633.6300545,
+    "ast_hash": "4e8859402880ceab02f07c541056e349",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/txt_exporter.js": {

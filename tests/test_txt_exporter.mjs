@@ -47,5 +47,30 @@ assert.equal(res2.questions.length, 2);
 assert.equal(res2.questions[0].correctOptionId, 1);
 assert.equal(res2.questions[1].correctOptionId, 1);
 
+// 3. Wrapped hyphenated words in '='-based legacy format must NOT split into options
+const wrappedHyphenLegacy =
+  '???Nima uchun moddalarning faolligi vaqti\n' +
+  '- vaqti bilan tekshiriladi?\n' +
+  '= Chunki arzon\n' +
+  "= Chunki to'g'ridan\n" +
+  '-\n' +
+  "to'g'ri qon oqimiga tushadi\n" +
+  '= Chunki yetishmaydi\n' +
+  '= Chunki kuchliroq\n';
+
+const res3 = parseQuizInput(wrappedHyphenLegacy, 'pharma.txt', 'UZ');
+assert.equal(res3.success, false);
+assert.equal(res3.noCorrectAnswers, true);
+assert.equal(res3.answerlessQuestions.length, 1);
+assert.equal(
+  res3.answerlessQuestions[0].questionText,
+  'Nima uchun moddalarning faolligi vaqti-vaqti bilan tekshiriladi?'
+);
+assert.equal(res3.answerlessQuestions[0].options.length, 4);
+assert.equal(
+  res3.answerlessQuestions[0].options[1],
+  "Chunki to'g'ridan-to'g'ri qon oqimiga tushadi"
+);
+
 console.log('test_txt_exporter.mjs PASSED');
 

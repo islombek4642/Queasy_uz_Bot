@@ -19,6 +19,11 @@ export function parseLegacyFormat(lines) {
   let currentQuestion = null;
   let currentOptions = [];
   let currentCorrect = -1;
+  let pendingHyphenJoin = false;
+
+  const eqOptCount = lines.filter((l) => /^\s*=/.test(l)).length;
+  const dashOptCount = lines.filter((l) => /^\s*-\s*\S/.test(l)).length;
+  const allowDashAsOption = eqOptCount === 0 || dashOptCount > eqOptCount;
 
   function commit() {
     if (currentQuestion && currentQuestion.trim() && currentOptions.length >= 1) {
@@ -74,6 +79,7 @@ export function parseLegacyFormat(lines) {
     currentQuestion = null;
     currentOptions = [];
     currentCorrect = -1;
+    pendingHyphenJoin = false;
   }
 
   let pendingImage = '';
@@ -136,7 +142,8 @@ export function parseLegacyFormat(lines) {
         currentOptions.push(trimmed.slice(1).trim());
         currentCorrect = currentOptions.length - 1;
       }
-    } else if (trimmed.startsWith('=') || trimmed.startsWith('-')) {
+    } else if (trimmed.startsWith('=') || (allowDashAsOption && /^-\s*\S/.test(trimmed))) {
+      pendingHyphenJoin = false;
       if (currentQuestion !== null) {
         if (currentOptions.length < 12) {
           currentOptions.push(trimmed.slice(1).trim());
@@ -144,13 +151,32 @@ export function parseLegacyFormat(lines) {
       }
     } else if (currentOptions.length > 0) {
       if (/^\?+/.test(trimmed)) {
+        pendingHyphenJoin = false;
         commit();
         currentQuestion = trimmed.replace(/^\?+/, '').trim();
+      } else if (trimmed === '-') {
+        currentOptions[currentOptions.length - 1] += '-';
+        pendingHyphenJoin = true;
+      } else if (pendingHyphenJoin) {
+        currentOptions[currentOptions.length - 1] += trimmed;
+        pendingHyphenJoin = false;
+      } else if (/^-\s+\S/.test(trimmed)) {
+        currentOptions[currentOptions.length - 1] += `-${trimmed.slice(1).trim()}`;
       } else {
         currentOptions[currentOptions.length - 1] += ` ${trimmed}`;
       }
     } else if (currentQuestion !== null) {
-      currentQuestion += (currentQuestion ? ' ' : '') + trimmed;
+      if (trimmed === '-') {
+        currentQuestion += '-';
+        pendingHyphenJoin = true;
+      } else if (pendingHyphenJoin) {
+        currentQuestion += trimmed;
+        pendingHyphenJoin = false;
+      } else if (/^-\s+\S/.test(trimmed)) {
+        currentQuestion += `-${trimmed.slice(1).trim()}`;
+      } else {
+        currentQuestion += (currentQuestion ? ' ' : '') + trimmed;
+      }
     }
   }
 
