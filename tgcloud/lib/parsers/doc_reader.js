@@ -167,6 +167,79 @@ function decodeUtf16Le(bytes) {
   return new TextDecoder('utf-16le').decode(bytes);
 }
 
+function isSprmBoldOn(grpprl) {
+  let pos = 0;
+  while (pos + 2 <= grpprl.length) {
+    const opcode = grpprl[pos] | (grpprl[pos + 1] << 8);
+    const spra = (opcode >> 13) & 7;
+    let opLen = 1;
+    if (spra === 2 || spra === 4 || spra === 5) opLen = 2;
+    else if (spra === 3) opLen = 4;
+    else if (spra === 7) opLen = 3;
+    else if (spra === 6) {
+      if (pos + 3 > grpprl.length) break;
+      opLen = 1 + grpprl[pos + 2];
+    }
+    if (opcode === 0x0835 && pos + 3 <= grpprl.length) {
+      const val = grpprl[pos + 2];
+      return val === 1 || val === 0x81;
+    }
+    pos += 2 + opLen;
+  }
+  return false;
+}
+
+function collectBoldFcRanges(wordDoc, wdView, table) {
+  const ranges = [];
+  const chpxOff = 154 + 12 * 8;
+  const fcPlcf = wdView.getUint32(chpxOff, true);
+  const lcbPlcf = wdView.getUint32(chpxOff + 4, true);
+  if (!lcbPlcf || fcPlcf + lcbPlcf > table.length) return ranges;
+
+  const n = Math.floor((lcbPlcf - 4) / 8);
+  if (n <= 0) return ranges;
+
+  const tView = new DataView(table.buffer, table.byteOffset, table.byteLength);
+  const pnBase = fcPlcf + (n + 1) * 4;
+  for (let i = 0; i < n; i++) {
+    const pn = tView.getUint32(pnBase + i * 4, true);
+    const pageOff = pn * 512;
+    if (pageOff + 512 > wordDoc.length) continue;
+    const fkp = wordDoc.subarray(pageOff, pageOff + 512);
+    const fView = new DataView(fkp.buffer, fkp.byteOffset, 512);
+    const crun = fkp[511];
+    if (crun === 0 || 4 * (crun + 1) + crun > 511) continue;
+    for (let r = 0; r < crun; r++) {
+      const rgb = fkp[4 * (crun + 1) + r];
+      if (rgb === 0) continue;
+      const grpOff = rgb * 2;
+      if (grpOff >= 511) continue;
+      const cb = fkp[grpOff];
+      if (grpOff + 1 + cb > 511) continue;
+      if (isSprmBoldOn(fkp.subarray(grpOff + 1, grpOff + 1 + cb))) {
+        const fcStart = fView.getUint32(r * 4, true);
+        const fcEnd = fView.getUint32((r + 1) * 4, true);
+        if (fcEnd > fcStart) ranges.push([fcStart, fcEnd]);
+      }
+    }
+  }
+  return ranges;
+}
+
+function hasBoldInSpan(boldRanges, spanStart, spanEnd) {
+  if (!boldRanges || boldRanges.length === 0) return false;
+  let lo = 0;
+  let hi = boldRanges.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const [s, e] = boldRanges[mid];
+    if (e <= spanStart) lo = mid + 1;
+    else if (s >= spanEnd) hi = mid - 1;
+    else return true;
+  }
+  return false;
+}
+
 function extractWordPieceTableText(ole) {
   const wordDoc = ole.readEntry('WordDocument');
   if (!wordDoc || wordDoc.length < 200) return '';
@@ -210,7 +283,9 @@ function extractWordPieceTableText(ole) {
   }
   const pcdsOff = 4 * (nPieces + 1);
 
+  const boldRanges = collectBoldFcRanges(wordDoc, wdView, table);
   const parts = [];
+  const charIsBold = [];
   for (let i = 0; i < nPieces; i++) {
     const pcdOff = pcdsOff + i * 8;
     const fcField = pcdtView.getUint32(pcdOff + 2, true);
@@ -219,33 +294,64 @@ function extractWordPieceTableText(ole) {
     const nChars = cps[i + 1] - cps[i];
     if (nChars <= 0) continue;
 
+    let chunk = '';
+    let baseFc = 0;
+    let step = 1;
     if (fCompressed) {
       const byteOff = Math.floor(actualFc / 2);
       const slice = wordDoc.subarray(byteOff, byteOff + nChars);
-      parts.push(decodeCp1252OrLatin1(slice));
+      chunk = decodeCp1252OrLatin1(slice);
+      baseFc = byteOff;
+      step = 1;
     } else {
       const slice = wordDoc.subarray(actualFc, actualFc + nChars * 2);
-      parts.push(decodeUtf16Le(slice));
+      chunk = decodeUtf16Le(slice);
+      baseFc = actualFc;
+      step = 2;
+    }
+    parts.push(chunk);
+    if (boldRanges.length > 0) {
+      for (let c = 0; c < chunk.length; c++) {
+        charIsBold.push(hasBoldInSpan(boldRanges, baseFc + c * step, baseFc + (c + 1) * step));
+      }
     }
   }
 
   let text = parts.join('');
-  // Strip Word field codes (\x13...\x14display\x15)
-  text = text.replace(/\x13[^\x14\x15]*\x14([^\x15]*)\x15/g, '$1');
-  text = text.replace(/\x13[^\x15]*\x15/g, '');
-  text = text.replace(/\x00/g, '');
-
-  // Detect Word binary table rows (\x07 = cell end, \x07\x07 = row end)
+  // Detect Word binary table rows (\x07 = cell end, \x07\x07 = row end) BEFORE stripping field codes
   if (text.includes('\x07\x07')) {
     const rawRows = text.split('\x07\x07');
     const tableRows = [];
+    const singleColRows = [];
+    let offset = 0;
     for (const r of rawRows) {
-      if (!r.includes('\x07')) continue;
-      const cells = r
-        .split('\x07')
-        .map((c) => c.replace(/[\x0B\x0C\x0D]+/g, ' ').trim());
-      if (cells.filter(Boolean).length >= 2) {
+      const rowStart = offset;
+      offset += r.length + 2; // +2 for \x07\x07
+      const rawCells = r.split('\x07');
+      const cells = rawCells.map((c) =>
+        c
+          .replace(/\x13[^\x14\x15]*\x14([^\x15]*)\x15/g, '$1')
+          .replace(/\x13[^\x15]*\x15/g, '')
+          .replace(/\x00/g, '')
+          .replace(/[\x0B\x0C\x0D]+/g, ' ')
+          .trim()
+      );
+      const nonEmpty = cells.filter(Boolean);
+      if (nonEmpty.length >= 2) {
         tableRows.push(cells);
+      } else if (nonEmpty.length === 1 && boldRanges.length > 0) {
+        let boldChars = 0;
+        let totalAlpha = 0;
+        const limit = Math.min(rowStart + r.length, charIsBold.length);
+        for (let idx = rowStart; idx < limit; idx++) {
+          const ch = text[idx];
+          if (ch && !/[\x00-\x20]/.test(ch)) {
+            totalAlpha++;
+            if (charIsBold[idx]) boldChars++;
+          }
+        }
+        const isBold = totalAlpha > 0 && boldChars / totalAlpha >= 0.5;
+        singleColRows.push({ text: nonEmpty[0], isBold });
       }
     }
     if (tableRows.length >= 2) {
@@ -254,7 +360,18 @@ function extractWordPieceTableText(ole) {
         return classicLines.join('\n');
       }
     }
+    if (singleColRows.length >= 10) {
+      const boldCount = singleColRows.filter((r) => r.isBold).length;
+      if (boldCount >= 2 && singleColRows.length >= boldCount * 3) {
+        return singleColRows.map((r) => (r.isBold ? `? ${r.text}` : `= ${r.text}`)).join('\n');
+      }
+    }
   }
+
+  // Strip Word field codes (\x13...\x14display\x15)
+  text = text.replace(/\x13[^\x14\x15]*\x14([^\x15]*)\x15/g, '$1');
+  text = text.replace(/\x13[^\x15]*\x15/g, '');
+  text = text.replace(/\x00/g, '');
 
   // Convert Word paragraph / line / table cell markers to newlines
   text = text

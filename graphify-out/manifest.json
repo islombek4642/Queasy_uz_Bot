@@ -3822,9 +3822,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/doc_reader.js": {
-    "mtime": 1796571912.241752,
-    "seen": 1796571936.5680432,
-    "ast_hash": "fd4d62ef5ae938a9e2e6d964ca4506f9",
+    "mtime": 1796578217.0941892,
+    "seen": 1796578249.4697666,
+    "ast_hash": "cd23681cd3044140701a1d6478085472",
     "semantic_hash": ""
   },
   "tests/test_txt_exporter.mjs": {
