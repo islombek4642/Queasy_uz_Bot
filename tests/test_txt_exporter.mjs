@@ -72,5 +72,18 @@ assert.equal(
   "Chunki to'g'ridan-to'g'ri qon oqimiga tushadi"
 );
 
+// 4. Option-count mismatch detection (dominant 4 options, 1 anomalous 3-option question)
+const mismatchQuiz =
+  '1. Q1?\n*A) 1\nB) 2\nC) 3\nD) 4\n\n' +
+  '2. Q2?\n*A) 1\nB) 2\nC) 3\nD) 4\n\n' +
+  '3. Q3?\n*A) 1\nB) 2\nC) 3\n\n' +
+  '4. Q4?\n*A) 1\nB) 2\nC) 3\nD) 4\n\n' +
+  '5. Q5?\n*A) 1\nB) 2\nC) 3\nD) 4\n';
+
+const res4 = parseQuizInput(mismatchQuiz, 'mismatch.txt', 'UZ');
+assert.equal(res4.success, true);
+assert.equal(res4.dominantOptionCount, 4);
+assert.deepEqual(res4.anomalousOptionItems, [{ index: 3, count: 3 }]);
+
 console.log('test_txt_exporter.mjs PASSED');
 

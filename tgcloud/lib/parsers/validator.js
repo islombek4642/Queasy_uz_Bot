@@ -155,11 +155,37 @@ export function validateQuizQuestions(questions, lang = 'UZ') {
     };
   }
 
+  let dominantOptionCount = null;
+  let anomalousOptionItems = [];
+  if (validQuestions.length >= 5) {
+    const freq = new Map();
+    for (const q of validQuestions) {
+      const c = q.options.length;
+      freq.set(c, (freq.get(c) || 0) + 1);
+    }
+    let bestCount = null;
+    let bestFreq = 0;
+    for (const [optCount, count] of freq.entries()) {
+      if (count > bestFreq) {
+        bestFreq = count;
+        bestCount = optCount;
+      }
+    }
+    if (bestCount !== null && bestFreq / validQuestions.length >= 0.7) {
+      dominantOptionCount = bestCount;
+      anomalousOptionItems = validQuestions
+        .filter((q) => q.options.length !== bestCount)
+        .map((q) => ({ index: q.orderIndex + 1, count: q.options.length }));
+    }
+  }
+
   return {
     isValid: true,
     error: null,
     questions: validQuestions,
     skippedIndices,
+    dominantOptionCount,
+    anomalousOptionItems,
     foundCount: totalFound,
   };
 }

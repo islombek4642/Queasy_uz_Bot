@@ -295,6 +295,8 @@ export function parseQuizInput(input, fileName = 'test.txt', lang = 'UZ') {
       title,
       questions: validation.questions,
       skippedIndices: validation.skippedIndices || [],
+      dominantOptionCount: validation.dominantOptionCount || null,
+      anomalousOptionItems: validation.anomalousOptionItems || [],
       error: null,
     };
   } catch (err) {

@@ -72,6 +72,31 @@ async function fetchFileWithRetry(fileId, retries = 2) {
   throw lastErr;
 }
 
+function appendQuizWarnings(text, result, lang) {
+  let out = text;
+  if (result.skippedIndices?.length > 0) {
+    const shown = result.skippedIndices.slice(0, 10).map((n) => `#${n}`).join(', ');
+    const indices = result.skippedIndices.length > 10 ? `${shown}...` : shown;
+    out += getMessage('PARSER_WARN_SKIPPED_QUESTIONS', lang, {
+      count: result.skippedIndices.length,
+      indices,
+    });
+  }
+  if (result.anomalousOptionItems?.length > 0 && result.dominantOptionCount) {
+    const shown = result.anomalousOptionItems
+      .slice(0, 8)
+      .map((item) => `#${item.index} (${item.count})`)
+      .join(', ');
+    const items = result.anomalousOptionItems.length > 8 ? `${shown}...` : shown;
+    out += getMessage('PARSER_WARN_OPTION_COUNT_MISMATCH', lang, {
+      expected: result.dominantOptionCount,
+      count: result.anomalousOptionItems.length,
+      items,
+    });
+  }
+  return out;
+}
+
 async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarkup) {
   const answerlessQuestions = result?.answerlessQuestions;
   if (!Array.isArray(answerlessQuestions) || answerlessQuestions.length === 0) return false;
@@ -803,19 +828,15 @@ export default async function (message, ctx) {
           await clearUserState(fromUser.id);
         }
 
-        let successText = getMessage('PARSER_SUCCESS', lang, {
-          title: newQuiz.title,
-          total: result.questions.length,
-          time: newQuiz.timeLimit,
-        });
-        if (result.skippedIndices?.length > 0) {
-          const shown = result.skippedIndices.slice(0, 10).map((n) => `#${n}`).join(', ');
-          const indices = result.skippedIndices.length > 10 ? `${shown}...` : shown;
-          successText += getMessage('PARSER_WARN_SKIPPED_QUESTIONS', lang, {
-            count: result.skippedIndices.length,
-            indices,
-          });
-        }
+        const successText = appendQuizWarnings(
+          getMessage('PARSER_SUCCESS', lang, {
+            title: newQuiz.title,
+            total: result.questions.length,
+            time: newQuiz.timeLimit,
+          }),
+          result,
+          lang
+        );
         const successMarkup = getQuizCardKeyboard(newQuiz, lang, true, false);
 
         let edited = false;
@@ -1076,11 +1097,15 @@ export default async function (message, ctx) {
 
       await api.sendMessage({
         chat_id: chatId,
-        text: getMessage('PARSER_SUCCESS', lang, {
-          title: newQuiz.title,
-          total: result.questions.length,
-          time: newQuiz.timeLimit,
-        }),
+        text: appendQuizWarnings(
+          getMessage('PARSER_SUCCESS', lang, {
+            title: newQuiz.title,
+            total: result.questions.length,
+            time: newQuiz.timeLimit,
+          }),
+          result,
+          lang
+        ),
         parse_mode: 'HTML',
         reply_markup: getQuizCardKeyboard(newQuiz, lang, true, false),
       });

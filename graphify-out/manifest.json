@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1796576470.088768,
-    "seen": 1796576497.4311068,
-    "ast_hash": "b351e661731fe29ccb6deadaa782254a",
+    "mtime": 1796577572.5932527,
+    "seen": 1796577601.610208,
+    "ast_hash": "9dba2194eec16fa643f6ecd8a56697e2",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {
@@ -162,15 +162,15 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/parser_engine.js": {
-    "mtime": 1796574663.3458154,
-    "seen": 1796574697.2295132,
-    "ast_hash": "64e3d07c39f713cf5a5b305a8e763e3a",
+    "mtime": 1796577571.8776548,
+    "seen": 1796577601.6135235,
+    "ast_hash": "a84d5c12a3ccde55ef72becdc2f9685d",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/validator.js": {
-    "mtime": 1796576672.1154127,
-    "seen": 1796576717.611378,
-    "ast_hash": "a08a984314bc0024c8a618417ed53adb",
+    "mtime": 1796577571.6903045,
+    "seen": 1796577601.6141276,
+    "ast_hash": "3158fccf377be0cdb9d6b9bcead980f8",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/xlsx_reader.js": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/en.js": {
-    "mtime": 1796576342.403225,
-    "seen": 1796576367.320176,
-    "ast_hash": "eff0368b70592241bf879315f7d08fd3",
+    "mtime": 1796577572.4104679,
+    "seen": 1796577601.6112063,
+    "ast_hash": "efed4a473453f429f9675f4cbb13024c",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/ru.js": {
-    "mtime": 1796576342.246092,
-    "seen": 1796576367.3201787,
-    "ast_hash": "c1b55a1db3c898c982dd2418e14a8038",
+    "mtime": 1796577572.234966,
+    "seen": 1796577601.6112099,
+    "ast_hash": "dec26d70ba0058d9af45556069c88d80",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/uz.js": {
-    "mtime": 1796576342.0844202,
-    "seen": 1796576367.3201816,
-    "ast_hash": "3b71a792da72cc5e2b7d5ad631236ae7",
+    "mtime": 1796577572.0529802,
+    "seen": 1796577601.6112125,
+    "ast_hash": "fdeafc0a81bf4745b8ed643a15b58096",
     "semantic_hash": ""
   },
   "tests/test_admin_media_channel.mjs": {
@@ -3828,9 +3828,9 @@
     "semantic_hash": ""
   },
   "tests/test_txt_exporter.mjs": {
-    "mtime": 1796575608.7793567,
-    "seen": 1796575633.6300545,
-    "ast_hash": "4e8859402880ceab02f07c541056e349",
+    "mtime": 1796577580.0487008,
+    "seen": 1796577601.603967,
+    "ast_hash": "9f598a71674483becd551537c83198b5",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/txt_exporter.js": {
