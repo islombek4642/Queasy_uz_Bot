@@ -34,10 +34,10 @@ export function parseGiftFormat(linesOrText) {
     // Clean up excessive whitespace
     qText = qText.replace(/\s+/g, ' ').trim();
 
-    if (qText && options.length >= 2 && correctId !== -1) {
+    if (qText && options.length >= 2) {
       questions.push({
-        questionText: qText,
-        options: [...options],
+        questionText: qText.replace(/\\([{}~=#])/g, '$1'),
+        options: options.map((o) => o.replace(/\\([{}~=#])/g, '$1')),
         correctOptionId: correctId,
         explanation,
       });

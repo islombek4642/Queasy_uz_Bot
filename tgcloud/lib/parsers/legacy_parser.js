@@ -82,8 +82,8 @@ export function parseLegacyFormat(lines) {
     const trimmed = line.trim();
     if (!trimmed) continue;
 
-    // Detect standalone img lines
-    if (trimmed.startsWith('<img') || trimmed.includes('<img')) {
+    // Detect standalone img lines (do NOT intercept lines that start with ?, +, =, -, or 1.)
+    if ((trimmed.startsWith('<img') || trimmed.includes('<img')) && !/^[?+=-]|^\d{1,4}[.)]\s/.test(trimmed)) {
       if (currentQuestion !== null && currentOptions.length === 0) {
         currentQuestion += ` ${trimmed}`;
         continue;
@@ -118,7 +118,15 @@ export function parseLegacyFormat(lines) {
           if (!currentQuestion.endsWith('?')) currentQuestion += '?';
         }
       }
-    } else if (trimmed.startsWith('+')) {
+    } else if (/^\d{1,4}[.)]\s+\S/.test(trimmed) && (currentQuestion === null || currentOptions.length >= 2)) {
+      if (currentOptions.length > 0) commit();
+      currentQuestion = (pendingImage ? `${pendingImage} ` : '') + trimmed.replace(/^\d{1,4}[.)]\s*/, '').trim();
+      pendingImage = '';
+    } else if (/^[A-ZА-ЯЁ"«].*[?:]$/.test(trimmed) && !/^[a-lA-Lа-яА-ЯёЁ][.)]\s/.test(trimmed) && (currentQuestion === null || (currentOptions.length >= 2 && currentCorrect >= 0))) {
+      if (currentOptions.length > 0) commit();
+      currentQuestion = (pendingImage ? `${pendingImage} ` : '') + trimmed;
+      pendingImage = '';
+    } else if (/^[+✔✅☑✓]/.test(trimmed)) {
       if (currentQuestion !== null) {
         if (currentCorrect >= 0 && currentOptions.length >= 2) {
           // A second '+' appeared: previous question has finished and a new question started

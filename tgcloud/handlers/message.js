@@ -681,18 +681,42 @@ export default async function (message, ctx) {
     return;
   }
 
-  // Handle File Uploads (.txt, .docx, .xlsx)
+  // Handle File Uploads (.txt, .docx, .docm, .doc, .xlsx, .pdf)
   if (message.document) {
     const doc = message.document;
     const fileName = doc.file_name || 'test.txt';
     const lowerName = fileName.toLowerCase();
-
-    if (
+    const isSupportedExt =
       lowerName.endsWith('.txt') ||
       lowerName.endsWith('.docx') ||
+      lowerName.endsWith('.docm') ||
+      lowerName.endsWith('.doc') ||
       lowerName.endsWith('.xlsx') ||
-      lowerName.endsWith('.pdf')
-    ) {
+      lowerName.endsWith('.pdf');
+
+    if (!isSupportedExt) {
+      const extMatch = /\.[^/.]+$/.exec(lowerName);
+      const ext = extMatch ? extMatch[0] : (doc.mime_type || 'file');
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('FILE_ERR_UNSUPPORTED_FORMAT', lang, { ext }),
+        parse_mode: 'HTML',
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+      return;
+    }
+
+    if (doc.file_size && doc.file_size > 20 * 1024 * 1024) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('FILE_ERR_TOO_LARGE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+      return;
+    }
+
+    if (isSupportedExt) {
       let progressMsg = null;
       try {
         const [pMsg, bytes] = await Promise.all([
@@ -725,11 +749,19 @@ export default async function (message, ctx) {
           await clearUserState(fromUser.id);
         }
 
-        const successText = getMessage('PARSER_SUCCESS', lang, {
+        let successText = getMessage('PARSER_SUCCESS', lang, {
           title: newQuiz.title,
           total: result.questions.length,
           time: newQuiz.timeLimit,
         });
+        if (result.skippedIndices?.length > 0) {
+          const shown = result.skippedIndices.slice(0, 10).map((n) => `#${n}`).join(', ');
+          const indices = result.skippedIndices.length > 10 ? `${shown}...` : shown;
+          successText += getMessage('PARSER_WARN_SKIPPED_QUESTIONS', lang, {
+            count: result.skippedIndices.length,
+            indices,
+          });
+        }
         const successMarkup = getQuizCardKeyboard(newQuiz, lang, true, false);
 
         let edited = false;
@@ -983,7 +1015,7 @@ export default async function (message, ctx) {
 
   // Check if message text is a pasted quiz (multiple lines, test formatting)
   if (text.includes('\n') && (text.includes('A)') || text.includes('?') || text.includes('++++') || text.includes('1.'))) {
-    const result = parseQuizInput(text, 'Test.txt');
+    const result = parseQuizInput(text, 'Test.txt', lang);
     if (result.success && result.questions.length > 0) {
       const newQuiz = await createQuiz(fromUser.id, result.title, result.questions);
       await clearUserState(fromUser.id);

@@ -56,7 +56,12 @@ export default {
   VALIDATOR_ERR_MIN_QUIZ_QUESTIONS: 'Testda kamida {min} ta to\'g\'ri savol bo\'lishi kerak.',
   VALIDATOR_ERR_NO_VALID_QUESTIONS: 'Testda birorta ham yaroqli savol topilmadi.',
   PARSER_ERR_NO_CORRECT_ANSWERS: 'Faylda <b>{count} ta savol</b> topildi, lekin to\'g\'ri javob belgilanmaganligi sababli test yaratilmadi.\n\n💡 <i>Har bir savolning to\'g\'ri javobini belgilang (masalan, to\'g\'ri javob varianti oldiga <b>+</b> yoki <b>*</b> qo\'ying, yoxud fayl oxiriga javoblar kalitini qo\'shing).</i>',
-  PARSER_ERR_FORMAT_NOT_MATCHED: 'Fayl yoki matn ichidan mos formatdagi savollar topilmadi. ABC, GIFT yoki Jadval formatida ekanligini tekshiring.',
+  PARSER_ERR_NO_OPTIONS: 'Faylda <b>{count} ta savol</b> topildi, lekin birortasida ham javob variantlari (A/B/C/D yoki +/=) yo\'q.\n\n💡 <i>Bu fayl ochiq/yozma imtihon savollariga o\'xshaydi. Test yaratish uchun har bir savolda kamida 2 ta javob varianti bo\'lishi kerak.</i>',
+  PARSER_ERR_SINGLE_OPTION_ONLY: 'Faylda <b>{count} ta savol</b> topildi, lekin har birida faqat <b>1 tadan</b> javob berilgan (chalg\'ituvchi variantlar yo\'q).\n\n💡 <i>Test o\'tkazish uchun har bir savolda kamida 2 ta variant bo\'lishi shart.</i>',
+  FILE_ERR_UNSUPPORTED_FORMAT: '❌ <b>{ext}</b> formati qo\'llab-quvvatlanmaydi.\n\n💡 <i>Iltimos, faylni <b>.docx, .doc, .pdf, .txt</b> yoki <b>.xlsx</b> ko\'rinishida yuboring.</i>',
+  FILE_ERR_TOO_LARGE: '📦 Fayl hajmi juda katta (<b>20 MB</b> dan oshiq).\n\n💡 <i>Iltimos, faylni kichikroq qismlarga bo\'lib yuboring.</i>',
+  PARSER_ERR_FORMAT_NOT_MATCHED: 'Fayl yoki matn ichidan test formatiga mos savollar topilmadi.\n\n💡 <i>Qo\'llab-quvvatlanadigan formatlar: <b>A/B/C/D</b>, <b>? / + / =</b>, <b>++++ / ====</b>, <b>GIFT { = ~ }</b> yoki <b>Excel</b> jadval.</i>',
+  PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Eslatma:</b> {count} ta savolda variantlar to\'liq bo\'lmagani yoki to\'g\'ri javob belgilanmagani uchun o\'tkazib yuborildi: <code>{indices}</code>',
   DOCX_ERR_INVALID_FORMAT: 'Noto\'g\'ri Word (.docx) fayl formati: word/document.xml topilmadi.',
   POLL_FALLBACK_OPTION_1: 'Variant 1',
   POLL_FALLBACK_OPTION_2: 'Variant 2',
@@ -217,7 +222,7 @@ export default {
   XLSX_ERR_SHEET_NOT_FOUND: 'Excel jadvalida ma\'lumotlar topilmadi (sheet1.xml yo\'q).',
   PDF_ERR_EMPTY: 'PDF fayli bo\'sh.',
   PDF_ERR_INVALID_HEADER: 'Noto\'g\'ri PDF formati: %PDF- sarlavhasi topilmadi.',
-  PDF_ERR_NO_TEXT: 'PDF_NO_TEXT: Ushbu PDF fayldan matn ajratib bo\'lmadi. Fayl faqat rasm yoki skanerlangan bo\'lishi mumkin. Iltimos, matnli PDF yoki Word (.docx) yuklang.',
+  PDF_ERR_NO_TEXT: '🖼️ Ushbu PDF faylda <b>matn qatlami topilmadi</b> (skanerlangan rasm bo\'lishi mumkin).\n\n💡 <i>Iltimos, matnli .docx / .pdf fayl yuboring yoki PDF ichidagi matnni nusxalab shu yerga tashlang.</i>',
   PARSER_ERR_PROCESS_FAILED: 'Testni o\'qishda xatolik: {error}',
 
   // Default entity names

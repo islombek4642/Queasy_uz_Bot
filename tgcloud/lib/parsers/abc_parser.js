@@ -5,11 +5,11 @@
 const Q_NUM_REGEX = /^(?:№|\b)?(\d{1,4})[.)"'](?:\s*(.*))?$/i;
 
 // Option regex: A) or А) (Latin/Cyrillic up to 12 options: A-L), with optional *, #, + marker and optional space
-const OPT_REGEX = /^[#*+]?\s*([a-lA-Lа-яА-ЯёЁ])[.)"']\s*(.+)$/;
+const OPT_REGEX = /^[=#*+✔✅☑✓]?\s*([a-lA-Lа-яА-ЯёЁ])[.)"'\\]\s*(.+)$/;
 
-const CORRECT_INDICATOR_REGEX = /^(?:to['']?g['']?ri\s+javob|javob|correct(?:\s+answer)?)\s*:\s*([a-lA-Lа-яА-ЯёЁ])/i;
+const CORRECT_INDICATOR_REGEX = /^(?:to['']?g['']?ri\s+javob|javob|correct(?:\s+answer)?|answers?)\s*:\s*([a-lA-Lа-яА-ЯёЁ])/i;
 const EXPLANATION_REGEX = /^(?:izoh|tushuntirish|yechimi?|yechim|💡|explanation|solution)\s*:\s*(.+)$/i;
-const ANSWER_KEY_BLOCK_REGEX = /(?:javoblar|to['']?g['']?ri\s+javoblar|answers|keys)\s*:\s*([\s\S]+)$/i;
+const ANSWER_KEY_BLOCK_REGEX = /^(?:javoblar|kalitlar|to['']?g['']?ri\s+javoblar|answers|keys)\s*:\s*([\s\S]*)$/im;
 
 // Mapping Cyrillic letters to standard 0-indexed positions
 const LETTER_INDEX_MAP = {
@@ -36,23 +36,19 @@ function letterToOptionIndex(letter) {
  * Extracts end-of-text answer keys (e.g. "1-A, 2-B, 3-D" or "1.A 2.B 3.C").
  */
 function extractAnswerKeys(lines) {
-  const fullText = lines.join('\n');
-  const match = ANSWER_KEY_BLOCK_REGEX.exec(fullText);
-  if (!match) return { keysMap: new Map(), remainingLines: lines };
+  const cutIndex = lines.findIndex((l) => /^(?:javoblar|kalitlar|to['']?g['']?ri\s+javoblar|answers|keys)\s*:/i.test(l.trim()));
+  if (cutIndex === -1) return { keysMap: new Map(), remainingLines: lines };
 
-  const rawKeys = match[1];
+  const rawKeys = lines.slice(cutIndex).join('\n');
   const keysMap = new Map();
   const pairRegex = /(\d{1,4})\s*[-:.)]\s*([a-lA-Lа-яА-ЯёЁ])/g;
   let m;
   while ((m = pairRegex.exec(rawKeys)) !== null) {
     keysMap.set(parseInt(m[1], 10), m[2]);
   }
+  if (keysMap.size === 0) return { keysMap: new Map(), remainingLines: lines };
 
-  // Remove the answer key lines from the bottom
-  const cutIndex = lines.findIndex((l) => ANSWER_KEY_BLOCK_REGEX.test(l));
-  const remaining = cutIndex !== -1 ? lines.slice(0, cutIndex) : lines;
-
-  return { keysMap, remainingLines: remaining };
+  return { keysMap, remainingLines: lines.slice(0, cutIndex) };
 }
 
 export function parseAbcFormat(lines) {
@@ -64,6 +60,7 @@ export function parseAbcFormat(lines) {
   let currentCorrect = -1;
   let currentExplanation = null;
   let questionNumber = 0;
+  let pendingLines = [];
 
   function commitQuestion() {
     if (currentQuestion && currentOptions.length >= 2) {
@@ -87,6 +84,7 @@ export function parseAbcFormat(lines) {
     currentOptions = [];
     currentCorrect = -1;
     currentExplanation = null;
+    pendingLines = [];
   }
 
   for (let i = 0; i < remainingLines.length; i++) {
@@ -122,27 +120,33 @@ export function parseAbcFormat(lines) {
 
     // Check for Option line (e.g., "A) Option" or "#B) Option" or "*A) Option")
     const optMatch = OPT_REGEX.exec(line);
-    if (optMatch && currentQuestion !== null) {
+    if (optMatch) {
       const letter = (optMatch[1] || '').toUpperCase();
-      if ((letter === 'A' || letter === 'А') && currentOptions.length >= 2) {
+      if (currentQuestion === null) {
+        currentQuestion = pendingLines.length > 0 ? pendingLines.join(' ').trim() : 'Savol';
+        pendingLines = [];
+        questionNumber += 1;
+      } else if ((letter === 'A' || letter === 'А') && currentOptions.length >= 2) {
         // A new question started with 'A)' without question number
         commitQuestion();
-        currentQuestion = 'Savol';
+        currentQuestion = pendingLines.length > 0 ? pendingLines.join(' ').trim() : 'Savol';
+        pendingLines = [];
+        questionNumber += 1;
       }
 
-      let isCorrect = line.startsWith('#') || line.startsWith('*') || line.startsWith('+');
+      let isCorrect = /^[#*+✔✅☑✓]/.test(line);
       let optText = optMatch[2].trim();
 
-      // Check if option text starts with # or * (e.g., "A) #Javob")
-      if (optText.startsWith('#') || optText.startsWith('*') || optText.startsWith('+')) {
+      // Check if option text starts with #, *, +, or checkmark
+      if (/^[#*+✔✅☑✓]/.test(optText)) {
         isCorrect = true;
-        optText = optText.slice(1).trim();
+        optText = optText.replace(/^[#*+✔✅☑✓]+\s*/, '').trim();
       }
 
-      // Check if option text ends with * (e.g. "A) Javob*")
-      if (optText.endsWith('*')) {
+      // Check if option text ends with * or checkmark (e.g. "A) Javob*" or "#a) (9x3)-0 ✓")
+      if (/[*✔✅☑✓]$/.test(optText)) {
         isCorrect = true;
-        optText = optText.slice(0, -1).trim();
+        optText = optText.replace(/\s*[*✔✅☑✓]+$/, '').trim();
       }
 
       if (currentOptions.length < 12) {
@@ -160,10 +164,23 @@ export function parseAbcFormat(lines) {
       continue;
     }
 
+    // If options already started, check if a new unnumbered question (? at end) began
+    if (currentQuestion !== null && currentOptions.length >= 2 && /^[A-ZА-ЯЁ"«].*\?$/.test(line)) {
+      commitQuestion();
+      questionNumber += 1;
+      currentQuestion = line;
+      continue;
+    }
+
     // If options already started, append to last option (wrapped line)
     if (currentQuestion !== null && currentOptions.length > 0) {
       currentOptions[currentOptions.length - 1] = `${currentOptions[currentOptions.length - 1]} ${line}`;
       continue;
+    }
+
+    // Buffer unmarked lines before first option as potential unnumbered question text
+    if (currentQuestion === null) {
+      pendingLines.push(line);
     }
   }
 

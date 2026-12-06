@@ -219,6 +219,48 @@ export function inflateZlib(input) {
 
 export { inflateRaw };
 
+function findEntryViaCentralDirectory(bytes, view, targetPath) {
+  // Scan backwards from end for End of Central Directory (PK\x05\x06 = 0x06054b50)
+  let eocdOffset = -1;
+  const minOff = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minOff; i--) {
+    if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) return null;
+
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  let pos = cdOffset;
+
+  for (let idx = 0; idx < totalEntries && pos + 46 <= bytes.length; idx++) {
+    if (view.getUint32(pos, true) !== 0x02014b50) break;
+    const compressionMethod = view.getUint16(pos + 10, true);
+    const compressedSize = view.getUint32(pos + 20, true);
+    const fnLen = view.getUint16(pos + 28, true);
+    const exLen = view.getUint16(pos + 30, true);
+    const cmtLen = view.getUint16(pos + 32, true);
+    const localHeaderOffset = view.getUint32(pos + 42, true);
+
+    const fileName = new TextDecoder('utf-8').decode(bytes.subarray(pos + 46, pos + 46 + fnLen));
+    pos += 46 + fnLen + exLen + cmtLen;
+
+    if (fileName === targetPath || fileName.endsWith(targetPath)) {
+      if (localHeaderOffset + 30 > bytes.length) return null;
+      const lFnLen = view.getUint16(localHeaderOffset + 26, true);
+      const lExLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lFnLen + lExLen;
+      const compressedData = bytes.subarray(dataStart, dataStart + compressedSize);
+      if (compressionMethod === 0) return compressedData;
+      if (compressionMethod === 8) return inflateRaw(compressedData);
+      return null;
+    }
+  }
+  return null;
+}
+
 /**
  * Extracts a specific file by path from a ZIP archive.
  * Returns UTF-8 string or null.
@@ -226,6 +268,10 @@ export { inflateRaw };
 export function extractFileFromZip(zipBuffer, targetPath) {
   const bytes = zipBuffer instanceof Uint8Array ? zipBuffer : new Uint8Array(zipBuffer);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  const cdResult = findEntryViaCentralDirectory(bytes, view, targetPath);
+  if (cdResult) return new TextDecoder('utf-8').decode(cdResult);
+
   let offset = 0;
 
   while (offset + 30 <= bytes.length) {
@@ -269,6 +315,10 @@ export function extractFileFromZip(zipBuffer, targetPath) {
 export function extractBinaryFromZip(zipBuffer, targetPath) {
   const bytes = zipBuffer instanceof Uint8Array ? zipBuffer : new Uint8Array(zipBuffer);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  const cdResult = findEntryViaCentralDirectory(bytes, view, targetPath);
+  if (cdResult) return cdResult;
+
   let offset = 0;
 
   while (offset + 30 <= bytes.length) {

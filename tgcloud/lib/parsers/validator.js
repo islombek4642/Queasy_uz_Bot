@@ -101,11 +101,14 @@ export function validateQuizQuestions(questions, lang = 'UZ') {
   );
 
   const validQuestions = [];
+  const skippedIndices = [];
   for (let i = 0; i < questions.length; i++) {
     const res = validateQuestion(questions[i], i + 1, lang);
     if (res.isValid) {
       res.sanitized.orderIndex = validQuestions.length;
       validQuestions.push(res.sanitized);
+    } else {
+      skippedIndices.push(i + 1);
     }
   }
 
@@ -119,6 +122,12 @@ export function validateQuizQuestions(questions, lang = 'UZ') {
       isValid: false,
       error: getMessage('PARSER_ERR_NO_CORRECT_ANSWERS', lang, { count: totalFound }),
       questions: [],
+      candidateQuestions: candidateQuestions.map((q, idx) => ({
+        questionText: q.questionText.trim(),
+        options: q.options.map((o) => String(o).trim()).filter(Boolean),
+        correctOptionId: -1,
+        orderIndex: idx,
+      })),
       foundCount: totalFound,
       noCorrectAnswers: true,
     };
@@ -136,6 +145,7 @@ export function validateQuizQuestions(questions, lang = 'UZ') {
     isValid: true,
     error: null,
     questions: validQuestions,
+    skippedIndices,
     foundCount: totalFound,
   };
 }

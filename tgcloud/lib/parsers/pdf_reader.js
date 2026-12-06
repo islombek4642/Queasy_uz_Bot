@@ -34,17 +34,103 @@ function decodePdfLiteral(str) {
     .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)));
 }
 
+function hexToUnicode(hex) {
+  const clean = hex.replace(/\s+/g, '');
+  if (!clean) return '';
+  if (clean.length <= 4) {
+    const code = parseInt(clean, 16);
+    return Number.isNaN(code) ? '' : String.fromCharCode(code);
+  }
+  let out = '';
+  for (let i = 0; i < clean.length; i += 4) {
+    const chunk = clean.slice(i, i + 4);
+    const code = parseInt(chunk, 16);
+    if (!Number.isNaN(code) && code > 0) out += String.fromCharCode(code);
+  }
+  return out;
+}
+
+function parseToUnicodeCMap(str, cmapMap) {
+  const bfCharRe = /beginbfchar([\s\S]*?)endbfchar/g;
+  let m;
+  while ((m = bfCharRe.exec(str)) !== null) {
+    const pairRe = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+    let pm;
+    while ((pm = pairRe.exec(m[1])) !== null) {
+      cmapMap.set(pm[1].toUpperCase(), hexToUnicode(pm[2]));
+    }
+  }
+  const bfRangeRe = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((m = bfRangeRe.exec(str)) !== null) {
+    const arrRe = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*\[([^\]]+)\]/g;
+    let am;
+    while ((am = arrRe.exec(m[1])) !== null) {
+      const start = parseInt(am[1], 16);
+      const width = am[1].length;
+      const dsts = [...am[3].matchAll(/<([0-9a-fA-F]+)>/g)];
+      for (let i = 0; i < dsts.length; i++) {
+        const key = (start + i).toString(16).toUpperCase().padStart(width, '0');
+        cmapMap.set(key, hexToUnicode(dsts[i][1]));
+      }
+    }
+    const rangeRe = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+    let rm;
+    while ((rm = rangeRe.exec(m[1])) !== null) {
+      const start = parseInt(rm[1], 16);
+      const end = parseInt(rm[2], 16);
+      let dst = parseInt(rm[3], 16);
+      const width = rm[1].length;
+      if (end - start <= 512) {
+        for (let code = start; code <= end; code++, dst++) {
+          const key = code.toString(16).toUpperCase().padStart(width, '0');
+          cmapMap.set(key, String.fromCharCode(dst));
+        }
+      }
+    }
+  }
+}
+
 /**
- * Decodes hex string format <00410042> or <414243>.
+ * Decodes hex string format <00410042> or <414243>, using CMap if available.
  */
-function decodePdfHex(hexStr) {
-  const clean = hexStr.replace(/\s+/g, '');
+function decodePdfHex(hexStr, cmapMap = null) {
+  const clean = hexStr.replace(/\s+/g, '').toUpperCase();
   if (clean.length % 2 !== 0) return '';
+
+  if (cmapMap && cmapMap.size > 0) {
+    // Try 4-hex-digit CID codes first, then 2-hex-digit codes
+    if (clean.length % 4 === 0) {
+      let mapped = '';
+      let hits = 0;
+      for (let i = 0; i < clean.length; i += 4) {
+        const k4 = clean.slice(i, i + 4);
+        if (cmapMap.has(k4)) {
+          mapped += cmapMap.get(k4);
+          hits++;
+        } else {
+          mapped += hexToUnicode(k4);
+        }
+      }
+      if (hits > 0) return mapped;
+    }
+    let mapped2 = '';
+    let hits2 = 0;
+    for (let i = 0; i < clean.length; i += 2) {
+      const k2 = clean.slice(i, i + 2);
+      if (cmapMap.has(k2)) {
+        mapped2 += cmapMap.get(k2);
+        hits2++;
+      } else {
+        mapped2 += String.fromCharCode(parseInt(k2, 16));
+      }
+    }
+    if (hits2 > 0) return mapped2;
+  }
+
   const bytes = new Uint8Array(clean.length / 2);
   for (let i = 0; i < clean.length; i += 2) {
     bytes[i / 2] = parseInt(clean.slice(i, i + 2), 16);
   }
-  // Check if UTF-16BE (has null bytes in ASCII range)
   if (bytes.length >= 2 && bytes[0] === 0x00 && bytes[1] !== 0x00) {
     let s = '';
     for (let i = 0; i < bytes.length; i += 2) {
@@ -56,57 +142,80 @@ function decodePdfHex(hexStr) {
 }
 
 /**
- * Extracts text tokens from a decoded PDF content stream.
+ * Extracts text tokens from a decoded PDF content stream, reconstructing lines via Td/TD/Tm/T*.
  */
-function extractTextFromStreamContent(streamStr) {
+function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = null) {
   const extractedLines = [];
-
-  // Match all BT ... ET (Begin Text ... End Text) blocks
   const btRegex = /BT[\s\S]*?ET/g;
   let btMatch;
 
   while ((btMatch = btRegex.exec(streamStr)) !== null) {
     const block = btMatch[0];
+    let currentLine = '';
+    let lastY = null;
+    let currentFont = null;
 
-    // Regex to match:
-    // 1. Literal strings: (text) Tj or ' or "
-    // 2. Array of strings: [ (text1) -10 (text2) ] TJ
-    // 3. Hex strings: <hex> Tj
-    const tokenRegex = /(?:\(([\s\S]*?)\)\s*(?:Tj|'|")|\[([\s\S]*?)\]\s*TJ|<([0-9a-fA-F\s]+)>\s*Tj)/g;
+    // Match font switches, text operators, and positioning operators (Tm, Td, TD, T*) without catastrophic backtracking
+    const opRegex = /\/([A-Za-z0-9_]+)\s+[\d.]+\s+Tf|(?:\(([^\r\n]{0,1000}?)\)\s*(Tj|'|")|\[([^\r\n\]]{0,4096})\]\s*TJ|<([0-9a-fA-F\s]{1,4096})>\s*Tj|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm|(T\*))/g;
     let tm;
 
-    while ((tm = tokenRegex.exec(block)) !== null) {
-      let segment = '';
-      if (tm[1] !== undefined) {
-        segment = decodePdfLiteral(tm[1]).trim();
-      } else if (tm[2] !== undefined) {
-        const arrContent = tm[2];
-        const innerLitRegex = /\(([\s\S]*?)\)/g;
-        let im;
-        const parts = [];
-        while ((im = innerLitRegex.exec(arrContent)) !== null) {
-          parts.push(decodePdfLiteral(im[1]));
-        }
-        segment = parts.join('').trim();
-      } else if (tm[3] !== undefined) {
-        segment = decodePdfHex(tm[3]).trim();
-      }
+    const flushLine = () => {
+      const trimmed = currentLine.trim();
+      if (trimmed.length > 0) extractedLines.push(trimmed);
+      currentLine = '';
+    };
 
-      if (segment.length > 0) {
-        extractedLines.push(segment);
+    const activeCmap = () => (currentFont && fontCmaps && fontCmaps.get(currentFont)) || globalCmap;
+
+    while ((tm = opRegex.exec(block)) !== null) {
+      if (tm[1] !== undefined) {
+        currentFont = tm[1];
+      } else if (tm[2] !== undefined) {
+        if (tm[3] === "'" || tm[3] === '"') flushLine();
+        currentLine += decodePdfLiteral(tm[2]);
+      } else if (tm[4] !== undefined) {
+        const arrContent = tm[4];
+        const innerRe = /\(([\s\S]*?)\)|<([0-9a-fA-F\s]+)>|(-?\d+(?:\.\d+)?)/g;
+        let im;
+        const cm = activeCmap();
+        while ((im = innerRe.exec(arrContent)) !== null) {
+          if (im[1] !== undefined) {
+            currentLine += decodePdfLiteral(im[1]);
+          } else if (im[2] !== undefined) {
+            currentLine += decodePdfHex(im[2], cm);
+          } else if (im[3] !== undefined) {
+            const kern = parseFloat(im[3]);
+            if (kern < -180 && currentLine && !currentLine.endsWith(' ')) {
+              currentLine += ' ';
+            }
+          }
+        }
+      } else if (tm[5] !== undefined) {
+        currentLine += decodePdfHex(tm[5], activeCmap());
+      } else if (tm[7] !== undefined) {
+        const dy = parseFloat(tm[7]);
+        if (Math.abs(dy) > 2) {
+          flushLine();
+        }
+      } else if (tm[13] !== undefined) {
+        const y = parseFloat(tm[13]);
+        if (lastY !== null && Math.abs(y - lastY) > 2) {
+          flushLine();
+        }
+        lastY = y;
+      } else if (tm[14] !== undefined) {
+        flushLine();
       }
     }
+    flushLine();
   }
 
-  // Fallback: If no BT ... ET blocks found, scan standalone literal strings with Tj
   if (extractedLines.length === 0) {
     const fallbackRegex = /\(([\s\S]*?)\)\s*Tj/g;
     let fm;
     while ((fm = fallbackRegex.exec(streamStr)) !== null) {
       const decoded = decodePdfLiteral(fm[1]).trim();
-      if (decoded.length > 0) {
-        extractedLines.push(decoded);
-      }
+      if (decoded.length > 0) extractedLines.push(decoded);
     }
   }
 
@@ -133,25 +242,37 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
     throw new Error(getMessage('PDF_ERR_INVALID_HEADER', lang));
   }
 
-  const allLines = [];
+  const decompressedStreams = [];
+  const cmapMap = new Map();
+  const cmapsByObjId = new Map();
   let searchPos = 0;
 
   while (searchPos < rawBytes.length) {
     const sIdx = findSubarray(rawBytes, STREAM_KW, searchPos);
     if (sIdx === -1) break;
 
+    // Never match the "stream" suffix of "endstream"
+    if (sIdx >= 3 && rawBytes[sIdx - 3] === 0x65 && rawBytes[sIdx - 2] === 0x6e && rawBytes[sIdx - 1] === 0x64) {
+      searchPos = sIdx + STREAM_KW.length;
+      continue;
+    }
+
     // Stream content begins after "stream" keyword and following newline (\r\n or \n)
     let streamStart = sIdx + STREAM_KW.length;
     if (rawBytes[streamStart] === 0x0d) streamStart++; // \r
     if (rawBytes[streamStart] === 0x0a) streamStart++; // \n
 
-    // Inspect preceding dictionary for /Filter and /Length
+    // Inspect preceding dictionary for /Filter, /Length, and object ID
     const preHeaderStart = Math.max(0, sIdx - 400);
     const preHeader = latin1Decoder.decode(rawBytes.subarray(preHeaderStart, sIdx));
-    const isFlate = /\/Filter\s*\/FlateDecode/i.test(preHeader) || /\/Filter\s*\[[^\]]*\/FlateDecode/i.test(preHeader);
+    const objMatches = [...preHeader.matchAll(/(\d+)\s+0\s+obj\b/g)];
+    const lastObj = objMatches.length ? objMatches[objMatches.length - 1] : null;
+    const streamObjId = lastObj ? lastObj[1] : null;
+    const dictHeader = lastObj ? preHeader.slice(lastObj.index) : preHeader;
+    const isFlate = /\/Filter\s*\/FlateDecode/i.test(dictHeader) || /\/Filter\s*\[[^\]]*\/FlateDecode/i.test(dictHeader);
 
     let streamEnd = -1;
-    const lenMatch = preHeader.match(/\/Length\s+(\d+)/i);
+    const lenMatch = dictHeader.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/i);
     if (lenMatch) {
       const declaredLen = parseInt(lenMatch[1], 10);
       if (streamStart + declaredLen <= rawBytes.length) {
@@ -171,6 +292,11 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
     const streamSlice = rawBytes.subarray(streamStart, streamEnd);
     searchPos = Math.max(streamEnd + ENDSTREAM_KW.length, streamStart + 1);
 
+    // Skip binary image, font, and XObject streams (avoid scanning binary bytes for 'BT'/'Tj')
+    if (/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode|\/CCITTFaxDecode|\/JBIG2Decode|\/Length1\b/i.test(dictHeader)) {
+      continue;
+    }
+
     let decompressedStr = '';
     if (isFlate) {
       try {
@@ -188,14 +314,46 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
       decompressedStr = new TextDecoder('utf-8').decode(streamSlice);
     }
 
-    if (
-      decompressedStr &&
-      (decompressedStr.includes('Tj') || decompressedStr.includes('TJ') || decompressedStr.includes('BT'))
-    ) {
-      const streamLines = extractTextFromStreamContent(decompressedStr);
-      if (streamLines.length > 0) {
-        allLines.push(...streamLines);
+    if (decompressedStr) {
+      if (decompressedStr.includes('begincmap') || decompressedStr.includes('beginbfchar') || decompressedStr.includes('beginbfrange')) {
+        parseToUnicodeCMap(decompressedStr, cmapMap);
+        if (streamObjId) {
+          const objCmap = new Map();
+          parseToUnicodeCMap(decompressedStr, objCmap);
+          cmapsByObjId.set(streamObjId, objCmap);
+        }
       }
+      if (decompressedStr.includes('Tj') || decompressedStr.includes('TJ') || decompressedStr.includes('BT')) {
+        decompressedStreams.push(decompressedStr);
+      }
+    }
+  }
+
+  // Build per-font CMap mapping if multiple ToUnicode CMaps exist
+  const fontCmaps = new Map();
+  if (cmapsByObjId.size > 0) {
+    const rawPdfStr = latin1Decoder.decode(rawBytes);
+    const objOffsets = new Map();
+    for (const m of rawPdfStr.matchAll(/(?:^|[\r\n])(\d+)\s+0\s+obj\b/g)) {
+      objOffsets.set(m[1], m.index);
+    }
+    for (const [, fname, fobj] of rawPdfStr.matchAll(/\/(F\d+)\s+(\d+)\s+0\s+R/g)) {
+      const idx = objOffsets.get(fobj);
+      if (idx === undefined) continue;
+      const endIdx = rawPdfStr.indexOf('endobj', idx);
+      const body = rawPdfStr.slice(idx, endIdx > idx ? endIdx : idx + 1500);
+      const tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body);
+      if (tu && cmapsByObjId.has(tu[1])) {
+        fontCmaps.set(fname, cmapsByObjId.get(tu[1]));
+      }
+    }
+  }
+
+  const allLines = [];
+  for (const streamStr of decompressedStreams) {
+    const streamLines = extractTextFromStreamContent(streamStr, cmapMap, fontCmaps);
+    if (streamLines.length > 0) {
+      allLines.push(...streamLines);
     }
   }
 

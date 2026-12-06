@@ -21,7 +21,7 @@ export function parseBlockFormat(lines) {
 
     for (let i = 0; i < rawOptions.length; i++) {
       let optText = rawOptions[i];
-      if (optText.startsWith('#')) {
+      if (optText.startsWith('#') || optText.startsWith('*')) {
         correctId = i;
         optText = optText.slice(1).trim();
       }

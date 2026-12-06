@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/callback_query.js": {
-    "mtime": 1795543157.1675885,
-    "seen": 1795543392.3213224,
-    "ast_hash": "71685cc306252ecca80033faf5499619",
+    "mtime": 1796325102.9431658,
+    "seen": 1796569003.200193,
+    "ast_hash": "7664425dfcd7b5b81bb009a57d4b8472",
     "semantic_hash": ""
   },
   "tgcloud/handlers/inline_query.js": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1796145289.0805433,
-    "seen": 1796145330.1236851,
-    "ast_hash": "595b727b8ff9b393bbc13f0243c87e16",
+    "mtime": 1796574671.8450847,
+    "seen": 1796574697.2262888,
+    "ast_hash": "0f80f119d2e7fd553fc884150026d47c",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {
@@ -126,57 +126,57 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/abc_parser.js": {
-    "mtime": 1794238435.0002396,
-    "seen": 1794238701.967506,
-    "ast_hash": "8a7a966458ab1347b817a71dfc5c2a36",
+    "mtime": 1796572900.484011,
+    "seen": 1796572930.6113977,
+    "ast_hash": "fe8ff28313bd2c382cf8bbd82b2a62db",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/block_parser.js": {
-    "mtime": 1791990114.5610378,
-    "seen": 1792080792.0513957,
-    "ast_hash": "c225a58ab1c5af112764815c90f23d88",
+    "mtime": 1796567817.7130053,
+    "seen": 1796569003.2027738,
+    "ast_hash": "e9752e5db30c103327b46eed3d651dab",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/cleaner.js": {
-    "mtime": 1796145011.0085053,
-    "seen": 1796145062.3658774,
-    "ast_hash": "b1410ede0391eebafeda682dab772d4f",
+    "mtime": 1796573513.960368,
+    "seen": 1796573528.654421,
+    "ast_hash": "fef1d91b1c8364b2298f3318d8424496",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/docx_reader.js": {
-    "mtime": 1795540093.6831088,
-    "seen": 1795540508.7901046,
-    "ast_hash": "3ecef3f83be653d031171c80959d0973",
+    "mtime": 1796573062.7195008,
+    "seen": 1796573080.5064697,
+    "ast_hash": "5207b6ad4a8355d9b16a597a0c6cafe6",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/gift_parser.js": {
-    "mtime": 1792349283.0940664,
-    "seen": 1792349349.0186865,
-    "ast_hash": "c7c0a8362a7fa5b3084dbfbcb9561a61",
+    "mtime": 1796567817.9780402,
+    "seen": 1796569003.202782,
+    "ast_hash": "dee457bfff32cc36ffadfe8990866fd6",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/legacy_parser.js": {
-    "mtime": 1796144293.6643014,
-    "seen": 1796144353.6405897,
-    "ast_hash": "0f34dfba4d69970040d0a4ba2712050d",
+    "mtime": 1796573514.2165878,
+    "seen": 1796573528.65493,
+    "ast_hash": "8b0936bf3277fc68025569590fea6fc1",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/parser_engine.js": {
-    "mtime": 1792349296.676339,
-    "seen": 1792349349.0186942,
-    "ast_hash": "8cc131f46dbaa1d52ea2f979e1d69237",
+    "mtime": 1796574663.3458154,
+    "seen": 1796574697.2295132,
+    "ast_hash": "64e3d07c39f713cf5a5b305a8e763e3a",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/validator.js": {
-    "mtime": 1794237486.1317031,
-    "seen": 1794237878.2549229,
-    "ast_hash": "bf2afb49837abbb8383bf82fe6fc6355",
+    "mtime": 1796574663.154948,
+    "seen": 1796574697.229992,
+    "ast_hash": "29096402bb37718192e1f31143c0f223",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/xlsx_reader.js": {
-    "mtime": 1791987977.756,
-    "seen": 1791988031.610828,
-    "ast_hash": "0e752ca58da0512b473ce502329dc24b",
+    "mtime": 1796569665.2895224,
+    "seen": 1796569688.9423184,
+    "ast_hash": "7b235d4be48b7b35b09a8554bc739240",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/admin_service.js": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {
-    "mtime": 1796322162.2168055,
-    "seen": 1796322205.478378,
-    "ast_hash": "c295d7dfd376fd2f8c5dd4573c4b9ba6",
+    "mtime": 1796403588.673559,
+    "seen": 1796569003.2041225,
+    "ast_hash": "1fe9b9022afd25cf4505211b720d1c3d",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/user_service.js": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/utils/unzip.js": {
-    "mtime": 1795543107.654096,
-    "seen": 1795543392.3279836,
-    "ast_hash": "1eb55e2077ad15d46597636f2604868d",
+    "mtime": 1796571095.6088283,
+    "seen": 1796571199.318844,
+    "ast_hash": "8f9858ed1f9a42951910b13e73a7b3d7",
     "semantic_hash": ""
   },
   "tgcloud/schema.js": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/en.js": {
-    "mtime": 1795366452.1013794,
-    "seen": 1795366825.0549095,
-    "ast_hash": "4c6bc8296c2c5b2c96c036c16ac53865",
+    "mtime": 1796574679.6849718,
+    "seen": 1796574697.227264,
+    "ast_hash": "7cc9072584067db59c81de24641a5acb",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/ru.js": {
-    "mtime": 1795366451.5718856,
-    "seen": 1795366825.054912,
-    "ast_hash": "4c07f4d306572a2cd977ee6fe89609c1",
+    "mtime": 1796574679.4225087,
+    "seen": 1796574697.227267,
+    "ast_hash": "52aff6f6d92efde10d27f656a846c3e1",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/uz.js": {
-    "mtime": 1795366451.0495565,
-    "seen": 1795366825.0549147,
-    "ast_hash": "1d1f8f2dd14f56c56157bf78789615ae",
+    "mtime": 1796574663.6421,
+    "seen": 1796574697.22727,
+    "ast_hash": "5b78b991f3b56745d13ee0084c7be819",
     "semantic_hash": ""
   },
   "tests/test_admin_media_channel.mjs": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/pdf_reader.js": {
-    "mtime": 1791989613.1113613,
-    "seen": 1792080792.0514112,
-    "ast_hash": "76eece1573d84e9d02c96f9a64bbe4a8",
+    "mtime": 1796570453.8827877,
+    "seen": 1796570487.557073,
+    "ast_hash": "12850e4588411196774d0469d40840b7",
     "semantic_hash": ""
   },
   "tgcloud/lib/utils/poll_helpers.js": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "src/components/quiz/ResultCard.jsx": {
-    "mtime": 1796319259.3814652,
-    "seen": 1796319340.6604218,
-    "ast_hash": "6266d3becea6423252ac9bb0b0078434",
+    "mtime": 1796326265.6247997,
+    "seen": 1796569003.182024,
+    "ast_hash": "392cdf033f22fea09f946495ea9d06a0",
     "semantic_hash": ""
   },
   "src/components/quiz/TimerRing.jsx": {
@@ -2946,9 +2946,9 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_app_logs.js": {
-    "mtime": 1792264546.2176254,
-    "seen": 1792265138.3176222,
-    "ast_hash": "af82031a7014a605a80d61fd9173f057",
+    "mtime": 1796402499.2031672,
+    "seen": 1796569003.196631,
+    "ast_hash": "9a1fa2cab9bdf4488915a14eedd819b9",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-14-telegram-poll-features.md": {
@@ -3288,9 +3288,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/templates/quiz_html_template.js": {
-    "mtime": 1795539758.0010552,
-    "seen": 1795540508.7938035,
-    "ast_hash": "fc81421843cddc48dbaf49f993424c58",
+    "mtime": 1796325759.7206173,
+    "seen": 1796569003.2045765,
+    "ast_hash": "a5cf61bd48d19b92d69a3f3ba1e8b459",
     "semantic_hash": ""
   },
   "scripts/embed_images_in_all_docx.mjs": {
@@ -3438,9 +3438,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/AdminCharts.jsx": {
-    "mtime": 1796315598.980019,
-    "seen": 1796315731.0720549,
-    "ast_hash": "f880a5021cb87111b0ff6c33dc6c6278",
+    "mtime": 1796403410.3826413,
+    "seen": 1796569003.1789546,
+    "ast_hash": "53f5833cb255a14c28703ce0186176cd",
     "semantic_hash": ""
   },
   "src/components/admin/adminChartUtils.js": {
@@ -3711,6 +3711,120 @@
     "mtime": 1796319218.156823,
     "seen": 1796319340.6843364,
     "ast_hash": "6b8d8d8501d6c939b88f98c6c930eb2c",
+    "semantic_hash": ""
+  },
+  "tgcloud/lib/parsers/table_parser.js": {
+    "mtime": 1796567874.333055,
+    "seen": 1796569003.2032316,
+    "ast_hash": "c405b48c3c12d5bf84ab2fdde2c10522",
+    "semantic_hash": ""
+  },
+  "Taqdimot/Queasy_uz_Bot_Taqdimot.html": {
+    "mtime": 1796411218.2031386,
+    "seen": 1796569003.2610524,
+    "ast_hash": "c824a788497a1e57c37b2ed31bf99d25",
+    "semantic_hash": ""
+  },
+  "docs/PARSER_AUDIT_AND_PLAN.md": {
+    "mtime": 1796567328.4439182,
+    "seen": 1796569003.2613595,
+    "ast_hash": "068b660f03a95e8b9d46ab2f985e03ee",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_10_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406785.0,
+    "seen": 1796569003.2661126,
+    "ast_hash": "f1ef520f127a0b96d5fda2696a02049e",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_11_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406796.0,
+    "seen": 1796569003.2661154,
+    "ast_hash": "c4d26b035246d408d65d788d138518a8",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_12_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406885.0,
+    "seen": 1796569003.2661176,
+    "ast_hash": "9f6427851bdf036522f486f6f291f31b",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_13_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406918.0,
+    "seen": 1796569003.26612,
+    "ast_hash": "7cc873034421b1dfe4c57c10f0d88801",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_14_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406933.0,
+    "seen": 1796569003.2661226,
+    "ast_hash": "792343ec6822441f5529767a6e04bdb0",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_15_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796407090.0,
+    "seen": 1796569003.2661247,
+    "ast_hash": "9423126b01210675dbcdf9f951053bdd",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_1_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796405925.0,
+    "seen": 1796569003.2661269,
+    "ast_hash": "29c368f136c0a565ead0e17f9caedbb7",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_2_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406536.0,
+    "seen": 1796569003.2661295,
+    "ast_hash": "03dfd95ee1f96026482c5cf65fc4376a",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_3_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406566.0,
+    "seen": 1796569003.2661316,
+    "ast_hash": "41170899b9d9f8e8bc913eed92b8eede",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_4_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406595.0,
+    "seen": 1796569003.266134,
+    "ast_hash": "a582c60305e542e25228f81ac9db8b51",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_5_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406629.0,
+    "seen": 1796569003.2661364,
+    "ast_hash": "3abe8c9edb7e4082ebad174d5a09db05",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_6_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406656.0,
+    "seen": 1796569003.2661388,
+    "ast_hash": "b1bfe5a53ee1ac1881f0a0648b61b106",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_7_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406712.0,
+    "seen": 1796569003.2661417,
+    "ast_hash": "16618831157e0ec982b9ef079325728e",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_8_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406735.0,
+    "seen": 1796569003.2661443,
+    "ast_hash": "f1c37f6ee833a3b9fb8768911f3b697b",
+    "semantic_hash": ""
+  },
+  "Taqdimot/rasmlar/photo_9_2026-12-04_23-02-38.jpg": {
+    "mtime": 1796406752.0,
+    "seen": 1796569003.266147,
+    "ast_hash": "5b9cba8cf9b188f5fcd34c45caa25c6f",
+    "semantic_hash": ""
+  },
+  "tgcloud/lib/parsers/doc_reader.js": {
+    "mtime": 1796571912.241752,
+    "seen": 1796571936.5680432,
+    "ast_hash": "fd4d62ef5ae938a9e2e6d964ca4506f9",
     "semantic_hash": ""
   }
 }

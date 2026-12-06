@@ -56,7 +56,12 @@ export default {
   VALIDATOR_ERR_MIN_QUIZ_QUESTIONS: 'Quiz must have at least {min} valid question.',
   VALIDATOR_ERR_NO_VALID_QUESTIONS: 'No valid questions found in quiz.',
   PARSER_ERR_NO_CORRECT_ANSWERS: 'Found <b>{count} questions</b> in the file, but no quiz was created because no correct answers were marked.\n\n💡 <i>Please mark the correct answer for each question (e.g., place a <b>+</b> or <b>*</b> before the correct option, or add an answer key at the end).</i>',
-  PARSER_ERR_FORMAT_NOT_MATCHED: 'Could not match question format. Check ABC, GIFT or Table format.',
+  PARSER_ERR_NO_OPTIONS: 'Found <b>{count} questions</b> in the file, but none of them have answer options (A/B/C/D or +/=).\n\n💡 <i>This looks like an open/written exam question list. Each question needs at least 2 answer options to create a quiz.</i>',
+  PARSER_ERR_SINGLE_OPTION_ONLY: 'Found <b>{count} questions</b> in the file, but each has only <b>1 answer</b> (no distractors).\n\n💡 <i>Each question needs at least 2 options to create a quiz.</i>',
+  FILE_ERR_UNSUPPORTED_FORMAT: '❌ Format <b>{ext}</b> is not supported.\n\n💡 <i>Please send a <b>.docx, .doc, .pdf, .txt</b>, or <b>.xlsx</b> file.</i>',
+  FILE_ERR_TOO_LARGE: '📦 File is too large (over <b>20 MB</b>).\n\n💡 <i>Please split the file into smaller parts.</i>',
+  PARSER_ERR_FORMAT_NOT_MATCHED: 'Could not match a quiz format in the file or text.\n\n💡 <i>Supported formats: <b>A/B/C/D</b>, <b>? / + / =</b>, <b>++++ / ====</b>, <b>GIFT { = ~ }</b>, or <b>Excel</b> table.</i>',
+  PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Note:</b> {count} question(s) skipped due to missing options or correct answer: <code>{indices}</code>',
   DOCX_ERR_INVALID_FORMAT: 'Invalid Word (.docx) format: word/document.xml not found.',
   POLL_FALLBACK_OPTION_1: 'Option 1',
   POLL_FALLBACK_OPTION_2: 'Option 2',
@@ -217,7 +222,7 @@ export default {
   XLSX_ERR_SHEET_NOT_FOUND: 'No data found in Excel sheet (sheet1.xml missing).',
   PDF_ERR_EMPTY: 'PDF file is empty.',
   PDF_ERR_INVALID_HEADER: 'Invalid PDF format: %PDF- header not found.',
-  PDF_ERR_NO_TEXT: 'PDF_NO_TEXT: Could not extract text from this PDF. It might be scanned or image-only. Please upload a text-based PDF or Word (.docx).',
+  PDF_ERR_NO_TEXT: '🖼️ <b>No text layer found</b> in this PDF (it may be a scanned image).\n\n💡 <i>Please send a text-based .docx / .pdf or copy and paste the text here.</i>',
   PARSER_ERR_PROCESS_FAILED: 'Error reading quiz: {error}',
 
   // Default entity names
