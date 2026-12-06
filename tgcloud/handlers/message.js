@@ -110,7 +110,7 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
     .replace(/\s+/g, '_')
     .slice(0, 40) || 'test';
 
-  const caption = `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}\n\n${getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length })}`;
+  const caption = getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length });
   const bytes = new TextEncoder().encode(txtContent);
   await api.sendDocument({
     chat_id: chatId,

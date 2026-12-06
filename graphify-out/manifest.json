@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1796577572.5932527,
-    "seen": 1796577601.610208,
-    "ast_hash": "9dba2194eec16fa643f6ecd8a56697e2",
+    "mtime": 1796578864.965439,
+    "seen": 1796578885.2556396,
+    "ast_hash": "c560d6c225225b914e94763503d245ce",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/en.js": {
-    "mtime": 1796577572.4104679,
-    "seen": 1796577601.6112063,
-    "ast_hash": "efed4a473453f429f9675f4cbb13024c",
+    "mtime": 1796578864.8003447,
+    "seen": 1796578885.2565622,
+    "ast_hash": "2a9a3274f4d8378ea54055b9d5455907",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/ru.js": {
-    "mtime": 1796577572.234966,
-    "seen": 1796577601.6112099,
-    "ast_hash": "dec26d70ba0058d9af45556069c88d80",
+    "mtime": 1796578864.6287909,
+    "seen": 1796578885.256565,
+    "ast_hash": "84604d09331a2f597303df4e04106106",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/uz.js": {
-    "mtime": 1796577572.0529802,
-    "seen": 1796577601.6112125,
-    "ast_hash": "fdeafc0a81bf4745b8ed643a15b58096",
+    "mtime": 1796578864.4592712,
+    "seen": 1796578885.2565677,
+    "ast_hash": "096e11652fe5f65dcefea3650db304c9",
     "semantic_hash": ""
   },
   "tests/test_admin_media_channel.mjs": {

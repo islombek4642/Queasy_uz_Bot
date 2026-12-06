@@ -63,7 +63,7 @@ export default {
   PARSER_ERR_FORMAT_NOT_MATCHED: 'Не удалось распознать вопросы.\n\n💡 <i>Поддерживаемые форматы: <b>A/B/C/D</b>, <b>? / + / =</b>, <b>++++ / ====</b>, <b>GIFT { = ~ }</b> или таблица <b>Excel</b>.</i>',
   PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Примечание:</b> {count} вопросов пропущено из-за неполных вариантов или отсутствия правильного ответа: <code>{indices}</code>',
   PARSER_WARN_OPTION_COUNT_MISMATCH: '\n\n⚠️ <b>Проверьте:</b> Основные вопросы имеют <b>{expected}</b> вариантов, но в {count} вопросах количество вариантов отличается: <code>{items}</code>',
-  PARSER_CLEAN_TXT_CAPTION: '📄 <b>Прикреплён отформатированный файл</b> ({count} вопр.) — поставьте <code>*</code> или <code>+</code> перед нужным вариантом и отправьте снова.',
+  PARSER_CLEAN_TXT_CAPTION: '⚠️ <b>Тест не создан:</b> В файле найдено <b>{count} вопр.</b>, но правильные ответы не отмечены.\n\n📄 <b>Прикреплён отформатированный .txt файл</b> — поставьте <code>*</code> или <code>+</code> перед нужным вариантом и отправьте снова.',
   DOCX_ERR_INVALID_FORMAT: 'Неверный формат Word (.docx): word/document.xml не найден.',
   POLL_FALLBACK_OPTION_1: 'Вариант 1',
   POLL_FALLBACK_OPTION_2: 'Вариант 2',
