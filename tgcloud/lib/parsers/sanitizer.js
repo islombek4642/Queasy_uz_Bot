@@ -92,9 +92,9 @@ export function cleanPunctuationAndArtifacts(text, isOption = false) {
     // Strip leading '?'
     res = res.replace(/^\?+\s*/, '');
 
-    // Strip leading number only if followed by dot/paren and space and capital/letter:
-    // e.g. "1. Qadimgi" -> "Qadimgi", but keep "1992- yilda" or "2024 yil"
-    res = res.replace(/^\d{1,3}[\.\)]\s+(?=[a-zA-Zа-яА-ЯёЁ"“«'`])/g, '');
+    // Strip leading question numbering: "1. Savol", "1 . Savol", "2.Tashkilot", "12) Savol"
+    // Keep years like "1992-yilda", "1991. ..." or decimals like "2.5 kg"
+    res = res.replace(/^(?!19\d\d\b|20\d\d\b)\d{1,4}\s*[\.\)]\s*(?=[a-zA-Zа-яА-ЯёЁ"“«'`(])/g, '');
   }
 
   // 4. Excessive dots or underscores for fill-in-the-blank
