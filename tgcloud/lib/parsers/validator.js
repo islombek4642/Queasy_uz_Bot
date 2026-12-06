@@ -63,7 +63,21 @@ export function validateQuestion(q, index = 1, lang = 'UZ') {
 
   // Telegram character limits & formatting: sanitize and truncate cleanly
   const cleanQText = sanitizeQuestionText(q.questionText);
-  const cleanOptions = sanitizeOptionsList(q.options);
+  const cleanOptions = sanitizeOptionsList(q.options)
+    .map((opt) => String(opt || '').trim())
+    .filter(Boolean);
+
+  if (cleanOptions.length < MIN_OPTIONS) {
+    return {
+      isValid: false,
+      error: getMessage('VALIDATOR_ERR_MIN_OPTIONS', lang, {
+        index,
+        min: MIN_OPTIONS,
+        current: cleanOptions.length,
+      }),
+    };
+  }
+
   const sanitizedText = truncateQuestion('', cleanQText, MAX_QUESTION_LENGTH);
   const sanitizedOptions = cleanOptions.map((opt) => truncateOption(opt, MAX_OPTION_LENGTH));
   const sanitizedExplanation = truncateExplanation(q.explanation, MAX_EXPLANATION_LENGTH) || null;

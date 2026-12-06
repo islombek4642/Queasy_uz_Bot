@@ -141,10 +141,80 @@ function decodePdfHex(hexStr, cmapMap = null) {
   return new TextDecoder('utf-8').decode(bytes);
 }
 
+function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = null) {
+  const extractedLines = [];
+  let currentLine = '';
+  let lastCmY = null;
+  let lastTdY = null;
+  let lastX = null;
+  let currentFont = null;
+  let fontSize = 12;
+
+  const flushLine = () => {
+    const trimmed = currentLine.trim();
+    if (trimmed.length > 0) extractedLines.push(trimmed);
+    currentLine = '';
+    lastX = null;
+  };
+
+  const activeCmap = () => (currentFont && fontCmaps && fontCmaps.get(currentFont)) || globalCmap;
+
+  const tokenRe =
+    /(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+cm|\/([A-Za-z0-9_]+)\s+([\d.]+)\s+Tf|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|<([0-9a-fA-F\s]{1,4096})>\s*Tj|\(((?:\\.|[^\r\n]){0,1000}?)\)\s*Tj/g;
+  let m;
+
+  while ((m = tokenRe.exec(streamStr)) !== null) {
+    if (m[6] !== undefined) {
+      const cmY = parseFloat(m[6]);
+      if (lastCmY !== null && Math.abs(cmY - lastCmY) > 1 && currentLine.trim().length > 0) {
+        flushLine();
+        lastTdY = null;
+      }
+      lastCmY = cmY;
+    } else if (m[7] !== undefined) {
+      currentFont = m[7];
+      const fs = parseFloat(m[8]);
+      if (fs > 0) fontSize = fs;
+    } else if (m[9] !== undefined) {
+      const x = parseFloat(m[9]);
+      const y = parseFloat(m[10]);
+      if (lastTdY !== null && Math.abs(y - lastTdY) > 2) {
+        flushLine();
+      } else if (lastX !== null) {
+        const dx = x - lastX;
+        if (dx < -fontSize * 0.5 && currentLine.trim().length > 0) {
+          flushLine();
+        } else {
+          const prevChar = currentLine[currentLine.length - 1] || '';
+          let ratio = 0.70;
+          if (/[mwMWOQGDHNU@#%&юшщжфмЮШЩЖФМ]/.test(prevChar)) ratio = 0.88;
+          else if (/[ijlItfr1.,:;!|'`()\[\]\-+= ]/.test(prevChar)) ratio = 0.48;
+          if (dx > fontSize * ratio && currentLine && !currentLine.endsWith(' ')) {
+            currentLine += ' ';
+          }
+        }
+      }
+      lastX = x;
+      lastTdY = y;
+    } else if (m[11] !== undefined) {
+      currentLine += decodePdfHex(m[11], activeCmap());
+    } else if (m[12] !== undefined) {
+      currentLine += decodePdfLiteral(m[12]);
+    }
+  }
+  flushLine();
+  return extractedLines;
+}
+
 /**
  * Extracts text tokens from a decoded PDF content stream, reconstructing lines via Td/TD/Tm/T*.
  */
 function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = null) {
+  if ((streamStr.match(/\bET\b[\s\r\n]*\bBT\b/g) || []).length >= 10) {
+    const perGlyphLines = extractPerGlyphStreamLines(streamStr, globalCmap, fontCmaps);
+    if (perGlyphLines.length > 0) return perGlyphLines;
+  }
+
   const extractedLines = [];
   const btRegex = /BT[\s\S]*?ET/g;
   let btMatch;
