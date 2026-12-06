@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/cleaner.js": {
-    "mtime": 1796573513.960368,
-    "seen": 1796573528.654421,
-    "ast_hash": "fef1d91b1c8364b2298f3318d8424496",
+    "mtime": 1796576932.7144415,
+    "seen": 1796576958.3252976,
+    "ast_hash": "022462f4661a6445a7dd6fc688f26a62",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/docx_reader.js": {

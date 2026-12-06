@@ -167,7 +167,9 @@ export function stripExamHeadersAndPageNumbers(lines) {
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed) continue;
-    const isHeader = headerPatterns.some((pattern) => pattern.test(trimmed));
+    const prev = result[result.length - 1] || '';
+    const isNumericInsideBlock = /^\d+$/.test(trimmed) && /^(?:={3,}|\+{3,})$/.test(prev);
+    const isHeader = !isNumericInsideBlock && headerPatterns.some((pattern) => pattern.test(trimmed));
     if (!isHeader) {
       result.push(trimmed);
     }
@@ -206,7 +208,7 @@ export function fixBrokenLineJoins(lines) {
     }
 
     // If previous line does NOT end with sentence terminator and current is a continuation
-    const endsWithTerminator = /[.!?:;]$/.test(prev) || prev.endsWith('}') || prev.endsWith('{') || prev === '====' || prev === '++++';
+    const endsWithTerminator = /[.!?:;]$/.test(prev) || prev.endsWith('}') || prev.endsWith('{') || /^(?:={3,}|\+{3,})$/.test(prev);
     if (!endsWithTerminator && !itemStartPattern.test(current)) {
       // Join to previous line
       result[result.length - 1] = `${prev} ${current}`;
