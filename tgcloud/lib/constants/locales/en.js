@@ -55,7 +55,7 @@ export default {
   VALIDATOR_ERR_INVALID_CORRECT: 'Correct answer not specified or invalid in question #{index}. Question: "{snippet}..."',
   VALIDATOR_ERR_MIN_QUIZ_QUESTIONS: 'Quiz must have at least {min} valid question.',
   VALIDATOR_ERR_NO_VALID_QUESTIONS: 'No valid questions found in quiz.',
-  PARSER_ERR_NO_CORRECT_ANSWERS: 'Found <b>{count} questions</b> in the file, but no quiz was created because no correct answers were marked.\n\n💡 <i>Please mark the correct answer for each question (e.g., place a <b>+</b> or <b>*</b> before the correct option, or add an answer key at the end).</i>',
+  PARSER_ERR_NO_CORRECT_ANSWERS: 'Found <b>{count} questions</b> in the file, but no quiz was created because no correct answers were marked.\n\n💡 <i>Please mark the correct answer for each question (e.g., place a <b>+</b> or <b>*</b> before the correct option).</i>',
   PARSER_ERR_NO_OPTIONS: 'Found <b>{count} questions</b> in the file, but none of them have answer options (A/B/C/D or +/=).\n\n💡 <i>This looks like an open/written exam question list. Each question needs at least 2 answer options to create a quiz.</i>',
   PARSER_ERR_SINGLE_OPTION_ONLY: 'Found <b>{count} questions</b> in the file, but each has only <b>1 answer</b> (no distractors).\n\n💡 <i>Each question needs at least 2 options to create a quiz.</i>',
   FILE_ERR_UNSUPPORTED_FORMAT: '❌ Format <b>{ext}</b> is not supported.\n\n💡 <i>Please send a <b>.docx, .doc, .pdf, .txt</b>, or <b>.xlsx</b> file.</i>',

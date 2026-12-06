@@ -55,7 +55,7 @@ export default {
   VALIDATOR_ERR_INVALID_CORRECT: '{index}-savolda to\'g\'ri javob belgilanmagan yoki noto\'g\'ri belgilangan. Savol: "{snippet}..."',
   VALIDATOR_ERR_MIN_QUIZ_QUESTIONS: 'Testda kamida {min} ta to\'g\'ri savol bo\'lishi kerak.',
   VALIDATOR_ERR_NO_VALID_QUESTIONS: 'Testda birorta ham yaroqli savol topilmadi.',
-  PARSER_ERR_NO_CORRECT_ANSWERS: 'Faylda <b>{count} ta savol</b> topildi, lekin to\'g\'ri javob belgilanmaganligi sababli test yaratilmadi.\n\n💡 <i>Har bir savolning to\'g\'ri javobini belgilang (masalan, to\'g\'ri javob varianti oldiga <b>+</b> yoki <b>*</b> qo\'ying, yoxud fayl oxiriga javoblar kalitini qo\'shing).</i>',
+  PARSER_ERR_NO_CORRECT_ANSWERS: 'Faylda <b>{count} ta savol</b> topildi, lekin to\'g\'ri javob belgilanmaganligi sababli test yaratilmadi.\n\n💡 <i>Har bir savolning to\'g\'ri javobini belgilang (masalan, to\'g\'ri javob varianti oldiga <b>+</b> yoki <b>*</b> qo\'ying).</i>',
   PARSER_ERR_NO_OPTIONS: 'Faylda <b>{count} ta savol</b> topildi, lekin birortasida ham javob variantlari (A/B/C/D yoki +/=) yo\'q.\n\n💡 <i>Bu fayl ochiq/yozma imtihon savollariga o\'xshaydi. Test yaratish uchun har bir savolda kamida 2 ta javob varianti bo\'lishi kerak.</i>',
   PARSER_ERR_SINGLE_OPTION_ONLY: 'Faylda <b>{count} ta savol</b> topildi, lekin har birida faqat <b>1 tadan</b> javob berilgan (chalg\'ituvchi variantlar yo\'q).\n\n💡 <i>Test o\'tkazish uchun har bir savolda kamida 2 ta variant bo\'lishi shart.</i>',
   FILE_ERR_UNSUPPORTED_FORMAT: '❌ <b>{ext}</b> formati qo\'llab-quvvatlanmaydi.\n\n💡 <i>Iltimos, faylni <b>.docx, .doc, .pdf, .txt</b> yoki <b>.xlsx</b> ko\'rinishida yuboring.</i>',
