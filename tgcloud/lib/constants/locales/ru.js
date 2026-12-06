@@ -62,6 +62,7 @@ export default {
   FILE_ERR_TOO_LARGE: '📦 Файл слишком большой (больше <b>20 МБ</b>).\n\n💡 <i>Пожалуйста, разделите файл на более мелкие части.</i>',
   PARSER_ERR_FORMAT_NOT_MATCHED: 'Не удалось распознать вопросы.\n\n💡 <i>Поддерживаемые форматы: <b>A/B/C/D</b>, <b>? / + / =</b>, <b>++++ / ====</b>, <b>GIFT { = ~ }</b> или таблица <b>Excel</b>.</i>',
   PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Примечание:</b> {count} вопросов пропущено из-за неполных вариантов или отсутствия правильного ответа: <code>{indices}</code>',
+  PARSER_CLEAN_TXT_CAPTION: '📄 <b>Отформатированный файл теста ({count} вопр.)</b>\n\nВопросы и варианты приведены к единому виду. Поставьте <code>*</code> или <code>+</code> перед правильным вариантом (например: <code>*A)</code>) и отправьте файл боту снова.',
   DOCX_ERR_INVALID_FORMAT: 'Неверный формат Word (.docx): word/document.xml не найден.',
   POLL_FALLBACK_OPTION_1: 'Вариант 1',
   POLL_FALLBACK_OPTION_2: 'Вариант 2',

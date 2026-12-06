@@ -62,6 +62,7 @@ export default {
   FILE_ERR_TOO_LARGE: '📦 File is too large (over <b>20 MB</b>).\n\n💡 <i>Please split the file into smaller parts.</i>',
   PARSER_ERR_FORMAT_NOT_MATCHED: 'Could not match a quiz format in the file or text.\n\n💡 <i>Supported formats: <b>A/B/C/D</b>, <b>? / + / =</b>, <b>++++ / ====</b>, <b>GIFT { = ~ }</b>, or <b>Excel</b> table.</i>',
   PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Note:</b> {count} question(s) skipped due to missing options or correct answer: <code>{indices}</code>',
+  PARSER_CLEAN_TXT_CAPTION: '📄 <b>Formatted test file ({count} questions)</b>\n\nQuestions and options have been neatly formatted. Add <code>*</code> or <code>+</code> before each correct option (e.g. <code>*A)</code>) and send the file back to the bot.',
   DOCX_ERR_INVALID_FORMAT: 'Invalid Word (.docx) format: word/document.xml not found.',
   POLL_FALLBACK_OPTION_1: 'Option 1',
   POLL_FALLBACK_OPTION_2: 'Option 2',

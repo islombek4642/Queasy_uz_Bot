@@ -1,7 +1,7 @@
 // tgcloud/handlers/message.js
 // Handles all incoming Telegram messages (Private & Group)
 
-import { api, db } from 'sdk';
+import { api, db, InputFile } from 'sdk';
 import { eq, and } from 'sdk/db';
 import { quizSessions, groupAnswers } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
@@ -51,7 +51,29 @@ import { getQuizCardKeyboard, getMyQuizzesPageKeyboard, getMistakesPageKeyboard 
 import { getAdminDashboardKeyboard, getAdminConfirmBroadcastKeyboard } from '../lib/keyboards/admin_keyboard.js';
 import { getSubscribeKeyboard, getLanguageKeyboard } from '../lib/keyboards/subscribe_keyboard.js';
 import { parseQuizInput } from '../lib/parsers/parser_engine.js';
+import { formatQuestionsAsCleanTxt } from '../lib/parsers/txt_exporter.js';
 import { formatParticipantName } from '../lib/utils/poll_helpers.js';
+
+async function sendAnswerlessCleanTxt(chatId, baseName, answerlessQuestions, lang) {
+  if (!Array.isArray(answerlessQuestions) || answerlessQuestions.length === 0) return;
+  const txtContent = formatQuestionsAsCleanTxt(answerlessQuestions);
+  if (!txtContent) return;
+
+  const safeBase = String(baseName || 'test')
+    .replace(/\.[^/.]+$/, '')
+    .replace(/[^a-zA-Z0-9а-яА-ЯёЁўқғҳЎҚҒҲ\s_-]/g, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .slice(0, 40) || 'test';
+
+  const bytes = new TextEncoder().encode(txtContent);
+  await api.sendDocument({
+    chat_id: chatId,
+    document: new InputFile(bytes, `${safeBase}_clean.txt`, { type: 'text/plain; charset=utf-8' }),
+    caption: getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length }),
+    parse_mode: 'HTML',
+  });
+}
 
 export default async function (message, ctx) {
   if (!message || !message.chat) return;
@@ -741,6 +763,11 @@ export default async function (message, ctx) {
             parse_mode: 'HTML',
             reply_markup: getMainKeyboard(lang, isAdmin),
           });
+          if (result.noCorrectAnswers && result.answerlessQuestions?.length > 0) {
+            await sendAnswerlessCleanTxt(chatId, fileName, result.answerlessQuestions, lang).catch((e) =>
+              console.warn('Failed to send clean txt:', e?.message || e)
+            );
+          }
           return;
         }
 
@@ -1037,6 +1064,19 @@ export default async function (message, ctx) {
         parse_mode: 'HTML',
         reply_markup: getMainKeyboard(lang, isAdmin),
       });
+      return;
+    }
+
+    if (result.noCorrectAnswers && result.answerlessQuestions?.length > 0) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,
+        parse_mode: 'HTML',
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+      await sendAnswerlessCleanTxt(chatId, 'Test', result.answerlessQuestions, lang).catch((e) =>
+        console.warn('Failed to send clean txt:', e?.message || e)
+      );
       return;
     }
   }
