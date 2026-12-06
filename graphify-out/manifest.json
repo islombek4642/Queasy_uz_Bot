@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1796576342.6689463,
-    "seen": 1796576367.3191967,
-    "ast_hash": "97b8eb51a11f1852f430700750077156",
+    "mtime": 1796576470.088768,
+    "seen": 1796576497.4311068,
+    "ast_hash": "b351e661731fe29ccb6deadaa782254a",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {

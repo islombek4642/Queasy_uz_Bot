@@ -54,6 +54,24 @@ import { parseQuizInput } from '../lib/parsers/parser_engine.js';
 import { formatQuestionsAsCleanTxt } from '../lib/parsers/txt_exporter.js';
 import { formatParticipantName } from '../lib/utils/poll_helpers.js';
 
+async function fetchFileWithRetry(fileId, retries = 2) {
+  let lastErr;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      return await api.getFileContent(fileId);
+    } catch (e) {
+      lastErr = e;
+      const msg = String(e?.message || e || '');
+      if (i < retries && /fetch|network|timeout|ECONNRESET|ETIMEDOUT/i.test(msg)) {
+        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw lastErr;
+}
+
 async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarkup) {
   const answerlessQuestions = result?.answerlessQuestions;
   if (!Array.isArray(answerlessQuestions) || answerlessQuestions.length === 0) return false;
@@ -750,7 +768,7 @@ export default async function (message, ctx) {
             chat_id: chatId,
             text: getMessage('FILE_PROCESSING', lang),
           }).catch(() => null),
-          api.getFileContent(doc.file_id),
+          api.getFileContent ? fetchFileWithRetry(doc.file_id) : api.getFileContent(doc.file_id),
         ]);
         progressMsg = pMsg;
         const result = parseQuizInput(bytes, fileName, lang);
