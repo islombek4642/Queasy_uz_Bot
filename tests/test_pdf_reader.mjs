@@ -68,4 +68,26 @@ assert.throws(
 );
 console.log('✅ Scanned/Empty PDF detection passed!');
 
+// 3. Test escaped parentheses \( and \) inside Tj and TJ literals
+const escapedParensStream = `
+BT
+/F1 12 Tf
+50 700 Td
+(1. Sublingval \\(til ostiga\\) yuborish?) Tj
+0 -20 Td
+[(A\\) Peroral \\(og'iz orqali\\))] TJ
+ET
+`;
+const escapedPdf = buildSimplePdf(escapedParensStream, true);
+const escapedLines = extractLinesFromPdf(escapedPdf);
+assert.ok(
+  escapedLines.some((l) => l.includes('Sublingval (til ostiga) yuborish?')),
+  `Expected unescaped parentheses in Tj, got: ${JSON.stringify(escapedLines)}`
+);
+assert.ok(
+  escapedLines.some((l) => l.includes("A) Peroral (og'iz orqali)")),
+  `Expected unescaped parentheses in TJ, got: ${JSON.stringify(escapedLines)}`
+);
+console.log('✅ Escaped parentheses in PDF literals passed!');
+
 console.log('🎉 ALL PDF READER TESTS PASSED!');

@@ -156,7 +156,7 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
     let currentFont = null;
 
     // Match font switches, text operators, and positioning operators (Tm, Td, TD, T*) without catastrophic backtracking
-    const opRegex = /\/([A-Za-z0-9_]+)\s+[\d.]+\s+Tf|(?:\(([^\r\n]{0,1000}?)\)\s*(Tj|'|")|\[([^\r\n\]]{0,4096})\]\s*TJ|<([0-9a-fA-F\s]{1,4096})>\s*Tj|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm|(T\*))/g;
+    const opRegex = /\/([A-Za-z0-9_]+)\s+[\d.]+\s+Tf|(?:\(((?:\\.|[^\r\n]){0,1000}?)\)\s*(Tj|'|")|\[([^\r\n\]]{0,4096})\]\s*TJ|<([0-9a-fA-F\s]{1,4096})>\s*Tj|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm|(T\*))/g;
     let tm;
 
     const flushLine = () => {
@@ -175,7 +175,7 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
         currentLine += decodePdfLiteral(tm[2]);
       } else if (tm[4] !== undefined) {
         const arrContent = tm[4];
-        const innerRe = /\(([\s\S]*?)\)|<([0-9a-fA-F\s]+)>|(-?\d+(?:\.\d+)?)/g;
+        const innerRe = /\(((?:\\.|[^\\()])*)\)|<([0-9a-fA-F\s]+)>|(-?\d+(?:\.\d+)?)/g;
         let im;
         const cm = activeCmap();
         while ((im = innerRe.exec(arrContent)) !== null) {
@@ -211,7 +211,7 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
   }
 
   if (extractedLines.length === 0) {
-    const fallbackRegex = /\(([\s\S]*?)\)\s*Tj/g;
+    const fallbackRegex = /\(((?:\\.|[^\\()])*)\)\s*Tj/g;
     let fm;
     while ((fm = fallbackRegex.exec(streamStr)) !== null) {
       const decoded = decodePdfLiteral(fm[1]).trim();
