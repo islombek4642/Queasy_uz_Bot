@@ -54,10 +54,11 @@ import { parseQuizInput } from '../lib/parsers/parser_engine.js';
 import { formatQuestionsAsCleanTxt } from '../lib/parsers/txt_exporter.js';
 import { formatParticipantName } from '../lib/utils/poll_helpers.js';
 
-async function sendAnswerlessCleanTxt(chatId, baseName, answerlessQuestions, lang) {
-  if (!Array.isArray(answerlessQuestions) || answerlessQuestions.length === 0) return;
+async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarkup) {
+  const answerlessQuestions = result?.answerlessQuestions;
+  if (!Array.isArray(answerlessQuestions) || answerlessQuestions.length === 0) return false;
   const txtContent = formatQuestionsAsCleanTxt(answerlessQuestions);
-  if (!txtContent) return;
+  if (!txtContent) return false;
 
   const safeBase = String(baseName || 'test')
     .replace(/\.[^/.]+$/, '')
@@ -66,13 +67,16 @@ async function sendAnswerlessCleanTxt(chatId, baseName, answerlessQuestions, lan
     .replace(/\s+/g, '_')
     .slice(0, 40) || 'test';
 
+  const caption = `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}\n\n${getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length })}`;
   const bytes = new TextEncoder().encode(txtContent);
   await api.sendDocument({
     chat_id: chatId,
     document: new InputFile(bytes, `${safeBase}_clean.txt`, { type: 'text/plain; charset=utf-8' }),
-    caption: getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length }),
+    caption,
     parse_mode: 'HTML',
+    reply_markup: replyMarkup,
   });
+  return true;
 }
 
 export default async function (message, ctx) {
@@ -757,16 +761,21 @@ export default async function (message, ctx) {
               await api.deleteMessage({ chat_id: chatId, message_id: progressMsg.message_id });
             } catch {}
           }
-          await api.sendMessage({
-            chat_id: chatId,
-            text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,
-            parse_mode: 'HTML',
-            reply_markup: getMainKeyboard(lang, isAdmin),
-          });
+          const replyMarkup = getMainKeyboard(lang, isAdmin);
+          let sentCombined = false;
           if (result.noCorrectAnswers && result.answerlessQuestions?.length > 0) {
-            await sendAnswerlessCleanTxt(chatId, fileName, result.answerlessQuestions, lang).catch((e) =>
-              console.warn('Failed to send clean txt:', e?.message || e)
-            );
+            sentCombined = await sendAnswerlessCleanTxt(chatId, fileName, result, lang, replyMarkup).catch((e) => {
+              console.warn('Failed to send clean txt:', e?.message || e);
+              return false;
+            });
+          }
+          if (!sentCombined) {
+            await api.sendMessage({
+              chat_id: chatId,
+              text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,
+              parse_mode: 'HTML',
+              reply_markup: replyMarkup,
+            });
           }
           return;
         }
@@ -1068,15 +1077,19 @@ export default async function (message, ctx) {
     }
 
     if (result.noCorrectAnswers && result.answerlessQuestions?.length > 0) {
-      await api.sendMessage({
-        chat_id: chatId,
-        text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,
-        parse_mode: 'HTML',
-        reply_markup: getMainKeyboard(lang, isAdmin),
+      const replyMarkup = getMainKeyboard(lang, isAdmin);
+      const sentCombined = await sendAnswerlessCleanTxt(chatId, 'Test', result, lang, replyMarkup).catch((e) => {
+        console.warn('Failed to send clean txt:', e?.message || e);
+        return false;
       });
-      await sendAnswerlessCleanTxt(chatId, 'Test', result.answerlessQuestions, lang).catch((e) =>
-        console.warn('Failed to send clean txt:', e?.message || e)
-      );
+      if (!sentCombined) {
+        await api.sendMessage({
+          chat_id: chatId,
+          text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,
+          parse_mode: 'HTML',
+          reply_markup: replyMarkup,
+        });
+      }
       return;
     }
   }

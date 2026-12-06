@@ -62,7 +62,7 @@ export default {
   FILE_ERR_TOO_LARGE: '📦 Fayl hajmi juda katta (<b>20 MB</b> dan oshiq).\n\n💡 <i>Iltimos, faylni kichikroq qismlarga bo\'lib yuboring.</i>',
   PARSER_ERR_FORMAT_NOT_MATCHED: 'Fayl yoki matn ichidan test formatiga mos savollar topilmadi.\n\n💡 <i>Qo\'llab-quvvatlanadigan formatlar: <b>A/B/C/D</b>, <b>? / + / =</b>, <b>++++ / ====</b>, <b>GIFT { = ~ }</b> yoki <b>Excel</b> jadval.</i>',
   PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Eslatma:</b> {count} ta savolda variantlar to\'liq bo\'lmagani yoki to\'g\'ri javob belgilanmagani uchun o\'tkazib yuborildi: <code>{indices}</code>',
-  PARSER_CLEAN_TXT_CAPTION: '📄 <b>Tartiblangan test fayli ({count} ta savol)</b>\n\nSavol va variantlar bir tekisda tartiblandi. To\'g\'ri javob varianti oldiga <code>*</code> yoki <code>+</code> belgisini qo\'yib (masalan: <code>*A)</code>), faylni botga qayta yuboring.',
+  PARSER_CLEAN_TXT_CAPTION: '📄 <b>Tartiblangan fayl ilova qilindi</b> ({count} ta savol) — kerakli variant oldiga <code>*</code> yoki <code>+</code> qo\'yib qayta yuboring.',
   DOCX_ERR_INVALID_FORMAT: 'Noto\'g\'ri Word (.docx) fayl formati: word/document.xml topilmadi.',
   POLL_FALLBACK_OPTION_1: 'Variant 1',
   POLL_FALLBACK_OPTION_2: 'Variant 2',
