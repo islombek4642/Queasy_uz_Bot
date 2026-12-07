@@ -47,18 +47,26 @@ export default async function (input, ctx) {
 
   switch (action) {
     case 'list': {
-      return {
-        jobs: await listBatchJobs(callerId, input?.limit || 20),
-      };
+      try {
+        return {
+          jobs: await listBatchJobs(callerId, input?.limit || 20),
+        };
+      } catch (err) {
+        throw wrapServiceError(err, 'Failed to list batch jobs');
+      }
     }
 
     case 'get': {
       const jobId = parseValidJobId(input?.jobId ?? input?.id);
-      const job = await getBatchJob(jobId, { lightweight: true });
-      if (!job) {
-        throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
+      try {
+        const job = await getBatchJob(jobId, { lightweight: true });
+        if (!job) {
+          throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
+        }
+        return { job: sanitizeJobResponse(job) };
+      } catch (err) {
+        throw wrapServiceError(err, 'Failed to load batch job');
       }
-      return { job: sanitizeJobResponse(job) };
     }
 
     case 'start': {
