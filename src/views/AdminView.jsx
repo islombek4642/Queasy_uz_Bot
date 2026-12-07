@@ -95,11 +95,11 @@ function ErrorRetryCard({ message, retryLabel, onRetry }) {
   );
 }
 
-export function AdminView({ onBack, onOpenAiBatch }) {
+export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
   const { t } = useTranslation();
   const { haptic } = useTelegram();
 
-  const [activeTab, setActiveTab] = useState('stats'); // 'stats' | 'users' | 'groups' | 'ai_batch'
+  const [activeTab, setActiveTab] = useState(initialTab); // 'stats' | 'users' | 'groups' | 'ai_batch'
 
   // AI Batch jobs state
   const [aiJobs, setAiJobs] = useState([]);

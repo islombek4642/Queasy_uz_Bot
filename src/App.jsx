@@ -39,6 +39,7 @@ export default function App() {
   const [showKiutView, setShowKiutView] = useState(false);
   const [showMistakesView, setShowMistakesView] = useState(false);
   const [showAdminView, setShowAdminView] = useState(false);
+  const [adminInitialTab, setAdminInitialTab] = useState('stats');
   const [activeAiBatchId, setActiveAiBatchId] = useState(null);
   const [inspectAiFlaggedMap, setInspectAiFlaggedMap] = useState(null);
   const [activeQuizId, setActiveQuizId] = useState(null);
@@ -267,6 +268,7 @@ export default function App() {
           jobId={activeAiBatchId}
           onBack={() => {
             setActiveAiBatchId(null);
+            setAdminInitialTab('ai_batch');
             setShowAdminView(true);
           }}
           onInspectQuiz={(qid, flaggedMap) => {
@@ -285,9 +287,14 @@ export default function App() {
     if (showAdminView && (initialData?.isAdmin || initialData?.user?.isAdmin)) {
       return (
         <AdminView
-          onBack={() => setShowAdminView(false)}
+          initialTab={adminInitialTab}
+          onBack={() => {
+            setShowAdminView(false);
+            setAdminInitialTab('stats');
+          }}
           onOpenAiBatch={(jobId) => {
             setShowAdminView(false);
+            setAdminInitialTab('ai_batch');
             setActiveAiBatchId(jobId);
           }}
         />
@@ -402,6 +409,7 @@ export default function App() {
           setShowKiutView(false);
           setShowMistakesView(false);
           setShowAdminView(false);
+          setAdminInitialTab('stats');
           setActiveAiBatchId(null);
           setShowCreator(false);
           setInspectQuizId(null);

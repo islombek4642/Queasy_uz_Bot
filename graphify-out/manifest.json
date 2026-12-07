@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1796615999.3323739,
-    "seen": 1796616068.3249996,
-    "ast_hash": "e9bee4311edd97d729df9073e42e0797",
+    "mtime": 1796621046.2143147,
+    "seen": 1796621067.7827706,
+    "ast_hash": "1ff7ad421b2ed3027b281772a2e838b3",
     "semantic_hash": ""
   },
   "src/components/common/Badge.jsx": {
@@ -3450,9 +3450,9 @@
     "semantic_hash": ""
   },
   "src/views/AdminView.jsx": {
-    "mtime": 1796619550.0136576,
-    "seen": 1796619579.8075006,
-    "ast_hash": "59c30c197a122b4203e138f1242a6f8b",
+    "mtime": 1796621046.3874629,
+    "seen": 1796621067.7899973,
+    "ast_hash": "e5aaad157a56f1f7fb35b0e061cde449",
     "semantic_hash": ""
   },
   "tests/test_webapp_admin_panel.mjs": {
