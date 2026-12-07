@@ -358,7 +358,7 @@ export default {
   ADMIN_TAB_STATS: 'Statistics',
   ADMIN_TAB_USERS: 'Users',
   ADMIN_TAB_GROUPS: 'Groups',
-  ADMIN_TAB_AI_BATCH: 'AI Batch',
+  ADMIN_TAB_AI_BATCH: 'AI',
   ADMIN_KPI_USERS: 'Users',
   ADMIN_KPI_TODAY: 'New Today',
   ADMIN_KPI_GROUPS: 'Active Groups',

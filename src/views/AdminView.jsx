@@ -326,11 +326,15 @@ export function AdminView({ onBack, onOpenAiBatch }) {
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
               style={{
-                padding: '8px 6px',
+                padding: '8px 4px',
                 borderRadius: 'var(--radius-sm)',
                 border: 'none',
                 fontWeight: '700',
-                fontSize: '0.82rem',
+                fontSize: '0.76rem',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                minWidth: 0,
                 backgroundColor: isActive ? 'var(--accent-primary)' : 'transparent',
                 color: isActive ? '#fff' : 'var(--text-secondary)',
                 transition: 'all var(--transition-fast)',
@@ -599,7 +603,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
       {/* Tab Content: AI Batch Jobs */}
       {activeTab === 'ai_batch' && (
         aiLoading ? (
-          <ListSkeleton />
+          <DirectorySkeleton />
         ) : aiError ? (
           <ErrorRetryCard
             message={t('AI_BATCH_ERR_LOAD')}

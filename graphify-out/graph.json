@@ -61918,7 +61918,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L349",
+      "source_location": "L353",
       "weight": 1.0
     },
     {
@@ -61930,7 +61930,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L351",
+      "source_location": "L355",
       "weight": 1.0
     },
     {
@@ -61942,7 +61942,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L360",
+      "source_location": "L364",
       "weight": 1.0
     },
     {
@@ -61954,7 +61954,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L379",
+      "source_location": "L383",
       "weight": 1.0
     },
     {
@@ -61966,7 +61966,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L380",
+      "source_location": "L384",
       "weight": 1.0
     },
     {
@@ -61978,7 +61978,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L436",
+      "source_location": "L440",
       "weight": 1.0
     },
     {
@@ -61990,7 +61990,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L483",
+      "source_location": "L487",
       "weight": 1.0
     },
     {
@@ -62002,7 +62002,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L501",
+      "source_location": "L505",
       "weight": 1.0
     },
     {
@@ -62014,7 +62014,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L532",
+      "source_location": "L536",
       "weight": 1.0
     },
     {
@@ -137646,5 +137646,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "22cf559f2ca2fdb2fac41f58ce232d18be2dc6e1"
+  "built_at_commit": "4c21f30cd243ad1de8baf12ddc114c46f5df4377"
 }

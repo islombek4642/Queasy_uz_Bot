@@ -362,7 +362,7 @@ export default {
   ADMIN_TAB_STATS: 'Statistika',
   ADMIN_TAB_USERS: 'Foydalanuvchilar',
   ADMIN_TAB_GROUPS: 'Guruhlar',
-  ADMIN_TAB_AI_BATCH: 'AI Batch',
+  ADMIN_TAB_AI_BATCH: 'AI',
   ADMIN_KPI_USERS: 'Foydalanuvchilar',
   ADMIN_KPI_TODAY: 'Bugun yangi',
   ADMIN_KPI_GROUPS: 'Faol guruhlar',
