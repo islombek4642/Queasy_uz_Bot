@@ -123,4 +123,13 @@ console.log('🧪 Starting Question & Option Sanitizer Tests...\n');
   console.log('✅ Question prefix: ? 1. stripped from question start');
 }
 
+// 8. Leading fill-in-the-blank ellipsis preserved (while weird .. Text” quote is still fixed)
+{
+  const input = '......bolalarda artikulatsiya apparatining harakatchanligini rivojlantirish. Nuqtalar o\'rnini to\'ldiring.';
+  const expected = '...bolalarda artikulatsiya apparatining harakatchanligini rivojlantirish. Nuqtalar o\'rnini to\'ldiring.';
+  assert.strictEqual(sanitizeQuestionText(input), expected);
+  assert.strictEqual(sanitizeQuestionText('.. Salib yurishlari”'), '"Salib yurishlari"');
+  console.log('✅ Leading fill-in-the-blank ellipsis preserved');
+}
+
 console.log('\n🎉 ALL QUESTION & OPTION SANITIZER TESTS PASSED PERFECTLY!\n');

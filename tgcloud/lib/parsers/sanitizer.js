@@ -74,18 +74,19 @@ export function cleanPunctuationAndArtifacts(text, isOption = false) {
 
   let res = text.trim();
 
-  // 1. Weird opening comma/dots quotes: ,, Salib yurishlari” -> "Salib yurishlari"
-  if (/^[,.]{2,}\s*/.test(res)) {
-    const hasClosingQuote = /[”"»]$/.test(res);
-    res = res.replace(/^[,.]{2,}\s*/, '');
+  // 1. Weird opening comma/double-dot quotes: ,, Salib yurishlari” or .. Text” -> "Text"
+  // Preserve 3+ leading dots ("..." / "......") used as fill-in-the-blank placeholders!
+  const hasClosingQuote = /[”"»]$/.test(res);
+  if (/^,{2,}\s*/.test(res) || (hasClosingQuote && /^\.{2}(?!\.)\s*/.test(res))) {
+    res = res.replace(/^(?:,{2,}|\.{2}(?!\.))\s*/, '');
     if (hasClosingQuote) {
       res = res.replace(/[”"»]$/, '');
       res = `"${res.trim()}"`;
     }
   }
 
-  // 2. Stray leading single dot before word: .Bioetika -> Bioetika
-  res = res.replace(/^\.\s*(?=[a-zA-Zа-яА-ЯёЁ])/g, '');
+  // 2. Stray leading single dot before word: .Bioetika -> Bioetika (never strip "...")
+  res = res.replace(/^\.(?!\.)\s*(?=[a-zA-Zа-яА-ЯёЁ])/g, '');
 
   // 3. Question-specific prefixes: leading '?' or '? 1. ' or '1. ' (only for questions, not options)
   if (!isOption) {

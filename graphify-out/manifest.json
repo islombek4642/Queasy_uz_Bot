@@ -2886,9 +2886,9 @@
     "semantic_hash": ""
   },
   "tests/test_question_sanitizer.mjs": {
-    "mtime": 1791987977.7470021,
-    "seen": 1791988031.6106954,
-    "ast_hash": "f6936878c0e76ca2d14bd1afa08eb3bd",
+    "mtime": 1796623398.062981,
+    "seen": 1796623424.3365312,
+    "ast_hash": "e7282441f2ba46109d59308c41a13fed",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/sanitize_kiut_batch.js": {
@@ -2904,9 +2904,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/sanitizer.js": {
-    "mtime": 1796577098.0338995,
-    "seen": 1796577131.408315,
-    "ast_hash": "ba4a76094729c31f6f25befc27b57f78",
+    "mtime": 1796623397.9008932,
+    "seen": 1796623424.3486536,
+    "ast_hash": "2a20129fd81bd314cb3393f273189256",
     "semantic_hash": ""
   },
   "build_docx.py": {
