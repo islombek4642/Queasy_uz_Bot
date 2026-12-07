@@ -1,8 +1,15 @@
 // tgcloud/lib/ai/claude_batch.js
 // Pure-fetch Anthropic Message Batches API client & helpers (V8 Isolate safe, zero Node-only deps)
 
+import { fetch as sdkFetch } from 'sdk';
 import { CONFIG } from '../constants/config.js';
 import { sanitizeQuestionText, sanitizeOptionsList } from '../parsers/sanitizer.js';
+
+function getFetch() {
+  if (typeof globalThis.fetch === 'function') return globalThis.fetch;
+  if (typeof sdkFetch === 'function') return sdkFetch;
+  throw new Error('HTTP fetch is not available in this runtime');
+}
 
 const ANTHROPIC_BATCHES_URL = 'https://api.anthropic.com/v1/messages/batches';
 const ANTHROPIC_VERSION = '2023-06-01';
@@ -487,7 +494,7 @@ export async function createAnthropicBatch(apiKey, requests) {
     throw new Error('Batch requests array cannot be empty');
   }
 
-  const res = await fetch(ANTHROPIC_BATCHES_URL, {
+  const res = await getFetch()(ANTHROPIC_BATCHES_URL, {
     method: 'POST',
     headers: buildAnthropicHeaders(apiKey, { jsonBody: true }),
     body: JSON.stringify({ requests }),
@@ -509,7 +516,7 @@ export async function retrieveAnthropicBatch(apiKey, batchId) {
   }
 
   const url = `${ANTHROPIC_BATCHES_URL}/${encodeURIComponent(batchId.trim())}`;
-  const res = await fetch(url, {
+  const res = await getFetch()(url, {
     method: 'GET',
     headers: buildAnthropicHeaders(apiKey),
   });
@@ -534,7 +541,7 @@ export async function fetchAnthropicBatchResults(apiKey, resultsUrl) {
     ? trimmed
     : `${ANTHROPIC_BATCHES_URL}/${encodeURIComponent(trimmed)}/results`;
 
-  const res = await fetch(url, {
+  const res = await getFetch()(url, {
     method: 'GET',
     headers: buildAnthropicHeaders(apiKey),
   });
