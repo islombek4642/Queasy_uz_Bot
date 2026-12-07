@@ -344,7 +344,7 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
     const isFlate = /\/Filter\s*\/FlateDecode/i.test(dictHeader) || /\/Filter\s*\[[^\]]*\/FlateDecode/i.test(dictHeader);
 
     let streamEnd = -1;
-    const lenMatch = dictHeader.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/i);
+    const lenMatch = dictHeader.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R)/i);
     if (lenMatch) {
       const declaredLen = parseInt(lenMatch[1], 10);
       if (streamStart + declaredLen <= rawBytes.length) {
