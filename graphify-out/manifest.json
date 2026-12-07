@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/cleaner.js": {
-    "mtime": 1796576932.7144415,
-    "seen": 1796576958.3252976,
-    "ast_hash": "022462f4661a6445a7dd6fc688f26a62",
+    "mtime": 1796617084.6717324,
+    "seen": 1796617129.795824,
+    "ast_hash": "45f0b9c9d98d19ad6d00a34f1bca5566",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/docx_reader.js": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/pdf_reader.js": {
-    "mtime": 1796576687.6980035,
-    "seen": 1796576717.6109087,
-    "ast_hash": "cb887793368d7b5a77db4cf82d501ddd",
+    "mtime": 1796617084.3774912,
+    "seen": 1796617129.7972558,
+    "ast_hash": "a5f1c8caa1af37e869cc7d1e753ffd67",
     "semantic_hash": ""
   },
   "tgcloud/lib/utils/poll_helpers.js": {

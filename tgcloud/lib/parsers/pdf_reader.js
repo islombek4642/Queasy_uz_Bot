@@ -219,23 +219,24 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
   const btRegex = /BT[\s\S]*?ET/g;
   let btMatch;
 
+  let currentLine = '';
+  let lastY = null;
+  let currentFont = null;
+
+  // Match font switches, text operators, and positioning operators (Tm, Td, TD, T*) without catastrophic backtracking
+  const opRegex = /\/([A-Za-z0-9_]+)\s+[\d.]+\s+Tf|(?:\(((?:\\.|[^\r\n]){0,1000}?)\)\s*(Tj|'|")|\[([^\r\n\]]{0,4096})\]\s*TJ|<([0-9a-fA-F\s]{1,4096})>\s*Tj|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm|(T\*))/g;
+
+  const flushLine = () => {
+    const trimmed = currentLine.trim();
+    if (trimmed.length > 0) extractedLines.push(trimmed);
+    currentLine = '';
+  };
+
+  const activeCmap = () => (currentFont && fontCmaps && fontCmaps.get(currentFont)) || globalCmap;
+
   while ((btMatch = btRegex.exec(streamStr)) !== null) {
     const block = btMatch[0];
-    let currentLine = '';
-    let lastY = null;
-    let currentFont = null;
-
-    // Match font switches, text operators, and positioning operators (Tm, Td, TD, T*) without catastrophic backtracking
-    const opRegex = /\/([A-Za-z0-9_]+)\s+[\d.]+\s+Tf|(?:\(((?:\\.|[^\r\n]){0,1000}?)\)\s*(Tj|'|")|\[([^\r\n\]]{0,4096})\]\s*TJ|<([0-9a-fA-F\s]{1,4096})>\s*Tj|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm|(T\*))/g;
     let tm;
-
-    const flushLine = () => {
-      const trimmed = currentLine.trim();
-      if (trimmed.length > 0) extractedLines.push(trimmed);
-      currentLine = '';
-    };
-
-    const activeCmap = () => (currentFont && fontCmaps && fontCmaps.get(currentFont)) || globalCmap;
 
     while ((tm = opRegex.exec(block)) !== null) {
       if (tm[1] !== undefined) {
@@ -277,8 +278,9 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
         flushLine();
       }
     }
-    flushLine();
+    opRegex.lastIndex = 0;
   }
+  flushLine();
 
   if (extractedLines.length === 0) {
     const fallbackRegex = /\(((?:\\.|[^\\()])*)\)\s*Tj/g;

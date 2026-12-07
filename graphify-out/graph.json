@@ -2768,7 +2768,7 @@
       "file_type": "code",
       "norm_label": "extractlinesfrompdf()",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L302"
+      "source_location": "L304"
     },
     {
       "id": "tgcloud_lib_parsers_pdf_reader_extractperglyphstreamlines",
@@ -65122,7 +65122,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L304",
+      "source_location": "L306",
       "weight": 1.0
     },
     {
@@ -65134,7 +65134,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L321",
+      "source_location": "L323",
       "weight": 1.0
     },
     {
@@ -65146,7 +65146,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L373",
+      "source_location": "L375",
       "weight": 1.0
     },
     {
@@ -65158,7 +65158,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L377",
+      "source_location": "L379",
       "weight": 1.0
     },
     {
@@ -65170,7 +65170,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L389",
+      "source_location": "L391",
       "weight": 1.0
     },
     {
@@ -65182,7 +65182,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L424",
+      "source_location": "L426",
       "weight": 1.0
     },
     {
@@ -65194,7 +65194,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L430",
+      "source_location": "L432",
       "weight": 1.0
     },
     {
@@ -65242,7 +65242,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L245",
+      "source_location": "L246",
       "weight": 1.0
     },
     {
@@ -65254,7 +65254,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L255",
+      "source_location": "L256",
       "weight": 1.0
     },
     {
@@ -133879,7 +133879,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/parsers/pdf_reader.js",
-      "source_location": "L438",
+      "source_location": "L440",
       "weight": 1.0
     },
     {
@@ -137646,5 +137646,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "ebcc1f61b1558ce670a6d0ca9e457f6d7e11663f"
+  "built_at_commit": "0ec18bd2d77638fa189a18b79663857860261e21"
 }

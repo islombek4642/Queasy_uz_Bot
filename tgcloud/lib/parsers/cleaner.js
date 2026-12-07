@@ -168,7 +168,7 @@ export function stripExamHeadersAndPageNumbers(lines) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     const prev = result[result.length - 1] || '';
-    const isNumericInsideBlock = /^\d+$/.test(trimmed) && /^(?:={3,}|\+{3,})$/.test(prev);
+    const isNumericInsideBlock = /^\d+$/.test(trimmed) && /^(?:={1,}|\+{1,}|\?+)$/.test(prev);
     const isHeader = !isNumericInsideBlock && headerPatterns.some((pattern) => pattern.test(trimmed));
     if (!isHeader) {
       result.push(trimmed);
