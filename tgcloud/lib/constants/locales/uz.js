@@ -174,7 +174,7 @@ export default {
   PROMPT_BROADCAST_INPUT: '📝 <b>Barcha foydalanuvchilarga yuboriladigan xabarni yuboring:</b>\n\n<i>Matn, rasm, video, audio, ovozli xabar yoki fayl yuborishingiz mumkin.</i>',
   BROADCAST_STARTING: '📤 Xabar tarqatish boshlandi...',
   BROADCAST_FINISHED: '✅ <b>Xabar tarqatish yakunlandi!</b>\n\nYuborildi: {success} ta\nXatolik: {fail} ta',
-  PROMPT_ADD_CHANNEL: '📢 Qo\'shmoqchi bo\'lgan kanalingiz usernamesini yuboring (masalan: @mening_kanalim):',
+  PROMPT_ADD_CHANNEL: '📢 Qo\'shmoqchi bo\'lgan kanalingiz usernamesini (<code>@mening_kanalim</code>), ID sini (<code>-100...</code>) yuboring yoki kanaldan biror post forward qiling:\n\n<i>Eslatma: Bot kanalda administrator bo\'lishi shart.</i>',
   CHANNEL_ADDED: '✅ Kanal majburiy obunaga qo\'shildi.',
   CHANNEL_DELETED: '🗑 Kanal majburiy obunadan olib tashlandi.',
   ACTION_CANCELLED: 'Amal bekor qilindi.',

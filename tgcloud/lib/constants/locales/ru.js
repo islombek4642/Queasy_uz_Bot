@@ -174,7 +174,7 @@ export default {
   PROMPT_BROADCAST_INPUT: '📝 <b>Отправьте сообщение для рассылки всем пользователям:</b>\n\n<i>Поддерживаются текст, фото, видео, аудио, голосовые и файлы.</i>',
   BROADCAST_STARTING: '📤 Рассылка началась...',
   BROADCAST_FINISHED: '✅ <b>Рассылка завершена!</b>\n\nОтправлено: {success}\nОшибок: {fail}',
-  PROMPT_ADD_CHANNEL: '📢 Отправьте username канала (например: @my_channel):',
+  PROMPT_ADD_CHANNEL: '📢 Отправьте username канала (<code>@my_channel</code>), ID (<code>-100...</code>) или перешлите пост из канала:\n\n<i>Примечание: бот должен быть администратором канала.</i>',
   CHANNEL_ADDED: '✅ Канал добавлен в список обязательной подписки.',
   CHANNEL_DELETED: '🗑 Канал удален из обязательной подписки.',
   ACTION_CANCELLED: 'Действие отменено.',

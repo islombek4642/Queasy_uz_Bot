@@ -1,11 +1,12 @@
 // tgcloud/endpoints/get_initial_data.js
-import { db } from 'sdk';
+import { api, db } from 'sdk';
 import { eq, desc, and, sql } from 'sdk/db';
 import { users, quizzes, questions, quizSessions } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
 import turso from '../lib/turso_client.js';
 import { isUserAdmin } from '../lib/services/admin_service.js';
 import { getUserXpSummary } from '../lib/services/xp_service.js';
+import { checkUserSubscribed } from '../lib/services/channel_service.js';
 
 export default async function (input, ctx) {
   const tgUser = ctx?.initData?.user;
@@ -55,9 +56,21 @@ export default async function (input, ctx) {
 
       const fullName = [userRow?.first_name, userRow?.last_name].filter(Boolean).join(' ') || tgUser?.first_name || 'Foydalanuvchi';
       const isAdmin = isUserAdmin(userId);
+      let subscriptionRequired = null;
+      if (!isAdmin && api && typeof api.getChatMember === 'function') {
+        try {
+          const subCheck = await checkUserSubscribed(api, userId);
+          if (!subCheck.isSubscribed && subCheck.missingChannels.length > 0) {
+            subscriptionRequired = { missingChannels: subCheck.missingChannels };
+          }
+        } catch (subErr) {
+          console.warn('[get_initial_data] checkUserSubscribed skipped:', subErr.message);
+        }
+      }
 
       return {
         isAdmin,
+        subscriptionRequired,
         user: {
           id: userId,
           name: fullName,
@@ -164,9 +177,21 @@ export default async function (input, ctx) {
   }
 
   const isAdmin = isUserAdmin(userId);
+  let subscriptionRequired = null;
+  if (!isAdmin && api && typeof api.getChatMember === 'function') {
+    try {
+      const subCheck = await checkUserSubscribed(api, userId);
+      if (!subCheck.isSubscribed && subCheck.missingChannels.length > 0) {
+        subscriptionRequired = { missingChannels: subCheck.missingChannels };
+      }
+    } catch (subErr) {
+      console.warn('[get_initial_data] checkUserSubscribed skipped:', subErr.message);
+    }
+  }
 
   return {
     isAdmin,
+    subscriptionRequired,
     user: {
       id: userId,
       name: fullName,

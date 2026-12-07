@@ -174,7 +174,7 @@ export default {
   PROMPT_BROADCAST_INPUT: '📝 <b>Send the message to broadcast to all users:</b>\n\n<i>Text, photo, video, audio, voice note, and files are supported.</i>',
   BROADCAST_STARTING: '📤 Broadcast starting...',
   BROADCAST_FINISHED: '✅ <b>Broadcast completed!</b>\n\nSent: {success}\nFailed: {fail}',
-  PROMPT_ADD_CHANNEL: '📢 Send channel username (e.g.: @my_channel):',
+  PROMPT_ADD_CHANNEL: '📢 Send the channel username (<code>@my_channel</code>), ID (<code>-100...</code>), or forward a post from the channel:\n\n<i>Note: the bot must be an administrator in the channel.</i>',
   CHANNEL_ADDED: '✅ Channel added to forced subscription list.',
   CHANNEL_DELETED: '🗑 Channel removed from forced subscription.',
   ACTION_CANCELLED: 'Action cancelled.',

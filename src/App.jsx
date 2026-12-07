@@ -9,6 +9,9 @@ import { ProfileView } from './views/ProfileView.jsx';
 import { QuizModeModal } from './components/quiz/QuizModeModal.jsx';
 import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { Spinner } from './components/common/Spinner.jsx';
+import { Card } from './components/common/Card.jsx';
+import { Button } from './components/common/Button.jsx';
+import { useTranslation } from './hooks/useTranslation.js';
 
 // Code-split heavy secondary views with automatic one-shot reload on stale deploy chunks
 function lazyWithRetry(importer) {
@@ -49,7 +52,10 @@ import {
 import { getCachedData, setCachedData, CACHE_KEYS } from './utils/cacheManager.js';
 
 export default function App() {
+  const { t } = useTranslation();
   const [initialData, setInitialData] = useState(() => getCachedData(CACHE_KEYS.INITIAL_DATA));
+  const [checkingSub, setCheckingSub] = useState(false);
+  const [subFailedMsg, setSubFailedMsg] = useState('');
   const [activeTab, setActiveTab] = useState(NAV_HOME);
   const [showKiutView, setShowKiutView] = useState(false);
   const [showMistakesView, setShowMistakesView] = useState(false);
@@ -188,6 +194,103 @@ export default function App() {
     setEditQuizId(quizId);
     setShowCreator(true);
   };
+
+  const handleCheckSubscription = async () => {
+    if (checkingSub) return;
+    setCheckingSub(true);
+    setSubFailedMsg('');
+    try {
+      const data = await fetchInitialData();
+      if (data && data.user) {
+        setInitialData(data);
+        setCachedData(CACHE_KEYS.INITIAL_DATA, data);
+      }
+      if (data?.subscriptionRequired?.missingChannels?.length > 0) {
+        setSubFailedMsg(t('FORCE_SUB_WEBAPP_FAILED'));
+      }
+    } catch (err) {
+      console.error('Subscription check failed:', err);
+    } finally {
+      setCheckingSub(false);
+    }
+  };
+
+  const missingSubChannels = !initialData?.isAdmin
+    ? initialData?.subscriptionRequired?.missingChannels || []
+    : [];
+
+  if (missingSubChannels.length > 0) {
+    return (
+      <div className="app-shell" style={{ padding: '16px 14px 32px' }}>
+        <Header userStats={initialData?.user} />
+        <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Card style={{ width: '100%', padding: '22px 16px', display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(99, 102, 241, 0.14)',
+                  color: 'var(--accent-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon icon="solar:bell-bing-bold-duotone" width="26" height="26" />
+              </div>
+              <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-primary)' }}>
+                {t('FORCE_SUB_WEBAPP_TITLE')}
+              </h2>
+              <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                {t('FORCE_SUB_WEBAPP_DESC')}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {missingSubChannels.map((ch) => (
+                <Button
+                  key={ch.id || ch.channelId}
+                  size="md"
+                  variant="secondary"
+                  icon="solar:plain-bold-duotone"
+                  onClick={() => {
+                    const tgWebApp = window.Telegram?.WebApp;
+                    if (tgWebApp && typeof tgWebApp.openTelegramLink === 'function' && ch.inviteLink?.startsWith('https://t.me/')) {
+                      tgWebApp.openTelegramLink(ch.inviteLink);
+                    } else if (ch.inviteLink) {
+                      window.open(ch.inviteLink, '_blank', 'noopener,noreferrer');
+                    }
+                  }}
+                  style={{ width: '100%' }}
+                >
+                  {ch.title || ch.channelUsername || 'Kanal'}
+                </Button>
+              ))}
+            </div>
+
+            {subFailedMsg && (
+              <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: '700', color: 'var(--color-danger)' }}>
+                {subFailedMsg}
+              </p>
+            )}
+
+            <Button
+              size="lg"
+              variant="primary"
+              icon={checkingSub ? 'line-md:loading-loop' : 'solar:check-circle-bold-duotone'}
+              disabled={checkingSub}
+              onClick={handleCheckSubscription}
+              style={{ width: '100%' }}
+            >
+              {t('FORCE_SUB_WEBAPP_BTN_CHECK')}
+            </Button>
+          </Card>
+        </main>
+      </div>
+    );
+  }
 
   // If playing a quiz in arena, render arena in fullscreen (no bottom nav)
   if (activeQuizId || activeCustomQuestions) {

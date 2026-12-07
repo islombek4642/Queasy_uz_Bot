@@ -427,6 +427,10 @@ export default {
   AI_BATCH_TOTAL_QUESTIONS_LABEL: 'Всего вопросов',
   AI_BATCH_ANSWERED_LABEL: 'С ответом',
   AI_BATCH_UNANSWERED_LABEL: 'Без ответа / Вручную',
+  FORCE_SUB_WEBAPP_TITLE: 'Обязательная подписка',
+  FORCE_SUB_WEBAPP_DESC: 'Для использования приложения подпишитесь на указанные каналы и нажмите «Проверить»:',
+  FORCE_SUB_WEBAPP_BTN_CHECK: 'Проверить',
+  FORCE_SUB_WEBAPP_FAILED: 'Вы еще не подписались на все каналы.',
 };
 
 

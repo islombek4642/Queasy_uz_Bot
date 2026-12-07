@@ -59,6 +59,7 @@ import { listGroups, getGroupsCount } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, listUsers, getUsersCount, broadcastMessage, getMediaChannel, removeMediaChannel } from '../lib/services/admin_service.js';
 
 import { getMainKeyboard, getCancelKeyboard } from '../lib/keyboards/main_keyboard.js';
+import { getSubscribeKeyboard } from '../lib/keyboards/subscribe_keyboard.js';
 import { getInlineModeKeyboard, getModeKeyboard } from '../lib/keyboards/mode_keyboard.js';
 import {
   getQuizCardKeyboard,
@@ -206,6 +207,21 @@ export default async function (callbackQuery, ctx) {
       reply_markup: getMainKeyboard(newLang, isAdmin),
     });
     return;
+  }
+
+  // Enforce forced subscription on private-chat inline callbacks too
+  if (!isAdmin && callbackQuery.message?.chat?.type === 'private') {
+    const subCheck = await checkUserSubscribed(api, userId);
+    if (!subCheck.isSubscribed) {
+      await answer(getMessage('FORCE_SUB_FAILED', lang), true);
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('FORCE_SUB_PROMPT', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscribeKeyboard(subCheck.missingChannels, lang),
+      });
+      return;
+    }
   }
 
   // 3. Navigation: Back to Main Menu

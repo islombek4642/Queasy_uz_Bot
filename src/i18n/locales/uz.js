@@ -427,6 +427,10 @@ export default {
   AI_BATCH_TOTAL_QUESTIONS_LABEL: 'Jami savol',
   AI_BATCH_ANSWERED_LABEL: 'Javobli',
   AI_BATCH_UNANSWERED_LABEL: 'Javobsiz / Qo\'lda',
+  FORCE_SUB_WEBAPP_TITLE: 'Majburiy obuna',
+  FORCE_SUB_WEBAPP_DESC: 'Ilovadan foydalanish uchun quyidagi kanal(lar)ga a\'zo bo\'ling va «Tekshirish» tugmasini bosing:',
+  FORCE_SUB_WEBAPP_BTN_CHECK: 'Tekshirish',
+  FORCE_SUB_WEBAPP_FAILED: 'Siz hali barcha kanallarga a\'zo bo\'lmadingiz.',
 };
 
 

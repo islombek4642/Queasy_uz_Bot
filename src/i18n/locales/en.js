@@ -423,6 +423,10 @@ export default {
   AI_BATCH_TOTAL_QUESTIONS_LABEL: 'Total questions',
   AI_BATCH_ANSWERED_LABEL: 'Answered',
   AI_BATCH_UNANSWERED_LABEL: 'Unanswered / Review',
+  FORCE_SUB_WEBAPP_TITLE: 'Subscription Required',
+  FORCE_SUB_WEBAPP_DESC: 'Please subscribe to the channel(s) below and tap «Verify» to continue:',
+  FORCE_SUB_WEBAPP_BTN_CHECK: 'Verify',
+  FORCE_SUB_WEBAPP_FAILED: 'You have not subscribed to all channels yet.',
 };
 
 

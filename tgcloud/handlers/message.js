@@ -21,6 +21,7 @@ import {
 import {
   checkUserSubscribed,
   addRequiredChannel,
+  parseChannelInput,
 } from '../lib/services/channel_service.js';
 
 import {
@@ -678,14 +679,35 @@ export default async function (message, ctx) {
 
   if (state === STATES.ADMIN_ADD_CHANNEL && isAdmin) {
     try {
-      const channelUsername = text.startsWith('@') ? text : `@${text}`;
-      const chatInfo = await api.getChat({ chat_id: channelUsername });
+      const targetChat = parseChannelInput(message);
+      const chatInfo = await api.getChat({ chat_id: targetChat });
+
+      // Verify bot is an administrator in the target channel so getChatMember works for users
+      const me = await api.getMe();
+      const botMember = await api.getChatMember({
+        chat_id: chatInfo.id,
+        user_id: me.id,
+      });
+      if (!['administrator', 'creator'].includes(botMember?.status)) {
+        throw new Error('Bot ushbu kanalda administrator emas');
+      }
+
+      let inviteLink =
+        chatInfo.invite_link ||
+        (chatInfo.username ? `https://t.me/${chatInfo.username}` : null);
+      if (!inviteLink && typeof api.exportChatInviteLink === 'function') {
+        try {
+          inviteLink = await api.exportChatInviteLink({ chat_id: chatInfo.id });
+        } catch {
+          // Will be validated in addRequiredChannel
+        }
+      }
 
       await addRequiredChannel({
         channelId: chatInfo.id,
         channelUsername: chatInfo.username,
         title: chatInfo.title,
-        inviteLink: chatInfo.invite_link,
+        inviteLink,
       });
 
       await clearUserState(fromUser.id);

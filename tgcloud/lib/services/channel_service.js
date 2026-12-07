@@ -53,27 +53,69 @@ export async function getRequiredChannels() {
   return channels;
 }
 
+/**
+ * Parses admin input (forwarded channel post, @username, t.me/username, or -100... ID)
+ * into a Telegram `chat_id` suitable for `api.getChat`.
+ */
+export function parseChannelInput(messageOrText) {
+  if (messageOrText && typeof messageOrText === 'object') {
+    if (messageOrText.forward_from_chat?.id) {
+      return messageOrText.forward_from_chat.id;
+    }
+    if (messageOrText.forward_origin?.chat?.id) {
+      return messageOrText.forward_origin.chat.id;
+    }
+  }
+
+  const raw =
+    typeof messageOrText === 'string'
+      ? messageOrText.trim()
+      : String(messageOrText?.text || '').trim();
+
+  if (!raw) {
+    throw new Error('Kanal @username, ID (-100...) yoki kanaldan forward xabar yuboring');
+  }
+
+  // Handle t.me/username links (reject t.me/+invite since Bot API getChat cannot resolve invite hashes)
+  const tmeMatch = raw.match(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([^/?#\s]+)/i);
+  if (tmeMatch) {
+    const slug = tmeMatch[1];
+    if (slug.startsWith('+') || slug.toLowerCase() === 'joinchat') {
+      throw new Error('Yopiq kanal uchun havola emas, kanal ID (-100...) yuboring yoki kanaldan xabar forward qiling');
+    }
+    return `@${slug.replace(/^@/, '')}`;
+  }
+
+  if (/^-?\d+$/.test(raw)) {
+    return raw;
+  }
+
+  return raw.startsWith('@') ? raw : `@${raw}`;
+}
+
 export async function addRequiredChannel({ channelId, channelUsername, title, inviteLink }) {
+  const cleanUsername = channelUsername ? String(channelUsername).replace(/^@/, '') : null;
+  const safeInviteLink = inviteLink || (cleanUsername ? `https://t.me/${cleanUsername}` : null);
+  if (!safeInviteLink) {
+    throw new Error('Kanal havolasi (invite_link) olinmadi');
+  }
+
   invalidateChannelsCache();
   if (CONFIG.TURSO?.ENABLED) {
-    try {
-      await turso.run(
-        'INSERT INTO required_channels (channel_id, channel_username, title, invite_link, is_active, created_at) VALUES (?, ?, ?, ?, 1, unixepoch())',
-        [channelId, channelUsername || null, title || 'Kanal', inviteLink || `https://t.me/${channelUsername.replace('@', '')}`]
-      );
-      return;
-    } catch (err) {
-      console.warn('[channel_service] Turso addRequiredChannel fallback to local db:', err.message);
-    }
+    await turso.run(
+      'INSERT INTO required_channels (channel_id, channel_username, title, invite_link, is_active, created_at) VALUES (?, ?, ?, ?, 1, unixepoch())',
+      [String(channelId), cleanUsername, title || 'Kanal', safeInviteLink]
+    );
+    return;
   }
 
   await db
     .insert(requiredChannels)
     .values({
-      channelId,
-      channelUsername: channelUsername || null,
+      channelId: String(channelId),
+      channelUsername: cleanUsername,
       title: title || 'Kanal',
-      inviteLink: inviteLink || `https://t.me/${channelUsername.replace('@', '')}`,
+      inviteLink: safeInviteLink,
       isActive: true,
     })
     .run();
@@ -82,12 +124,8 @@ export async function addRequiredChannel({ channelId, channelUsername, title, in
 export async function deleteRequiredChannel(id) {
   invalidateChannelsCache();
   if (CONFIG.TURSO?.ENABLED) {
-    try {
-      await turso.run('DELETE FROM required_channels WHERE id = ?', [Number(id)]);
-      return;
-    } catch (err) {
-      console.warn('[channel_service] Turso deleteRequiredChannel fallback to local db:', err.message);
-    }
+    await turso.run('DELETE FROM required_channels WHERE id = ?', [Number(id)]);
+    return;
   }
 
   await db
@@ -112,7 +150,11 @@ export async function checkUserSubscribed(api, userId) {
         user_id: userId,
       });
 
-      if (!member || !allowedStatuses.includes(member.status)) {
+      const isAllowed =
+        member &&
+        (allowedStatuses.includes(member.status) ||
+          (member.status === 'restricted' && member.is_member === true));
+      if (!isAllowed) {
         missing.push(ch);
       }
     } catch {
@@ -128,6 +170,7 @@ export async function checkUserSubscribed(api, userId) {
 }
 
 export default {
+  parseChannelInput,
   getRequiredChannels,
   addRequiredChannel,
   deleteRequiredChannel,
