@@ -29,12 +29,43 @@ function wrapServiceError(err, fallbackMessage) {
 
 function sanitizeJobResponse(job) {
   if (!job || typeof job !== 'object') return job;
+  let nextJob = job;
+
+  // Convert numeric-keyed flaggedMap objects ({ "0": ..., "1": ... }) into a dense Array.
+  // TgCloud's V8->Rust serializer throws "Cannot convert: v8::Object key is not a string"
+  // when a plain JS Object has integer-indexable keys.
+  if (
+    nextJob.resultMeta &&
+    typeof nextJob.resultMeta === 'object' &&
+    nextJob.resultMeta.flaggedMap &&
+    !Array.isArray(nextJob.resultMeta.flaggedMap)
+  ) {
+    const fm = nextJob.resultMeta.flaggedMap;
+    const keys = Object.keys(fm);
+    const maxIdx = keys.reduce((m, k) => {
+      const n = Number(k);
+      return Number.isInteger(n) && n > m ? n : m;
+    }, -1);
+    const arr = maxIdx >= 0 ? new Array(maxIdx + 1).fill(null) : [];
+    for (const k of keys) {
+      const n = Number(k);
+      if (Number.isInteger(n) && n >= 0) arr[n] = fm[k];
+    }
+    nextJob = {
+      ...nextJob,
+      resultMeta: {
+        ...nextJob.resultMeta,
+        flaggedMap: arr,
+      },
+    };
+  }
+
   // In-progress, finalizing, and ended views do not render the raw questions array
   // (QuizDetailView loads quiz questions separately). Omitting it avoids TgCloud RPC payload limits.
-  if (job.status === 'in_progress' || job.status === 'finalizing' || job.status === 'ended') {
-    return { ...job, questions: [] };
+  if (nextJob.status === 'in_progress' || nextJob.status === 'finalizing' || nextJob.status === 'ended') {
+    return { ...nextJob, questions: [] };
   }
-  return job;
+  return nextJob;
 }
 
 export default async function (input, ctx) {

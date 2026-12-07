@@ -3870,9 +3870,9 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/ai_batch.js": {
-    "mtime": 1796624463.366593,
-    "seen": 1796624492.6289883,
-    "ast_hash": "42ce1ea8995dc1fe1e225399607124e8",
+    "mtime": 1796624606.9400547,
+    "seen": 1796624665.6938164,
+    "ast_hash": "5b55993f5e75fc27f876a03675c9dc93",
     "semantic_hash": ""
   },
   "src/services/aiBatchService.js": {
