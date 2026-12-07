@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1796624823.2340908,
-    "seen": 1796624851.7566013,
-    "ast_hash": "bfdfae332f5798e76faf4d9eaab3cd8f",
+    "mtime": 1796625178.2541955,
+    "seen": 1796625209.3177938,
+    "ast_hash": "d3a379eba70fa7692a106c761ecc61d3",
     "semantic_hash": ""
   },
   "src/components/common/Badge.jsx": {

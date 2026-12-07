@@ -10,19 +10,34 @@ import { QuizModeModal } from './components/quiz/QuizModeModal.jsx';
 import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { Spinner } from './components/common/Spinner.jsx';
 
-// Code-split heavy secondary views
-const MyQuizzesView = React.lazy(() => import('./views/MyQuizzesView.jsx').then(m => ({ default: m.MyQuizzesView })));
-const GroupHostView = React.lazy(() => import('./views/GroupHostView.jsx').then(m => ({ default: m.GroupHostView })));
-const LeaderboardView = React.lazy(() => import('./views/LeaderboardView.jsx').then(m => ({ default: m.LeaderboardView })));
-const ArenaView = React.lazy(() => import('./views/ArenaView.jsx').then(m => ({ default: m.ArenaView })));
-const KiutView = React.lazy(() => import('./views/KiutView.jsx').then(m => ({ default: m.KiutView })));
-const MistakesView = React.lazy(() => import('./views/MistakesView.jsx').then(m => ({ default: m.MistakesView })));
-const QuizCreatorView = React.lazy(() => import('./views/QuizCreatorView.jsx').then(m => ({ default: m.QuizCreatorView })));
-const TournamentView = React.lazy(() => import('./views/TournamentView.jsx').then(m => ({ default: m.TournamentView })));
-const LiveRoomView = React.lazy(() => import('./views/LiveRoomView.jsx').then(m => ({ default: m.LiveRoomView })));
-const QuizDetailView = React.lazy(() => import('./views/QuizDetailView.jsx').then(m => ({ default: m.QuizDetailView })));
-const AdminView = React.lazy(() => import('./views/AdminView.jsx').then(m => ({ default: m.AdminView })));
-const AiBatchView = React.lazy(() => import('./views/AiBatchView.jsx').then(m => ({ default: m.AiBatchView })));
+// Code-split heavy secondary views with automatic one-shot reload on stale deploy chunks
+function lazyWithRetry(importer) {
+  return React.lazy(() =>
+    importer().catch((err) => {
+      const key = 'queasy_chunk_reload';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      sessionStorage.removeItem(key);
+      throw err;
+    })
+  );
+}
+
+const MyQuizzesView = lazyWithRetry(() => import('./views/MyQuizzesView.jsx').then(m => ({ default: m.MyQuizzesView })));
+const GroupHostView = lazyWithRetry(() => import('./views/GroupHostView.jsx').then(m => ({ default: m.GroupHostView })));
+const LeaderboardView = lazyWithRetry(() => import('./views/LeaderboardView.jsx').then(m => ({ default: m.LeaderboardView })));
+const ArenaView = lazyWithRetry(() => import('./views/ArenaView.jsx').then(m => ({ default: m.ArenaView })));
+const KiutView = lazyWithRetry(() => import('./views/KiutView.jsx').then(m => ({ default: m.KiutView })));
+const MistakesView = lazyWithRetry(() => import('./views/MistakesView.jsx').then(m => ({ default: m.MistakesView })));
+const QuizCreatorView = lazyWithRetry(() => import('./views/QuizCreatorView.jsx').then(m => ({ default: m.QuizCreatorView })));
+const TournamentView = lazyWithRetry(() => import('./views/TournamentView.jsx').then(m => ({ default: m.TournamentView })));
+const LiveRoomView = lazyWithRetry(() => import('./views/LiveRoomView.jsx').then(m => ({ default: m.LiveRoomView })));
+const QuizDetailView = lazyWithRetry(() => import('./views/QuizDetailView.jsx').then(m => ({ default: m.QuizDetailView })));
+const AdminView = lazyWithRetry(() => import('./views/AdminView.jsx').then(m => ({ default: m.AdminView })));
+const AiBatchView = lazyWithRetry(() => import('./views/AiBatchView.jsx').then(m => ({ default: m.AiBatchView })));
 import {
   NAV_HOME,
   NAV_MY_QUIZZES,
