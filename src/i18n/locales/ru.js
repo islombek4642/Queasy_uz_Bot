@@ -417,6 +417,10 @@ export default {
   AI_BATCH_TIER_MANUAL: '🔴 Проверить вручную',
   AI_BATCH_FILTER_ALL: 'Все',
   AI_BATCH_ERR_LOAD: 'Ошибка загрузки данных AI Batch',
+  AI_BATCH_SUBMITTED_AT: 'Отправлено',
+  AI_BATCH_COMPLETED_AT: 'Завершено',
+  AI_BATCH_DURATION: 'Затраченное время',
+  AI_BATCH_LAST_CHECKED: 'Последняя проверка',
 };
 
 

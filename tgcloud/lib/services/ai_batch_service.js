@@ -705,12 +705,20 @@ export async function startBatchJob(jobId, _ownerId = null) {
 
     submittedBatchId = batch.id;
     submittedChunksCount = chunks.length;
+    const submittedAt = Math.floor(Date.now() / 1000);
+    const existingStartMeta =
+      job.resultMeta && typeof job.resultMeta === 'object' ? job.resultMeta : {};
+    const nextStartMeta = {
+      ...existingStartMeta,
+      submittedAt,
+    };
 
     await updateJobFields(id, {
       batchId: submittedBatchId,
       status: 'in_progress',
       totalChunks: submittedChunksCount,
       succeededChunks: 0,
+      resultMetaJson: JSON.stringify(nextStartMeta),
       errorMessage: null,
     });
   } catch (err) {
@@ -886,12 +894,15 @@ export async function syncBatchJob(
 
   const existingMeta =
     job.resultMeta && typeof job.resultMeta === 'object' ? job.resultMeta : {};
+  const completedAt = Math.floor(Date.now() / 1000);
   const mergedResultMeta = {
     dominantOptionCount:
       existingMeta.dominantOptionCount ?? job.dominantOptionCount ?? null,
     anomalousOptionItems: Array.isArray(existingMeta.anomalousOptionItems)
       ? existingMeta.anomalousOptionItems
       : job.anomalousOptionItems || [],
+    submittedAt: existingMeta.submittedAt || job.createdAt || completedAt,
+    completedAt,
     ...meta,
   };
 

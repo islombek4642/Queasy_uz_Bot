@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1796617794.9168422,
-    "seen": 1796617822.4250515,
-    "ast_hash": "99258c2a86572ce879b6e864ee9abd6f",
+    "mtime": 1796620429.6016908,
+    "seen": 1796620461.4457433,
+    "ast_hash": "e4d7747b81128bfe2741ce1420572c1e",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1796617794.6661775,
-    "seen": 1796617822.425056,
-    "ast_hash": "185a854e7aeaa8810bc45ed052504045",
+    "mtime": 1796620429.3687701,
+    "seen": 1796620461.4457476,
+    "ast_hash": "0dbd5286f5c2436db3ad2317e45986f5",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1796617794.3905618,
-    "seen": 1796617822.425059,
-    "ast_hash": "d3aa5b0770dace8808f1b2739fdf708a",
+    "mtime": 1796620429.0304115,
+    "seen": 1796620461.4457505,
+    "ast_hash": "1d51c3263db0b86297dd835194db069f",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -3852,9 +3852,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/ai_batch_service.js": {
-    "mtime": 1796619549.7734177,
-    "seen": 1796619579.826367,
-    "ast_hash": "19d0135b922ce60de86063382ff7bab1",
+    "mtime": 1796620428.7973757,
+    "seen": 1796620461.466374,
+    "ast_hash": "7affe23c7129f280e56dc83edadc09d9",
     "semantic_hash": ""
   },
   "docs/AI_BATCH_RESOLVER_SPEC.md": {
@@ -3882,9 +3882,9 @@
     "semantic_hash": ""
   },
   "src/views/AiBatchView.jsx": {
-    "mtime": 1796618606.1160705,
-    "seen": 1796618630.8299737,
-    "ast_hash": "ecd1e523de13f5453eb57e37374a1a7c",
+    "mtime": 1796620429.8132024,
+    "seen": 1796620461.4471772,
+    "ast_hash": "1b3081484e5fb1c66dfccf7dc15ab177",
     "semantic_hash": ""
   }
 }

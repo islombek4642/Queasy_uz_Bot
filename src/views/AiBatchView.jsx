@@ -21,6 +21,29 @@ import { extractDisplayPhotoSrc } from '../utils/quizHelpers.js';
 const PAGE_SIZE = 10;
 const AUTO_POLL_MS = 12000;
 
+function formatTimeOfDay(sec) {
+  if (!sec) return '-';
+  const d = new Date(sec < 1e12 ? sec * 1000 : sec);
+  if (Number.isNaN(d.getTime())) return '-';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function formatDuration(startSec, endSec) {
+  if (!startSec || !endSec) return null;
+  const diff = Math.max(0, Math.round(endSec - startSec));
+  const mins = Math.floor(diff / 60);
+  const secs = diff % 60;
+  if (mins >= 60) {
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    return `${hrs}h ${remMins}m ${secs}s`;
+  }
+  return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+}
+
 export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
   const { t, lang } = useTranslation();
   const { haptic, backButton } = useTelegram();
@@ -33,6 +56,7 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
   const [exporting, setExporting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [filterAnomalousOnly, setFilterAnomalousOnly] = useState(false);
+  const [lastCheckedAt, setLastCheckedAt] = useState(null);
   const syncingRef = useRef(false);
 
   useEffect(() => {
@@ -68,7 +92,8 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
 
   const handleSync = useCallback(
     async (silent = false) => {
-      if (!jobId || syncingRef.current) return;
+      if (!jobId) return;
+      if (syncingRef.current && silent) return;
       syncingRef.current = true;
       if (!silent) {
         haptic.selection();
@@ -80,6 +105,7 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
           setJob(res.job);
           setErrorMsg('');
         }
+        setLastCheckedAt(Math.floor(Date.now() / 1000));
       } catch (err) {
         if (!silent) {
           setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
@@ -211,6 +237,9 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
   const progressPct =
     job.totalChunks > 0 ? Math.min(100, Math.round(((job.succeededChunks || 0) / job.totalChunks) * 100)) : 0;
 
+  const submittedAt = meta.submittedAt || job.createdAt || null;
+  const completedAt = meta.completedAt || (isEnded ? job.updatedAt : null);
+  const durationLabel = formatDuration(submittedAt, completedAt);
   const titleLen = String(job.title || '').length;
   const titleFontSize = titleLen > 42 ? '0.94rem' : titleLen > 26 ? '1.02rem' : '1.12rem';
 
@@ -364,9 +393,20 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
             />
           </div>
 
-          <div style={{ fontSize: '0.84rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
-            {t('AI_BATCH_PROGRESS_CHUNKS', { done: job.succeededChunks || 0, total: job.totalChunks || 0 })}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', gap: '8px', flexWrap: 'wrap' }}>
+            <span>{t('AI_BATCH_PROGRESS_CHUNKS', { done: job.succeededChunks || 0, total: job.totalChunks || 0 })}</span>
+            {submittedAt && (
+              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                {t('AI_BATCH_SUBMITTED_AT')}: {formatTimeOfDay(submittedAt)}
+              </span>
+            )}
           </div>
+
+          {lastCheckedAt && (
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+              {t('AI_BATCH_LAST_CHECKED')}: {formatTimeOfDay(lastCheckedAt)}
+            </div>
+          )}
 
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
             {t('AI_BATCH_PROGRESS_HINT')}
@@ -406,6 +446,29 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
               {t('AI_BATCH_TIER_MANUAL')}: {meta.manualReview || 0}
             </Badge>
           </div>
+
+          {(submittedAt || completedAt) && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              {submittedAt && (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>{t('AI_BATCH_SUBMITTED_AT')}:</span>
+                  <strong>{formatTimeOfDay(submittedAt)}</strong>
+                </div>
+              )}
+              {completedAt && (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>{t('AI_BATCH_COMPLETED_AT')}:</span>
+                  <strong>{formatTimeOfDay(completedAt)}</strong>
+                </div>
+              )}
+              {durationLabel && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--accent-primary)' }}>
+                  <span>{t('AI_BATCH_DURATION')}:</span>
+                  <strong>{durationLabel}</strong>
+                </div>
+              )}
+            </div>
+          )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
             {job.quizId && onInspectQuiz && (

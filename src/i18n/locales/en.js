@@ -413,6 +413,10 @@ export default {
   AI_BATCH_TIER_MANUAL: '🔴 Manual Review',
   AI_BATCH_FILTER_ALL: 'All',
   AI_BATCH_ERR_LOAD: 'Failed to load AI Batch job',
+  AI_BATCH_SUBMITTED_AT: 'Submitted',
+  AI_BATCH_COMPLETED_AT: 'Completed',
+  AI_BATCH_DURATION: 'Duration',
+  AI_BATCH_LAST_CHECKED: 'Last checked',
 };
 
 
