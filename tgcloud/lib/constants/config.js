@@ -1,4 +1,4 @@
-import { TURSO_TOKEN } from './secrets.js';
+import { TURSO_TOKEN, ANTHROPIC_API_KEY } from './secrets.js';
 
 export const CONFIG = {
   // Telegram Bot limits for native polls
@@ -56,6 +56,13 @@ export const CONFIG = {
     URL: 'https://queasy-db-xamidullayev-i.aws-eu-north-1.turso.io',
     TOKEN: TURSO_TOKEN || '',
     ENABLED: Boolean(TURSO_TOKEN),
+  },
+
+  // AI Batch Answer Resolver (Admin-only Claude Opus 5.5 Message Batches)
+  AI: {
+    ANTHROPIC_API_KEY: ANTHROPIC_API_KEY || '',
+    MODEL: 'claude-opus-5-5',
+    CHUNK_SIZE: 25,
   },
 };
 

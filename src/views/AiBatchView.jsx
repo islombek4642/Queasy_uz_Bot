@@ -1,0 +1,506 @@
+// src/views/AiBatchView.jsx
+// Admin-only AI Batch Answer Resolver view: Pre-AI Preview -> Progress/Sync -> Result & Post-AI Preview
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Icon } from '@iconify/react';
+import { useTranslation } from '../hooks/useTranslation.js';
+import { useTelegram } from '../hooks/useTelegram.js';
+import {
+  getAiBatch,
+  startAiBatch,
+  syncAiBatch,
+  exportAiBatchTxt,
+} from '../services/aiBatchService.js';
+import { Card } from '../components/common/Card.jsx';
+import { Badge } from '../components/common/Badge.jsx';
+import { Button } from '../components/common/Button.jsx';
+import { Pagination } from '../components/common/Pagination.jsx';
+import { MathText } from '../components/quiz/MathText.jsx';
+import { MediaImage } from '../components/common/MediaImage.jsx';
+import { extractDisplayPhotoSrc } from '../utils/quizHelpers.js';
+
+const PAGE_SIZE = 10;
+const AUTO_POLL_MS = 12000;
+
+export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
+  const { t, lang } = useTranslation();
+  const { haptic, backButton } = useTelegram();
+
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const syncingRef = useRef(false);
+
+  useEffect(() => {
+    const handleTgBack = () => {
+      haptic.selection();
+      if (onBack) onBack();
+    };
+    backButton.show(handleTgBack);
+    return () => backButton.hide(handleTgBack);
+  }, [backButton, haptic, onBack]);
+
+  const loadJob = useCallback(async () => {
+    if (!jobId) return;
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const res = await getAiBatch(jobId);
+      if (res?.job) {
+        setJob(res.job);
+      } else {
+        setErrorMsg(t('AI_BATCH_ERR_LOAD'));
+      }
+    } catch (err) {
+      setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
+    } finally {
+      setLoading(false);
+    }
+  }, [jobId, t]);
+
+  useEffect(() => {
+    loadJob();
+  }, [loadJob]);
+
+  const handleSync = useCallback(
+    async (silent = false) => {
+      if (!jobId || syncingRef.current) return;
+      syncingRef.current = true;
+      if (!silent) {
+        haptic.selection();
+        setSyncing(true);
+      }
+      try {
+        const res = await syncAiBatch(jobId, lang);
+        if (res?.job) {
+          setJob(res.job);
+          setErrorMsg('');
+        }
+      } catch (err) {
+        if (!silent) {
+          setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
+        }
+      } finally {
+        syncingRef.current = false;
+        if (!silent) setSyncing(false);
+      }
+    },
+    [jobId, lang, haptic, t]
+  );
+
+  // Auto-poll every 12s while batch is running on Claude servers
+  useEffect(() => {
+    if (!job) return;
+    const isRunning =
+      job.status === 'in_progress' ||
+      job.status === 'submitting' ||
+      job.status === 'finalizing';
+    if (!isRunning) return;
+
+    const timer = setInterval(() => {
+      handleSync(true);
+    }, AUTO_POLL_MS);
+    return () => clearInterval(timer);
+  }, [job?.status, handleSync]);
+
+  const handleStartBatch = async () => {
+    if (!job || submitting) return;
+    haptic.impact('medium');
+    setSubmitting(true);
+    setErrorMsg('');
+    try {
+      const res = await startAiBatch(job.id);
+      if (res?.job) setJob(res.job);
+    } catch (err) {
+      setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
+      await loadJob();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleExportTxt = async () => {
+    if (!job || exporting) return;
+    haptic.selection();
+    setExporting(true);
+    try {
+      const res = await exportAiBatchTxt(job.id);
+      if (res?.content) {
+        const blob = new Blob([res.content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.filename || 'quiz_marked.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (err) {
+      setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '60vh',
+          gap: '12px',
+        }}
+        className="animate-fade-in"
+      >
+        <Icon icon="line-md:loading-loop" width="40" height="40" style={{ color: 'var(--accent-primary)' }} />
+        <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>{t('LOADING')}</span>
+      </div>
+    );
+  }
+
+  if (!job) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} className="animate-fade-in">
+        <Button size="sm" variant="secondary" icon="solar:alt-arrow-left-bold" onClick={onBack}>
+          {t('BTN_BACK')}
+        </Button>
+        <Card style={{ padding: '24px', textAlign: 'center' }}>
+          <p style={{ color: 'var(--color-danger)', fontWeight: '700', margin: 0 }}>
+            {errorMsg || t('AI_BATCH_ERR_LOAD')}
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
+  const questions = Array.isArray(job.questions) ? job.questions : [];
+  const meta = job.resultMeta || {};
+  const dominantOptionCount = job.dominantOptionCount ?? meta.dominantOptionCount ?? null;
+  const anomalousOptionItems = Array.isArray(job.anomalousOptionItems)
+    ? job.anomalousOptionItems
+    : Array.isArray(meta.anomalousOptionItems)
+    ? meta.anomalousOptionItems
+    : [];
+
+  const totalPages = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const currentQuestions = questions.slice(startIndex, startIndex + PAGE_SIZE);
+
+  const isPreviewable = job.status === 'draft' || job.status === 'failed' || job.status === 'submitting';
+  const isRunning = job.status === 'in_progress' || job.status === 'finalizing';
+  const isEnded = job.status === 'ended';
+
+  const progressPct =
+    job.totalChunks > 0 ? Math.min(100, Math.round(((job.succeededChunks || 0) / job.totalChunks) * 100)) : 0;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingBottom: '32px' }} className="animate-fade-in">
+      {/* Top Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <Button
+          size="sm"
+          variant="secondary"
+          icon="solar:alt-arrow-left-bold"
+          onClick={() => {
+            haptic.selection();
+            if (onBack) onBack();
+          }}
+        >
+          {t('BTN_BACK')}
+        </Button>
+        <Badge variant="primary" icon="solar:magic-stick-3-bold-duotone" size="sm">
+          {t('AI_BATCH_MODEL_LABEL')}
+        </Badge>
+      </div>
+
+      {/* Summary Card */}
+      <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <h2 style={{ fontSize: '1.12rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0, lineHeight: 1.35 }}>
+          {job.title}
+        </h2>
+
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <Badge variant="primary" icon="solar:question-circle-bold" size="sm">
+            {t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || questions.length })}
+          </Badge>
+          {dominantOptionCount && (
+            <Badge variant="neutral" icon="solar:list-check-bold" size="sm">
+              {t('AI_BATCH_OPTIONS_DIST', { count: dominantOptionCount })}
+            </Badge>
+          )}
+          {anomalousOptionItems.length > 0 && (
+            <Badge variant="warning" icon="solar:danger-triangle-bold" size="sm">
+              {t('AI_BATCH_OPTIONS_ANOMALY', { count: anomalousOptionItems.length })}
+            </Badge>
+          )}
+        </div>
+
+        {(errorMsg || job.errorMessage) && (
+          <div
+            style={{
+              padding: '10px 12px',
+              borderRadius: 'var(--radius-sm)',
+              backgroundColor: 'rgba(239, 68, 68, 0.12)',
+              border: '1px solid var(--color-danger)',
+              color: 'var(--color-danger)',
+              fontSize: '0.82rem',
+              fontWeight: '600',
+            }}
+          >
+            {errorMsg || job.errorMessage}
+          </div>
+        )}
+
+        {/* Action Button for Draft / Failed */}
+        {isPreviewable && (
+          <Button
+            size="lg"
+            variant="primary"
+            icon={submitting || job.status === 'submitting' ? 'line-md:loading-loop' : 'solar:rocket-bold-duotone'}
+            disabled={submitting || job.status === 'submitting' || questions.length === 0}
+            onClick={handleStartBatch}
+            style={{ marginTop: '4px', width: '100%' }}
+          >
+            {submitting || job.status === 'submitting'
+              ? t('AI_BATCH_BTN_SUBMITTING')
+              : job.status === 'failed'
+              ? t('AI_BATCH_BTN_RETRY')
+              : t('AI_BATCH_BTN_START')}
+          </Button>
+        )}
+      </Card>
+
+      {/* Running Progress Card */}
+      {isRunning && (
+        <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <span style={{ fontWeight: '800', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+              {job.status === 'finalizing' ? t('AI_BATCH_STATUS_FINALIZING') : t('AI_BATCH_STATUS_IN_PROGRESS')}
+            </span>
+            {job.batchId && (
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                {job.batchId.slice(0, 18)}...
+              </span>
+            )}
+          </div>
+
+          <div
+            style={{
+              height: '8px',
+              borderRadius: 'var(--radius-full)',
+              backgroundColor: 'var(--bg-secondary)',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                width: `${progressPct}%`,
+                height: '100%',
+                backgroundColor: 'var(--accent-primary)',
+                transition: 'width 0.3s ease',
+              }}
+            />
+          </div>
+
+          <div style={{ fontSize: '0.84rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
+            {t('AI_BATCH_PROGRESS_CHUNKS', { done: job.succeededChunks || 0, total: job.totalChunks || 0 })}
+          </div>
+
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
+            {t('AI_BATCH_PROGRESS_HINT')}
+          </p>
+
+          <Button
+            size="md"
+            variant="secondary"
+            icon={syncing ? 'line-md:loading-loop' : 'solar:refresh-bold'}
+            disabled={syncing}
+            onClick={() => handleSync(false)}
+            style={{ width: '100%' }}
+          >
+            {t('AI_BATCH_BTN_CHECK')}
+          </Button>
+        </Card>
+      )}
+
+      {/* Completed Result Card */}
+      {isEnded && (
+        <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Icon icon="solar:check-circle-bold-duotone" width="24" height="24" style={{ color: 'var(--color-success)' }} />
+            <span style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--text-primary)' }}>
+              {t('AI_BATCH_STATUS_ENDED')}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <Badge variant="success" size="sm">
+              {t('AI_BATCH_TIER_TRUSTED')}: {meta.trusted || 0}
+            </Badge>
+            <Badge variant="warning" size="sm">
+              {t('AI_BATCH_TIER_WARNING')}: {meta.warning || 0}
+            </Badge>
+            <Badge variant="danger" size="sm">
+              {t('AI_BATCH_TIER_MANUAL')}: {meta.manualReview || 0}
+            </Badge>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+            {job.quizId && onInspectQuiz && (
+              <Button
+                size="lg"
+                variant="primary"
+                icon="solar:eye-bold-duotone"
+                onClick={() => {
+                  haptic.selection();
+                  onInspectQuiz(job.quizId, meta.flaggedMap || null);
+                }}
+                style={{ width: '100%' }}
+              >
+                {t('AI_BATCH_BTN_PREVIEW')}
+              </Button>
+            )}
+
+            <div style={{ display: 'grid', gridTemplateColumns: job.quizId && onStartQuiz ? '1fr 1fr' : '1fr', gap: '8px' }}>
+              <Button
+                size="md"
+                variant="outline"
+                icon={exporting ? 'line-md:loading-loop' : 'solar:file-text-bold-duotone'}
+                disabled={exporting}
+                onClick={handleExportTxt}
+              >
+                {t('AI_BATCH_BTN_EXPORT_TXT')}
+              </Button>
+
+              {job.quizId && onStartQuiz && (
+                <Button
+                  size="md"
+                  variant="secondary"
+                  icon="solar:play-bold"
+                  onClick={() => {
+                    haptic.impact('medium');
+                    onStartQuiz(job.quizId);
+                  }}
+                >
+                  {t('AI_BATCH_BTN_START_QUIZ')}
+                </Button>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* Pre-AI Paginated Question Preview (only before submission) */}
+      {isPreviewable && questions.length > 0 && (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
+            <h3 style={{ fontSize: '0.96rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
+              {t('AI_BATCH_BTN_PREVIEW')}
+            </h3>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+              {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, questions.length)} / {questions.length}
+            </span>
+          </div>
+
+          {totalPages > 1 && (
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} style={{ padding: 0 }} />
+          )}
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {currentQuestions.map((q, localIdx) => {
+              const globalIdx = startIndex + localIdx;
+              const photoSrc = extractDisplayPhotoSrc(q);
+              return (
+                <Card key={globalIdx} style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                    <span
+                      style={{
+                        fontWeight: '800',
+                        color: 'var(--accent-primary)',
+                        fontSize: '0.84rem',
+                        padding: '2px 8px',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      #{globalIdx + 1}
+                    </span>
+                    <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.45, flex: 1, wordBreak: 'break-word' }}>
+                      <MathText text={q.questionText} />
+                    </div>
+                  </div>
+
+                  {photoSrc && (
+                    <div style={{ textAlign: 'center', margin: '4px 0' }}>
+                      <MediaImage
+                        src={photoSrc}
+                        alt="Question"
+                        style={{ maxWidth: '100%', maxHeight: '200px', borderRadius: '8px', objectFit: 'contain' }}
+                      />
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {(q.options || []).map((opt, oIdx) => {
+                      const letter = String.fromCharCode(65 + oIdx);
+                      return (
+                        <div
+                          key={oIdx}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '7px 10px',
+                            borderRadius: 'var(--radius-md)',
+                            backgroundColor: 'var(--bg-secondary)',
+                            border: '1px solid var(--surface-border)',
+                            fontSize: '0.84rem',
+                            color: 'var(--text-primary)',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: '20px',
+                              height: '20px',
+                              borderRadius: 'var(--radius-full)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: '800',
+                              fontSize: '0.74rem',
+                              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {letter}
+                          </span>
+                          <span style={{ flex: 1 }}>
+                            <MathText text={opt} />
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {totalPages > 1 && (
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} style={{ padding: 0 }} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+

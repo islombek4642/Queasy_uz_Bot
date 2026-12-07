@@ -14,13 +14,14 @@ import { MediaImage } from '../components/common/MediaImage.jsx';
 import { downloadQuizAsHtml } from '../utils/quizHtmlGenerator.js';
 import { extractDisplayPhotoSrc } from '../utils/quizHelpers.js';
 
-export function QuizDetailView({ quizId, onBack, onStartQuiz, onEditQuiz }) {
+export function QuizDetailView({ quizId, aiFlaggedMap = null, onBack, onStartQuiz, onEditQuiz }) {
   const { t } = useTranslation();
   const { haptic, backButton } = useTelegram();
 
   const [quizData, setQuizData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [tierFilter, setTierFilter] = useState('ALL');
   const pageSize = 10;
 
   // Telegram native BackButton integration
@@ -53,8 +54,21 @@ export function QuizDetailView({ quizId, onBack, onStartQuiz, onEditQuiz }) {
   }, [quizId]);
 
   const quiz = quizData?.quiz;
-  const questions = quizData?.questions || [];
-  const totalPages = Math.ceil(questions.length / pageSize);
+  const rawQuestions = quizData?.questions || [];
+  const hasAiFlags = Boolean(aiFlaggedMap && Object.keys(aiFlaggedMap).length > 0);
+  const annotatedQuestions = rawQuestions.map((q, idx) => {
+    const qIdx = q.orderIndex ?? idx;
+    const flag = hasAiFlags ? aiFlaggedMap[qIdx] || aiFlaggedMap[String(qIdx)] || null : null;
+    const tier = flag?.tier || 'TRUSTED';
+    return { ...q, _origIndex: qIdx, _aiTier: tier, _aiCf: flag?.cf ?? null };
+  });
+
+  const questions =
+    hasAiFlags && tierFilter !== 'ALL'
+      ? annotatedQuestions.filter((q) => q._aiTier === tierFilter)
+      : annotatedQuestions;
+
+  const totalPages = Math.max(1, Math.ceil(questions.length / pageSize));
 
   // Paginated slice
   const startIndex = (currentPage - 1) * pageSize;
@@ -218,6 +232,42 @@ export function QuizDetailView({ quizId, onBack, onStartQuiz, onEditQuiz }) {
         )}
       </Card>
 
+      {/* AI Confidence Filter Pills */}
+      {hasAiFlags && rawQuestions.length > 0 && (
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          {[
+            { id: 'ALL', label: `${t('AI_BATCH_FILTER_ALL')} (${rawQuestions.length})` },
+            { id: 'TRUSTED', label: `${t('AI_BATCH_TIER_TRUSTED')} (${annotatedQuestions.filter((q) => q._aiTier === 'TRUSTED').length})` },
+            { id: 'WARNING', label: `${t('AI_BATCH_TIER_WARNING')} (${annotatedQuestions.filter((q) => q._aiTier === 'WARNING').length})` },
+            { id: 'MANUAL_REVIEW', label: `${t('AI_BATCH_TIER_MANUAL')} (${annotatedQuestions.filter((q) => q._aiTier === 'MANUAL_REVIEW').length})` },
+          ].map((pill) => {
+            const active = tierFilter === pill.id;
+            return (
+              <button
+                key={pill.id}
+                onClick={() => {
+                  haptic.selection();
+                  setTierFilter(pill.id);
+                  setCurrentPage(1);
+                }}
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: 'var(--radius-full)',
+                  border: active ? '1.5px solid var(--accent-primary)' : '1px solid var(--surface-border)',
+                  backgroundColor: active ? 'rgba(99, 102, 241, 0.14)' : 'var(--bg-secondary)',
+                  color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  fontSize: '0.76rem',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                {pill.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Questions Section Header & Range indicator */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
         <h3 style={{ fontSize: '1rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
@@ -287,7 +337,7 @@ export function QuizDetailView({ quizId, onBack, onStartQuiz, onEditQuiz }) {
                     flexShrink: 0,
                   }}
                 >
-                  #{globalIdx + 1}
+                  #{(q._origIndex ?? globalIdx) + 1}
                 </span>
 
                 <div
@@ -302,6 +352,22 @@ export function QuizDetailView({ quizId, onBack, onStartQuiz, onEditQuiz }) {
                 >
                   <MathText text={q.questionText} />
                 </div>
+
+                {hasAiFlags && (
+                  <Badge
+                    variant={
+                      q._aiTier === 'TRUSTED'
+                        ? 'success'
+                        : q._aiTier === 'WARNING'
+                        ? 'warning'
+                        : 'danger'
+                    }
+                    size="sm"
+                  >
+                    {q._aiTier === 'TRUSTED' ? '🟢' : q._aiTier === 'WARNING' ? '🟡' : '🔴'}
+                    {q._aiCf !== null ? ` ${Math.round(q._aiCf * 100)}%` : ''}
+                  </Badge>
+                )}
               </div>
 
               {(() => {

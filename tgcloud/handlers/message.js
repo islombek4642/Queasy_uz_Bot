@@ -42,6 +42,7 @@ import {
 
 import { upsertGroup, deactivateGroup } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, setMediaChannel } from '../lib/services/admin_service.js';
+import { createBatchDraft } from '../lib/services/ai_batch_service.js';
 
 import { getMainKeyboard, getCancelKeyboard, getLanguageReplyKeyboard } from '../lib/keyboards/main_keyboard.js';
 import { getKiutRootKeyboard } from '../lib/services/kiut_catalog_service.js';
@@ -97,11 +98,47 @@ function appendQuizWarnings(text, result, lang) {
   return out;
 }
 
-async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarkup) {
+async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarkup, adminCtx = null) {
   const answerlessQuestions = result?.answerlessQuestions;
   if (!Array.isArray(answerlessQuestions) || answerlessQuestions.length === 0) return false;
   const txtContent = formatQuestionsAsCleanTxt(answerlessQuestions);
   if (!txtContent) return false;
+
+  let effectiveReplyMarkup = replyMarkup;
+  if (adminCtx?.isAdmin && adminCtx?.ownerId) {
+    let draftTitle = String(baseName || '')
+      .replace(/\.[^/.]+$/, '')
+      .trim();
+    if (!draftTitle || /^(test|document)$/i.test(draftTitle)) {
+      const firstText = String(answerlessQuestions[0]?.questionText || '').trim();
+      draftTitle = firstText
+        ? firstText.length > 40
+          ? `${firstText.slice(0, 40)}...`
+          : firstText
+        : draftTitle || 'Test';
+    }
+
+    try {
+      const draft = await createBatchDraft(adminCtx.ownerId, {
+        title: draftTitle,
+        questions: answerlessQuestions,
+      });
+      if (draft?.id) {
+        effectiveReplyMarkup = {
+          inline_keyboard: [
+            [
+              {
+                text: getMessage('BTN_AI_RESOLVE', lang),
+                web_app: { url: `${CONFIG.BOT.WEBAPP_URL}?startapp=ai_batch_${draft.id}` },
+              },
+            ],
+          ],
+        };
+      }
+    } catch (err) {
+      console.warn('[message] Failed to create AI batch draft:', err?.message || err);
+    }
+  }
 
   const safeBase = String(baseName || 'test')
     .replace(/\.[^/.]+$/, '')
@@ -117,7 +154,7 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
     document: new InputFile(bytes, `${safeBase}_clean.txt`, { type: 'text/plain; charset=utf-8' }),
     caption,
     parse_mode: 'HTML',
-    reply_markup: replyMarkup,
+    reply_markup: effectiveReplyMarkup,
   });
   return true;
 }
@@ -807,7 +844,10 @@ export default async function (message, ctx) {
           const replyMarkup = getMainKeyboard(lang, isAdmin);
           let sentCombined = false;
           if (result.noCorrectAnswers && result.answerlessQuestions?.length > 0) {
-            sentCombined = await sendAnswerlessCleanTxt(chatId, fileName, result, lang, replyMarkup).catch((e) => {
+            sentCombined = await sendAnswerlessCleanTxt(chatId, fileName, result, lang, replyMarkup, {
+              isAdmin,
+              ownerId: fromUser.id,
+            }).catch((e) => {
               console.warn('Failed to send clean txt:', e?.message || e);
               return false;
             });
@@ -1121,7 +1161,10 @@ export default async function (message, ctx) {
 
     if (result.noCorrectAnswers && result.answerlessQuestions?.length > 0) {
       const replyMarkup = getMainKeyboard(lang, isAdmin);
-      const sentCombined = await sendAnswerlessCleanTxt(chatId, 'Test', result, lang, replyMarkup).catch((e) => {
+      const sentCombined = await sendAnswerlessCleanTxt(chatId, 'Test', result, lang, replyMarkup, {
+        isAdmin,
+        ownerId: fromUser.id,
+      }).catch((e) => {
         console.warn('Failed to send clean txt:', e?.message || e);
         return false;
       });

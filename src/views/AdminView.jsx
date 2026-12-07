@@ -7,6 +7,7 @@ import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { WeeklyTrendChart, ActiveDistributionBar } from '../components/admin/AdminCharts.jsx';
 import { fetchAdminDashboard, fetchAdminEntities } from '../services/quizService.js';
+import { listAiBatches } from '../services/aiBatchService.js';
 
 const PAGE_SIZE = 20;
 
@@ -94,11 +95,16 @@ function ErrorRetryCard({ message, retryLabel, onRetry }) {
   );
 }
 
-export function AdminView({ onBack }) {
+export function AdminView({ onBack, onOpenAiBatch }) {
   const { t } = useTranslation();
   const { haptic } = useTelegram();
 
-  const [activeTab, setActiveTab] = useState('stats'); // 'stats' | 'users' | 'groups'
+  const [activeTab, setActiveTab] = useState('stats'); // 'stats' | 'users' | 'groups' | 'ai_batch'
+
+  // AI Batch jobs state
+  const [aiJobs, setAiJobs] = useState([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(false);
 
   // Dashboard state
   const [dashboard, setDashboard] = useState(null);
@@ -158,12 +164,27 @@ export function AdminView({ onBack }) {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Fetch directory whenever tab is users/groups, page, or debouncedSearch changes
+  const loadAiBatches = useCallback(async () => {
+    setAiLoading(true);
+    setAiError(false);
+    try {
+      const data = await listAiBatches(30);
+      setAiJobs(data?.jobs || []);
+    } catch {
+      setAiError(true);
+    } finally {
+      setAiLoading(false);
+    }
+  }, []);
+
+  // Fetch directory or AI batches whenever tab changes
   useEffect(() => {
     if (activeTab === 'users' || activeTab === 'groups') {
       loadEntities(activeTab, page, debouncedSearch);
+    } else if (activeTab === 'ai_batch') {
+      loadAiBatches();
     }
-  }, [activeTab, page, debouncedSearch, loadEntities]);
+  }, [activeTab, page, debouncedSearch, loadEntities, loadAiBatches]);
 
   const handleTabChange = (tab) => {
     if (tab === activeTab) return;
@@ -178,6 +199,8 @@ export function AdminView({ onBack }) {
     haptic.selection();
     if (activeTab === 'stats') {
       loadDashboard();
+    } else if (activeTab === 'ai_batch') {
+      loadAiBatches();
     } else {
       loadEntities(activeTab, page, debouncedSearch);
     }
@@ -283,7 +306,7 @@ export function AdminView({ onBack }) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(4, 1fr)',
           gap: '4px',
           padding: '4px',
           borderRadius: 'var(--radius-md)',
@@ -295,6 +318,7 @@ export function AdminView({ onBack }) {
           { id: 'stats', label: t('ADMIN_TAB_STATS') },
           { id: 'users', label: t('ADMIN_TAB_USERS') },
           { id: 'groups', label: t('ADMIN_TAB_GROUPS') },
+          { id: 'ai_batch', label: t('ADMIN_TAB_AI_BATCH') },
         ].map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -570,6 +594,77 @@ export function AdminView({ onBack }) {
             </div>
           )}
         </div>
+      )}
+
+      {/* Tab Content: AI Batch Jobs */}
+      {activeTab === 'ai_batch' && (
+        aiLoading ? (
+          <ListSkeleton />
+        ) : aiError ? (
+          <ErrorRetryCard
+            message={t('AI_BATCH_ERR_LOAD')}
+            retryLabel={t('ADMIN_BTN_RETRY')}
+            onRetry={loadAiBatches}
+          />
+        ) : aiJobs.length === 0 ? (
+          <Card style={{ padding: '28px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.86rem' }}>
+            {t('AI_BATCH_EMPTY')}
+          </Card>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {aiJobs.map((job) => {
+              const statusVariant =
+                job.status === 'ended'
+                  ? 'success'
+                  : job.status === 'in_progress' || job.status === 'submitting' || job.status === 'finalizing'
+                  ? 'warning'
+                  : job.status === 'failed'
+                  ? 'danger'
+                  : 'neutral';
+              const statusLabel =
+                job.status === 'ended'
+                  ? t('AI_BATCH_STATUS_ENDED')
+                  : job.status === 'in_progress'
+                  ? t('AI_BATCH_STATUS_IN_PROGRESS')
+                  : job.status === 'submitting'
+                  ? t('AI_BATCH_STATUS_SUBMITTING')
+                  : job.status === 'finalizing'
+                  ? t('AI_BATCH_STATUS_FINALIZING')
+                  : job.status === 'failed'
+                  ? t('AI_BATCH_STATUS_FAILED')
+                  : t('AI_BATCH_STATUS_DRAFT');
+              return (
+                <Card
+                  key={job.id}
+                  onClick={() => {
+                    haptic.selection();
+                    if (onOpenAiBatch) onOpenAiBatch(job.id);
+                  }}
+                  style={{
+                    padding: '12px 14px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                    <span style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {job.title}
+                    </span>
+                    <Badge variant={statusVariant} size="sm">
+                      {statusLabel}
+                    </Badge>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                    <span>{t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || 0 })}</span>
+                    <span>{formatShortDate(job.createdAt)}</span>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )
       )}
     </div>
   );

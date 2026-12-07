@@ -1,0 +1,92 @@
+// tgcloud/endpoints/ai_batch.js
+// Admin-only AI Batch Answer Resolver endpoint (list, get, start, sync, export_txt)
+
+import { EndpointError } from 'sdk';
+import { isUserAdmin } from '../lib/services/admin_service.js';
+import {
+  listBatchJobs,
+  getBatchJob,
+  startBatchJob,
+  syncBatchJob,
+  exportBatchMarkedTxt,
+} from '../lib/services/ai_batch_service.js';
+
+function parseValidJobId(rawId) {
+  const id = Number(rawId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new EndpointError('Invalid jobId', { code: 'BAD_REQUEST' });
+  }
+  return id;
+}
+
+function wrapServiceError(err, fallbackMessage) {
+  if (err instanceof EndpointError) return err;
+  const msg = String(err?.message || err || fallbackMessage);
+  const code = msg === 'Batch job not found' ? 'NOT_FOUND' : 'BAD_REQUEST';
+  return new EndpointError(msg, { code });
+}
+
+export default async function (input, ctx) {
+  const callerId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : 0;
+  if (!isUserAdmin(callerId)) {
+    throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
+  }
+
+  const action = input?.action;
+
+  switch (action) {
+    case 'list': {
+      return {
+        jobs: await listBatchJobs(callerId, input?.limit || 20),
+      };
+    }
+
+    case 'get': {
+      const jobId = parseValidJobId(input?.jobId ?? input?.id);
+      const job = await getBatchJob(jobId);
+      if (!job) {
+        throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
+      }
+      return { job };
+    }
+
+    case 'start': {
+      const jobId = parseValidJobId(input?.jobId ?? input?.id);
+      try {
+        const job = await startBatchJob(jobId);
+        return { job };
+      } catch (err) {
+        throw wrapServiceError(err, 'Failed to start batch job');
+      }
+    }
+
+    case 'sync': {
+      const jobId = parseValidJobId(input?.jobId ?? input?.id);
+      const lang =
+        typeof input?.lang === 'string' && input.lang.trim()
+          ? input.lang.trim()
+          : undefined;
+      try {
+        const job = await syncBatchJob(jobId, lang);
+        return { job };
+      } catch (err) {
+        throw wrapServiceError(err, 'Failed to sync batch job');
+      }
+    }
+
+    case 'export_txt': {
+      const jobId = parseValidJobId(input?.jobId ?? input?.id);
+      try {
+        const { filename, content } = await exportBatchMarkedTxt(jobId);
+        return { filename, content };
+      } catch (err) {
+        throw wrapServiceError(err, 'Failed to export marked txt');
+      }
+    }
+
+    default: {
+      throw new EndpointError('Invalid action', { code: 'BAD_REQUEST' });
+    }
+  }
+}
+

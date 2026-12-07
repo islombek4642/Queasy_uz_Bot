@@ -22,6 +22,7 @@ const TournamentView = React.lazy(() => import('./views/TournamentView.jsx').the
 const LiveRoomView = React.lazy(() => import('./views/LiveRoomView.jsx').then(m => ({ default: m.LiveRoomView })));
 const QuizDetailView = React.lazy(() => import('./views/QuizDetailView.jsx').then(m => ({ default: m.QuizDetailView })));
 const AdminView = React.lazy(() => import('./views/AdminView.jsx').then(m => ({ default: m.AdminView })));
+const AiBatchView = React.lazy(() => import('./views/AiBatchView.jsx').then(m => ({ default: m.AiBatchView })));
 import {
   NAV_HOME,
   NAV_MY_QUIZZES,
@@ -38,6 +39,8 @@ export default function App() {
   const [showKiutView, setShowKiutView] = useState(false);
   const [showMistakesView, setShowMistakesView] = useState(false);
   const [showAdminView, setShowAdminView] = useState(false);
+  const [activeAiBatchId, setActiveAiBatchId] = useState(null);
+  const [inspectAiFlaggedMap, setInspectAiFlaggedMap] = useState(null);
   const [activeQuizId, setActiveQuizId] = useState(null);
   const [activeCustomQuestions, setActiveCustomQuestions] = useState(null);
   const [activeCustomTitle, setActiveCustomTitle] = useState(null);
@@ -82,6 +85,11 @@ export default function App() {
         setActiveRoomCode(startParam.replace('battle_', ''));
       } else if (startParam && startParam.startsWith('room_')) {
         setActiveRoomCode(startParam.replace('room_', ''));
+      } else if (startParam && startParam.startsWith('ai_batch_')) {
+        const parsedId = Number(startParam.replace('ai_batch_', ''));
+        if (Number.isInteger(parsedId) && parsedId > 0) {
+          setActiveAiBatchId(parsedId);
+        }
       }
     } catch (e) {
       console.error('Failed to parse start param:', e);
@@ -253,8 +261,37 @@ export default function App() {
       );
     }
 
+    if (activeAiBatchId && (initialData?.isAdmin || initialData?.user?.isAdmin)) {
+      return (
+        <AiBatchView
+          jobId={activeAiBatchId}
+          onBack={() => {
+            setActiveAiBatchId(null);
+            setShowAdminView(true);
+          }}
+          onInspectQuiz={(qid, flaggedMap) => {
+            setActiveAiBatchId(null);
+            setInspectAiFlaggedMap(flaggedMap || null);
+            setInspectQuizId(qid);
+          }}
+          onStartQuiz={(qid) => {
+            setActiveAiBatchId(null);
+            handleStartQuiz(qid);
+          }}
+        />
+      );
+    }
+
     if (showAdminView && (initialData?.isAdmin || initialData?.user?.isAdmin)) {
-      return <AdminView onBack={() => setShowAdminView(false)} />;
+      return (
+        <AdminView
+          onBack={() => setShowAdminView(false)}
+          onOpenAiBatch={(jobId) => {
+            setShowAdminView(false);
+            setActiveAiBatchId(jobId);
+          }}
+        />
+      );
     }
 
     if (showCreator) {
@@ -274,13 +311,19 @@ export default function App() {
       return (
         <QuizDetailView
           quizId={inspectQuizId}
-          onBack={() => setInspectQuizId(null)}
+          aiFlaggedMap={inspectAiFlaggedMap}
+          onBack={() => {
+            setInspectQuizId(null);
+            setInspectAiFlaggedMap(null);
+          }}
           onStartQuiz={(qid) => {
             setInspectQuizId(null);
+            setInspectAiFlaggedMap(null);
             handleStartQuiz(qid);
           }}
           onEditQuiz={(qid) => {
             setInspectQuizId(null);
+            setInspectAiFlaggedMap(null);
             handleEditQuiz(qid);
           }}
         />
@@ -354,13 +397,15 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <BottomNav
-        activeTab={showKiutView || showMistakesView || showCreator || inspectQuizId || showAdminView ? null : activeTab}
+        activeTab={showKiutView || showMistakesView || showCreator || inspectQuizId || showAdminView || activeAiBatchId ? null : activeTab}
         onSelectTab={(tab) => {
           setShowKiutView(false);
           setShowMistakesView(false);
           setShowAdminView(false);
+          setActiveAiBatchId(null);
           setShowCreator(false);
           setInspectQuizId(null);
+          setInspectAiFlaggedMap(null);
           setEditQuizId(null);
           setActiveTab(tab);
         }}

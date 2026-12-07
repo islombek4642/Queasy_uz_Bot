@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1796578864.965439,
-    "seen": 1796578885.2556396,
-    "ast_hash": "c560d6c225225b914e94763503d245ce",
+    "mtime": 1796585533.6812134,
+    "seen": 1796616068.3453608,
+    "ast_hash": "59c8001cbc1346fa71b267cdca74f475",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/config.js": {
-    "mtime": 1795528294.939936,
-    "seen": 1795533486.740913,
-    "ast_hash": "1f6e7407ac1a2f4e5383adfbc06743dd",
+    "mtime": 1796582568.9948153,
+    "seen": 1796583821.4211676,
+    "ast_hash": "e95c0ba2a0a89856b6603685d8e523f8",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/messages.js": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "tgcloud/schema.js": {
-    "mtime": 1794658502.9248202,
-    "seen": 1794659334.8980262,
-    "ast_hash": "6d6bd8fa068f538ca59ade5b8d8ec966",
+    "mtime": 1796582568.87075,
+    "seen": 1796583821.4269788,
+    "ast_hash": "f0eed3e0649582d426a2670a749c48c0",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/en.js": {
-    "mtime": 1796578864.8003447,
-    "seen": 1796578885.2565622,
-    "ast_hash": "2a9a3274f4d8378ea54055b9d5455907",
+    "mtime": 1796584782.5797133,
+    "seen": 1796585028.7049353,
+    "ast_hash": "26f9d018c03b718777616485ee47a571",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/ru.js": {
-    "mtime": 1796578864.6287909,
-    "seen": 1796578885.256565,
-    "ast_hash": "84604d09331a2f597303df4e04106106",
+    "mtime": 1796584782.4406285,
+    "seen": 1796585028.7049394,
+    "ast_hash": "e07e8e14e27061d4be0990695f99b558",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/uz.js": {
-    "mtime": 1796578864.4592712,
-    "seen": 1796578885.2565677,
-    "ast_hash": "096e11652fe5f65dcefea3650db304c9",
+    "mtime": 1796584782.3064952,
+    "seen": 1796585028.7049417,
+    "ast_hash": "3af081e7f619c6c737b9d261a06bd9f5",
     "semantic_hash": ""
   },
   "tests/test_admin_media_channel.mjs": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1796315654.9165363,
-    "seen": 1796315731.0720522,
-    "ast_hash": "e3103158369e93a77804e1bf5123b790",
+    "mtime": 1796615999.3323739,
+    "seen": 1796616068.3249996,
+    "ast_hash": "e9bee4311edd97d729df9073e42e0797",
     "semantic_hash": ""
   },
   "src/components/common/Badge.jsx": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1796319247.0626972,
-    "seen": 1796319340.6631336,
-    "ast_hash": "66c6461bdb1d32328c0a1aa0d1416f53",
+    "mtime": 1796615916.0205264,
+    "seen": 1796616068.33085,
+    "ast_hash": "dc1b80d988500ddaf7182a3062326f94",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1796319244.5776727,
-    "seen": 1796319340.6631372,
-    "ast_hash": "b5c97c21a265adc35cc36027ad776881",
+    "mtime": 1796615914.8485937,
+    "seen": 1796616068.3308535,
+    "ast_hash": "f880c29b7575073ac3195c1012a13da9",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1796319241.7624757,
-    "seen": 1796319340.66314,
-    "ast_hash": "cea42c9b6737d23e3a1d23e02d5e7eec",
+    "mtime": 1796615914.3157508,
+    "seen": 1796616068.330856,
+    "ast_hash": "3b0e28c10f66e8940a597697b9527e30",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "src/views/QuizDetailView.jsx": {
-    "mtime": 1796319879.523583,
-    "seen": 1796319922.861708,
-    "ast_hash": "24dc85567d4a83513b9743c7bfe13f0e",
+    "mtime": 1796615979.501119,
+    "seen": 1796616068.3335698,
+    "ast_hash": "5c6830f0d4aca959df19a9b9e13e60a0",
     "semantic_hash": ""
   },
   "tests/test_poll_modernization.mjs": {
@@ -3450,9 +3450,9 @@
     "semantic_hash": ""
   },
   "src/views/AdminView.jsx": {
-    "mtime": 1796315635.0417528,
-    "seen": 1796315731.0779924,
-    "ast_hash": "478223836b339df5348a70832284ca14",
+    "mtime": 1796615979.7575383,
+    "seen": 1796616068.3320394,
+    "ast_hash": "264701a0b327f19f6f118b056a10622a",
     "semantic_hash": ""
   },
   "tests/test_webapp_admin_panel.mjs": {
@@ -3837,6 +3837,54 @@
     "mtime": 1796575245.5755398,
     "seen": 1796575248.6724591,
     "ast_hash": "507dd7a7c62c9d3ce3743fae86cb3fce",
+    "semantic_hash": ""
+  },
+  "tests/test_ai_batch.mjs": {
+    "mtime": 1796586017.3784761,
+    "seen": 1796616068.3341756,
+    "ast_hash": "0617a05e0b27815ea3f0ed3560dcfc06",
+    "semantic_hash": ""
+  },
+  "tgcloud/lib/ai/claude_batch.js": {
+    "mtime": 1796583125.7486644,
+    "seen": 1796583821.4210067,
+    "ast_hash": "6b6404f0b8e84ce93e825b2ff21022f8",
+    "semantic_hash": ""
+  },
+  "tgcloud/lib/services/ai_batch_service.js": {
+    "mtime": 1796585533.5740786,
+    "seen": 1796616068.350631,
+    "ast_hash": "fcb784921dcb0cbdb800b4efb63e7165",
+    "semantic_hash": ""
+  },
+  "docs/AI_BATCH_RESOLVER_SPEC.md": {
+    "mtime": 1796582290.5008886,
+    "seen": 1796583821.4886727,
+    "ast_hash": "0b70d40d6772ce73c8ea86bb308334ae",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-06-ai-batch-resolver.md": {
+    "mtime": 1796582297.9296238,
+    "seen": 1796583821.4911425,
+    "ast_hash": "c50d767d1cd1726d8d6ae169821f75d6",
+    "semantic_hash": ""
+  },
+  "tgcloud/endpoints/ai_batch.js": {
+    "mtime": 1796585533.7904725,
+    "seen": 1796616068.3399134,
+    "ast_hash": "097c0282def319396bb571e580b433c1",
+    "semantic_hash": ""
+  },
+  "src/services/aiBatchService.js": {
+    "mtime": 1796616031.3996725,
+    "seen": 1796616068.3310363,
+    "ast_hash": "a2c573ddf336cd67128846a0ae94eb1e",
+    "semantic_hash": ""
+  },
+  "src/views/AiBatchView.jsx": {
+    "mtime": 1796616031.7638845,
+    "seen": 1796616068.3320427,
+    "ast_hash": "c73ee7cd16c301a418ff274993aa524d",
     "semantic_hash": ""
   }
 }

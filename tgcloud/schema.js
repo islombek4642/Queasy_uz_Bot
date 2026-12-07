@@ -217,5 +217,28 @@ export const liveRoomAnswers = table('live_room_answers', {
   answeredAt:       integer('answered_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 });
 
+// 18. AI Batch Answer Resolver Jobs (Admin-only Claude Opus 5.5 Message Batches)
+export const aiBatchJobs = table('ai_batch_jobs', {
+  id:              integer('id').primaryKey({ autoIncrement: true }),
+  ownerId:         integer('owner_id').notNull(),
+  batchId:         text('batch_id'),
+  title:           text('title').notNull(),
+  model:           text('model').notNull().default('claude-opus-5-5'),
+  status:          text('status').notNull().default('draft'), // draft | submitting | in_progress | ended | failed
+  totalQuestions:  integer('total_questions').notNull(),
+  totalChunks:     integer('total_chunks').notNull().default(0),
+  succeededChunks: integer('succeeded_chunks').notNull().default(0),
+  questionsJson:   text('questions_json').notNull(),
+  resultMetaJson:  text('result_meta_json'),
+  quizId:          integer('quiz_id'),
+  errorMessage:    text('error_message'),
+  createdAt:       integer('created_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
+  updatedAt:       integer('updated_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
+}, (t) => ({
+  ownerIdx:  index('idx_ai_batch_jobs_owner_id').on(t.ownerId),
+  statusIdx: index('idx_ai_batch_jobs_status').on(t.status),
+}));
+
+
 
 

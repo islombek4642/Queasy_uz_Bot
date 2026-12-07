@@ -64,6 +64,7 @@ export default {
   PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Eslatma:</b> {count} ta savolda variantlar to\'liq bo\'lmagani yoki to\'g\'ri javob belgilanmagani uchun o\'tkazib yuborildi: <code>{indices}</code>',
   PARSER_WARN_OPTION_COUNT_MISMATCH: '\n\n⚠️ <b>Tekshiring:</b> Asosiy savollar <b>{expected}</b> variantli, lekin {count} ta savolda variantlar soni farq qiladi: <code>{items}</code>',
   PARSER_CLEAN_TXT_CAPTION: '⚠️ <b>Test yaratilmadi:</b> Faylda <b>{count} ta savol</b> topildi, lekin to\'g\'ri javob belgilanmagan.\n\n📄 <b>Tartiblangan .txt fayl ilova qilindi</b> — kerakli variant oldiga <code>*</code> yoki <code>+</code> qo\'yib qayta yuboring.',
+  BTN_AI_RESOLVE: '🤖 To\'g\'ri javobni aniqlash',
   DOCX_ERR_INVALID_FORMAT: 'Noto\'g\'ri Word (.docx) fayl formati: word/document.xml topilmadi.',
   POLL_FALLBACK_OPTION_1: 'Variant 1',
   POLL_FALLBACK_OPTION_2: 'Variant 2',
