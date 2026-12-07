@@ -105,6 +105,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
   const [aiJobs, setAiJobs] = useState([]);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState(false);
+  const [expandedAiJobId, setExpandedAiJobId] = useState(null);
 
   // Dashboard state
   const [dashboard, setDashboard] = useState(null);
@@ -637,6 +638,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
                   : job.status === 'failed'
                   ? t('AI_BATCH_STATUS_FAILED')
                   : t('AI_BATCH_STATUS_DRAFT');
+              const isExpanded = expandedAiJobId === job.id;
               return (
                 <Card
                   key={job.id}
@@ -652,11 +654,30 @@ export function AdminView({ onBack, onOpenAiBatch }) {
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minWidth: 0 }}>
-                    <span style={{ flex: 1, minWidth: 0, fontWeight: '700', fontSize: '0.88rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', minWidth: 0 }}>
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        haptic.selection();
+                        setExpandedAiJobId(isExpanded ? null : job.id);
+                      }}
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        fontWeight: '700',
+                        fontSize: '0.88rem',
+                        color: 'var(--text-primary)',
+                        whiteSpace: isExpanded ? 'normal' : 'nowrap',
+                        overflow: isExpanded ? 'visible' : 'hidden',
+                        textOverflow: isExpanded ? 'clip' : 'ellipsis',
+                        wordBreak: 'break-word',
+                        overflowWrap: 'anywhere',
+                        lineHeight: '1.35',
+                      }}
+                    >
                       {job.title}
                     </span>
-                    <Badge variant={statusVariant} size="sm">
+                    <Badge variant={statusVariant} size="sm" style={{ flexShrink: 0 }}>
                       {statusLabel}
                     </Badge>
                   </div>
