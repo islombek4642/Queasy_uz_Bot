@@ -77,7 +77,7 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
       if (res?.job) {
         setJob(res.job);
       } else {
-        setErrorMsg(t('AI_BATCH_ERR_LOAD'));
+        setErrorMsg(res?.error || t('AI_BATCH_ERR_LOAD'));
       }
     } catch (err) {
       setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));

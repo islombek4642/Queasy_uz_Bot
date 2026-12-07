@@ -9608,7 +9608,7 @@
       "file_type": "code",
       "norm_label": "clearsourceinlinebutton()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1099"
+      "source_location": "L1115"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_createbatchdraft",
@@ -9632,7 +9632,7 @@
       "file_type": "code",
       "norm_label": "deletebatchjob()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1137"
+      "source_location": "L1153"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_editsourceinlinereplymarkup",
@@ -9644,7 +9644,7 @@
       "file_type": "code",
       "norm_label": "editsourceinlinereplymarkup()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1033"
+      "source_location": "L1049"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_ensurelocalaibatchtable",
@@ -9692,7 +9692,7 @@
       "file_type": "code",
       "norm_label": "exportbatchmarkedtxt()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L985"
+      "source_location": "L1001"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_getaffectedrows",
@@ -9812,7 +9812,7 @@
       "file_type": "code",
       "norm_label": "resolvesyncargs()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L772"
+      "source_location": "L788"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_safeparsejson",
@@ -9836,7 +9836,7 @@
       "file_type": "code",
       "norm_label": "setbatchsourcemessageid()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1107"
+      "source_location": "L1123"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_startbatchjob",
@@ -9848,7 +9848,7 @@
       "file_type": "code",
       "norm_label": "startbatchjob()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L669"
+      "source_location": "L685"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_syncbatchjob",
@@ -9860,7 +9860,7 @@
       "file_type": "code",
       "norm_label": "syncbatchjob()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L800"
+      "source_location": "L816"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_updatejobfields",
@@ -9884,7 +9884,7 @@
       "file_type": "code",
       "norm_label": "updatesourceinlinebuttontocheck()",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1067"
+      "source_location": "L1083"
     },
     {
       "id": "src_app_app",
@@ -41655,7 +41655,7 @@
       "file_type": "code",
       "norm_label": "active_job_statuses",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1027"
+      "source_location": "L1043"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_deletable_job_statuses",
@@ -41666,7 +41666,7 @@
       "file_type": "code",
       "norm_label": "deletable_job_statuses",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1028"
+      "source_location": "L1044"
     },
     {
       "id": "tgcloud_lib_services_ai_batch_service_stale_lock_seconds",
@@ -66068,7 +66068,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1100",
+      "source_location": "L1116",
       "weight": 1.0
     },
     {
@@ -66140,7 +66140,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1143",
+      "source_location": "L1159",
       "weight": 1.0
     },
     {
@@ -66152,7 +66152,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1153",
+      "source_location": "L1169",
       "weight": 1.0
     },
     {
@@ -66164,7 +66164,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1158",
+      "source_location": "L1174",
       "weight": 1.0
     },
     {
@@ -66176,31 +66176,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1159",
-      "weight": 1.0
-    },
-    {
-      "source": "tgcloud_lib_services_ai_batch_service_exportbatchmarkedtxt",
-      "target": "tgcloud_lib_services_quiz_service_getquizbyid",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1004",
-      "weight": 1.0
-    },
-    {
-      "source": "tgcloud_lib_services_ai_batch_service_exportbatchmarkedtxt",
-      "target": "tgcloud_lib_ai_claude_batch_formatmarkedquestionstxt",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1023",
+      "source_location": "L1175",
       "weight": 1.0
     },
     {
@@ -66212,7 +66188,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L991",
+      "source_location": "L1007",
+      "weight": 1.0
+    },
+    {
+      "source": "tgcloud_lib_services_ai_batch_service_exportbatchmarkedtxt",
+      "target": "tgcloud_lib_services_quiz_service_getquizbyid",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tgcloud/lib/services/ai_batch_service.js",
+      "source_location": "L1020",
+      "weight": 1.0
+    },
+    {
+      "source": "tgcloud_lib_services_ai_batch_service_exportbatchmarkedtxt",
+      "target": "tgcloud_lib_ai_claude_batch_formatmarkedquestionstxt",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tgcloud/lib/services/ai_batch_service.js",
+      "source_location": "L1039",
       "weight": 1.0
     },
     {
@@ -66224,7 +66224,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L648",
+      "source_location": "L661",
       "weight": 1.0
     },
     {
@@ -66236,7 +66236,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L650",
+      "source_location": "L663",
       "weight": 1.0
     },
     {
@@ -66248,7 +66248,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L656",
+      "source_location": "L672",
       "weight": 1.0
     },
     {
@@ -66344,7 +66344,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1114",
+      "source_location": "L1130",
       "weight": 1.0
     },
     {
@@ -66356,7 +66356,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1129",
+      "source_location": "L1145",
       "weight": 1.0
     },
     {
@@ -66368,7 +66368,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L680",
+      "source_location": "L696",
       "weight": 1.0
     },
     {
@@ -66380,7 +66380,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L688",
+      "source_location": "L704",
       "weight": 1.0
     },
     {
@@ -66392,7 +66392,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L697",
+      "source_location": "L713",
       "weight": 1.0
     },
     {
@@ -66404,7 +66404,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L709",
+      "source_location": "L725",
       "weight": 1.0
     },
     {
@@ -66416,7 +66416,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L711",
+      "source_location": "L727",
       "weight": 1.0
     },
     {
@@ -66428,7 +66428,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L712",
+      "source_location": "L728",
       "weight": 1.0
     },
     {
@@ -66440,7 +66440,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L728",
+      "source_location": "L744",
       "weight": 1.0
     },
     {
@@ -66452,7 +66452,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L737",
+      "source_location": "L753",
       "weight": 1.0
     },
     {
@@ -66464,7 +66464,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L811",
+      "source_location": "L827",
       "weight": 1.0
     },
     {
@@ -66476,7 +66476,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L817",
+      "source_location": "L833",
       "weight": 1.0
     },
     {
@@ -66488,7 +66488,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L827",
+      "source_location": "L843",
       "weight": 1.0
     },
     {
@@ -66500,7 +66500,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L838",
+      "source_location": "L854",
       "weight": 1.0
     },
     {
@@ -66512,7 +66512,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L845",
+      "source_location": "L861",
       "weight": 1.0
     },
     {
@@ -66524,7 +66524,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L868",
+      "source_location": "L884",
       "weight": 1.0
     },
     {
@@ -66536,7 +66536,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L891",
+      "source_location": "L907",
       "weight": 1.0
     },
     {
@@ -66548,7 +66548,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L892",
+      "source_location": "L908",
       "weight": 1.0
     },
     {
@@ -66560,7 +66560,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L896",
+      "source_location": "L912",
       "weight": 1.0
     },
     {
@@ -66572,7 +66572,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L942",
+      "source_location": "L958",
       "weight": 1.0
     },
     {
@@ -66584,7 +66584,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L960",
+      "source_location": "L976",
       "weight": 1.0
     },
     {
@@ -66596,7 +66596,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L961",
+      "source_location": "L977",
       "weight": 1.0
     },
     {
@@ -66608,7 +66608,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L966",
+      "source_location": "L982",
       "weight": 1.0
     },
     {
@@ -66620,7 +66620,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L977",
+      "source_location": "L993",
       "weight": 1.0
     },
     {
@@ -66656,7 +66656,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1071",
+      "source_location": "L1087",
       "weight": 1.0
     },
     {
@@ -66668,7 +66668,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1079",
+      "source_location": "L1095",
       "weight": 1.0
     },
     {
@@ -66680,7 +66680,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1085",
+      "source_location": "L1101",
       "weight": 1.0
     },
     {
@@ -127446,7 +127446,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1027",
+      "source_location": "L1043",
       "weight": 1.0
     },
     {
@@ -127457,7 +127457,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1028",
+      "source_location": "L1044",
       "weight": 1.0
     },
     {
@@ -127468,7 +127468,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1033",
+      "source_location": "L1049",
       "weight": 1.0
     },
     {
@@ -127479,7 +127479,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1067",
+      "source_location": "L1083",
       "weight": 1.0
     },
     {
@@ -127490,7 +127490,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1099",
+      "source_location": "L1115",
       "weight": 1.0
     },
     {
@@ -127644,7 +127644,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L772",
+      "source_location": "L788",
       "weight": 1.0
     },
     {
@@ -134755,7 +134755,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1181",
+      "source_location": "L1197",
       "weight": 1.0
     },
     {
@@ -134767,7 +134767,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1182",
+      "source_location": "L1198",
       "weight": 1.0
     },
     {
@@ -134779,7 +134779,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1183",
+      "source_location": "L1199",
       "weight": 1.0
     },
     {
@@ -134791,7 +134791,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1184",
+      "source_location": "L1200",
       "weight": 1.0
     },
     {
@@ -134803,7 +134803,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1185",
+      "source_location": "L1201",
       "weight": 1.0
     },
     {
@@ -134815,7 +134815,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1186",
+      "source_location": "L1202",
       "weight": 1.0
     },
     {
@@ -134827,7 +134827,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1187",
+      "source_location": "L1203",
       "weight": 1.0
     },
     {
@@ -134839,7 +134839,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1188",
+      "source_location": "L1204",
       "weight": 1.0
     },
     {
@@ -134851,7 +134851,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1189",
+      "source_location": "L1205",
       "weight": 1.0
     },
     {
@@ -134863,7 +134863,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "tgcloud/lib/services/ai_batch_service.js",
-      "source_location": "L1190",
+      "source_location": "L1206",
       "weight": 1.0
     },
     {
@@ -138222,5 +138222,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "52a207fb005da4129e847a2423e733e1884bf5c8"
+  "built_at_commit": "ffb154447c6b20372a13c7fb8ac9ea2a0f1f83fb"
 }

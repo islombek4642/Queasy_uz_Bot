@@ -639,18 +639,34 @@ export async function listBatchJobs(ownerId = null, limit = 20) {
  * Loads a single AI batch job with parsed `questions` and `resultMeta`.
  * Does not restrict by `ownerId` so all configured Admins share visibility in Admin Panel.
  */
-export async function getBatchJob(jobId, _ownerId = null) {
+export async function getBatchJob(jobId, opts = null) {
   const id = Number(jobId);
   if (!Number.isInteger(id) || id <= 0) return null;
 
+  const lightweight = Boolean(opts && typeof opts === 'object' && opts.lightweight);
+
   if (CONFIG.TURSO?.ENABLED) {
-    try {
-      await ensureTursoAiBatchTable();
-      const row = await turso.get('SELECT * FROM ai_batch_jobs WHERE id = ?', [id]);
-      return row ? mapJobDetail(row) : null;
-    } catch (err) {
-      console.warn('[ai_batch_service] Turso getBatchJob fallback to local db:', err.message);
+    let lastErr = null;
+    const sqlQuery = lightweight
+      ? `SELECT
+          id, owner_id, batch_id, title, model, status,
+          total_questions, total_chunks, succeeded_chunks,
+          CASE WHEN status IN ('draft', 'failed', 'submitting') THEN questions_json ELSE '[]' END AS questions_json,
+          result_meta_json, quiz_id, error_message, created_at, updated_at
+        FROM ai_batch_jobs WHERE id = ?`
+      : 'SELECT * FROM ai_batch_jobs WHERE id = ?';
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await ensureTursoAiBatchTable();
+        const row = await turso.get(sqlQuery, [id]);
+        return row ? mapJobDetail(row) : null;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[ai_batch_service] Turso getBatchJob attempt ${attempt + 1} failed:`, err.message);
+      }
     }
+    throw lastErr;
   }
 
   await ensureLocalAiBatchTable();

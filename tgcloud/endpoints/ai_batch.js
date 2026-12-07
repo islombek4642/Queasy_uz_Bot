@@ -54,7 +54,7 @@ export default async function (input, ctx) {
 
     case 'get': {
       const jobId = parseValidJobId(input?.jobId ?? input?.id);
-      const job = await getBatchJob(jobId);
+      const job = await getBatchJob(jobId, { lightweight: true });
       if (!job) {
         throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
       }
