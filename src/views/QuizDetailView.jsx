@@ -106,62 +106,31 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
       className="animate-fade-in"
     >
       {/* Top Navigation Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-        <button
-          onClick={() => {
-            haptic.selection();
-            if (onBack) onBack();
-          }}
-          className="glass-pill"
-          style={{
-            padding: '6px 12px',
-            fontSize: '0.82rem',
-            fontWeight: '700',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            backgroundColor: 'var(--bg-secondary)',
-            border: '1px solid var(--surface-border)',
-            borderRadius: 'var(--radius-md)',
-            color: 'var(--text-primary)',
-            cursor: 'pointer',
-          }}
-        >
-          <Icon icon="solar:arrow-left-bold" width="16" height="16" />
-          <span>{t('BTN_EXIT')}</span>
-        </button>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <Button
-            size="sm"
-            variant="secondary"
-            icon="solar:download-square-bold"
-            disabled={questions.length === 0}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <button
             onClick={() => {
-              if (questions.length === 0) {
-                alert(t('ERR_QUIZ_EMPTY') || "Ushbu testda savollar mavjud emas");
-                return;
-              }
-              haptic.notification('success');
-              downloadQuizAsHtml(quiz, questions);
+              haptic.selection();
+              if (onBack) onBack();
+            }}
+            className="glass-pill"
+            style={{
+              padding: '6px 12px',
+              fontSize: '0.82rem',
+              fontWeight: '700',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              backgroundColor: 'var(--bg-secondary)',
+              border: '1px solid var(--surface-border)',
+              borderRadius: 'var(--radius-md)',
+              color: 'var(--text-primary)',
+              cursor: 'pointer',
             }}
           >
-            {t('BTN_DOWNLOAD_HTML')}
-          </Button>
-
-          {onEditQuiz && (
-            <Button
-              size="sm"
-              variant="outline"
-              icon="solar:pen-bold-duotone"
-              onClick={() => {
-                haptic.selection();
-                onEditQuiz(quizId);
-              }}
-            >
-              {t('BTN_EDIT')}
-            </Button>
-          )}
+            <Icon icon="solar:arrow-left-bold" width="16" height="16" />
+            <span>{t('BTN_EXIT')}</span>
+          </button>
 
           {onStartQuiz && (
             <Button
@@ -180,6 +149,41 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
               style={questions.length === 0 ? { opacity: 0.65, cursor: 'not-allowed' } : {}}
             >
               {questions.length > 0 ? t('BTN_START_QUIZ') : (t('ERR_QUIZ_EMPTY') || 'Savol yo‘q')}
+            </Button>
+          )}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: onEditQuiz ? '1fr 1fr' : '1fr', gap: '8px' }}>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon="solar:download-square-bold"
+            disabled={questions.length === 0}
+            onClick={() => {
+              if (questions.length === 0) {
+                alert(t('ERR_QUIZ_EMPTY') || "Ushbu testda savollar mavjud emas");
+                return;
+              }
+              haptic.notification('success');
+              downloadQuizAsHtml(quiz, questions);
+            }}
+            style={{ width: '100%' }}
+          >
+            {t('BTN_DOWNLOAD_HTML')}
+          </Button>
+
+          {onEditQuiz && (
+            <Button
+              size="sm"
+              variant="outline"
+              icon="solar:pen-bold-duotone"
+              onClick={() => {
+                haptic.selection();
+                onEditQuiz(quizId);
+              }}
+              style={{ width: '100%' }}
+            >
+              {t('BTN_EDIT')}
             </Button>
           )}
         </div>
@@ -268,17 +272,14 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
         </div>
       )}
 
-      {/* Questions Section Header & Range indicator */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
-        <h3 style={{ fontSize: '1rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
-          {t('QUESTIONS_COUNT')}: {questions.length} ta
-        </h3>
-        {questions.length > 0 && (
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+      {/* Range indicator */}
+      {questions.length > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 4px' }}>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: '600' }}>
             {startIndex + 1}–{Math.min(startIndex + pageSize, questions.length)} / {questions.length}
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Top Pagination (if multiple pages) */}
       {totalPages > 1 && (

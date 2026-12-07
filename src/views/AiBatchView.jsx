@@ -488,42 +488,28 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
             </span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-              <span style={{ flexShrink: 0 }}>{t('AI_BATCH_QUIZ_NAME')}:</span>
-              <strong style={{ color: 'var(--text-primary)', textAlign: 'right', wordBreak: 'break-word' }}>{job.title}</strong>
+          {(submittedAt || completedAt || durationLabel) && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+              {submittedAt && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>{t('AI_BATCH_SUBMITTED_AT')}</span>
+                  <strong style={{ color: 'var(--text-primary)' }}>{formatTimeOfDay(submittedAt)}</strong>
+                </div>
+              )}
+              {completedAt && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>{t('AI_BATCH_COMPLETED_AT')}</span>
+                  <strong style={{ color: 'var(--text-primary)' }}>{formatTimeOfDay(completedAt)}</strong>
+                </div>
+              )}
+              {durationLabel && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>{t('AI_BATCH_DURATION')}</span>
+                  <strong style={{ color: 'var(--accent-primary)' }}>{durationLabel}</strong>
+                </div>
+              )}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-              <span>{t('AI_BATCH_TOTAL_QUESTIONS_LABEL')}:</span>
-              <strong style={{ color: 'var(--text-primary)' }}>{job.totalQuestions || 0}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-              <span>{t('AI_BATCH_ANSWERED_LABEL')}:</span>
-              <strong style={{ color: 'var(--color-success)' }}>{(meta.trusted || 0) + (meta.warning || 0)}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-              <span>{t('AI_BATCH_UNANSWERED_LABEL')}:</span>
-              <strong style={{ color: (meta.manualReview || 0) > 0 ? 'var(--color-danger)' : 'var(--text-primary)' }}>{meta.manualReview || 0}</strong>
-            </div>
-            {submittedAt && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', borderTop: '1px solid var(--surface-border)', paddingTop: '6px', marginTop: '2px' }}>
-                <span>{t('AI_BATCH_SUBMITTED_AT')}:</span>
-                <strong>{formatTimeOfDay(submittedAt)}</strong>
-              </div>
-            )}
-            {completedAt && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-                <span>{t('AI_BATCH_COMPLETED_AT')}:</span>
-                <strong>{formatTimeOfDay(completedAt)}</strong>
-              </div>
-            )}
-            {durationLabel && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: 'var(--accent-primary)' }}>
-                <span>{t('AI_BATCH_DURATION')}:</span>
-                <strong>{durationLabel}</strong>
-              </div>
-            )}
-          </div>
+          )}
 
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {[

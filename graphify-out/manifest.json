@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "src/views/QuizDetailView.jsx": {
-    "mtime": 1796624815.5239067,
-    "seen": 1796624851.76712,
-    "ast_hash": "2010871e1e396925964ddc5c20548f28",
+    "mtime": 1796625515.1191797,
+    "seen": 1796625543.2473316,
+    "ast_hash": "697a01aa30dba025dfc2dc27a820da59",
     "semantic_hash": ""
   },
   "tests/test_poll_modernization.mjs": {
@@ -3882,9 +3882,9 @@
     "semantic_hash": ""
   },
   "src/views/AiBatchView.jsx": {
-    "mtime": 1796624815.1969688,
-    "seen": 1796624851.7656302,
-    "ast_hash": "82026ffa865a6924c6c81d415f2c2d67",
+    "mtime": 1796625514.9547274,
+    "seen": 1796625543.2451136,
+    "ast_hash": "2578dd2ebb159682eb6449afccab7df3",
     "semantic_hash": ""
   }
 }
