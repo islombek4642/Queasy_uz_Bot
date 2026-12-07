@@ -194,14 +194,55 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
 
   if (!job) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} className="animate-fade-in">
-        <Button size="sm" variant="secondary" icon="solar:alt-arrow-left-bold" onClick={onBack}>
-          {t('BTN_BACK')}
-        </Button>
-        <Card style={{ padding: '24px', textAlign: 'center' }}>
-          <p style={{ color: 'var(--color-danger)', fontWeight: '700', margin: 0 }}>
-            {errorMsg || t('AI_BATCH_ERR_LOAD')}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '14px',
+          padding: '4px 12px 32px',
+          width: '100%',
+          maxWidth: '100%',
+          boxSizing: 'border-box',
+        }}
+        className="animate-fade-in"
+      >
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <Button size="sm" variant="secondary" icon="solar:alt-arrow-left-bold" onClick={onBack}>
+            {t('BTN_BACK')}
+          </Button>
+        </div>
+        <Card
+          style={{
+            padding: '28px 20px',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <div
+            style={{
+              width: '48px',
+              height: '48px',
+              borderRadius: 'var(--radius-full)',
+              backgroundColor: 'rgba(239, 68, 68, 0.12)',
+              color: 'var(--color-danger)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon icon="solar:danger-triangle-bold-duotone" width="26" height="26" />
+          </div>
+          <p style={{ color: 'var(--text-primary)', fontWeight: '800', fontSize: '0.96rem', margin: 0 }}>
+            {t('AI_BATCH_ERR_LOAD')}
           </p>
+          {errorMsg && errorMsg !== t('AI_BATCH_ERR_LOAD') && (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', margin: 0 }}>
+              {errorMsg}
+            </p>
+          )}
         </Card>
       </div>
     );

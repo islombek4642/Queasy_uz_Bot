@@ -956,6 +956,9 @@ export async function syncBatchJob(
     );
   }
 
+  // Remove the stale "To'g'ri javobni aniqlash" button from the original _clean.txt message
+  await clearSourceInlineButton(job, opts?.api);
+
   return await getBatchJob(id);
 }
 
@@ -1008,6 +1011,66 @@ const ACTIVE_JOB_STATUSES = new Set(['submitting', 'in_progress', 'finalizing'])
 const DELETABLE_JOB_STATUSES = ['draft', 'failed', 'ended'];
 
 /**
+ * Removes the inline web_app button from the original _clean.txt Telegram message
+ * so stale buttons cannot open a completed or deleted AI batch job.
+ */
+async function clearSourceInlineButton(job, tgApiOverride = null) {
+  try {
+    if (!job?.ownerId || !job?.resultMetaJson) return;
+    let meta = {};
+    try {
+      meta = JSON.parse(job.resultMetaJson) || {};
+    } catch {
+      return;
+    }
+    const sourceMessageId = Number(meta?.sourceMessageId);
+    if (!Number.isInteger(sourceMessageId) || sourceMessageId <= 0) return;
+
+    const tgApi = tgApiOverride || sdkModule.api || sdkModule.default?.api;
+    if (tgApi && typeof tgApi.editMessageReplyMarkup === 'function') {
+      await tgApi.editMessageReplyMarkup({
+        chat_id: job.ownerId,
+        message_id: sourceMessageId,
+        reply_markup: { inline_keyboard: [] },
+      });
+    }
+  } catch (err) {
+    console.warn(
+      '[ai_batch_service] clearSourceInlineButton failed (ignored):',
+      err?.message || err
+    );
+  }
+}
+
+/**
+ * Persists the Telegram message_id of the _clean.txt document so its inline button
+ * can be cleared automatically when the job finishes or is deleted.
+ */
+export async function setBatchSourceMessageId(jobId, messageId) {
+  const id = Number(jobId);
+  const msgId = Number(messageId);
+  if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(msgId) || msgId <= 0) {
+    return null;
+  }
+
+  const existing = await getBatchJob(id);
+  if (!existing) return null;
+
+  let meta = {};
+  if (existing.resultMetaJson) {
+    try {
+      meta = JSON.parse(existing.resultMetaJson) || {};
+    } catch {
+      meta = {};
+    }
+  }
+
+  return await updateBatchJob(id, {
+    resultMetaJson: JSON.stringify({ ...meta, sourceMessageId: msgId }),
+  });
+}
+
+/**
  * Deletes a non-active AI batch job record by ID (does not delete any already-created quiz).
  */
 export async function deleteBatchJob(jobId) {
@@ -1032,6 +1095,7 @@ export async function deleteBatchJob(jobId) {
         [id]
       );
       if (getAffectedRows(res) > 0) {
+        await clearSourceInlineButton(existing);
         return { deleted: true, id };
       }
     } catch (err) {
@@ -1043,6 +1107,7 @@ export async function deleteBatchJob(jobId) {
     await db
       .delete(aiBatchJobs)
       .where(and(eq(aiBatchJobs.id, id), inArray(aiBatchJobs.status, DELETABLE_JOB_STATUSES)));
+    await clearSourceInlineButton(existing);
     return { deleted: true, id };
   } catch (err) {
     console.error('[ai_batch_service] Local deleteBatchJob failed:', err);
@@ -1057,6 +1122,7 @@ export default {
   createBatchDraft,
   listBatchJobs,
   getBatchJob,
+  setBatchSourceMessageId,
   startBatchJob,
   syncBatchJob,
   exportBatchMarkedTxt,

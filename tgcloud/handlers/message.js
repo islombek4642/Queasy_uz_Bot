@@ -42,7 +42,7 @@ import {
 
 import { upsertGroup, deactivateGroup } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, setMediaChannel } from '../lib/services/admin_service.js';
-import { createBatchDraft } from '../lib/services/ai_batch_service.js';
+import { createBatchDraft, setBatchSourceMessageId } from '../lib/services/ai_batch_service.js';
 
 import { getMainKeyboard, getCancelKeyboard, getLanguageReplyKeyboard } from '../lib/keyboards/main_keyboard.js';
 import { getKiutRootKeyboard } from '../lib/services/kiut_catalog_service.js';
@@ -104,6 +104,7 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
   const txtContent = formatQuestionsAsCleanTxt(answerlessQuestions);
   if (!txtContent) return false;
 
+  let createdDraftId = null;
   let effectiveReplyMarkup = replyMarkup;
   if (adminCtx?.isAdmin && adminCtx?.ownerId) {
     let draftTitle = String(baseName || '')
@@ -124,6 +125,7 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
         questions: answerlessQuestions,
       });
       if (draft?.id) {
+        createdDraftId = draft.id;
         effectiveReplyMarkup = {
           inline_keyboard: [
             [
@@ -149,13 +151,16 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
 
   const caption = getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length });
   const bytes = new TextEncoder().encode(txtContent);
-  await api.sendDocument({
+  const sentDoc = await api.sendDocument({
     chat_id: chatId,
     document: new InputFile(bytes, `${safeBase}_clean.txt`, { type: 'text/plain; charset=utf-8' }),
     caption,
     parse_mode: 'HTML',
     reply_markup: effectiveReplyMarkup,
   });
+  if (createdDraftId && sentDoc?.message_id) {
+    await setBatchSourceMessageId(createdDraftId, sentDoc.message_id).catch(() => {});
+  }
   return true;
 }
 
