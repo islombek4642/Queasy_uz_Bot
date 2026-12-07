@@ -27,6 +27,16 @@ function wrapServiceError(err, fallbackMessage) {
   return new EndpointError(msg, { code });
 }
 
+function sanitizeJobResponse(job) {
+  if (!job || typeof job !== 'object') return job;
+  // In-progress, finalizing, and ended views do not render the raw questions array
+  // (QuizDetailView loads quiz questions separately). Omitting it avoids TgCloud RPC payload limits.
+  if (job.status === 'in_progress' || job.status === 'finalizing' || job.status === 'ended') {
+    return { ...job, questions: [] };
+  }
+  return job;
+}
+
 export default async function (input, ctx) {
   const callerId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : 0;
   if (!isUserAdmin(callerId)) {
@@ -48,14 +58,14 @@ export default async function (input, ctx) {
       if (!job) {
         throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
       }
-      return { job };
+      return { job: sanitizeJobResponse(job) };
     }
 
     case 'start': {
       const jobId = parseValidJobId(input?.jobId ?? input?.id);
       try {
         const job = await startBatchJob(jobId);
-        return { job };
+        return { job: sanitizeJobResponse(job) };
       } catch (err) {
         throw wrapServiceError(err, 'Failed to start batch job');
       }
@@ -69,7 +79,7 @@ export default async function (input, ctx) {
           : undefined;
       try {
         const job = await syncBatchJob(jobId, lang);
-        return { job };
+        return { job: sanitizeJobResponse(job) };
       } catch (err) {
         throw wrapServiceError(err, 'Failed to sync batch job');
       }

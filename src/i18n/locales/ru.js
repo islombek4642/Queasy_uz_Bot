@@ -417,10 +417,16 @@ export default {
   AI_BATCH_TIER_MANUAL: '🔴 Проверить вручную',
   AI_BATCH_FILTER_ALL: 'Все',
   AI_BATCH_ERR_LOAD: 'Ошибка загрузки данных AI Batch',
-  AI_BATCH_SUBMITTED_AT: 'Отправлено',
+  AI_BATCH_SUBMITTED_AT: 'Начато',
   AI_BATCH_COMPLETED_AT: 'Завершено',
   AI_BATCH_DURATION: 'Затраченное время',
   AI_BATCH_LAST_CHECKED: 'Последняя проверка',
+  AI_BATCH_TOTAL_CHUNKS: 'Всего создано {total} частей',
+  AI_BATCH_RESULT_TITLE: 'Ответы определены',
+  AI_BATCH_QUIZ_NAME: 'Название теста',
+  AI_BATCH_TOTAL_QUESTIONS_LABEL: 'Всего вопросов',
+  AI_BATCH_ANSWERED_LABEL: 'С ответом',
+  AI_BATCH_UNANSWERED_LABEL: 'Без ответа / Вручную',
 };
 
 

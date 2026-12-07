@@ -417,10 +417,16 @@ export default {
   AI_BATCH_TIER_MANUAL: '🔴 Qo\'lda tekshirish',
   AI_BATCH_FILTER_ALL: 'Barchasi',
   AI_BATCH_ERR_LOAD: 'AI Batch ma\'lumotini yuklashda xatolik',
-  AI_BATCH_SUBMITTED_AT: 'Yuborilgan vaqt',
+  AI_BATCH_SUBMITTED_AT: 'Boshlangan vaqt',
   AI_BATCH_COMPLETED_AT: 'Tugagan vaqt',
   AI_BATCH_DURATION: 'Sarflangan vaqt',
   AI_BATCH_LAST_CHECKED: 'Oxirgi tekshiruv',
+  AI_BATCH_TOTAL_CHUNKS: 'Jami {total} ta qism yaratildi',
+  AI_BATCH_RESULT_TITLE: 'Javoblar aniqlandi',
+  AI_BATCH_QUIZ_NAME: 'Test nomi',
+  AI_BATCH_TOTAL_QUESTIONS_LABEL: 'Jami savol',
+  AI_BATCH_ANSWERED_LABEL: 'Javobli',
+  AI_BATCH_UNANSWERED_LABEL: 'Javobsiz / Qo\'lda',
 };
 
 

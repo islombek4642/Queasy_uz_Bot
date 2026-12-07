@@ -413,10 +413,16 @@ export default {
   AI_BATCH_TIER_MANUAL: '🔴 Manual Review',
   AI_BATCH_FILTER_ALL: 'All',
   AI_BATCH_ERR_LOAD: 'Failed to load AI Batch job',
-  AI_BATCH_SUBMITTED_AT: 'Submitted',
+  AI_BATCH_SUBMITTED_AT: 'Started at',
   AI_BATCH_COMPLETED_AT: 'Completed',
   AI_BATCH_DURATION: 'Duration',
   AI_BATCH_LAST_CHECKED: 'Last checked',
+  AI_BATCH_TOTAL_CHUNKS: '{total} chunks created',
+  AI_BATCH_RESULT_TITLE: 'Answers Resolved',
+  AI_BATCH_QUIZ_NAME: 'Quiz name',
+  AI_BATCH_TOTAL_QUESTIONS_LABEL: 'Total questions',
+  AI_BATCH_ANSWERED_LABEL: 'Answered',
+  AI_BATCH_UNANSWERED_LABEL: 'Unanswered / Review',
 };
 
 

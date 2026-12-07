@@ -104,6 +104,8 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
         if (res?.job) {
           setJob(res.job);
           setErrorMsg('');
+        } else if (res?.success === false && !silent) {
+          setErrorMsg(res.error || t('AI_BATCH_ERR_LOAD'));
         }
         setLastCheckedAt(Math.floor(Date.now() / 1000));
       } catch (err) {
@@ -425,29 +427,39 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
             }}
           >
             <div
+              className={(job.succeededChunks || 0) === 0 ? 'animate-pulse' : undefined}
               style={{
-                width: `${progressPct}%`,
+                width: (job.succeededChunks || 0) > 0 ? `${progressPct}%` : '35%',
                 height: '100%',
                 backgroundColor: 'var(--accent-primary)',
+                borderRadius: 'var(--radius-full)',
                 transition: 'width 0.3s ease',
               }}
             />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-secondary)', gap: '8px', flexWrap: 'wrap' }}>
-            <span>{t('AI_BATCH_PROGRESS_CHUNKS', { done: job.succeededChunks || 0, total: job.totalChunks || 0 })}</span>
-            {submittedAt && (
-              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                {t('AI_BATCH_SUBMITTED_AT')}: {formatTimeOfDay(submittedAt)}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+              <span>
+                {(job.succeededChunks || 0) > 0
+                  ? t('AI_BATCH_PROGRESS_CHUNKS', { done: job.succeededChunks || 0, total: job.totalChunks || 0 })
+                  : t('AI_BATCH_TOTAL_CHUNKS', { total: job.totalChunks || 0 })}
               </span>
+              <strong>{job.totalChunks || 0}</strong>
+            </div>
+            {submittedAt && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span>{t('AI_BATCH_SUBMITTED_AT')}:</span>
+                <strong>{formatTimeOfDay(submittedAt)}</strong>
+              </div>
+            )}
+            {lastCheckedAt && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <span>{t('AI_BATCH_LAST_CHECKED')}:</span>
+                <span>{formatTimeOfDay(lastCheckedAt)}</span>
+              </div>
             )}
           </div>
-
-          {lastCheckedAt && (
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-              {t('AI_BATCH_LAST_CHECKED')}: {formatTimeOfDay(lastCheckedAt)}
-            </div>
-          )}
 
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
             {t('AI_BATCH_PROGRESS_HINT')}
@@ -472,8 +484,45 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Icon icon="solar:check-circle-bold-duotone" width="24" height="24" style={{ color: 'var(--color-success)' }} />
             <span style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--text-primary)' }}>
-              {t('AI_BATCH_STATUS_ENDED')}
+              {t('AI_BATCH_RESULT_TITLE')}
             </span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+              <span style={{ flexShrink: 0 }}>{t('AI_BATCH_QUIZ_NAME')}:</span>
+              <strong style={{ color: 'var(--text-primary)', textAlign: 'right', wordBreak: 'break-word' }}>{job.title}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+              <span>{t('AI_BATCH_TOTAL_QUESTIONS_LABEL')}:</span>
+              <strong style={{ color: 'var(--text-primary)' }}>{job.totalQuestions || 0}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+              <span>{t('AI_BATCH_ANSWERED_LABEL')}:</span>
+              <strong style={{ color: 'var(--color-success)' }}>{(meta.trusted || 0) + (meta.warning || 0)}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+              <span>{t('AI_BATCH_UNANSWERED_LABEL')}:</span>
+              <strong style={{ color: (meta.manualReview || 0) > 0 ? 'var(--color-danger)' : 'var(--text-primary)' }}>{meta.manualReview || 0}</strong>
+            </div>
+            {submittedAt && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', borderTop: '1px solid var(--surface-border)', paddingTop: '6px', marginTop: '2px' }}>
+                <span>{t('AI_BATCH_SUBMITTED_AT')}:</span>
+                <strong>{formatTimeOfDay(submittedAt)}</strong>
+              </div>
+            )}
+            {completedAt && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+                <span>{t('AI_BATCH_COMPLETED_AT')}:</span>
+                <strong>{formatTimeOfDay(completedAt)}</strong>
+              </div>
+            )}
+            {durationLabel && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: 'var(--accent-primary)' }}>
+                <span>{t('AI_BATCH_DURATION')}:</span>
+                <strong>{durationLabel}</strong>
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -487,29 +536,6 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
               {t('AI_BATCH_TIER_MANUAL')}: {meta.manualReview || 0}
             </Badge>
           </div>
-
-          {(submittedAt || completedAt) && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              {submittedAt && (
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>{t('AI_BATCH_SUBMITTED_AT')}:</span>
-                  <strong>{formatTimeOfDay(submittedAt)}</strong>
-                </div>
-              )}
-              {completedAt && (
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>{t('AI_BATCH_COMPLETED_AT')}:</span>
-                  <strong>{formatTimeOfDay(completedAt)}</strong>
-                </div>
-              )}
-              {durationLabel && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--accent-primary)' }}>
-                  <span>{t('AI_BATCH_DURATION')}:</span>
-                  <strong>{durationLabel}</strong>
-                </div>
-              )}
-            </div>
-          )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
             {job.quizId && onInspectQuiz && (
