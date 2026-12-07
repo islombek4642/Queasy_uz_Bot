@@ -14,14 +14,14 @@ import { MediaImage } from '../components/common/MediaImage.jsx';
 import { downloadQuizAsHtml } from '../utils/quizHtmlGenerator.js';
 import { extractDisplayPhotoSrc } from '../utils/quizHelpers.js';
 
-export function QuizDetailView({ quizId, aiFlaggedMap = null, onBack, onStartQuiz, onEditQuiz }) {
+export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter = 'ALL', onBack, onStartQuiz, onEditQuiz }) {
   const { t } = useTranslation();
   const { haptic, backButton } = useTelegram();
 
   const [quizData, setQuizData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [tierFilter, setTierFilter] = useState('ALL');
+  const [tierFilter, setTierFilter] = useState(initialTierFilter || 'ALL');
   const pageSize = 10;
 
   // Telegram native BackButton integration

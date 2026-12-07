@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1796621046.2143147,
-    "seen": 1796621067.7827706,
-    "ast_hash": "1ff7ad421b2ed3027b281772a2e838b3",
+    "mtime": 1796624823.2340908,
+    "seen": 1796624851.7566013,
+    "ast_hash": "bfdfae332f5798e76faf4d9eaab3cd8f",
     "semantic_hash": ""
   },
   "src/components/common/Badge.jsx": {
@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "src/views/QuizDetailView.jsx": {
-    "mtime": 1796615979.501119,
-    "seen": 1796616068.3335698,
-    "ast_hash": "5c6830f0d4aca959df19a9b9e13e60a0",
+    "mtime": 1796624815.5239067,
+    "seen": 1796624851.76712,
+    "ast_hash": "2010871e1e396925964ddc5c20548f28",
     "semantic_hash": ""
   },
   "tests/test_poll_modernization.mjs": {
@@ -3882,9 +3882,9 @@
     "semantic_hash": ""
   },
   "src/views/AiBatchView.jsx": {
-    "mtime": 1796624294.6772923,
-    "seen": 1796624329.6404438,
-    "ast_hash": "1633591f91299a9a2f659859884c4f01",
+    "mtime": 1796624815.1969688,
+    "seen": 1796624851.7656302,
+    "ast_hash": "82026ffa865a6924c6c81d415f2c2d67",
     "semantic_hash": ""
   }
 }

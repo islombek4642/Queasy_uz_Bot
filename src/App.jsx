@@ -42,6 +42,7 @@ export default function App() {
   const [adminInitialTab, setAdminInitialTab] = useState('stats');
   const [activeAiBatchId, setActiveAiBatchId] = useState(null);
   const [inspectAiFlaggedMap, setInspectAiFlaggedMap] = useState(null);
+  const [inspectAiTierFilter, setInspectAiTierFilter] = useState('ALL');
   const [activeQuizId, setActiveQuizId] = useState(null);
   const [activeCustomQuestions, setActiveCustomQuestions] = useState(null);
   const [activeCustomTitle, setActiveCustomTitle] = useState(null);
@@ -271,9 +272,10 @@ export default function App() {
             setAdminInitialTab('ai_batch');
             setShowAdminView(true);
           }}
-          onInspectQuiz={(qid, flaggedMap) => {
+          onInspectQuiz={(qid, flaggedMap, tierFilter = 'ALL') => {
             setActiveAiBatchId(null);
             setInspectAiFlaggedMap(flaggedMap || null);
+            setInspectAiTierFilter(tierFilter || 'ALL');
             setInspectQuizId(qid);
           }}
           onStartQuiz={(qid) => {
@@ -319,18 +321,22 @@ export default function App() {
         <QuizDetailView
           quizId={inspectQuizId}
           aiFlaggedMap={inspectAiFlaggedMap}
+          initialTierFilter={inspectAiTierFilter}
           onBack={() => {
             setInspectQuizId(null);
             setInspectAiFlaggedMap(null);
+            setInspectAiTierFilter('ALL');
           }}
           onStartQuiz={(qid) => {
             setInspectQuizId(null);
             setInspectAiFlaggedMap(null);
+            setInspectAiTierFilter('ALL');
             handleStartQuiz(qid);
           }}
           onEditQuiz={(qid) => {
             setInspectQuizId(null);
             setInspectAiFlaggedMap(null);
+            setInspectAiTierFilter('ALL');
             handleEditQuiz(qid);
           }}
         />
@@ -414,6 +420,7 @@ export default function App() {
           setShowCreator(false);
           setInspectQuizId(null);
           setInspectAiFlaggedMap(null);
+          setInspectAiTierFilter('ALL');
           setEditQuizId(null);
           setActiveTab(tab);
         }}

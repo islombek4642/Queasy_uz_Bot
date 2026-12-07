@@ -526,15 +526,35 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
           </div>
 
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            <Badge variant="success" size="sm">
-              {t('AI_BATCH_TIER_TRUSTED')}: {meta.trusted || 0}
-            </Badge>
-            <Badge variant="warning" size="sm">
-              {t('AI_BATCH_TIER_WARNING')}: {meta.warning || 0}
-            </Badge>
-            <Badge variant="danger" size="sm">
-              {t('AI_BATCH_TIER_MANUAL')}: {meta.manualReview || 0}
-            </Badge>
+            {[
+              { tier: 'TRUSTED', variant: 'success', label: t('AI_BATCH_TIER_TRUSTED'), count: meta.trusted || 0 },
+              { tier: 'WARNING', variant: 'warning', label: t('AI_BATCH_TIER_WARNING'), count: meta.warning || 0 },
+              { tier: 'MANUAL_REVIEW', variant: 'danger', label: t('AI_BATCH_TIER_MANUAL'), count: meta.manualReview || 0 },
+            ].map((item) => {
+              const clickable = Boolean(job.quizId && onInspectQuiz);
+              return (
+                <button
+                  key={item.tier}
+                  type="button"
+                  disabled={!clickable}
+                  onClick={() => {
+                    if (!clickable) return;
+                    haptic.selection();
+                    onInspectQuiz(job.quizId, meta.flaggedMap || null, item.tier);
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    cursor: clickable ? 'pointer' : 'default',
+                  }}
+                >
+                  <Badge variant={item.variant} size="sm">
+                    {item.label}: {item.count}
+                  </Badge>
+                </button>
+              );
+            })}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
