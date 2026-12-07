@@ -7,7 +7,7 @@ import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { WeeklyTrendChart, ActiveDistributionBar } from '../components/admin/AdminCharts.jsx';
 import { fetchAdminDashboard, fetchAdminEntities } from '../services/quizService.js';
-import { listAiBatches } from '../services/aiBatchService.js';
+import { listAiBatches, deleteAiBatch } from '../services/aiBatchService.js';
 
 const PAGE_SIZE = 20;
 
@@ -106,6 +106,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState(false);
   const [expandedAiJobId, setExpandedAiJobId] = useState(null);
+  const [deletingAiId, setDeletingAiId] = useState(null);
 
   // Dashboard state
   const [dashboard, setDashboard] = useState(null);
@@ -177,6 +178,21 @@ export function AdminView({ onBack, onOpenAiBatch }) {
       setAiLoading(false);
     }
   }, []);
+
+  const handleDeleteAiJob = async (e, jobId) => {
+    e.stopPropagation();
+    if (deletingAiId === jobId) return;
+    haptic.impact('light');
+    setDeletingAiId(jobId);
+    try {
+      await deleteAiBatch(jobId);
+      setAiJobs((prev) => prev.filter((j) => j.id !== jobId));
+    } catch {
+      // Keep list unchanged on error
+    } finally {
+      setDeletingAiId(null);
+    }
+  };
 
   // Fetch directory or AI batches whenever tab changes
   useEffect(() => {
@@ -676,15 +692,47 @@ export function AdminView({ onBack, onOpenAiBatch }) {
                   >
                     {job.title}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', minWidth: 0 }}>
+                    <span
+                      style={{
+                        fontSize: '0.74rem',
+                        color: 'var(--text-muted)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        minWidth: 0,
+                      }}
+                    >
                       {t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || 0 })} · {formatShortDate(job.createdAt)}
                     </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                       <Badge variant={statusVariant} size="sm">
                         {statusLabel}
                       </Badge>
-                      <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)' }} />
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteAiJob(e, job.id)}
+                        disabled={deletingAiId === job.id}
+                        aria-label="Delete"
+                        style={{
+                          background: 'rgba(239, 68, 68, 0.1)',
+                          border: 'none',
+                          borderRadius: 'var(--radius-sm)',
+                          padding: '5px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'var(--color-error)',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Icon
+                          icon={deletingAiId === job.id ? 'line-md:loading-loop' : 'solar:trash-bin-trash-bold'}
+                          width="15"
+                          height="15"
+                        />
+                      </button>
+                      <Icon icon="solar:alt-arrow-right-linear" width="15" height="15" style={{ color: 'var(--text-muted)' }} />
                     </div>
                   </div>
                 </Card>

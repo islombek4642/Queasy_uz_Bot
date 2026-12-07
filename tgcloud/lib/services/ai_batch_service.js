@@ -993,6 +993,36 @@ export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
   };
 }
 
+/**
+ * Deletes an AI batch job record by ID (does not delete any already-created quiz).
+ */
+export async function deleteBatchJob(jobId) {
+  const id = Number(jobId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error('Invalid AI batch job ID');
+  }
+
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      await ensureTursoAiBatchTable();
+      const res = await turso.run('DELETE FROM ai_batch_jobs WHERE id = ?', [id]);
+      if (getAffectedRows(res) > 0) {
+        return { deleted: true, id };
+      }
+    } catch (err) {
+      console.warn('[ai_batch_service] Turso deleteBatchJob fallback to local db:', err.message);
+    }
+  }
+
+  try {
+    await db.delete(aiBatchJobs).where(eq(aiBatchJobs.id, id));
+    return { deleted: true, id };
+  } catch (err) {
+    console.error('[ai_batch_service] Local deleteBatchJob failed:', err);
+    throw err;
+  }
+}
+
 export default {
   STALE_LOCK_SECONDS,
   ensureTursoAiBatchTable,
@@ -1003,5 +1033,6 @@ export default {
   startBatchJob,
   syncBatchJob,
   exportBatchMarkedTxt,
+  deleteBatchJob,
 };
 

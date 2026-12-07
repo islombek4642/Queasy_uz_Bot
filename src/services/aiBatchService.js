@@ -24,3 +24,7 @@ export async function exportAiBatchTxt(jobId) {
   return callEndpoint('ai_batch', { action: 'export_txt', jobId });
 }
 
+export async function deleteAiBatch(jobId) {
+  return callEndpoint('ai_batch', { action: 'delete', jobId });
+}
+

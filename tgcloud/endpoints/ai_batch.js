@@ -9,6 +9,7 @@ import {
   startBatchJob,
   syncBatchJob,
   exportBatchMarkedTxt,
+  deleteBatchJob,
 } from '../lib/services/ai_batch_service.js';
 
 function parseValidJobId(rawId) {
@@ -81,6 +82,15 @@ export default async function (input, ctx) {
         return { filename, content };
       } catch (err) {
         throw wrapServiceError(err, 'Failed to export marked txt');
+      }
+    }
+
+    case 'delete': {
+      const jobId = parseValidJobId(input?.jobId ?? input?.id);
+      try {
+        return await deleteBatchJob(jobId);
+      } catch (err) {
+        throw wrapServiceError(err, 'Failed to delete batch job');
       }
     }
 
