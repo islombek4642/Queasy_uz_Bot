@@ -12,6 +12,8 @@ import { getCachedData, setCachedData, CACHE_KEYS } from '../utils/cacheManager.
 
 function MiniLineChart({ data = [] }) {
   const { t } = useTranslation();
+  const { haptic } = useTelegram();
+  const [selectedIdx, setSelectedIdx] = useState(null);
 
   const points = (data && data.length >= 2) ? data : [
     { label: 'Du', dayKey: 'DAY_MON', value: 0 },
@@ -71,6 +73,34 @@ function MiniLineChart({ data = [] }) {
       </div>
 
       <div style={{ position: 'relative', width: '100%', height: `${height}px` }}>
+        {selectedIdx !== null && coords[selectedIdx] && (() => {
+          const sel = coords[selectedIdx];
+          const dayLabel = sel.dayKey ? t(sel.dayKey) : sel.label;
+          const pctX = (sel.x / width) * 100;
+          const tx = selectedIdx === 0 ? '0%' : selectedIdx === coords.length - 1 ? '-100%' : '-50%';
+          return (
+            <div
+              style={{
+                position: 'absolute',
+                left: `${pctX}%`,
+                top: `${Math.max(0, sel.y - 24)}px`,
+                transform: `translate(${tx}, 0)`,
+                padding: '2px 7px',
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: 'var(--accent-primary)',
+                color: '#fff',
+                fontSize: '0.68rem',
+                fontWeight: '800',
+                whiteSpace: 'nowrap',
+                pointerEvents: 'none',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
+                zIndex: 2,
+              }}
+            >
+              {dayLabel}: +{Number(sel.value) || 0}
+            </div>
+          );
+        })()}
         <svg
           viewBox={`0 0 ${width} ${height}`}
           style={{ width: '100%', height: '100%', overflow: 'visible' }}
@@ -98,33 +128,56 @@ function MiniLineChart({ data = [] }) {
             strokeLinejoin="round"
           />
 
-          {coords.map((c, i) => (
-            <circle
-              key={i}
-              cx={c.x}
-              cy={c.y}
-              r={i === coords.length - 1 ? 3.5 : 2}
-              fill={i === coords.length - 1 ? '#c084fc' : '#818cf8'}
-              stroke="var(--surface-card, #1e1e2d)"
-              strokeWidth="1.5"
-            />
-          ))}
+          {coords.map((c, i) => {
+            const isSelected = selectedIdx === i;
+            const isToday = i === coords.length - 1;
+            const handleSelect = () => {
+              haptic.selection();
+              setSelectedIdx(isSelected ? null : i);
+            };
+            return (
+              <g key={i} onClick={handleSelect} style={{ cursor: 'pointer' }}>
+                <circle cx={c.x} cy={c.y} r="14" fill="transparent" />
+                {isSelected && (
+                  <circle cx={c.x} cy={c.y} r="6" fill="rgba(99, 102, 241, 0.25)" />
+                )}
+                <circle
+                  cx={c.x}
+                  cy={c.y}
+                  r={isSelected ? 4 : isToday ? 3.5 : 2.3}
+                  fill={isSelected ? 'var(--accent-primary)' : isToday ? '#c084fc' : '#818cf8'}
+                  stroke="var(--surface-card, #1e1e2d)"
+                  strokeWidth="1.5"
+                />
+              </g>
+            );
+          })}
         </svg>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 4px', marginTop: '4px' }}>
-        {coords.map((c, i) => (
-          <span
-            key={i}
-            style={{
-              fontSize: '0.68rem',
-              color: i === coords.length - 1 ? 'var(--accent-primary)' : 'var(--text-muted)',
-              fontWeight: i === coords.length - 1 ? '700' : '500',
-            }}
-          >
-            {c.dayKey ? t(c.dayKey) : c.label}
-          </span>
-        ))}
+        {coords.map((c, i) => {
+          const isSelected = selectedIdx === i;
+          const isToday = i === coords.length - 1;
+          return (
+            <span
+              key={i}
+              onClick={() => {
+                haptic.selection();
+                setSelectedIdx(isSelected ? null : i);
+              }}
+              style={{
+                fontSize: '0.68rem',
+                color: isSelected || isToday ? 'var(--accent-primary)' : 'var(--text-muted)',
+                fontWeight: isSelected || isToday ? '700' : '500',
+                cursor: 'pointer',
+                padding: '2px 4px',
+              }}
+            >
+              {c.dayKey ? t(c.dayKey) : c.label}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

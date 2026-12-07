@@ -6584,7 +6584,7 @@
       "file_type": "code",
       "norm_label": "homeview()",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L133"
+      "source_location": "L186"
     },
     {
       "id": "src_views_homeview_minilinechart",
@@ -62696,7 +62696,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L142",
+      "source_location": "L195",
       "weight": 1.0
     },
     {
@@ -62708,7 +62708,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L143",
+      "source_location": "L196",
       "weight": 1.0
     },
     {
@@ -62720,7 +62720,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L145",
+      "source_location": "L198",
       "weight": 1.0
     },
     {
@@ -62732,7 +62732,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L150",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -62744,7 +62744,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L154",
+      "source_location": "L207",
       "weight": 1.0
     },
     {
@@ -62756,7 +62756,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L167",
+      "source_location": "L220",
       "weight": 1.0
     },
     {
@@ -62768,7 +62768,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L172",
+      "source_location": "L225",
       "weight": 1.0
     },
     {
@@ -62780,7 +62780,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L181",
+      "source_location": "L234",
       "weight": 1.0
     },
     {
@@ -62792,7 +62792,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L537",
+      "source_location": "L590",
       "weight": 1.0
     },
     {
@@ -62804,7 +62804,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L542",
+      "source_location": "L595",
       "weight": 1.0
     },
     {
@@ -62817,6 +62817,18 @@
       "context": "call",
       "source_file": "src/views/HomeView.jsx",
       "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_views_homeview_minilinechart",
+      "target": "src_hooks_usetelegram_usetelegram",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/views/HomeView.jsx",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -123404,7 +123416,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/views/HomeView.jsx",
-      "source_location": "L133",
+      "source_location": "L186",
       "weight": 1.0
     },
     {
@@ -137821,5 +137833,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "603f37475a043dd91619cb2819fc73c30a266226"
+  "built_at_commit": "353103194fdedfbbe6d5da1f3f39579458bf5ca7"
 }

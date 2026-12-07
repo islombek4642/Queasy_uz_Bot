@@ -1,17 +1,17 @@
 # Graph Report - Queasy_uz_Bot  (2026-12-07)
 
 ## Corpus Check
-- 590 files · ~958,547 words
+- 590 files · ~958,742 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 105 file(s) not represented in the graph (top: .ttf 54, .csv 37, (none) 5)
 
 ## Summary
-- 4519 nodes · 7283 edges · 403 communities (287 shown, 116 thin omitted)
+- 4519 nodes · 7284 edges · 403 communities (287 shown, 116 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 417 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `603f3747`
+- Built from commit: `35310319`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -402,7 +402,7 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `getMessage()` - 70 edges
-2. `useTelegram()` - 55 edges
+2. `useTelegram()` - 56 edges
 3. `search()` - 48 edges
 4. `Card()` - 48 edges
 5. `useTranslation()` - 48 edges
