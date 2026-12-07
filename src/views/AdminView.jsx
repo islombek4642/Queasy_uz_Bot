@@ -692,23 +692,15 @@ export function AdminView({ onBack, onOpenAiBatch }) {
                   >
                     {job.title}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', minWidth: 0 }}>
-                    <span
-                      style={{
-                        fontSize: '0.74rem',
-                        color: 'var(--text-muted)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        minWidth: 0,
-                      }}
-                    >
-                      {t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || 0 })} · {formatShortDate(job.createdAt)}
-                    </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                      <Badge variant={statusVariant} size="sm">
-                        {statusLabel}
-                      </Badge>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                    <span>{t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || 0 })}</span>
+                    <span>{formatShortDate(job.createdAt)}</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                    <Badge variant={statusVariant} size="sm">
+                      {statusLabel}
+                    </Badge>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                       <button
                         type="button"
                         onClick={(e) => handleDeleteAiJob(e, job.id)}
@@ -718,7 +710,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
                           background: 'rgba(239, 68, 68, 0.1)',
                           border: 'none',
                           borderRadius: 'var(--radius-sm)',
-                          padding: '5px',
+                          padding: '5px 7px',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -732,7 +724,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
                           height="15"
                         />
                       </button>
-                      <Icon icon="solar:alt-arrow-right-linear" width="15" height="15" style={{ color: 'var(--text-muted)' }} />
+                      <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)' }} />
                     </div>
                   </div>
                 </Card>
