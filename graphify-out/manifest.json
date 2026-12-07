@@ -3450,9 +3450,9 @@
     "semantic_hash": ""
   },
   "src/views/AdminView.jsx": {
-    "mtime": 1796618008.529879,
-    "seen": 1796618036.251681,
-    "ast_hash": "1f3bb7421d246efc3f2285dc7ba51e2e",
+    "mtime": 1796618173.283889,
+    "seen": 1796618194.0542724,
+    "ast_hash": "6e4cfc0653168270381980b34df40ea1",
     "semantic_hash": ""
   },
   "tests/test_webapp_admin_panel.mjs": {

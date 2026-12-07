@@ -642,48 +642,50 @@ export function AdminView({ onBack, onOpenAiBatch }) {
               return (
                 <Card
                   key={job.id}
+                  interactive
                   onClick={() => {
-                    haptic.selection();
                     if (onOpenAiBatch) onOpenAiBatch(job.id);
                   }}
                   style={{
                     padding: '12px 14px',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '8px',
+                    gap: '10px',
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', minWidth: 0 }}>
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        haptic.selection();
-                        setExpandedAiJobId(isExpanded ? null : job.id);
-                      }}
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        fontWeight: '700',
-                        fontSize: '0.88rem',
-                        color: 'var(--text-primary)',
-                        whiteSpace: isExpanded ? 'normal' : 'nowrap',
-                        overflow: isExpanded ? 'visible' : 'hidden',
-                        textOverflow: isExpanded ? 'clip' : 'ellipsis',
-                        wordBreak: 'break-word',
-                        overflowWrap: 'anywhere',
-                        lineHeight: '1.35',
-                      }}
-                    >
-                      {job.title}
-                    </span>
-                    <Badge variant={statusVariant} size="sm" style={{ flexShrink: 0 }}>
-                      {statusLabel}
-                    </Badge>
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      haptic.selection();
+                      setExpandedAiJobId(isExpanded ? null : job.id);
+                    }}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      fontWeight: '700',
+                      fontSize: '0.88rem',
+                      color: 'var(--text-primary)',
+                      whiteSpace: isExpanded ? 'normal' : 'nowrap',
+                      overflow: isExpanded ? 'visible' : 'hidden',
+                      textOverflow: isExpanded ? 'clip' : 'ellipsis',
+                      wordBreak: 'break-word',
+                      overflowWrap: 'anywhere',
+                      lineHeight: '1.35',
+                    }}
+                  >
+                    {job.title}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                    <span>{t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || 0 })}</span>
-                    <span>{formatShortDate(job.createdAt)}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                      {t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || 0 })} · {formatShortDate(job.createdAt)}
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Badge variant={statusVariant} size="sm">
+                        {statusLabel}
+                      </Badge>
+                      <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)' }} />
+                    </div>
                   </div>
                 </Card>
               );
