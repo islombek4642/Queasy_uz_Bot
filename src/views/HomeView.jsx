@@ -181,7 +181,7 @@ export function HomeView({
         <MiniLineChart data={stats.weeklyActivity} />
 
         {/* Level XP Progress Bar */}
-        <div style={{ marginTop: '14px', background: 'rgba(0, 0, 0, 0.2)', padding: '10px 12px', borderRadius: 'var(--radius-sm)' }}>
+        <div style={{ marginTop: '14px', background: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', padding: '10px 12px', borderRadius: 'var(--radius-sm)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <Icon icon="solar:shield-star-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />

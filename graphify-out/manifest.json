@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "src/views/HomeView.jsx": {
-    "mtime": 1796319261.8284893,
-    "seen": 1796319340.6643937,
-    "ast_hash": "1e6b0e367cd76ce52e3ad10aebd11ddb",
+    "mtime": 1796619734.7984612,
+    "seen": 1796619752.22674,
+    "ast_hash": "f86c68be466b408c679c424e49f36505",
     "semantic_hash": ""
   },
   "src/views/LeaderboardView.jsx": {
