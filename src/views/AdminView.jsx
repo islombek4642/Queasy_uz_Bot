@@ -262,7 +262,21 @@ export function AdminView({ onBack, onOpenAiBatch }) {
   ];
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }} className="animate-fade-in">
+    <div
+      style={{
+        padding: '16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
+        width: '100%',
+        maxWidth: '100%',
+        minWidth: 0,
+        minHeight: '76vh',
+        boxSizing: 'border-box',
+        overflowX: 'hidden',
+      }}
+      className="animate-fade-in"
+    >
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
@@ -323,9 +337,11 @@ export function AdminView({ onBack, onOpenAiBatch }) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
           gap: '4px',
           padding: '4px',
+          width: '100%',
+          boxSizing: 'border-box',
           borderRadius: 'var(--radius-md)',
           backgroundColor: 'var(--bg-secondary)',
           border: '1px solid var(--surface-border)',
@@ -375,7 +391,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
             onRetry={loadDashboard}
           />
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div key="tab-stats" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
               {kpiItems.map((kpi) => (
                 <Card key={kpi.key} style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -405,7 +421,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
 
       {/* Tab Content: Users & Groups Directory */}
       {(activeTab === 'users' || activeTab === 'groups') && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div key={`tab-${activeTab}`} className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', minWidth: 0 }}>
           {/* Search Input */}
           <div
             style={{
@@ -466,7 +482,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
               {activeTab === 'users' ? t('ADMIN_EMPTY_USERS') : t('ADMIN_EMPTY_GROUPS')}
             </Card>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div key="tab-ai" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
               {entities.items.map((item) => {
                 const isUser = activeTab === 'users';
                 const id = isUser ? item.telegramId : item.groupId;
@@ -632,7 +648,7 @@ export function AdminView({ onBack, onOpenAiBatch }) {
             {t('AI_BATCH_EMPTY')}
           </Card>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div key="tab-ai" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
             {aiJobs.map((job) => {
               const statusVariant =
                 job.status === 'ended'
