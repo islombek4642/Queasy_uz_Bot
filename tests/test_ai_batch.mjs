@@ -1656,6 +1656,24 @@ try {
       'utf8'
     );
     assert.ok(/:\s*undefined;/.test(epSrc), 'sync must pass undefined lang when omitted');
+
+    // 9k. 'delete' endpoint allows deleting draft/ended, blocks active 'in_progress'
+    const delDraft = await createBatchDraft(adminId, {
+      title: 'Deletable Draft',
+      questions: [{ questionText: 'Q?', options: ['A', 'B'] }],
+    });
+    const delRes = await aiBatchEndpoint({ action: 'delete', jobId: delDraft.id }, adminCtx);
+    assert.equal(delRes.deleted, true);
+
+    const activeDraft = await createBatchDraft(adminId, {
+      title: 'Active Job',
+      questions: [{ questionText: 'Q?', options: ['A', 'B'] }],
+    });
+    await aiBatchEndpoint({ action: 'start', jobId: activeDraft.id }, adminCtx);
+    await assert.rejects(
+      () => aiBatchEndpoint({ action: 'delete', jobId: activeDraft.id }, adminCtx),
+      (err) => err?.code === 'BAD_REQUEST' && /Cannot delete an active/i.test(err.message)
+    );
   } finally {
     CONFIG.TURSO.ENABLED = origTursoEnabled;
     CONFIG.AI.ANTHROPIC_API_KEY = origApiKey;

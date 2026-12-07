@@ -717,29 +717,31 @@ export function AdminView({ onBack, onOpenAiBatch }) {
                       {statusLabel}
                     </Badge>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                      <button
-                        type="button"
-                        onClick={(e) => handleDeleteAiJob(e, job.id)}
-                        disabled={deletingAiId === job.id}
-                        aria-label="Delete"
-                        style={{
-                          background: 'rgba(239, 68, 68, 0.1)',
-                          border: 'none',
-                          borderRadius: 'var(--radius-sm)',
-                          padding: '5px 7px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: 'var(--color-error)',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <Icon
-                          icon={deletingAiId === job.id ? 'line-md:loading-loop' : 'solar:trash-bin-trash-bold'}
-                          width="15"
-                          height="15"
-                        />
-                      </button>
+                      {(job.status === 'draft' || job.status === 'failed' || job.status === 'ended') && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteAiJob(e, job.id)}
+                          disabled={deletingAiId === job.id}
+                          aria-label="Delete"
+                          style={{
+                            background: 'rgba(239, 68, 68, 0.1)',
+                            border: 'none',
+                            borderRadius: 'var(--radius-sm)',
+                            padding: '5px 7px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: 'var(--color-error)',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Icon
+                            icon={deletingAiId === job.id ? 'line-md:loading-loop' : 'solar:trash-bin-trash-bold'}
+                            width="15"
+                            height="15"
+                          />
+                        </button>
+                      )}
                       <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)' }} />
                     </div>
                   </div>

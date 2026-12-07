@@ -993,8 +993,11 @@ export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
   };
 }
 
+const ACTIVE_JOB_STATUSES = new Set(['submitting', 'in_progress', 'finalizing']);
+const DELETABLE_JOB_STATUSES = ['draft', 'failed', 'ended'];
+
 /**
- * Deletes an AI batch job record by ID (does not delete any already-created quiz).
+ * Deletes a non-active AI batch job record by ID (does not delete any already-created quiz).
  */
 export async function deleteBatchJob(jobId) {
   const id = Number(jobId);
@@ -1002,10 +1005,21 @@ export async function deleteBatchJob(jobId) {
     throw new Error('Invalid AI batch job ID');
   }
 
+  const existing = await getBatchJob(id);
+  if (!existing) {
+    return { deleted: false, id };
+  }
+  if (ACTIVE_JOB_STATUSES.has(existing.status)) {
+    throw new Error('Cannot delete an active AI batch job while it is running');
+  }
+
   if (CONFIG.TURSO?.ENABLED) {
     try {
       await ensureTursoAiBatchTable();
-      const res = await turso.run('DELETE FROM ai_batch_jobs WHERE id = ?', [id]);
+      const res = await turso.run(
+        `DELETE FROM ai_batch_jobs WHERE id = ? AND status IN ('draft', 'failed', 'ended')`,
+        [id]
+      );
       if (getAffectedRows(res) > 0) {
         return { deleted: true, id };
       }
@@ -1015,7 +1029,9 @@ export async function deleteBatchJob(jobId) {
   }
 
   try {
-    await db.delete(aiBatchJobs).where(eq(aiBatchJobs.id, id));
+    await db
+      .delete(aiBatchJobs)
+      .where(and(eq(aiBatchJobs.id, id), inArray(aiBatchJobs.status, DELETABLE_JOB_STATUSES)));
     return { deleted: true, id };
   } catch (err) {
     console.error('[ai_batch_service] Local deleteBatchJob failed:', err);
