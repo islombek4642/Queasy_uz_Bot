@@ -62122,7 +62122,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L218",
+      "source_location": "L233",
       "weight": 1.0
     },
     {
@@ -62158,7 +62158,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L413",
+      "source_location": "L439",
       "weight": 1.0
     },
     {
@@ -62170,7 +62170,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L419",
+      "source_location": "L445",
       "weight": 1.0
     },
     {
@@ -62182,7 +62182,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L437",
+      "source_location": "L463",
       "weight": 1.0
     },
     {
@@ -62194,7 +62194,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L443",
+      "source_location": "L469",
       "weight": 1.0
     },
     {
@@ -137646,5 +137646,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "0ec18bd2d77638fa189a18b79663857860261e21"
+  "built_at_commit": "22cf559f2ca2fdb2fac41f58ce232d18be2dc6e1"
 }

@@ -200,10 +200,25 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
   const progressPct =
     job.totalChunks > 0 ? Math.min(100, Math.round(((job.succeededChunks || 0) / job.totalChunks) * 100)) : 0;
 
+  const titleLen = String(job.title || '').length;
+  const titleFontSize = titleLen > 42 ? '0.94rem' : titleLen > 26 ? '1.02rem' : '1.12rem';
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingBottom: '32px' }} className="animate-fade-in">
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
+        padding: '4px 12px 32px',
+        width: '100%',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
+        overflowX: 'hidden',
+      }}
+      className="animate-fade-in"
+    >
       {/* Top Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
         <Button
           size="sm"
           variant="secondary"
@@ -221,8 +236,19 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
       </div>
 
       {/* Summary Card */}
-      <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        <h2 style={{ fontSize: '1.12rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0, lineHeight: 1.35 }}>
+      <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
+        <h2
+          style={{
+            fontSize: titleFontSize,
+            fontWeight: '800',
+            color: 'var(--text-primary)',
+            margin: 0,
+            lineHeight: 1.35,
+            overflowWrap: 'anywhere',
+            wordBreak: 'break-word',
+            minWidth: 0,
+          }}
+        >
           {job.title}
         </h2>
 
@@ -418,7 +444,7 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
               const globalIdx = startIndex + localIdx;
               const photoSrc = extractDisplayPhotoSrc(q);
               return (
-                <Card key={globalIdx} style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <Card key={globalIdx} style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                     <span
                       style={{
