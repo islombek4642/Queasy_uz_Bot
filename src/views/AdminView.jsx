@@ -306,9 +306,6 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
             <h2 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1.2 }}>
               {t('ADMIN_PANEL_TITLE')}
             </h2>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {t('ADMIN_PANEL_SUBTITLE')}
-            </div>
           </div>
         </div>
 
