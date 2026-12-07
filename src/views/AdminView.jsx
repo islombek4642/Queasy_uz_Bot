@@ -171,7 +171,11 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
     setAiError(false);
     try {
       const data = await listAiBatches(30);
-      setAiJobs(data?.jobs || []);
+      if (data?.success === false || !Array.isArray(data?.jobs)) {
+        setAiError(true);
+        return;
+      }
+      setAiJobs(data.jobs);
     } catch {
       setAiError(true);
     } finally {

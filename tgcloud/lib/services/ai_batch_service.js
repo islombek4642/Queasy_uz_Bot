@@ -579,22 +579,34 @@ export async function listBatchJobs(ownerId = null, limit = 20) {
   const safeLimit = Math.max(1, Math.min(100, Number(requestedLimit) || 20));
 
   if (CONFIG.TURSO?.ENABLED) {
-    try {
-      await ensureTursoAiBatchTable();
-      const rows = await turso.all(
-        `SELECT
-          id, owner_id, batch_id, title, model, status,
-          total_questions, total_chunks, succeeded_chunks,
-          result_meta_json, quiz_id, error_message, created_at, updated_at
-        FROM ai_batch_jobs
-        ORDER BY id DESC
-        LIMIT ?`,
-        [safeLimit]
-      );
-      return rows.map(mapJobSummary);
-    } catch (err) {
-      console.warn('[ai_batch_service] Turso listBatchJobs fallback to local db:', err.message);
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await ensureTursoAiBatchTable();
+        const rows = await turso.all(
+          `SELECT
+            id, owner_id, batch_id, title, model, status,
+            total_questions, total_chunks, succeeded_chunks,
+            result_meta_json, quiz_id, error_message, created_at, updated_at
+          FROM ai_batch_jobs
+          ORDER BY id DESC
+          LIMIT ?`,
+          [safeLimit]
+        );
+        return rows.map((row) => {
+          const summary = mapJobSummary(row);
+          if (summary?.resultMeta?.flaggedMap) {
+            const { flaggedMap: _omit, ...restMeta } = summary.resultMeta;
+            summary.resultMeta = restMeta;
+          }
+          return summary;
+        });
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[ai_batch_service] Turso listBatchJobs attempt ${attempt + 1} failed:`, err.message);
+      }
     }
+    throw lastErr;
   }
 
   await ensureLocalAiBatchTable();
@@ -1102,8 +1114,11 @@ export async function setBatchSourceMessageId(jobId, messageId) {
   const existing = await getBatchJob(id);
   if (!existing) return null;
 
-  let meta = {};
-  if (existing.resultMetaJson) {
+  let meta =
+    existing.resultMeta && typeof existing.resultMeta === 'object'
+      ? { ...existing.resultMeta }
+      : {};
+  if (Object.keys(meta).length === 0 && existing.resultMetaJson) {
     try {
       meta = JSON.parse(existing.resultMetaJson) || {};
     } catch {
@@ -1111,7 +1126,7 @@ export async function setBatchSourceMessageId(jobId, messageId) {
     }
   }
 
-  return await updateBatchJob(id, {
+  return await updateJobFields(id, {
     resultMetaJson: JSON.stringify({ ...meta, sourceMessageId: msgId }),
   });
 }

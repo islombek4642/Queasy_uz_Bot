@@ -1,17 +1,17 @@
 # Graph Report - Queasy_uz_Bot  (2026-12-07)
 
 ## Corpus Check
-- 590 files · ~959,586 words
+- 590 files · ~959,654 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 105 file(s) not represented in the graph (top: .ttf 54, .csv 37, (none) 5)
 
 ## Summary
-- 4526 nodes · 7307 edges · 397 communities (281 shown, 116 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 418 edges (avg confidence: 0.9)
+- 4526 nodes · 7308 edges · 397 communities (281 shown, 116 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 417 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5ccf3716`
+- Built from commit: `6a8ba90b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -345,7 +345,7 @@
 - ui-taste/MANIFEST.json
 - attach_photos_in_turso.mjs
 - useTranslation
-- test_keyboards_i18n.mjs
+- session_service.js
 - Five diagnostic dimensions
 - migrate_all_to_turso.mjs
 - Five diagnostic dimensions
@@ -452,8 +452,8 @@ Cohesion: 0.12
 Nodes (16): 1.1 Mavjud Muammolar, 1.2 Qat'iy Cheklovlar & Talablar, 1. Muammo va Talablar, 2.1 Yangi Kalitlar Ro'yxati (`tgcloud/lib/constants/messages.js`), 2. Konstantalar Arxitekturasi va Yangi Kalitlar Katalogi, 3.1 Klaviaturalar (`tgcloud/lib/keyboards/`), 3.2 Handlers (`tgcloud/handlers/`), 3.3 Services (`tgcloud/lib/services/`) (+8 more)
 
 ### Community 7 - "callback_query.js"
-Cohesion: 0.09
-Nodes (53): 2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work), Task 2: Refactor Keyboards to Zero-Hardcode and Multi-Language, appendQuizWarnings(), ACTIONS, STATES, getMessage(), getAdminChannelsKeyboard(), getAdminConfirmBroadcastKeyboard() (+45 more)
+Cohesion: 0.08
+Nodes (45): Task 2: Refactor Keyboards to Zero-Hardcode and Multi-Language, bcastKbdEn, bcastKbdRu, bcastKbdUz, chKbdEn, chKbdRu, chKbdUz, delKbdEn (+37 more)
 
 ### Community 8 - "package.json"
 Cohesion: 0.08
@@ -496,8 +496,8 @@ Cohesion: 0.15
 Nodes (20): RFC-1950, RFC-1951, allImgQuestions, buf, hasDataUri, lines, questions, extractLinesFromDocx() (+12 more)
 
 ### Community 18 - "sanitizeOptionsList"
-Cohesion: 0.22
-Nodes (16): formatMarkedQuestionsTxt(), cleanInvisibleCharacters(), cleanPunctuationAndArtifacts(), decodeHtmlEntities(), HTML_ENTITIES, normalizeMathSlashes(), repairIntegralFormulas(), sanitizeOptionsList() (+8 more)
+Cohesion: 0.28
+Nodes (13): sendAnswerlessCleanTxt(), formatMarkedQuestionsTxt(), cleanInvisibleCharacters(), cleanPunctuationAndArtifacts(), decodeHtmlEntities(), HTML_ENTITIES, normalizeMathSlashes(), repairIntegralFormulas() (+5 more)
 
 ### Community 20 - "validate_data.py"
 Cohesion: 0.06
@@ -609,7 +609,7 @@ Nodes (26): downloadQuizAsHtml(), cmdBotDirected, cmdCreate, cmdOther, cmdQuiz, 
 
 ### Community 47 - "ai_batch_service.js"
 Cohesion: 0.05
-Nodes (77): Step 4: Completion — Bot Quiz Card + Mini App Result & Preview (`QuizDetailView`), Review Focus, Task 1: Database Schema (`ai_batch_jobs`) & Config/Secrets Wiring, Task 2: Pure-Fetch Claude Opus 5.5 Batch Client (`claude_batch.js`), Task 3: AI Batch Service (`ai_batch_service.js`) & Turso/SQLite Persistence, Task 4: Bot Draft Creation + Admin Endpoint (`tgcloud/endpoints/ai_batch.js`), batchRequests, chunks (+69 more)
+Nodes (75): Step 4: Completion — Bot Quiz Card + Mini App Result & Preview (`QuizDetailView`), Review Focus, Task 1: Database Schema (`ai_batch_jobs`) & Config/Secrets Wiring, Task 2: Pure-Fetch Claude Opus 5.5 Batch Client (`claude_batch.js`), Task 3: AI Batch Service (`ai_batch_service.js`) & Turso/SQLite Persistence, Task 4: Bot Draft Creation + Admin Endpoint (`tgcloud/endpoints/ai_batch.js`), batchRequests, chunks (+67 more)
 
 ### Community 48 - "Raw Queries"
 Cohesion: 0.09
@@ -1371,9 +1371,9 @@ Nodes (7): main(), sleep(), tursoPipeline(), uploadImagesBatch(), failedFiles, f
 Cohesion: 0.26
 Nodes (17): 2. Frontend Services & Constants, 2.3.2 `src/App.jsx` (Code Splitting & Bundle Size Optimization), Badge(), KiutExplorerModal(), useTranslation(), cloneQuiz(), fetchKiutCatalog(), fetchLeaderboard() (+9 more)
 
-### Community 349 - "test_keyboards_i18n.mjs"
-Cohesion: 0.12
-Nodes (15): bcastKbdEn, bcastKbdRu, bcastKbdUz, chKbdEn, chKbdRu, chKbdUz, delKbdEn, delKbdRu (+7 more)
+### Community 349 - "session_service.js"
+Cohesion: 0.16
+Nodes (28): 2. Bugungi Sessiyada To'liq Bajarilgan Ishlar (Completed Work), getStopKeyboard(), latexToReadableText(), validateQuestion(), validateQuizQuestions(), getQuizById(), advanceGroupRound(), advanceGroupRoundByPollId() (+20 more)
 
 ### Community 350 - "Five diagnostic dimensions"
 Cohesion: 0.18
