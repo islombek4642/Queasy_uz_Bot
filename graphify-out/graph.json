@@ -62074,7 +62074,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L115",
+      "source_location": "L116",
       "weight": 1.0
     },
     {
@@ -62086,7 +62086,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L130",
+      "source_location": "L131",
       "weight": 1.0
     },
     {
@@ -62098,7 +62098,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L171",
+      "source_location": "L172",
       "weight": 1.0
     },
     {
@@ -62110,7 +62110,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L174",
+      "source_location": "L175",
       "weight": 1.0
     },
     {
@@ -62122,7 +62122,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L233",
+      "source_location": "L244",
       "weight": 1.0
     },
     {
@@ -62158,7 +62158,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L439",
+      "source_location": "L468",
       "weight": 1.0
     },
     {
@@ -62170,7 +62170,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L445",
+      "source_location": "L475",
       "weight": 1.0
     },
     {
@@ -62182,7 +62182,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L463",
+      "source_location": "L505",
       "weight": 1.0
     },
     {
@@ -62194,7 +62194,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L469",
+      "source_location": "L516",
       "weight": 1.0
     },
     {
@@ -62206,7 +62206,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L51",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -62218,7 +62218,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AiBatchView.jsx",
-      "source_location": "L77",
+      "source_location": "L78",
       "weight": 1.0
     },
     {
@@ -137646,5 +137646,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "a31ee7be2d41e92d5988aecf22552662d5b0a654"
+  "built_at_commit": "eb02ba2a5d64c1e248fd4277155c62852584d233"
 }

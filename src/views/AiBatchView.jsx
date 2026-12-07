@@ -32,6 +32,7 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
   const [syncing, setSyncing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [filterAnomalousOnly, setFilterAnomalousOnly] = useState(false);
   const syncingRef = useRef(false);
 
   useEffect(() => {
@@ -189,9 +190,19 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
     ? meta.anomalousOptionItems
     : [];
 
-  const totalPages = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
+  const anomalousIndexSet = new Set(anomalousOptionItems.map((it) => it.index));
+  const indexedQuestions = questions.map((q, idx) => ({
+    ...q,
+    _origNum: (q.orderIndex ?? idx) + 1,
+  }));
+  const displayQuestions =
+    filterAnomalousOnly && anomalousIndexSet.size > 0
+      ? indexedQuestions.filter((q) => anomalousIndexSet.has(q._origNum))
+      : indexedQuestions;
+
+  const totalPages = Math.max(1, Math.ceil(displayQuestions.length / PAGE_SIZE));
   const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const currentQuestions = questions.slice(startIndex, startIndex + PAGE_SIZE);
+  const currentQuestions = displayQuestions.slice(startIndex, startIndex + PAGE_SIZE);
 
   const isPreviewable = job.status === 'draft' || job.status === 'failed' || job.status === 'submitting';
   const isRunning = job.status === 'in_progress' || job.status === 'finalizing';
@@ -262,9 +273,27 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
             </Badge>
           )}
           {anomalousOptionItems.length > 0 && (
-            <Badge variant="warning" icon="solar:danger-triangle-bold" size="sm">
-              {t('AI_BATCH_OPTIONS_ANOMALY', { count: anomalousOptionItems.length })}
-            </Badge>
+            <button
+              type="button"
+              onClick={() => {
+                haptic.selection();
+                setFilterAnomalousOnly((prev) => !prev);
+                setCurrentPage(1);
+              }}
+              style={{
+                background: 'none',
+                border: filterAnomalousOnly ? '1.5px solid var(--color-warning)' : '1.5px solid transparent',
+                borderRadius: 'var(--radius-full)',
+                padding: 0,
+                cursor: 'pointer',
+                display: 'inline-flex',
+              }}
+            >
+              <Badge variant="warning" icon="solar:danger-triangle-bold" size="sm">
+                {t('AI_BATCH_OPTIONS_ANOMALY', { count: anomalousOptionItems.length })}
+                {filterAnomalousOnly ? ' ✕' : ''}
+              </Badge>
+            </button>
           )}
         </div>
 
@@ -424,14 +453,14 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
       )}
 
       {/* Pre-AI Paginated Question Preview (only before submission) */}
-      {isPreviewable && questions.length > 0 && (
+      {isPreviewable && displayQuestions.length > 0 && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
             <h3 style={{ fontSize: '0.96rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
               {t('AI_BATCH_BTN_PREVIEW')}
             </h3>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-              {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, questions.length)} / {questions.length}
+              {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, displayQuestions.length)} / {displayQuestions.length}
             </span>
           </div>
 
@@ -440,11 +469,24 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {currentQuestions.map((q, localIdx) => {
-              const globalIdx = startIndex + localIdx;
+            {currentQuestions.map((q) => {
+              const origNum = q._origNum;
+              const isAnomalous = anomalousIndexSet.has(origNum);
               const photoSrc = extractDisplayPhotoSrc(q);
               return (
-                <Card key={globalIdx} style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
+                <Card
+                  key={origNum}
+                  style={{
+                    padding: '14px 16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    minWidth: 0,
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    border: isAnomalous ? '1px solid var(--color-warning)' : undefined,
+                  }}
+                >
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                     <span
                       style={{
@@ -457,11 +499,16 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
                         flexShrink: 0,
                       }}
                     >
-                      #{globalIdx + 1}
+                      #{origNum}
                     </span>
                     <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.45, flex: 1, wordBreak: 'break-word' }}>
                       <MathText text={q.questionText} />
                     </div>
+                    {isAnomalous && (
+                      <Badge variant="warning" size="sm" style={{ flexShrink: 0 }}>
+                        {q.options?.length || 0}
+                      </Badge>
+                    )}
                   </div>
 
                   {photoSrc && (
