@@ -65,6 +65,7 @@ export default {
   PARSER_WARN_OPTION_COUNT_MISMATCH: '\n\n⚠️ <b>Check:</b> Most questions have <b>{expected}</b> options, but {count} question(s) have a different option count: <code>{items}</code>',
   PARSER_CLEAN_TXT_CAPTION: '⚠️ <b>Quiz not created:</b> Found <b>{count} questions</b>, but no correct answers are marked.\n\n📄 <b>Formatted .txt file attached</b> — add <code>*</code> or <code>+</code> before each correct option and send it back.',
   BTN_AI_RESOLVE: '🤖 Resolve Correct Answers',
+  BTN_AI_CHECK_STATUS: '⏳ Check Status',
   DOCX_ERR_INVALID_FORMAT: 'Invalid Word (.docx) format: word/document.xml not found.',
   POLL_FALLBACK_OPTION_1: 'Option 1',
   POLL_FALLBACK_OPTION_2: 'Option 2',

@@ -721,6 +721,11 @@ export async function startBatchJob(jobId, _ownerId = null) {
       resultMetaJson: JSON.stringify(nextStartMeta),
       errorMessage: null,
     });
+
+    await updateSourceInlineButtonToCheck({
+      ...job,
+      resultMeta: nextStartMeta,
+    });
   } catch (err) {
     const errorMessage = String(err?.message || err || 'Failed to submit Anthropic batch').slice(0, 1000);
     await updateJobFields(
@@ -1011,17 +1016,18 @@ const ACTIVE_JOB_STATUSES = new Set(['submitting', 'in_progress', 'finalizing'])
 const DELETABLE_JOB_STATUSES = ['draft', 'failed', 'ended'];
 
 /**
- * Removes the inline web_app button from the original _clean.txt Telegram message
- * so stale buttons cannot open a completed or deleted AI batch job.
+ * Shared helper to update or clear the inline reply_markup on the original _clean.txt message.
  */
-async function clearSourceInlineButton(job, tgApiOverride = null) {
+async function editSourceInlineReplyMarkup(job, replyMarkup, tgApiOverride = null) {
   try {
-    if (!job?.ownerId || !job?.resultMetaJson) return;
-    let meta = {};
-    try {
-      meta = JSON.parse(job.resultMetaJson) || {};
-    } catch {
-      return;
+    if (!job?.ownerId) return;
+    let meta = job.resultMeta && typeof job.resultMeta === 'object' ? job.resultMeta : null;
+    if (!meta && job.resultMetaJson) {
+      try {
+        meta = JSON.parse(job.resultMetaJson) || {};
+      } catch {
+        return;
+      }
     }
     const sourceMessageId = Number(meta?.sourceMessageId);
     if (!Number.isInteger(sourceMessageId) || sourceMessageId <= 0) return;
@@ -1031,15 +1037,55 @@ async function clearSourceInlineButton(job, tgApiOverride = null) {
       await tgApi.editMessageReplyMarkup({
         chat_id: job.ownerId,
         message_id: sourceMessageId,
-        reply_markup: { inline_keyboard: [] },
+        reply_markup: replyMarkup,
       });
     }
   } catch (err) {
     console.warn(
-      '[ai_batch_service] clearSourceInlineButton failed (ignored):',
+      '[ai_batch_service] editSourceInlineReplyMarkup failed (ignored):',
       err?.message || err
     );
   }
+}
+
+/**
+ * Updates the inline web_app button on the original _clean.txt Telegram message
+ * to "Check Status" once the batch job has been submitted to AI.
+ */
+async function updateSourceInlineButtonToCheck(job, tgApiOverride = null) {
+  if (!job?.id || !job?.ownerId) return;
+  let userLang = CONFIG.I18N?.DEFAULT_LANG || 'UZ';
+  try {
+    const ownerUser = await getUser(job.ownerId);
+    if (ownerUser?.lang && CONFIG.I18N?.SUPPORTED?.includes(ownerUser.lang)) {
+      userLang = ownerUser.lang;
+    }
+  } catch {
+    // fallback to default language
+  }
+
+  await editSourceInlineReplyMarkup(
+    job,
+    {
+      inline_keyboard: [
+        [
+          {
+            text: getMessage('BTN_AI_CHECK_STATUS', userLang),
+            web_app: { url: `${CONFIG.BOT.WEBAPP_URL}?startapp=ai_batch_${job.id}` },
+          },
+        ],
+      ],
+    },
+    tgApiOverride
+  );
+}
+
+/**
+ * Removes the inline web_app button from the original _clean.txt Telegram message
+ * so stale buttons cannot open a completed or deleted AI batch job.
+ */
+async function clearSourceInlineButton(job, tgApiOverride = null) {
+  await editSourceInlineReplyMarkup(job, { inline_keyboard: [] }, tgApiOverride);
 }
 
 /**
