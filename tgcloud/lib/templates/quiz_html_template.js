@@ -62,8 +62,11 @@ export function generateQuizHtml({ quiz, questions = [] }) {
     }),
   };
 
-  // Safe JSON serialization preventing script tag breakout
-  const rawQuizJson = JSON.stringify(rawQuizPayload).replace(/<\/script/gi, '<\\/script');
+  // Safe JSON serialization preventing script tag breakout & unicode line-separator SyntaxError
+  const rawQuizJson = JSON.stringify(rawQuizPayload)
+    .replace(/<\/script/gi, '<\\/script')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 
   return `<!DOCTYPE html>
 <html lang="uz">
@@ -507,6 +510,10 @@ ${KATEX_JS}
     /* MODAL WIZARD OVERLAY */
     .modal-overlay {
       position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       inset: 0;
       height: 100vh;
       height: 100dvh;
@@ -856,6 +863,22 @@ ${KATEX_JS}
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .js-warning-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+    .js-warning-banner .hint-ios { display: none; }
+    .js-warning-banner .hint-android { display: block; }
+    @supports (-webkit-touch-callout: none) {
+      .js-warning-banner .hint-ios { display: block; }
+      .js-warning-banner .hint-android { display: none; }
+    }
+
     @media print {
       body {
         background: #fff !important;
@@ -892,6 +915,11 @@ ${KATEX_JS}
       </div>
 
       <div class="modal-body">
+        <div id="jsWarningBanner" class="js-warning-banner">
+          <strong>⚠️ Tugmalar ishlamayaptimi?</strong>
+          <div class="hint-android">Bu ko‘ruvchida JavaScript o‘chiq bo‘lishi mumkin. Yuqoridagi <b>⋮</b> menyu orqali faylni <b>Chrome</b> yoki <b>Samsung Internet</b> brauzerida oching.</div>
+          <div class="hint-ios">iPhone’da Telegram ichki ko‘ruvchisi JavaScript’ni bloklaydi. Pastdagi <b>Ulashish (Share)</b> tugmasi orqali faylni <b>Safari</b> brauzerida oching.</div>
+        </div>
         <!-- STEP 1 -->
         <div id="step1Container" style="display: flex; flex-direction: column; gap: 16px;">
           <div id="resumeProgressBox" style="display: none; background: var(--accent-glow); border: 1.5px solid var(--accent); border-radius: var(--radius-sm); padding: 14px; flex-direction: column; gap: 8px;">
@@ -1119,7 +1147,7 @@ ${KATEX_JS}
           Yakunlash
         </button>
 
-        <button id="nextBtn" class="btn btn-primary" style="flex: 1; max-width: 140px; height: 44px; padding: 0 16px; gap: 6px;" title="Keyingi savol">
+        <button type="button" id="nextBtn" class="btn btn-primary" style="flex: 1; max-width: 140px; height: 44px; padding: 0 16px; gap: 6px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;" title="Keyingi savol">
           <span id="nextBtnText" style="display: none; font-size: 0.84rem;">Yakunlash</span>
           <svg id="nextBtnIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="m9 18 6-6-6-6"/>
@@ -2079,6 +2107,9 @@ ${KATEX_JS}
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       document.body.setAttribute('data-theme', newTheme);
     });
+
+    const jsWarn = document.getElementById('jsWarningBanner');
+    if (jsWarn) jsWarn.style.display = 'none';
 
     initWizard();
   </script>
