@@ -5,6 +5,9 @@ import { Header } from './components/navigation/Header.jsx';
 import { BottomNav } from './components/navigation/BottomNav.jsx';
 import { Icon } from '@iconify/react';
 import { HomeView } from './views/HomeView.jsx';
+import { MyQuizzesView } from './views/MyQuizzesView.jsx';
+import { GroupHostView } from './views/GroupHostView.jsx';
+import { LeaderboardView } from './views/LeaderboardView.jsx';
 import { ProfileView } from './views/ProfileView.jsx';
 import { QuizModeModal } from './components/quiz/QuizModeModal.jsx';
 import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
@@ -31,9 +34,6 @@ function lazyWithRetry(importer) {
   );
 }
 
-const MyQuizzesView = lazyWithRetry(() => import('./views/MyQuizzesView.jsx').then(m => ({ default: m.MyQuizzesView })));
-const GroupHostView = lazyWithRetry(() => import('./views/GroupHostView.jsx').then(m => ({ default: m.GroupHostView })));
-const LeaderboardView = lazyWithRetry(() => import('./views/LeaderboardView.jsx').then(m => ({ default: m.LeaderboardView })));
 const ArenaView = lazyWithRetry(() => import('./views/ArenaView.jsx').then(m => ({ default: m.ArenaView })));
 const KiutView = lazyWithRetry(() => import('./views/KiutView.jsx').then(m => ({ default: m.KiutView })));
 const MistakesView = lazyWithRetry(() => import('./views/MistakesView.jsx').then(m => ({ default: m.MistakesView })));
@@ -574,6 +574,7 @@ export default function App() {
           setInspectAiTierFilter('ALL');
           setEditQuizId(null);
           setActiveTab(tab);
+          try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch {}
         }}
       />
 

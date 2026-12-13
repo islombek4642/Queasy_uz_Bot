@@ -6,7 +6,6 @@ import { fetchUserMistakes } from '../services/quizService.js';
 import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Button } from '../components/common/Button.jsx';
-import { calculateLevelProgress } from '../utils/gamification.js';
 import { NAV_MY_QUIZZES } from '../constants/routes.js';
 import { getCachedData, setCachedData, CACHE_KEYS } from '../utils/cacheManager.js';
 
@@ -165,70 +164,12 @@ export function HomeView({
 
   const myQuizzes = initialData?.myQuizzes || [];
   const stats = initialData?.stats || { totalSolved: 0, accuracy: 0, globalRank: '-' };
-  const userXp = initialData?.user?.xp || 0;
-  const progress = calculateLevelProgress(userXp);
 
   return (
     <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '20px' }} className="animate-fade-in">
-      {/* Compact Liquid Glass Activity & Level Card */}
+      {/* Compact Liquid Glass Weekly Activity Card */}
       <Card style={{ padding: '16px' }}>
-        {/* 7-Day Activity Mini Bars */}
         <WeeklyActivityBars data={stats.weeklyActivity} />
-
-        {/* Compact Level XP & Streak */}
-        <div
-          style={{
-            marginTop: '12px',
-            background: 'var(--dock-active-bg)',
-            border: '1px solid var(--surface-border)',
-            padding: '10px 12px',
-            borderRadius: 'var(--radius-md)',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', fontWeight: '600' }}>
-              <Icon icon="solar:shield-star-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
-              {t('LEVEL')} {progress.level} • {t(progress.rankKey)}
-            </span>
-            <span style={{ fontWeight: '700', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
-              {progress.currentLevelXp} / {progress.nextLevelXp} XP ({progress.percentage}%)
-            </span>
-          </div>
-          <div style={{ height: '6px', background: 'var(--surface-border)', borderRadius: 'var(--radius-full)', overflow: 'hidden' }}>
-            <div
-              style={{
-                width: `${progress.percentage}%`,
-                height: '100%',
-                background: 'var(--accent-primary)',
-                borderRadius: 'var(--radius-full)',
-                transition: 'width 0.4s ease',
-              }}
-            />
-          </div>
-          {stats?.streak && (stats.streak.days > 0 || !stats.streak.solvedToday) && (
-            <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.73rem', flexWrap: 'wrap' }}>
-              {stats.streak.days > 0 ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700', color: 'var(--color-warning)', fontVariantNumeric: 'tabular-nums' }}>
-                  <Icon icon="solar:fire-bold-duotone" width="15" height="15" />
-                  {t('STREAK_DAYS', { days: stats.streak.days })}
-                  {stats.streak.savedByGrace && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--color-success)', fontSize: '0.7rem' }}>
-                      <Icon icon="solar:shield-check-bold-duotone" width="13" height="13" />
-                      {t('STREAK_SAVED_GRACE')}
-                    </span>
-                  )}
-                </span>
-              ) : (
-                <span />
-              )}
-              {!stats.streak.solvedToday && (
-                <span style={{ color: 'var(--text-secondary)', fontWeight: '600', textAlign: 'right' }}>
-                  {t('STREAK_KEEP_GOING')}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
       </Card>
 
       {/* Bento Liquid Glass Quick Actions: KIUT & Create Quiz */}

@@ -13,22 +13,13 @@ export function HomeSkeleton() {
         </div>
 
         {/* 7 bar placeholders */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', alignItems: 'end', marginBottom: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', alignItems: 'end' }}>
           {[18, 28, 12, 38, 22, 14, 26].map((h, idx) => (
             <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
               <div className="skeleton-box" style={{ width: '24px', height: `${h}px`, borderRadius: 'var(--radius-full)' }} />
               <div className="skeleton-box" style={{ width: '18px', height: '8px', borderRadius: 'var(--radius-full)' }} />
             </div>
           ))}
-        </div>
-
-        {/* Level XP box */}
-        <div style={{ background: 'var(--dock-active-bg)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <div className="skeleton-box" style={{ width: '120px', height: '12px', borderRadius: 'var(--radius-full)' }} />
-            <div className="skeleton-box" style={{ width: '90px', height: '12px', borderRadius: 'var(--radius-full)' }} />
-          </div>
-          <div className="skeleton-box" style={{ width: '100%', height: '6px', borderRadius: 'var(--radius-full)' }} />
         </div>
       </Card>
 
@@ -65,3 +56,4 @@ export function HomeSkeleton() {
 }
 
 export default HomeSkeleton;
+
