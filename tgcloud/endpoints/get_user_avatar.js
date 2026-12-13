@@ -54,3 +54,4 @@ export default async function (input) {
     return { success: false, dataUrl: null, error: err?.message };
   }
 }
+

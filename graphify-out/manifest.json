@@ -336,15 +336,15 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1797185269.4444807,
-    "seen": 1797185388.7061114,
-    "ast_hash": "e16a8a868b54632453c8b2dbea889f22",
+    "mtime": 1797195586.8875196,
+    "seen": 1797195656.0911376,
+    "ast_hash": "95928e2de4e9d5c81b09a5b282c1f012",
     "semantic_hash": ""
   },
   "src/components/common/Badge.jsx": {
-    "mtime": 1791741113.53432,
-    "seen": 1791741415.219115,
-    "ast_hash": "cfd628533ff84913230a184b684fcf4d",
+    "mtime": 1797191019.5907955,
+    "seen": 1797191136.6087494,
+    "ast_hash": "9b8f8d9c9b64c9b353db2bab29d6fc9e",
     "semantic_hash": ""
   },
   "src/components/common/Button.jsx": {
@@ -366,15 +366,15 @@
     "semantic_hash": ""
   },
   "src/components/navigation/BottomNav.jsx": {
-    "mtime": 1791743389.8033333,
-    "seen": 1791743671.2190807,
-    "ast_hash": "ed499544b9e5b489913376fdd1695533",
+    "mtime": 1797191712.9371219,
+    "seen": 1797191747.4760156,
+    "ast_hash": "9057317fff511bdcec97822521a8a632",
     "semantic_hash": ""
   },
   "src/components/navigation/Header.jsx": {
-    "mtime": 1791743401.8110096,
-    "seen": 1791743671.2190835,
-    "ast_hash": "d3daa8c52ec78aca8cc9348a8b07ce60",
+    "mtime": 1797192010.408683,
+    "seen": 1797192043.9078236,
+    "ast_hash": "014065c6b8579f3a8f525ada23339918",
     "semantic_hash": ""
   },
   "src/components/quiz/MathText.jsx": {
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "src/constants/endpoints.js": {
-    "mtime": 1796315415.7101886,
-    "seen": 1796315731.075669,
-    "ast_hash": "36a7a59c52cd46a10658ace6556f3dfb",
+    "mtime": 1797192306.6514163,
+    "seen": 1797192364.5481446,
+    "ast_hash": "e261e0120f2b9011c19d7e9a5cc1ec3d",
     "semantic_hash": ""
   },
   "src/constants/routes.js": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1797187109.6280396,
-    "seen": 1797187145.9715824,
-    "ast_hash": "a2e7980a3eaac77f6e79247e7889446f",
+    "mtime": 1797194275.4391165,
+    "seen": 1797194355.6087945,
+    "ast_hash": "fed81c9397f3e793dc6950547a16228b",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1797187109.4431996,
-    "seen": 1797187145.9715865,
-    "ast_hash": "39b71e80206d8767e8e075d290ed2bf8",
+    "mtime": 1797194275.7882721,
+    "seen": 1797194355.608797,
+    "ast_hash": "d7b894014f3179f75ef6064a07fd79b1",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1797187109.2377372,
-    "seen": 1797187145.9715893,
-    "ast_hash": "f8d72f334a687efae43ccbd636451b0d",
+    "mtime": 1797194275.2533975,
+    "seen": 1797194355.6087997,
+    "ast_hash": "bb30ce73f8d47f5c91527545b8ac71b5",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/views/ArenaView.jsx": {
-    "mtime": 1796319877.3044457,
-    "seen": 1796319922.859827,
-    "ast_hash": "4a4fc06686ee43975549bc97d5a832c8",
+    "mtime": 1797189241.5359,
+    "seen": 1797189284.8032954,
+    "ast_hash": "bff1c5c2b3ac6b58675cde2ee25f3451",
     "semantic_hash": ""
   },
   "src/views/GroupHostView.jsx": {
@@ -522,15 +522,15 @@
     "semantic_hash": ""
   },
   "src/views/HomeView.jsx": {
-    "mtime": 1796619867.2363255,
-    "seen": 1796619887.745074,
-    "ast_hash": "35d0d13cee698edf86da572b4a483585",
+    "mtime": 1797195528.8753443,
+    "seen": 1797195656.1021101,
+    "ast_hash": "df96e23a9e04c126d94ced0ce3ee9f38",
     "semantic_hash": ""
   },
   "src/views/LeaderboardView.jsx": {
-    "mtime": 1796319264.2311814,
-    "seen": 1796319340.6645515,
-    "ast_hash": "58c788273f476e8d76c46c1b9a057bd6",
+    "mtime": 1797192829.7350602,
+    "seen": 1797192858.5074537,
+    "ast_hash": "211649e20fe3755e5357d877c05b5aca",
     "semantic_hash": ""
   },
   "src/views/MyQuizzesView.jsx": {
@@ -540,15 +540,15 @@
     "semantic_hash": ""
   },
   "src/views/ProfileView.jsx": {
-    "mtime": 1796319285.3349457,
-    "seen": 1796319340.665031,
-    "ast_hash": "092d7c0e6aa1d1b57f6c210058e1542d",
+    "mtime": 1797191068.440757,
+    "seen": 1797191136.6177664,
+    "ast_hash": "8022c7a7edcd8554891350443666f343",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_initial_data.js": {
-    "mtime": 1797185347.0403237,
-    "seen": 1797185388.7234242,
-    "ast_hash": "fc7545ddf972f3c601092fab2b065ceb",
+    "mtime": 1797195124.1657465,
+    "seen": 1797195154.4948912,
+    "ast_hash": "b27883d742e0bf2f27ed636c0ba39c8c",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_quiz_detail.js": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "src/components/common/Avatar.jsx": {
-    "mtime": 1791742209.0202909,
-    "seen": 1791742298.6773353,
-    "ast_hash": "a479f0f49f2995d0abdb24eb13adb2d2",
+    "mtime": 1797192306.9560342,
+    "seen": 1797192364.5437572,
+    "ast_hash": "dc9e304a98c473d1fae9651283fc04e1",
     "semantic_hash": ""
   },
   "src/components/quiz/QuizCreatorModal.jsx": {
@@ -3288,9 +3288,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/templates/quiz_html_template.js": {
-    "mtime": 1797188447.2192957,
-    "seen": 1797188483.7535129,
-    "ast_hash": "f2dff6108404638a9eeb47684155220b",
+    "mtime": 1797189241.3553133,
+    "seen": 1797189284.8263268,
+    "ast_hash": "2a92e0aa3abf033f5ae3ea5edd9af337",
     "semantic_hash": ""
   },
   "scripts/embed_images_in_all_docx.mjs": {
@@ -3450,9 +3450,9 @@
     "semantic_hash": ""
   },
   "src/views/AdminView.jsx": {
-    "mtime": 1797186071.5508668,
-    "seen": 1797186131.6486225,
-    "ast_hash": "ba195e577d8c2d074814c9bf4b220097",
+    "mtime": 1797195880.7858937,
+    "seen": 1797195914.368955,
+    "ast_hash": "ecff9a6122202373fc5cf3ea8866c7f0",
     "semantic_hash": ""
   },
   "tests/test_webapp_admin_panel.mjs": {
@@ -3903,6 +3903,24 @@
     "mtime": 1797186925.6284442,
     "seen": 1797186929.3512664,
     "ast_hash": "81018104f619ed6febe4d9ff5183ed81",
+    "semantic_hash": ""
+  },
+  "tgcloud/endpoints/get_user_avatar.js": {
+    "mtime": 1797192368.4693189,
+    "seen": 1797192690.716324,
+    "ast_hash": "cfac100c4915d819a309d04b0d94c106",
+    "semantic_hash": ""
+  },
+  "src/components/common/HomeSkeleton.jsx": {
+    "mtime": 1797195529.0759363,
+    "seen": 1797195656.092266,
+    "ast_hash": "69b90a43c7b4781935afe5fbc492e1bd",
+    "semantic_hash": ""
+  },
+  "src/components/common/WelcomeDrawer.jsx": {
+    "mtime": 1797194742.5416024,
+    "seen": 1797194774.8397655,
+    "ast_hash": "9557f38a46da15c7b69ba457857dfaa7",
     "semantic_hash": ""
   }
 }
