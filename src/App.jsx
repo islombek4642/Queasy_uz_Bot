@@ -78,11 +78,16 @@ export default function App() {
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
 
+  const getTashkentDateStr = () =>
+    new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
+
   useEffect(() => {
     if (loading || !initialData?.user) return;
     if (activeTournamentCode || activeRoomCode || activeLiveRoomCode || activeAiBatchId || activeQuizId) return;
     try {
-      if (!localStorage.getItem('queasy_welcome_seen')) {
+      const today = getTashkentDateStr();
+      const forceWelcome = new URLSearchParams(window.location.search).get('welcome') === '1';
+      if (forceWelcome || localStorage.getItem('queasy_welcome_seen_date') !== today) {
         setShowWelcomeDrawer(true);
       }
     } catch {}
@@ -90,7 +95,7 @@ export default function App() {
 
   const handleCloseWelcome = () => {
     try {
-      localStorage.setItem('queasy_welcome_seen', '1');
+      localStorage.setItem('queasy_welcome_seen_date', getTashkentDateStr());
     } catch {}
     setShowWelcomeDrawer(false);
   };
