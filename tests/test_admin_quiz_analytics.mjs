@@ -20,7 +20,7 @@ try {
 
   // 1. getBotStatistics includes todayQuizzes
   turso.get = async (sql) => {
-    if (sql.includes('FROM quizzes WHERE created_at')) return { count: 4 };
+    if (sql.includes('FROM quizzes WHERE')) return { count: 4 };
     if (sql.includes('FROM quizzes')) return { count: 42 };
     if (sql.includes('FROM users WHERE created_at')) return { count: 3 };
     if (sql.includes('FROM users')) return { count: 100 };
@@ -50,8 +50,10 @@ try {
   assert.strictEqual(geom.points[geom.points.length - 1].quizzes, 2);
 
   // 4. getTopQuizCreators & listUsers with quizCount & getUserQuizzesForAdmin
+  let topCreatorSql = '';
   turso.all = async (sql) => {
     if (sql.includes('GROUP BY q.owner_id')) {
+      topCreatorSql = sql;
       return [
         { telegramId: 111, firstName: 'Ali', lastName: null, username: 'ali', quizCount: 9, lastQuizAt: nowSec },
       ];
@@ -69,6 +71,7 @@ try {
   const top = await getTopQuizCreators(5);
   assert.strictEqual(top.length, 1);
   assert.strictEqual(top[0].quizCount, 9);
+  assert.ok(topCreatorSql.includes('q.owner_id > 0'));
 
   const userQuizzes = await getUserQuizzesForAdmin(111);
   assert.strictEqual(userQuizzes.length, 1);

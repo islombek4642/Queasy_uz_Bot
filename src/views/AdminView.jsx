@@ -727,6 +727,10 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                           display: 'flex',
                           flexDirection: 'column',
                           gap: '6px',
+                          maxHeight: '220px',
+                          overflowY: 'auto',
+                          WebkitOverflowScrolling: 'touch',
+                          paddingRight: '2px',
                         }}
                       >
                         {isQuizzesLoading ? (
