@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1797186890.009849,
-    "seen": 1797186929.33776,
-    "ast_hash": "1be395c9648f7cd9e63e9178ef2cfcf5",
+    "mtime": 1797187109.6280396,
+    "seen": 1797187145.9715824,
+    "ast_hash": "a2e7980a3eaac77f6e79247e7889446f",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1797186889.7772236,
-    "seen": 1797186929.3377638,
-    "ast_hash": "7e4f9448d282079aba1865b87b2c859b",
+    "mtime": 1797187109.4431996,
+    "seen": 1797187145.9715865,
+    "ast_hash": "39b71e80206d8767e8e075d290ed2bf8",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1797186889.524853,
-    "seen": 1797186929.3377666,
-    "ast_hash": "6c752e5e70f5fa2cb116f5b0c0b22363",
+    "mtime": 1797187109.2377372,
+    "seen": 1797187145.9715893,
+    "ast_hash": "f8d72f334a687efae43ccbd636451b0d",
     "semantic_hash": ""
   },
   "src/main.jsx": {

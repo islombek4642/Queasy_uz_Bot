@@ -404,7 +404,7 @@ export default {
   AI_BATCH_BTN_CHECK: 'Check Status',
   AI_BATCH_BTN_RETRY: 'Retry Submission',
   AI_BATCH_BTN_PREVIEW: 'Preview Questions',
-  AI_BATCH_BTN_EXPORT_TXT: 'Export *-marked .txt',
+  AI_BATCH_BTN_EXPORT_TXT: 'TXT file',
   AI_BATCH_BTN_START_QUIZ: 'Start Quiz',
   AI_BATCH_PROGRESS_CHUNKS: '{done} / {total} chunks completed',
   AI_BATCH_PROGRESS_HINT: 'Processing continues on Claude servers. You can safely close the Mini App and check back later in Admin Panel → AI Batch.',
