@@ -42,7 +42,7 @@ export default async function (input, ctx) {
           WHERE q.owner_id = ?
           GROUP BY q.id
           ORDER BY q.id DESC
-          LIMIT 20
+          LIMIT 200
         `, [userId]),
         getUserXpSummary(userId),
       ]);
@@ -119,7 +119,7 @@ export default async function (input, ctx) {
     .from(quizzes)
     .where(eq(quizzes.ownerId, userId))
     .orderBy(desc(quizzes.id))
-    .limit(20)
+    .limit(200)
     .all();
 
   // Parallelize user quizzes question count lookups
