@@ -438,11 +438,17 @@ ${KATEX_JS}
       background: rgba(255, 255, 255, 0.1);
     }
 
-    /* Quiz Viewport Shell (Sticky Header + Scrollable Middle + Floating Footer) */
+    /* Quiz Viewport Shell (Fixed Top Header + Scrollable Middle + Fixed Bottom Controls) */
     .quiz-view-shell {
-      height: calc(100vh - 32px);
-      height: calc(100dvh - 32px);
-      max-height: calc(100dvh - 32px);
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      inset: 0;
+      padding: 12px;
+      padding-top: max(12px, env(safe-area-inset-top, 12px));
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -450,6 +456,7 @@ ${KATEX_JS}
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
+      box-sizing: border-box;
     }
 
     .app-header-fixed {
