@@ -32,44 +32,85 @@ export function ProfileView({ initialData, onOpenAdmin }) {
     <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }} className="animate-fade-in">
       <h2 style={{ fontSize: '1.25rem', fontWeight: '800' }}>{t('NAV_PROFILE')}</h2>
 
-      {/* User & Level Progression Card */}
-      <Card style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <Avatar user={user} size={64} showRing={true} level={progress.level} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: '800', fontSize: '1.15rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {user?.first_name || 'Foydalanuvchi'}
-            </div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>@{user?.username || 'user'}</div>
-            <div style={{ marginTop: '6px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              <Badge variant="primary" size="sm">{t('LEVEL')} {progress.level}</Badge>
-              <Badge variant="success" size="sm">{userXp} {t('XP')}</Badge>
-              {Number(initialData?.stats?.reputation || initialData?.user?.reputation || 0) > 0 && (
-                <Badge size="sm" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                  {t('REPUTATION_LABEL')}: {initialData?.stats?.reputation || initialData?.user?.reputation || 0}
-                </Badge>
-              )}
-              <Badge size="sm" style={{ backgroundColor: `${progress.rankColor}22`, color: progress.rankColor, border: `1px solid ${progress.rankColor}44` }}>
-                {t(progress.rankKey)}
+      {/* Centered Hero Profile Card */}
+      <Card
+        style={{
+          padding: '22px 18px 18px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '14px',
+          background: 'linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-card) 65%)',
+          border: '1px solid var(--surface-border)',
+        }}
+      >
+        <Avatar user={user} size={72} showRing={true} level={progress.level} />
+
+        <div style={{ textAlign: 'center', minWidth: 0, width: '100%' }}>
+          <div style={{ fontWeight: '800', fontSize: '1.18rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {user?.first_name || 'Foydalanuvchi'}
+          </div>
+          <div style={{ color: 'var(--text-muted)', fontSize: '0.84rem', marginTop: '2px' }}>
+            @{user?.username || 'user'}
+          </div>
+          <div style={{ marginTop: '10px', display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Badge variant="primary" size="sm">{t('LEVEL')} {progress.level}</Badge>
+            <Badge variant="success" size="sm">{userXp} {t('XP')}</Badge>
+            {Number(initialData?.stats?.reputation || initialData?.user?.reputation || 0) > 0 && (
+              <Badge variant="warning" size="sm">
+                {t('REPUTATION_LABEL')}: {initialData?.stats?.reputation || initialData?.user?.reputation || 0}
               </Badge>
+            )}
+            <Badge size="sm" style={{ backgroundColor: `${progress.rankColor}22`, color: progress.rankColor, border: `1px solid ${progress.rankColor}44` }}>
+              {t(progress.rankKey)}
+            </Badge>
+          </div>
+        </div>
+
+        {/* 3 Clean Glass Mini-Stats inside Hero */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', width: '100%' }}>
+          <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-md)', padding: '10px 6px', textAlign: 'center' }}>
+            <div style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--accent-primary)' }}>
+              {stats.totalSolved}
+            </div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              {t('STATS_TOTAL_SOLVED')}
+            </div>
+          </div>
+
+          <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-md)', padding: '10px 6px', textAlign: 'center' }}>
+            <div style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--color-success)' }}>
+              {stats.accuracy}%
+            </div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              {t('STATS_ACCURACY')}
+            </div>
+          </div>
+
+          <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-md)', padding: '10px 6px', textAlign: 'center' }}>
+            <div style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--color-warning)' }}>
+              #{stats.globalRank}
+            </div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              {t('NAV_LEADERBOARD')}
             </div>
           </div>
         </div>
 
         {/* Level XP Progress Bar */}
-        <div style={{ background: 'var(--bg-secondary)', padding: '12px', borderRadius: 'var(--radius-sm)' }}>
+        <div style={{ width: '100%', background: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
             <span>{t('XP_PROGRESS_LABEL')}</span>
             <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
               {progress.currentLevelXp} / {progress.nextLevelXp} XP ({progress.percentage}%)
             </span>
           </div>
-          <div style={{ height: '8px', background: 'var(--surface-border)', borderRadius: 'var(--radius-full)', overflow: 'hidden' }}>
+          <div style={{ height: '7px', background: 'var(--surface-border)', borderRadius: 'var(--radius-full)', overflow: 'hidden' }}>
             <div
               style={{
                 width: `${progress.percentage}%`,
                 height: '100%',
-                background: 'var(--accent-gradient)',
+                background: 'var(--accent-primary)',
                 borderRadius: 'var(--radius-full)',
                 transition: 'width 0.4s ease',
               }}
@@ -77,36 +118,6 @@ export function ProfileView({ initialData, onOpenAdmin }) {
           </div>
         </div>
       </Card>
-
-      {/* Performance Overview Card */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-        <Card style={{ padding: '12px 8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--accent-primary)' }}>
-            {stats.totalSolved}
-          </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-            {t('STATS_TOTAL_SOLVED')}
-          </div>
-        </Card>
-
-        <Card style={{ padding: '12px 8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--color-success)' }}>
-            {stats.accuracy}%
-          </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-            {t('STATS_ACCURACY')}
-          </div>
-        </Card>
-
-        <Card style={{ padding: '12px 8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--color-warning)' }}>
-            #{stats.globalRank}
-          </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-            {t('NAV_LEADERBOARD')}
-          </div>
-        </Card>
-      </div>
 
       {/* Admin Panel Entry (visible to bot admins only) */}
       {isAdmin && (

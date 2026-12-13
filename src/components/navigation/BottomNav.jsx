@@ -1,6 +1,7 @@
 // src/components/navigation/BottomNav.jsx
 import React from 'react';
 import { Icon } from '@iconify/react';
+import { Avatar } from '../common/Avatar.jsx';
 import { useTelegram } from '../../hooks/useTelegram.js';
 import { useTranslation } from '../../hooks/useTranslation.js';
 import {
@@ -12,7 +13,7 @@ import {
 } from '../../constants/routes.js';
 
 export function BottomNav({ activeTab, onSelectTab }) {
-  const { haptic } = useTelegram();
+  const { user, haptic } = useTelegram();
   const { t } = useTranslation();
 
   const tabs = [
@@ -20,7 +21,6 @@ export function BottomNav({ activeTab, onSelectTab }) {
     { id: NAV_MY_QUIZZES, label: t('NAV_MY_QUIZZES'), icon: 'solar:folder-with-files-bold-duotone' },
     { id: NAV_GROUP_HOST, label: t('NAV_GROUP_HOST'), icon: 'solar:users-group-rounded-bold-duotone' },
     { id: NAV_LEADERBOARD, label: t('NAV_LEADERBOARD'), icon: 'solar:cup-star-bold-duotone' },
-    { id: NAV_PROFILE, label: t('NAV_PROFILE'), icon: 'solar:user-circle-bold-duotone' },
   ];
 
   const handleTabClick = (tabId) => {
@@ -29,70 +29,127 @@ export function BottomNav({ activeTab, onSelectTab }) {
     onSelectTab(tabId);
   };
 
+  const isProfileActive = activeTab === NAV_PROFILE;
+
   return (
-    <nav
+    <div
       style={{
         position: 'fixed',
-        bottom: 0,
+        bottom: 'calc(10px + var(--safe-bottom))',
         left: '50%',
         transform: 'translateX(-50%)',
         width: '100%',
         maxWidth: '580px',
+        padding: '0 12px',
         zIndex: 100,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-around',
-        padding: '8px 4px calc(8px + var(--safe-bottom))',
-        backgroundColor: 'var(--bg-primary)',
-        borderTop: '1px solid var(--surface-border)',
-        boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.35)',
+        gap: '10px',
+        pointerEvents: 'none',
+        boxSizing: 'border-box',
       }}
     >
-      {tabs.map((tab) => {
-        const isActive = activeTab === tab.id;
-        return (
-          <button
-            key={tab.id}
-            onClick={() => handleTabClick(tab.id)}
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 2px',
-              color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)',
-              transition: 'all var(--transition-fast)',
-              position: 'relative',
-            }}
-          >
-            <div
+      {/* Floating Liquid Glass Dock */}
+      <nav
+        aria-label="Asosiy navigatsiya"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '2px',
+          padding: '5px',
+          borderRadius: 'var(--radius-full)',
+          background: 'var(--surface-dock)',
+          backdropFilter: 'blur(24px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+          border: '1px solid var(--surface-border)',
+          boxShadow: 'var(--shadow-lg)',
+          pointerEvents: 'auto',
+        }}
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleTabClick(tab.id)}
               style={{
+                flex: 1,
+                minWidth: 0,
                 display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: '32px',
-                height: '32px',
-                borderRadius: 'var(--radius-sm)',
-                backgroundColor: isActive ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
-                transition: 'all var(--transition-fast)',
-                transform: isActive ? 'scale(1.08)' : 'scale(1)',
+                gap: '2px',
+                padding: '6px 4px',
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: isActive ? 'var(--dock-active-bg)' : 'transparent',
+                color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                transition: 'background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast)',
+                WebkitTapHighlightColor: 'transparent',
               }}
             >
-              <Icon icon={tab.icon} width="22" height="22" />
-            </div>
-            <span
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: isActive ? '700' : '500',
-                letterSpacing: '-0.2px',
-              }}
-            >
-              {tab.label}
-            </span>
-          </button>
-        );
-      })}
-    </nav>
+              <Icon
+                icon={tab.icon}
+                width="20"
+                height="20"
+                style={{
+                  transform: isActive ? 'scale(1.06)' : 'scale(1)',
+                  transition: 'transform var(--transition-fast)',
+                }}
+              />
+              <span
+                style={{
+                  fontSize: '0.67rem',
+                  fontWeight: isActive ? '700' : '500',
+                  letterSpacing: '-0.15px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: '100%',
+                }}
+              >
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Detached Circular Profile Avatar Button */}
+      <button
+        type="button"
+        onClick={() => handleTabClick(NAV_PROFILE)}
+        aria-label={t('NAV_PROFILE')}
+        title={t('NAV_PROFILE')}
+        style={{
+          width: '52px',
+          height: '52px',
+          flexShrink: 0,
+          borderRadius: '9999px',
+          padding: '4px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'var(--surface-dock)',
+          backdropFilter: 'blur(24px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+          border: isProfileActive
+            ? '2px solid var(--accent-primary)'
+            : '1px solid var(--surface-border)',
+          boxShadow: isProfileActive
+            ? '0 6px 20px var(--accent-glow)'
+            : 'var(--shadow-lg)',
+          transition: 'all var(--transition-fast)',
+          pointerEvents: 'auto',
+          WebkitTapHighlightColor: 'transparent',
+        }}
+      >
+        <Avatar user={user} size={40} showRing={false} />
+      </button>
+    </div>
   );
 }

@@ -108,12 +108,12 @@ function MiniLineChart({ data = [] }) {
         >
           <defs>
             <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0.0" />
             </linearGradient>
             <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#818cf8" />
-              <stop offset="100%" stopColor="#c084fc" />
+              <stop offset="0%" stopColor="var(--accent-primary)" />
+              <stop offset="100%" stopColor="#38bdf8" />
             </linearGradient>
           </defs>
 
@@ -145,7 +145,7 @@ function MiniLineChart({ data = [] }) {
                   cx={c.x}
                   cy={c.y}
                   r={isSelected ? 4 : isToday ? 3.5 : 2.3}
-                  fill={isSelected ? 'var(--accent-primary)' : isToday ? '#c084fc' : '#818cf8'}
+                  fill={isSelected ? 'var(--accent-primary)' : isToday ? '#38bdf8' : 'var(--accent-primary)'}
                   stroke="var(--surface-card, #1e1e2d)"
                   strokeWidth="1.5"
                 />
@@ -363,9 +363,8 @@ export function HomeView({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.18) 0%, rgba(99, 102, 241, 0.18) 100%)',
-          border: '1px solid rgba(59, 130, 246, 0.4)',
-          boxShadow: '0 4px 15px rgba(59, 130, 246, 0.12)',
+          background: 'linear-gradient(135deg, var(--accent-soft) 0%, var(--surface-card) 100%)',
+          border: '1px solid var(--accent-border)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -374,12 +373,11 @@ export function HomeView({
               width: '42px',
               height: '42px',
               borderRadius: 'var(--radius-sm)',
-              background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)',
+              background: 'var(--accent-primary)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 16px rgba(59, 130, 246, 0.4)',
             }}
           >
             <Icon icon="solar:diploma-verified-bold-duotone" width="24" height="24" />
@@ -388,7 +386,7 @@ export function HomeView({
             {t('KIUT_TEST_TITLE')}
           </div>
         </div>
-        <div style={{ color: '#3b82f6', display: 'flex', alignItems: 'center' }}>
+        <div style={{ color: 'var(--accent-primary)', display: 'flex', alignItems: 'center' }}>
           <Icon icon="solar:alt-arrow-right-bold" width="20" height="20" />
         </div>
       </Card>
@@ -402,8 +400,8 @@ export function HomeView({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'linear-gradient(90deg, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%)',
-          border: '1px dashed var(--accent-primary)',
+          background: 'var(--surface-card)',
+          border: '1px solid var(--surface-border)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -412,8 +410,9 @@ export function HomeView({
               width: '42px',
               height: '42px',
               borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--accent-primary)',
-              color: '#fff',
+              backgroundColor: 'var(--accent-soft)',
+              color: 'var(--accent-primary)',
+              border: '1px solid var(--accent-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -425,7 +424,7 @@ export function HomeView({
             {t('CREATE_QUIZ_TITLE')}
           </div>
         </div>
-        <div style={{ color: 'var(--accent-primary)', display: 'flex', alignItems: 'center' }}>
+        <div style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
           <Icon icon="solar:alt-arrow-right-bold" width="20" height="20" />
         </div>
       </Card>

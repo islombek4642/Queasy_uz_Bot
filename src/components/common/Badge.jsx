@@ -13,9 +13,9 @@ export function Badge({
     switch (variant) {
       case 'primary':
         return {
-          background: 'rgba(99, 102, 241, 0.15)',
+          background: 'var(--accent-soft)',
           color: 'var(--accent-primary)',
-          borderColor: 'rgba(99, 102, 241, 0.3)',
+          borderColor: 'var(--accent-border)',
         };
       case 'success':
         return {

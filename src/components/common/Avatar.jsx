@@ -28,9 +28,9 @@ export function Avatar({ user, size = 40, showRing = true, level = null }) {
           borderRadius: '50%',
           padding: showRing ? '2px' : '0',
           background: showRing
-            ? 'linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)'
+            ? 'linear-gradient(135deg, var(--accent-primary) 0%, #38bdf8 100%)'
             : 'transparent',
-          boxShadow: showRing ? '0 4px 14px rgba(99, 102, 241, 0.35)' : 'none',
+          boxShadow: showRing ? '0 4px 14px var(--accent-glow)' : 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -58,7 +58,7 @@ export function Avatar({ user, size = 40, showRing = true, level = null }) {
               width: '100%',
               height: '100%',
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+              background: 'var(--accent-primary)',
               color: '#ffffff',
               display: 'flex',
               alignItems: 'center',

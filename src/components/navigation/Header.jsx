@@ -42,9 +42,10 @@ export function Header({ userStats }) {
         position: 'sticky',
         top: 0,
         zIndex: 100,
-        backgroundColor: 'var(--bg-primary)',
+        backgroundColor: 'var(--surface-dock)',
+        backdropFilter: 'blur(20px) saturate(160%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(160%)',
         borderBottom: '1px solid var(--surface-border)',
-        boxShadow: '0 2px 15px rgba(0, 0, 0, 0.25)',
       }}
     >
       {/* Left: User profile brief */}

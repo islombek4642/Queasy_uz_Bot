@@ -517,7 +517,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell" style={{ paddingBottom: '96px' }}>
+    <div className="app-shell" style={{ paddingBottom: '108px' }}>
       <Header userStats={initialData?.user} />
       <main style={{ flex: 1 }}>
         <ErrorBoundary>

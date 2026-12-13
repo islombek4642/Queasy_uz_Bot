@@ -68,19 +68,28 @@ export function LeaderboardView() {
         </p>
       </div>
 
-      {/* Tabs */}
-      <div className="glass-panel" style={{ display: 'flex', padding: '4px', gap: '6px', borderRadius: 'var(--radius-md)' }}>
+      {/* Capsule Segmented Control */}
+      <div
+        style={{
+          display: 'flex',
+          padding: '4px',
+          gap: '4px',
+          backgroundColor: 'var(--bg-secondary)',
+          borderRadius: 'var(--radius-full)',
+          border: '1px solid var(--surface-border)',
+        }}
+      >
         <button
           onClick={() => handleTabChange('all')}
           style={{
             flex: 1,
-            padding: '10px 8px',
-            borderRadius: 'var(--radius-sm)',
+            padding: '9px 8px',
+            borderRadius: 'var(--radius-full)',
             fontWeight: '700',
             fontSize: '0.85rem',
             backgroundColor: timeframe === 'all' ? 'var(--accent-primary)' : 'transparent',
             color: timeframe === 'all' ? '#fff' : 'var(--text-secondary)',
-            boxShadow: timeframe === 'all' ? '0 2px 10px rgba(99, 102, 241, 0.3)' : 'none',
+            boxShadow: timeframe === 'all' ? 'var(--shadow-accent)' : 'none',
             transition: 'all var(--transition-fast)',
           }}
         >
@@ -90,13 +99,13 @@ export function LeaderboardView() {
           onClick={() => handleTabChange('weekly')}
           style={{
             flex: 1,
-            padding: '10px 8px',
-            borderRadius: 'var(--radius-sm)',
+            padding: '9px 8px',
+            borderRadius: 'var(--radius-full)',
             fontWeight: '700',
             fontSize: '0.85rem',
             backgroundColor: timeframe === 'weekly' ? 'var(--accent-primary)' : 'transparent',
             color: timeframe === 'weekly' ? '#fff' : 'var(--text-secondary)',
-            boxShadow: timeframe === 'weekly' ? '0 2px 10px rgba(99, 102, 241, 0.3)' : 'none',
+            boxShadow: timeframe === 'weekly' ? 'var(--shadow-accent)' : 'none',
             transition: 'all var(--transition-fast)',
           }}
         >
