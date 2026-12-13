@@ -63,9 +63,6 @@ export function LeaderboardView() {
     <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }} className="animate-fade-in">
       <div>
         <h2 style={{ fontSize: '1.25rem', fontWeight: '800' }}>{t('LEADERBOARD_TITLE')}</h2>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: '2px' }}>
-          {t('LEADERBOARD_SUBTITLE')}
-        </p>
       </div>
 
       {/* Liquid Glass Capsule Segmented Control */}
@@ -146,137 +143,157 @@ export function LeaderboardView() {
       ) : (
         <>
           {/* Podium Top 3 */}
-          {top1 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', alignItems: 'end', marginTop: '12px' }}>
-              {[
-                {
-                  rank: 2,
-                  user: top2,
-                  avatarSize: 44,
-                  minHeight: '148px',
-                  padding: '14px 6px',
-                  icon: 'solar:medal-ribbons-star-bold-duotone',
-                  iconSize: 20,
-                  accent: '#CBD5E1',
-                  ringColor: 'rgba(148, 163, 184, 0.85)',
-                  badgeBg: 'linear-gradient(135deg, #F1F5F9 0%, #64748B 100%)',
-                  badgeColor: '#0F172A',
-                  cardBg: 'linear-gradient(180deg, rgba(148, 163, 184, 0.14) 0%, var(--surface-card) 100%)',
-                  cardBorder: '1px solid rgba(148, 163, 184, 0.35)',
-                  glow: false,
-                },
-                {
-                  rank: 1,
-                  user: top1,
-                  avatarSize: 54,
-                  minHeight: '176px',
-                  padding: '16px 6px',
-                  icon: 'solar:crown-star-bold-duotone',
-                  iconSize: 24,
-                  accent: '#FBBF24',
-                  ringColor: '#FBBF24',
-                  badgeBg: 'linear-gradient(135deg, #FDE047 0%, #D97706 100%)',
-                  badgeColor: '#1E1B08',
-                  cardBg: 'linear-gradient(180deg, rgba(245, 158, 11, 0.16) 0%, var(--surface-card) 100%)',
-                  cardBorder: '2px solid rgba(245, 158, 11, 0.6)',
-                  cardShadow: '0 8px 24px rgba(245, 158, 11, 0.25)',
-                  glow: true,
-                },
-                {
-                  rank: 3,
-                  user: top3,
-                  avatarSize: 42,
-                  minHeight: '138px',
-                  padding: '12px 6px',
-                  icon: 'solar:medal-ribbons-star-bold-duotone',
-                  iconSize: 20,
-                  accent: '#FB923C',
-                  ringColor: 'rgba(217, 119, 6, 0.85)',
-                  badgeBg: 'linear-gradient(135deg, #FDBA74 0%, #B45309 100%)',
-                  badgeColor: '#1C0D02',
-                  cardBg: 'linear-gradient(180deg, rgba(217, 119, 6, 0.14) 0%, var(--surface-card) 100%)',
-                  cardBorder: '1px solid rgba(217, 119, 6, 0.35)',
-                  glow: false,
-                },
-              ].map((slot) => (
-                <Card
-                  key={slot.rank}
-                  glow={slot.glow}
-                  style={{
-                    padding: slot.padding,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '7px',
-                    minHeight: slot.minHeight,
-                    background: slot.cardBg,
-                    border: slot.cardBorder,
-                    ...(slot.cardShadow ? { boxShadow: slot.cardShadow } : {}),
-                  }}
-                >
-                  <Icon
-                    icon={slot.icon}
-                    width={slot.iconSize}
-                    height={slot.iconSize}
+          {top1 && (() => {
+            const podiumSlots = [
+              {
+                rank: 2,
+                user: top2,
+                avatarSize: 44,
+                minHeight: '148px',
+                padding: '14px 6px',
+                icon: 'solar:medal-ribbons-star-bold-duotone',
+                iconSize: 20,
+                accent: '#94A3B8',
+                ringColor: 'rgba(148, 163, 184, 0.85)',
+                badgeBg: 'linear-gradient(135deg, #F1F5F9 0%, #64748B 100%)',
+                badgeColor: '#0F172A',
+                cardBg: 'linear-gradient(180deg, rgba(148, 163, 184, 0.14) 0%, var(--surface-card) 100%)',
+                cardBorder: '1px solid rgba(148, 163, 184, 0.35)',
+                glow: false,
+              },
+              {
+                rank: 1,
+                user: top1,
+                avatarSize: 54,
+                minHeight: '176px',
+                padding: '16px 6px',
+                icon: 'solar:crown-star-bold-duotone',
+                iconSize: 24,
+                accent: '#FBBF24',
+                ringColor: '#FBBF24',
+                badgeBg: 'linear-gradient(135deg, #FDE047 0%, #D97706 100%)',
+                badgeColor: '#1E1B08',
+                cardBg: 'linear-gradient(180deg, rgba(245, 158, 11, 0.16) 0%, var(--surface-card) 100%)',
+                cardBorder: '2px solid rgba(245, 158, 11, 0.6)',
+                cardShadow: '0 8px 24px rgba(245, 158, 11, 0.25)',
+                glow: true,
+              },
+              {
+                rank: 3,
+                user: top3,
+                avatarSize: 42,
+                minHeight: '138px',
+                padding: '12px 6px',
+                icon: 'solar:medal-ribbons-star-bold-duotone',
+                iconSize: 20,
+                accent: '#FB923C',
+                ringColor: 'rgba(217, 119, 6, 0.85)',
+                badgeBg: 'linear-gradient(135deg, #FDBA74 0%, #B45309 100%)',
+                badgeColor: '#1C0D02',
+                cardBg: 'linear-gradient(180deg, rgba(217, 119, 6, 0.14) 0%, var(--surface-card) 100%)',
+                cardBorder: '1px solid rgba(217, 119, 6, 0.35)',
+                glow: false,
+              },
+            ].filter((s) => Boolean(s.user));
+
+            return (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${podiumSlots.length}, minmax(0, 1fr))`,
+                  gap: '8px',
+                  alignItems: 'end',
+                  marginTop: '12px',
+                  maxWidth: podiumSlots.length === 1 ? '180px' : '100%',
+                  width: '100%',
+                  marginLeft: 'auto',
+                  marginRight: 'auto',
+                }}
+              >
+                {podiumSlots.map((slot) => (
+                  <Card
+                    key={slot.rank}
+                    glow={slot.glow}
                     style={{
-                      color: slot.accent,
-                      filter: `drop-shadow(0 2px 8px ${slot.ringColor})`,
-                    }}
-                  />
-                  <div style={{ position: 'relative', display: 'inline-flex', paddingBottom: '7px' }}>
-                    <div
-                      style={{
-                        borderRadius: '9999px',
-                        padding: '2px',
-                        border: `2px solid ${slot.ringColor}`,
-                        boxShadow: slot.rank === 1 ? '0 0 14px rgba(251, 191, 36, 0.35)' : 'none',
-                        display: 'inline-flex',
-                      }}
-                    >
-                      <Avatar user={slot.user} size={slot.avatarSize} showRing={false} />
-                    </div>
-                    <span
-                      style={{
-                        position: 'absolute',
-                        bottom: 0,
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        background: slot.badgeBg,
-                        color: slot.badgeColor,
-                        fontSize: '0.68rem',
-                        fontWeight: '900',
-                        lineHeight: 1,
-                        padding: '3px 7px',
-                        borderRadius: '9999px',
-                        border: '2px solid var(--bg-primary)',
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.35)',
-                        letterSpacing: '0.02em',
-                      }}
-                    >
-                      #{slot.rank}
-                    </span>
-                  </div>
-                  <div
-                    style={{
-                      fontWeight: slot.rank === 1 ? '800' : '700',
-                      fontSize: slot.rank === 1 ? '0.88rem' : '0.82rem',
-                      textAlign: 'center',
-                      color: slot.rank === 1 ? 'var(--color-warning)' : 'var(--text-primary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: slot.rank === 1 ? '90px' : '85px',
+                      padding: slot.padding,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '7px',
+                      minHeight: slot.minHeight,
+                      background: slot.cardBg,
+                      border: slot.cardBorder,
+                      ...(slot.cardShadow ? { boxShadow: slot.cardShadow } : {}),
                     }}
                   >
-                    {slot.user?.name || '-'}
-                  </div>
-                  <Badge variant={slot.rank === 1 ? 'warning' : 'neutral'} size="sm">
-                    {slot.user?.xp || 0} XP
-                  </Badge>
-                </Card>
-              ))}
-            </div>
-          )}
+                    <Icon
+                      icon={slot.icon}
+                      width={slot.iconSize}
+                      height={slot.iconSize}
+                      style={{
+                        color: slot.accent,
+                        filter: `drop-shadow(0 2px 8px ${slot.ringColor})`,
+                      }}
+                    />
+                    <div style={{ position: 'relative', display: 'inline-flex', paddingBottom: '7px' }}>
+                      <div
+                        style={{
+                          borderRadius: '9999px',
+                          padding: '2px',
+                          border: `2px solid ${slot.ringColor}`,
+                          boxShadow: slot.rank === 1 ? '0 0 14px rgba(251, 191, 36, 0.35)' : 'none',
+                          display: 'inline-flex',
+                        }}
+                      >
+                        <Avatar user={slot.user} size={slot.avatarSize} showRing={false} />
+                      </div>
+                      <span
+                        style={{
+                          position: 'absolute',
+                          bottom: 0,
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          background: slot.badgeBg,
+                          color: slot.badgeColor,
+                          fontSize: '0.68rem',
+                          fontWeight: '900',
+                          lineHeight: 1,
+                          padding: '3px 7px',
+                          borderRadius: '9999px',
+                          border: '2px solid var(--bg-primary)',
+                          boxShadow: '0 2px 6px rgba(0,0,0,0.35)',
+                          letterSpacing: '0.02em',
+                        }}
+                      >
+                        #{slot.rank}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        fontWeight: slot.rank === 1 ? '800' : '700',
+                        fontSize: slot.rank === 1 ? '0.88rem' : '0.82rem',
+                        textAlign: 'center',
+                        color: slot.rank === 1 ? 'var(--color-warning)' : 'var(--text-primary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: slot.rank === 1 ? '100px' : '85px',
+                      }}
+                    >
+                      {slot.user?.name || '-'}
+                    </div>
+                    <Badge
+                      variant={slot.rank === 1 ? 'warning' : 'neutral'}
+                      size="sm"
+                      icon="solar:bolt-bold-duotone"
+                    >
+                      {slot.user?.xp || 0}
+                    </Badge>
+                  </Card>
+                ))}
+              </div>
+            );
+          })()}
 
           {/* Rest of the list (#4 downwards) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
@@ -291,7 +308,7 @@ export function LeaderboardView() {
                     justifyContent: 'space-between',
                     padding: '12px 14px',
                     border: isMe ? '2px solid var(--accent-primary)' : '1px solid var(--surface-border)',
-                    backgroundColor: isMe ? 'rgba(99, 102, 241, 0.12)' : 'var(--surface-card)',
+                    backgroundColor: isMe ? 'var(--accent-soft)' : 'var(--surface-card)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
@@ -318,7 +335,7 @@ export function LeaderboardView() {
                     </div>
                   </div>
 
-                  <Badge variant={isMe ? 'primary' : 'neutral'}>{u.xp} XP</Badge>
+                  <Badge variant={isMe ? 'primary' : 'neutral'} icon="solar:bolt-bold-duotone">{u.xp}</Badge>
                 </Card>
               );
             })}
@@ -378,10 +395,13 @@ export function LeaderboardView() {
                     textOverflow: 'ellipsis',
                     maxWidth: '160px',
                   }}>{t('YOU_ARE_RANKED', { rank: currentUser.rank })}</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{currentUser.xp || 0} XP</div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <Icon icon="solar:bolt-bold-duotone" width="12" height="12" style={{ color: 'var(--accent-primary)' }} />
+                    <span>{currentUser.xp || 0}</span>
+                  </div>
                 </div>
               </div>
-              <Badge variant="primary">{currentUser.xp} XP</Badge>
+              <Badge variant="primary" icon="solar:bolt-bold-duotone">{currentUser.xp}</Badge>
             </div>
           )}
         </>
