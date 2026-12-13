@@ -452,6 +452,7 @@ export default {
   XP_RULE_MISTAKES_VAL: '+3 XP / to\'g\'ri',
   XP_RULE_GROUP: 'Guruh / Live test',
   XP_RULE_GROUP_VAL: 'Ball + sifat bonusi',
+  CLOSE: 'Yopish',
 };
 
 

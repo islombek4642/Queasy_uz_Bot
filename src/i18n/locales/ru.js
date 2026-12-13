@@ -452,6 +452,7 @@ export default {
   XP_RULE_MISTAKES_VAL: '+3 XP / верный',
   XP_RULE_GROUP: 'Групповой / Live тест',
   XP_RULE_GROUP_VAL: 'Баллы + бонус',
+  CLOSE: 'Закрыть',
 };
 
 
