@@ -339,7 +339,7 @@ export default {
   // Hero Card & 3-Step Wizard for Group Host
   CREATE_GROUP_BATTLE_HERO_TITLE: 'Create New Group Battle',
   CREATE_GROUP_BATTLE_HERO_SUB: 'Choose one of your quizzes, configure questions count and time limit, and compete with friends live',
-  CREATE_GROUP_BATTLE_BTN: '➕ Create Group Quiz',
+  CREATE_GROUP_BATTLE_BTN: 'Create Group Quiz',
   SELECT_MY_QUIZ_TITLE: 'Select Your Quiz',
   SELECT_MY_QUIZ_SUB: 'Choose the quiz for your group battle',
   NO_MY_QUIZZES_TITLE: 'You don\'t have any quizzes yet',

@@ -343,7 +343,7 @@ export default {
   // Hero Card & 3-Step Wizard for Group Host
   CREATE_GROUP_BATTLE_HERO_TITLE: 'Yangi guruh jangi yaratish',
   CREATE_GROUP_BATTLE_HERO_SUB: 'O\'z testlaringizdan birini tanlang, savollar soni va vaqtini belgilab do\'stlaringiz bilan jonli bellashing',
-  CREATE_GROUP_BATTLE_BTN: '➕ Guruh testi yaratish',
+  CREATE_GROUP_BATTLE_BTN: 'Guruh testi yaratish',
   SELECT_MY_QUIZ_TITLE: 'O\'z testingizni tanlang',
   SELECT_MY_QUIZ_SUB: 'Guruh jangi o\'tkazmoqchi bo\'lgan testingizni tanlang',
   NO_MY_QUIZZES_TITLE: 'Sizda hali o\'z testlaringiz yo\'q',
