@@ -24,6 +24,14 @@ export function Header({ userStats }) {
     return isDark ? 'solar:moon-bold-duotone' : 'solar:sun-2-bold-duotone';
   };
 
+  const getLangFlagIcon = () => {
+    if (lang === 'RU') return 'circle-flags:ru';
+    if (lang === 'EN') return 'circle-flags:gb';
+    return 'circle-flags:uz';
+  };
+
+  const themeTitle = theme === THEME_AUTO ? t('THEME_AUTO') : isDark ? t('THEME_DARK') : t('THEME_LIGHT');
+
   return (
     <header
       style={{
@@ -61,18 +69,18 @@ export function Header({ userStats }) {
           onClick={cycleLang}
           className="glass-pill glass-panel-interactive"
           style={{
-            padding: '6px 11px',
-            fontWeight: '700',
-            fontSize: '0.78rem',
+            width: '34px',
+            height: '34px',
+            padding: 0,
             display: 'flex',
             alignItems: 'center',
-            gap: '6px',
+            justifyContent: 'center',
             border: '1px solid var(--surface-border)',
           }}
           title={t('SETTINGS_LANG')}
+          aria-label={t('SETTINGS_LANG')}
         >
-          <Icon icon="solar:translation-2-bold-duotone" width="18" height="18" style={{ color: 'var(--accent-primary)' }} />
-          <span>{lang}</span>
+          <Icon icon={getLangFlagIcon()} width="20" height="20" />
         </button>
 
         {/* Theme Switcher */}
@@ -82,11 +90,19 @@ export function Header({ userStats }) {
             toggleTheme();
           }}
           className="glass-pill glass-panel-interactive"
-          style={{ padding: '6px 10px', fontSize: '0.78rem' }}
-          title={t('SETTINGS_THEME')}
+          style={{
+            width: '34px',
+            height: '34px',
+            padding: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: '1px solid var(--surface-border)',
+          }}
+          title={themeTitle}
+          aria-label={themeTitle}
         >
-          <Icon icon={getThemeIcon()} width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
-          <span>{theme === THEME_AUTO ? t('THEME_AUTO') : isDark ? t('THEME_DARK') : t('THEME_LIGHT')}</span>
+          <Icon icon={getThemeIcon()} width="18" height="18" style={{ color: 'var(--accent-primary)' }} />
         </button>
       </div>
     </header>
