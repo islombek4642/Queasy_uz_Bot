@@ -1,5 +1,5 @@
 // src/components/navigation/BottomNav.jsx
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Icon } from '@iconify/react';
 import { Avatar } from '../common/Avatar.jsx';
 import { useTelegram } from '../../hooks/useTelegram.js';
@@ -15,6 +15,9 @@ import {
 export function BottomNav({ activeTab, onSelectTab }) {
   const { user, haptic } = useTelegram();
   const { t } = useTranslation();
+  const [isHidden, setIsHidden] = useState(false);
+  const [pressedId, setPressedId] = useState(null);
+  const lastScrollYRef = useRef(0);
 
   const tabs = [
     { id: NAV_HOME, label: t('NAV_HOME'), icon: 'solar:home-2-bold-duotone' },
@@ -23,12 +26,40 @@ export function BottomNav({ activeTab, onSelectTab }) {
     { id: NAV_LEADERBOARD, label: t('NAV_LEADERBOARD'), icon: 'solar:cup-star-bold-duotone' },
   ];
 
+  // Always reveal dock when switching tabs
+  useEffect(() => {
+    setIsHidden(false);
+    lastScrollYRef.current = window.scrollY || 0;
+  }, [activeTab]);
+
+  // Auto-hide dock on scroll down, reveal immediately on scroll up or near top
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY || 0;
+    const onScroll = () => {
+      const currentY = Math.max(0, window.scrollY || 0);
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 24) {
+        setIsHidden(false);
+      } else if (delta > 8 && currentY > 48) {
+        setIsHidden(true);
+      } else if (delta < -4) {
+        setIsHidden(false);
+      }
+      lastScrollYRef.current = currentY;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const handleTabClick = (tabId) => {
     if (tabId === activeTab) return;
     haptic.selection();
     onSelectTab(tabId);
   };
 
+  const activeIndex = tabs.findIndex((tab) => tab.id === activeTab);
   const isProfileActive = activeTab === NAV_PROFILE;
 
   return (
@@ -37,7 +68,9 @@ export function BottomNav({ activeTab, onSelectTab }) {
         position: 'fixed',
         bottom: 'calc(10px + var(--safe-bottom))',
         left: '50%',
-        transform: 'translateX(-50%)',
+        transform: `translate(-50%, ${isHidden ? 'calc(100% + 28px)' : '0'})`,
+        opacity: isHidden ? 0 : 1,
+        transition: 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease',
         width: '100%',
         maxWidth: '580px',
         padding: '0 12px',
@@ -53,12 +86,12 @@ export function BottomNav({ activeTab, onSelectTab }) {
       <nav
         aria-label="Asosiy navigatsiya"
         style={{
+          position: 'relative',
           flex: 1,
           minWidth: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '2px',
           padding: '5px',
           borderRadius: 'var(--radius-full)',
           background: 'var(--surface-dock)',
@@ -66,17 +99,43 @@ export function BottomNav({ activeTab, onSelectTab }) {
           WebkitBackdropFilter: 'blur(24px) saturate(180%)',
           border: '1px solid var(--surface-border)',
           boxShadow: 'var(--shadow-lg)',
-          pointerEvents: 'auto',
+          pointerEvents: isHidden ? 'none' : 'auto',
         }}
       >
+        {/* Sliding Liquid Pill Indicator */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: '5px',
+            bottom: '5px',
+            left: '5px',
+            width: 'calc((100% - 10px) / 4)',
+            borderRadius: 'var(--radius-full)',
+            backgroundColor: 'var(--dock-active-bg)',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+            transform: `translateX(${Math.max(0, activeIndex) * 100}%) scale(${pressedId === activeTab ? 0.94 : 1})`,
+            opacity: activeIndex === -1 ? 0 : 1,
+            transition: 'transform 0.38s cubic-bezier(0.32, 1.25, 0.45, 1), opacity 0.2s ease',
+            pointerEvents: 'none',
+          }}
+        />
+
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
+          const isPressed = pressedId === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => handleTabClick(tab.id)}
+              onPointerDown={() => setPressedId(tab.id)}
+              onPointerUp={() => setPressedId(null)}
+              onPointerLeave={() => setPressedId(null)}
+              onPointerCancel={() => setPressedId(null)}
               style={{
+                position: 'relative',
+                zIndex: 1,
                 flex: 1,
                 minWidth: 0,
                 display: 'flex',
@@ -86,9 +145,9 @@ export function BottomNav({ activeTab, onSelectTab }) {
                 gap: '2px',
                 padding: '6px 4px',
                 borderRadius: 'var(--radius-full)',
-                backgroundColor: isActive ? 'var(--dock-active-bg)' : 'transparent',
                 color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                transition: 'background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast)',
+                transform: isPressed ? 'scale(0.91)' : 'scale(1)',
+                transition: 'color 0.22s ease, transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
                 WebkitTapHighlightColor: 'transparent',
               }}
             >
@@ -97,8 +156,8 @@ export function BottomNav({ activeTab, onSelectTab }) {
                 width="20"
                 height="20"
                 style={{
-                  transform: isActive ? 'scale(1.06)' : 'scale(1)',
-                  transition: 'transform var(--transition-fast)',
+                  transform: isActive ? 'scale(1.08)' : 'scale(1)',
+                  transition: 'transform 0.32s cubic-bezier(0.32, 1.25, 0.45, 1)',
                 }}
               />
               <span
@@ -123,6 +182,10 @@ export function BottomNav({ activeTab, onSelectTab }) {
       <button
         type="button"
         onClick={() => handleTabClick(NAV_PROFILE)}
+        onPointerDown={() => setPressedId(NAV_PROFILE)}
+        onPointerUp={() => setPressedId(null)}
+        onPointerLeave={() => setPressedId(null)}
+        onPointerCancel={() => setPressedId(null)}
         aria-label={t('NAV_PROFILE')}
         title={t('NAV_PROFILE')}
         style={{
@@ -143,8 +206,9 @@ export function BottomNav({ activeTab, onSelectTab }) {
           boxShadow: isProfileActive
             ? '0 6px 20px var(--accent-glow)'
             : 'var(--shadow-lg)',
-          transition: 'all var(--transition-fast)',
-          pointerEvents: 'auto',
+          transform: pressedId === NAV_PROFILE ? 'scale(0.91)' : 'scale(1)',
+          transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1), border-color 0.22s ease, box-shadow 0.22s ease',
+          pointerEvents: isHidden ? 'none' : 'auto',
           WebkitTapHighlightColor: 'transparent',
         }}
       >

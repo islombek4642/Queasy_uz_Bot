@@ -28,7 +28,7 @@ html, body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 60%);
+  background-color: var(--bg-primary);
 }
 
 .app-shell {
