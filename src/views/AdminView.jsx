@@ -157,6 +157,26 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     }
   }, []);
 
+  const openTelegramProfile = (e, username, telegramId) => {
+    e.stopPropagation();
+    haptic.selection();
+    const tgWebApp = window.Telegram?.WebApp;
+    if (username) {
+      const url = `https://t.me/${username}`;
+      if (tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
+        tgWebApp.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
+    if (telegramId) {
+      const tgUrl = `tg://user?id=${telegramId}`;
+      const opened = window.open(tgUrl, '_blank');
+      if (!opened) window.location.href = tgUrl;
+    }
+  };
+
   const toggleUserExpand = async (uid) => {
     haptic.selection();
     if (expandedUserId === uid) {
@@ -693,29 +713,76 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                             flexWrap: 'wrap',
                           }}
                         >
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {usernameLabel}
-                          </span>
+                          {isUser ? (
+                            <button
+                              type="button"
+                              onClick={(e) => openTelegramProfile(e, item.username, id)}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                color: 'var(--accent-primary)',
+                                fontWeight: '600',
+                                fontSize: '0.75rem',
+                                padding: 0,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                              title="Telegram profili"
+                            >
+                              <Icon icon="solar:plain-bold-duotone" width="12" height="12" />
+                              <span>{usernameLabel}</span>
+                            </button>
+                          ) : (
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {usernameLabel}
+                            </span>
+                          )}
                           <span>•</span>
                           <span style={{ fontVariantNumeric: 'tabular-nums' }}>ID: {id}</span>
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', flexShrink: 0 }}>
-                        {isUser && (
-                          <Badge variant={(item.quizCount || 0) > 0 ? 'warning' : 'neutral'} size="sm">
-                            {t('ADMIN_USER_QUIZZES_COUNT', { count: item.quizCount || 0 })}
-                          </Badge>
-                        )}
-                        <div
-                          style={{
-                            fontSize: '0.71rem',
-                            color: 'var(--text-muted)',
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {formatShortDate(item.createdAt)}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+                          {isUser && (
+                            <Badge variant={(item.quizCount || 0) > 0 ? 'warning' : 'neutral'} size="sm">
+                              {t('ADMIN_USER_QUIZZES_COUNT', { count: item.quizCount || 0 })}
+                            </Badge>
+                          )}
+                          <div
+                            style={{
+                              fontSize: '0.71rem',
+                              color: 'var(--text-muted)',
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
+                          >
+                            {formatShortDate(item.createdAt)}
+                          </div>
                         </div>
+                        {isUser && (
+                          <button
+                            type="button"
+                            onClick={(e) => openTelegramProfile(e, item.username, id)}
+                            title="Telegram profili"
+                            aria-label="Telegram profili"
+                            style={{
+                              width: '30px',
+                              height: '30px',
+                              borderRadius: 'var(--radius-full)',
+                              backgroundColor: 'var(--accent-soft)',
+                              border: '1px solid var(--accent-border)',
+                              color: 'var(--accent-primary)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <Icon icon="solar:user-bold-duotone" width="15" height="15" />
+                          </button>
+                        )}
                       </div>
                     </div>
 
