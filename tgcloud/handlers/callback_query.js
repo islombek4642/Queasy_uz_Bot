@@ -1104,6 +1104,7 @@ export default async function (callbackQuery, ctx) {
           todayUsers: stats.todayUsers,
           groups: stats.activeGroups,
           quizzes: stats.totalQuizzes,
+          todayQuizzes: stats.todayQuizzes ?? 0,
           sessions: stats.totalSessions,
           activeTotal: stats.activeTotalSessions,
           botPrivate: stats.botPrivateSessions,

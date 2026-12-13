@@ -52,11 +52,14 @@ export function WeeklyTrendChart({ data = [], t }) {
               <span style={{ color: 'var(--color-success)', fontWeight: '600' }}>
                 {t('ADMIN_CHART_SESSIONS')}: {activePoint.sessions}
               </span>
+              <span style={{ color: 'var(--color-warning)', fontWeight: '600' }}>
+                {t('ADMIN_CHART_QUIZZES')}: {activePoint.quizzes}
+              </span>
             </div>
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.74rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: 'var(--radius-full)', backgroundColor: 'var(--accent-primary)' }} />
             {t('ADMIN_CHART_NEW_USERS')}
@@ -64,6 +67,10 @@ export function WeeklyTrendChart({ data = [], t }) {
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: 'var(--radius-full)', backgroundColor: 'var(--color-success)' }} />
             {t('ADMIN_CHART_SESSIONS')}
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: 'var(--radius-full)', backgroundColor: 'var(--color-warning)' }} />
+            {t('ADMIN_CHART_QUIZZES')}
           </span>
         </div>
       </div>
@@ -136,6 +143,18 @@ export function WeeklyTrendChart({ data = [], t }) {
             />
           )}
 
+          {/* Created quizzes line */}
+          {geom.points.length > 1 && (
+            <polyline
+              fill="none"
+              stroke="var(--color-warning)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={geom.quizzesPolyline}
+            />
+          )}
+
           {/* Interactive data points & X-axis labels */}
           {geom.points.map((pt) => {
             const isSelected = activePoint && pt.index === activePoint.index;
@@ -167,6 +186,14 @@ export function WeeklyTrendChart({ data = [], t }) {
                   cy={pt.yUsers}
                   r={isSelected ? 4 : 2.5}
                   fill="var(--accent-primary)"
+                  stroke="var(--bg-primary)"
+                  strokeWidth="1.5"
+                />
+                <circle
+                  cx={pt.x}
+                  cy={pt.yQuizzes}
+                  r={isSelected ? 4 : 2.5}
+                  fill="var(--color-warning)"
                   stroke="var(--bg-primary)"
                   strokeWidth="1.5"
                 />

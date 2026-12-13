@@ -427,6 +427,13 @@ export default {
   FORCE_SUB_WEBAPP_DESC: 'Please subscribe to the channel(s) below and tap «Verify» to continue:',
   FORCE_SUB_WEBAPP_BTN_CHECK: 'Verify',
   FORCE_SUB_WEBAPP_FAILED: 'You have not subscribed to all channels yet.',
+  ADMIN_CHART_QUIZZES: 'Quizzes',
+  ADMIN_TOP_CREATORS_TITLE: 'Top Quiz Creators',
+  ADMIN_TOP_CREATORS_EMPTY: 'No quizzes created yet',
+  ADMIN_USER_QUIZZES_COUNT: '{count} quizzes',
+  ADMIN_SORT_RECENT: 'Newest',
+  ADMIN_SORT_QUIZZES: 'Most quizzes',
+  ADMIN_USER_QUIZZES_EMPTY: 'This user has not created any quizzes yet',
 };
 
 

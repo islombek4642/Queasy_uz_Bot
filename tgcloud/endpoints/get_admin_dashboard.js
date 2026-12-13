@@ -4,10 +4,11 @@ import {
   isUserAdmin,
   getBotStatistics,
   getAdminWeeklyTrends,
+  getTopQuizCreators,
 } from '../lib/services/admin_service.js';
 
 /**
- * Returns admin dashboard statistics and 7-day weekly trends.
+ * Returns admin dashboard statistics, 7-day weekly trends, and top quiz creators.
  * Restricted to bot admins configured in CONFIG.ADMINS.
  */
 export default async function (input, ctx) {
@@ -16,10 +17,11 @@ export default async function (input, ctx) {
     throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
   }
 
-  const [stats, weeklyTrends] = await Promise.all([
+  const [stats, weeklyTrends, topCreators] = await Promise.all([
     getBotStatistics(),
     getAdminWeeklyTrends(7),
+    getTopQuizCreators(5),
   ]);
 
-  return { stats, weeklyTrends };
+  return { stats, weeklyTrends, topCreators };
 }

@@ -417,6 +417,11 @@ export default function App() {
             setAdminInitialTab('ai_batch');
             setActiveAiBatchId(jobId);
           }}
+          onInspectQuiz={(qid) => {
+            setShowAdminView(false);
+            setAdminInitialTab('users');
+            setInspectQuizId(qid);
+          }}
         />
       );
     }

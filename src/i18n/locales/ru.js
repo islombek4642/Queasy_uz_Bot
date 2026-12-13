@@ -431,6 +431,13 @@ export default {
   FORCE_SUB_WEBAPP_DESC: 'Для использования приложения подпишитесь на указанные каналы и нажмите «Проверить»:',
   FORCE_SUB_WEBAPP_BTN_CHECK: 'Проверить',
   FORCE_SUB_WEBAPP_FAILED: 'Вы еще не подписались на все каналы.',
+  ADMIN_CHART_QUIZZES: 'Тесты',
+  ADMIN_TOP_CREATORS_TITLE: 'Топ создателей тестов',
+  ADMIN_TOP_CREATORS_EMPTY: 'Пока нет созданных тестов',
+  ADMIN_USER_QUIZZES_COUNT: '{count} тест.',
+  ADMIN_SORT_RECENT: 'Новые',
+  ADMIN_SORT_QUIZZES: 'Больше тестов',
+  ADMIN_USER_QUIZZES_EMPTY: 'Пользователь еще не создавал тесты',
 };
 
 

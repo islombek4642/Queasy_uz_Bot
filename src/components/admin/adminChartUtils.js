@@ -22,8 +22,10 @@ export function buildTrendGeometry(
   for (const item of safeData) {
     const u = Math.max(0, Number(item?.newUsers) || 0);
     const s = Math.max(0, Number(item?.sessions) || 0);
+    const q = Math.max(0, Number(item?.quizzes) || 0);
     if (u > maxVal) maxVal = u;
     if (s > maxVal) maxVal = s;
+    if (q > maxVal) maxVal = q;
   }
 
   const yTicks = [
@@ -36,11 +38,13 @@ export function buildTrendGeometry(
   const points = safeData.map((item, index) => {
     const newUsers = Math.max(0, Number(item?.newUsers) || 0);
     const sessions = Math.max(0, Number(item?.sessions) || 0);
+    const quizzes = Math.max(0, Number(item?.quizzes) || 0);
     const x = count <= 1
       ? pad.left + innerWidth / 2
       : pad.left + (index / (count - 1)) * innerWidth;
     const yUsers = pad.top + innerHeight - (newUsers / maxVal) * innerHeight;
     const ySessions = pad.top + innerHeight - (sessions / maxVal) * innerHeight;
+    const yQuizzes = pad.top + innerHeight - (quizzes / maxVal) * innerHeight;
 
     return {
       index,
@@ -48,14 +52,17 @@ export function buildTrendGeometry(
       label: item?.label || '',
       newUsers,
       sessions,
+      quizzes,
       x: Number(x.toFixed(2)),
       yUsers: Number(yUsers.toFixed(2)),
       ySessions: Number(ySessions.toFixed(2)),
+      yQuizzes: Number(yQuizzes.toFixed(2)),
     };
   });
 
   const usersPolyline = points.map((p) => `${p.x},${p.yUsers}`).join(' ');
   const sessionsPolyline = points.map((p) => `${p.x},${p.ySessions}`).join(' ');
+  const quizzesPolyline = points.map((p) => `${p.x},${p.yQuizzes}`).join(' ');
 
   return {
     width,
@@ -66,6 +73,7 @@ export function buildTrendGeometry(
     points,
     usersPolyline,
     sessionsPolyline,
+    quizzesPolyline,
   };
 }
 

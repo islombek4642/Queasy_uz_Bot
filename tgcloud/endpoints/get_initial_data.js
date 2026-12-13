@@ -1,5 +1,7 @@
 // tgcloud/endpoints/get_initial_data.js
-import { api, db } from 'sdk';
+import * as sdkModule from 'sdk';
+import { db } from 'sdk';
+const api = sdkModule.api || sdkModule.default?.api;
 import { eq, desc, and, sql } from 'sdk/db';
 import { users, quizzes, questions, quizSessions } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';

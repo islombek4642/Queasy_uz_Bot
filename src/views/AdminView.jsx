@@ -95,7 +95,7 @@ function ErrorRetryCard({ message, retryLabel, onRetry }) {
   );
 }
 
-export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
+export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = 'stats' }) {
   const { t } = useTranslation();
   const { haptic } = useTelegram();
 
@@ -117,6 +117,10 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(0);
+  const [userSortBy, setUserSortBy] = useState('recent'); // 'recent' | 'quizzes'
+  const [expandedUserId, setExpandedUserId] = useState(null);
+  const [userQuizzesMap, setUserQuizzesMap] = useState({});
+  const [loadingUserQuizId, setLoadingUserQuizId] = useState(null);
   const [entities, setEntities] = useState({ items: [], total: 0, page: 0, pageSize: PAGE_SIZE, hasMore: false });
   const [dirLoading, setDirLoading] = useState(false);
   const [dirError, setDirError] = useState(false);
@@ -134,7 +138,7 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
     }
   }, []);
 
-  const loadEntities = useCallback(async (type, targetPage, searchTerm) => {
+  const loadEntities = useCallback(async (type, targetPage, searchTerm, sortBy = 'recent') => {
     setDirLoading(true);
     setDirError(false);
     try {
@@ -143,6 +147,7 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
         page: targetPage,
         pageSize: PAGE_SIZE,
         search: searchTerm,
+        sortBy: type === 'users' ? sortBy : 'recent',
       });
       setEntities(data || { items: [], total: 0, page: targetPage, pageSize: PAGE_SIZE, hasMore: false });
     } catch {
@@ -151,6 +156,26 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
       setDirLoading(false);
     }
   }, []);
+
+  const toggleUserExpand = async (uid) => {
+    haptic.selection();
+    if (expandedUserId === uid) {
+      setExpandedUserId(null);
+      return;
+    }
+    setExpandedUserId(uid);
+    if (!userQuizzesMap[uid]) {
+      setLoadingUserQuizId(uid);
+      try {
+        const res = await fetchAdminEntities({ type: 'user_quizzes', userId: uid });
+        setUserQuizzesMap((prev) => ({ ...prev, [uid]: res?.items || [] }));
+      } catch {
+        setUserQuizzesMap((prev) => ({ ...prev, [uid]: [] }));
+      } finally {
+        setLoadingUserQuizId(null);
+      }
+    }
+  };
 
   // Load dashboard on mount
   useEffect(() => {
@@ -201,11 +226,11 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
   // Fetch directory or AI batches whenever tab changes
   useEffect(() => {
     if (activeTab === 'users' || activeTab === 'groups') {
-      loadEntities(activeTab, page, debouncedSearch);
+      loadEntities(activeTab, page, debouncedSearch, userSortBy);
     } else if (activeTab === 'ai_batch') {
       loadAiBatches();
     }
-  }, [activeTab, page, debouncedSearch, loadEntities, loadAiBatches]);
+  }, [activeTab, page, debouncedSearch, userSortBy, loadEntities, loadAiBatches]);
 
   const handleTabChange = (tab) => {
     if (tab === activeTab) return;
@@ -223,7 +248,7 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
     } else if (activeTab === 'ai_batch') {
       loadAiBatches();
     } else {
-      loadEntities(activeTab, page, debouncedSearch);
+      loadEntities(activeTab, page, debouncedSearch, userSortBy);
     }
   };
 
@@ -253,7 +278,7 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
       color: 'var(--color-warning)',
       label: t('ADMIN_KPI_QUIZZES'),
       value: stats.totalQuizzes ?? 0,
-      sub: null,
+      sub: `+${stats.todayQuizzes ?? 0} ${t('ADMIN_KPI_TODAY')}`,
     },
     {
       key: 'sessions',
@@ -416,6 +441,75 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
 
             <WeeklyTrendChart data={dashboard?.weeklyTrends || []} t={t} />
             <ActiveDistributionBar stats={stats} t={t} />
+
+            {/* Top Quiz Creators */}
+            <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                <span style={{ fontWeight: '700', fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                  {t('ADMIN_TOP_CREATORS_TITLE')}
+                </span>
+                <Icon icon="solar:crown-bold-duotone" width="18" height="18" style={{ color: 'var(--color-warning)' }} />
+              </div>
+              {(!dashboard?.topCreators || dashboard.topCreators.length === 0) ? (
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', padding: '6px 0' }}>
+                  {t('ADMIN_TOP_CREATORS_EMPTY')}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {dashboard.topCreators.map((creator, idx) => {
+                    const cname = [creator.firstName, creator.lastName].filter(Boolean).join(' ') || `User ${creator.telegramId}`;
+                    return (
+                      <div
+                        key={creator.telegramId}
+                        onClick={() => {
+                          haptic.selection();
+                          setActiveTab('users');
+                          setPage(0);
+                          setSearchInput(String(creator.telegramId));
+                          setDebouncedSearch(String(creator.telegramId));
+                          setExpandedUserId(creator.telegramId);
+                          if (!userQuizzesMap[creator.telegramId]) {
+                            setLoadingUserQuizId(creator.telegramId);
+                            fetchAdminEntities({ type: 'user_quizzes', userId: creator.telegramId })
+                              .then((res) => setUserQuizzesMap((prev) => ({ ...prev, [creator.telegramId]: res?.items || [] })))
+                              .catch(() => {})
+                              .finally(() => setLoadingUserQuizId(null));
+                          }
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          padding: '8px 10px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--bg-secondary)',
+                          border: '1px solid var(--surface-border)',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                          <span style={{ fontSize: '0.76rem', fontWeight: '800', color: 'var(--text-muted)', width: '18px', textAlign: 'center', flexShrink: 0 }}>
+                            #{idx + 1}
+                          </span>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: '0.84rem', fontWeight: '700', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {cname}
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                              {creator.username ? `@${creator.username}` : `ID: ${creator.telegramId}`}
+                            </div>
+                          </div>
+                        </div>
+                        <Badge variant="warning" size="sm" style={{ flexShrink: 0 }}>
+                          {t('ADMIN_USER_QUIZZES_COUNT', { count: creator.quizCount })}
+                        </Badge>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
           </div>
         )
       )}
@@ -470,13 +564,49 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
             )}
           </div>
 
+          {/* Sort Pills for Users */}
+          {activeTab === 'users' && (
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {[
+                { id: 'recent', label: t('ADMIN_SORT_RECENT') },
+                { id: 'quizzes', label: t('ADMIN_SORT_QUIZZES') },
+              ].map((s) => {
+                const active = userSortBy === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      if (active) return;
+                      haptic.selection();
+                      setPage(0);
+                      setUserSortBy(s.id);
+                    }}
+                    style={{
+                      padding: '5px 10px',
+                      borderRadius: 'var(--radius-full)',
+                      border: active ? '1px solid var(--accent-primary)' : '1px solid var(--surface-border)',
+                      backgroundColor: active ? 'rgba(99, 102, 241, 0.14)' : 'var(--bg-secondary)',
+                      color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                      fontSize: '0.74rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {dirLoading ? (
             <DirectorySkeleton />
           ) : dirError ? (
             <ErrorRetryCard
               message={t('ADMIN_ERR_LOAD')}
               retryLabel={t('ADMIN_BTN_RETRY')}
-              onRetry={() => loadEntities(activeTab, page, debouncedSearch)}
+              onRetry={() => loadEntities(activeTab, page, debouncedSearch, userSortBy)}
             />
           ) : !entities.items || entities.items.length === 0 ? (
             <Card style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
@@ -491,6 +621,9 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
                   ? [item.firstName, item.lastName].filter(Boolean).join(' ') || `User ${id}`
                   : item.title || `Group ${id}`;
                 const usernameLabel = item.username ? `@${item.username}` : t('ADMIN_NO_USERNAME');
+                const isExpanded = isUser && expandedUserId === id;
+                const userQuizzes = userQuizzesMap[id] || [];
+                const isQuizzesLoading = loadingUserQuizId === id;
 
                 return (
                   <Card
@@ -498,77 +631,146 @@ export function AdminView({ onBack, onOpenAiBatch, initialTab = 'stats' }) {
                     style={{
                       padding: '12px',
                       display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
+                      flexDirection: 'column',
+                      gap: '10px',
                     }}
                   >
                     <div
+                      onClick={isUser ? () => toggleUserExpand(id) : undefined}
                       style={{
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: 'var(--radius-full)',
-                        backgroundColor: 'var(--bg-secondary)',
-                        border: '1px solid var(--surface-border)',
-                        color: 'var(--accent-primary)',
-                        fontWeight: '700',
-                        fontSize: '0.88rem',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
+                        gap: '12px',
+                        cursor: isUser ? 'pointer' : 'default',
                       }}
                     >
-                      {getInitial(displayName)}
-                    </div>
-
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span
-                          style={{
-                            fontWeight: '700',
-                            fontSize: '0.88rem',
-                            color: 'var(--text-primary)',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {displayName}
-                        </span>
-                        {isUser && item.isBlocked && (
-                          <Badge variant="error" size="sm">{t('ADMIN_BLOCKED_BADGE')}</Badge>
-                        )}
-                      </div>
-
                       <div
                         style={{
-                          marginTop: '2px',
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: 'var(--radius-full)',
+                          backgroundColor: 'var(--bg-secondary)',
+                          border: '1px solid var(--surface-border)',
+                          color: 'var(--accent-primary)',
+                          fontWeight: '700',
+                          fontSize: '0.88rem',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '8px',
-                          fontSize: '0.75rem',
-                          color: 'var(--text-muted)',
-                          flexWrap: 'wrap',
+                          justifyContent: 'center',
+                          flexShrink: 0,
                         }}
                       >
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {usernameLabel}
-                        </span>
-                        <span>•</span>
-                        <span style={{ fontVariantNumeric: 'tabular-nums' }}>ID: {id}</span>
+                        {getInitial(displayName)}
+                      </div>
+
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span
+                            style={{
+                              fontWeight: '700',
+                              fontSize: '0.88rem',
+                              color: 'var(--text-primary)',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {displayName}
+                          </span>
+                          {isUser && item.isBlocked && (
+                            <Badge variant="error" size="sm">{t('ADMIN_BLOCKED_BADGE')}</Badge>
+                          )}
+                        </div>
+
+                        <div
+                          style={{
+                            marginTop: '2px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            fontSize: '0.75rem',
+                            color: 'var(--text-muted)',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {usernameLabel}
+                          </span>
+                          <span>•</span>
+                          <span style={{ fontVariantNumeric: 'tabular-nums' }}>ID: {id}</span>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', flexShrink: 0 }}>
+                        {isUser && (
+                          <Badge variant={(item.quizCount || 0) > 0 ? 'warning' : 'neutral'} size="sm">
+                            {t('ADMIN_USER_QUIZZES_COUNT', { count: item.quizCount || 0 })}
+                          </Badge>
+                        )}
+                        <div
+                          style={{
+                            fontSize: '0.71rem',
+                            color: 'var(--text-muted)',
+                            fontVariantNumeric: 'tabular-nums',
+                          }}
+                        >
+                          {formatShortDate(item.createdAt)}
+                        </div>
                       </div>
                     </div>
 
-                    <div
-                      style={{
-                        fontSize: '0.73rem',
-                        color: 'var(--text-muted)',
-                        fontVariantNumeric: 'tabular-nums',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {formatShortDate(item.createdAt)}
-                    </div>
+                    {isExpanded && (
+                      <div
+                        style={{
+                          paddingTop: '8px',
+                          borderTop: '1px solid var(--surface-border)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '6px',
+                        }}
+                      >
+                        {isQuizzesLoading ? (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '4px 0' }}>
+                            ...
+                          </div>
+                        ) : userQuizzes.length === 0 ? (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '2px 0' }}>
+                            {t('ADMIN_USER_QUIZZES_EMPTY')}
+                          </div>
+                        ) : (
+                          userQuizzes.map((q) => (
+                            <div
+                              key={q.id}
+                              onClick={() => {
+                                haptic.selection();
+                                onInspectQuiz?.(q.id);
+                              }}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                                padding: '8px 10px',
+                                borderRadius: 'var(--radius-sm)',
+                                backgroundColor: 'var(--bg-secondary)',
+                                border: '1px solid var(--surface-border)',
+                                cursor: onInspectQuiz ? 'pointer' : 'default',
+                              }}
+                            >
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {q.title}
+                                </div>
+                                <div style={{ fontSize: '0.71rem', color: 'var(--text-muted)' }}>
+                                  {q.questionCount} {t('QUESTIONS_COUNT')} • {formatShortDate(q.createdAt)}
+                                </div>
+                              </div>
+                              <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
                   </Card>
                 );
               })}

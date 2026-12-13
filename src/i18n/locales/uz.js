@@ -431,6 +431,13 @@ export default {
   FORCE_SUB_WEBAPP_DESC: 'Ilovadan foydalanish uchun quyidagi kanal(lar)ga a\'zo bo\'ling va «Tekshirish» tugmasini bosing:',
   FORCE_SUB_WEBAPP_BTN_CHECK: 'Tekshirish',
   FORCE_SUB_WEBAPP_FAILED: 'Siz hali barcha kanallarga a\'zo bo\'lmadingiz.',
+  ADMIN_CHART_QUIZZES: 'Testlar',
+  ADMIN_TOP_CREATORS_TITLE: 'Top test yaratuvchilar',
+  ADMIN_TOP_CREATORS_EMPTY: 'Hozircha yaratilgan testlar yo\'q',
+  ADMIN_USER_QUIZZES_COUNT: '{count} ta test',
+  ADMIN_SORT_RECENT: 'Eng yangi',
+  ADMIN_SORT_QUIZZES: 'Ko\'p test yaratgan',
+  ADMIN_USER_QUIZZES_EMPTY: 'Ushbu foydalanuvchi hali test yaratmagan',
 };
 
 
