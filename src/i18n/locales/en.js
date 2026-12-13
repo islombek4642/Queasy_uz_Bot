@@ -436,6 +436,8 @@ export default {
   ADMIN_USER_QUIZZES_EMPTY: 'This user has not created any quizzes yet',
   ERR_QUIZ_EMPTY: 'No questions',
   ERR_QUIZ_EMPTY_DESC: 'This quiz exists in the database, but it has 0 questions.',
+  FILE_SENT_TO_CHAT: '📄 File sent to bot chat!',
+  FILE_SEND_ERR: 'Failed to send file to bot chat',
 };
 
 

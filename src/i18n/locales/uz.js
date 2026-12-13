@@ -440,6 +440,8 @@ export default {
   ADMIN_USER_QUIZZES_EMPTY: 'Ushbu foydalanuvchi hali test yaratmagan',
   ERR_QUIZ_EMPTY: 'Savollar mavjud emas',
   ERR_QUIZ_EMPTY_DESC: 'Ushbu test bazada mavjud, biroq uning ichida hali savollar yuklanmagan (0 ta savol).',
+  FILE_SENT_TO_CHAT: '📄 Fayl bot chatiga yuborildi!',
+  FILE_SEND_ERR: 'Faylni bot chatiga yuborib bo\'lmadi',
 };
 
 

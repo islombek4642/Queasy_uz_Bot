@@ -156,8 +156,16 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
     haptic.selection();
     setExporting(true);
     try {
-      const res = await exportAiBatchTxt(job.id);
-      if (res?.content) {
+      const res = await exportAiBatchTxt(job.id, true);
+      if (res?.sent) {
+        haptic.notification('success');
+        const msg = t('FILE_SENT_TO_CHAT');
+        if (window.Telegram?.WebApp?.showAlert) {
+          window.Telegram.WebApp.showAlert(msg);
+        } else {
+          alert(msg);
+        }
+      } else if (res?.content) {
         const blob = new Blob([res.content], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -167,9 +175,11 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else if (res?.success === false) {
+        setErrorMsg(res.error || t('FILE_SEND_ERR'));
       }
     } catch (err) {
-      setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
+      setErrorMsg(err?.message || t('FILE_SEND_ERR'));
     } finally {
       setExporting(false);
     }

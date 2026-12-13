@@ -20,8 +20,8 @@ export async function syncAiBatch(jobId, lang) {
   return callEndpoint('ai_batch', payload);
 }
 
-export async function exportAiBatchTxt(jobId) {
-  return callEndpoint('ai_batch', { action: 'export_txt', jobId });
+export async function exportAiBatchTxt(jobId, sendToChat = true) {
+  return callEndpoint('ai_batch', { action: 'export_txt', jobId, sendToChat });
 }
 
 export async function deleteAiBatch(jobId) {

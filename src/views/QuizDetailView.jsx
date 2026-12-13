@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Icon } from '@iconify/react';
 import { useTranslation } from '../hooks/useTranslation.js';
 import { useTelegram } from '../hooks/useTelegram.js';
-import { fetchQuizDetail } from '../services/quizService.js';
+import { fetchQuizDetail, sendQuizHtmlToChat } from '../services/quizService.js';
 import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Button } from '../components/common/Button.jsx';
@@ -20,6 +20,7 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
 
   const [quizData, setQuizData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sendingHtml, setSendingHtml] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [tierFilter, setTierFilter] = useState(initialTierFilter || 'ALL');
   const pageSize = 10;
@@ -157,15 +158,35 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
           <Button
             size="sm"
             variant="secondary"
-            icon="solar:download-square-bold"
-            disabled={questions.length === 0}
-            onClick={() => {
-              if (questions.length === 0) {
-                alert(t('ERR_QUIZ_EMPTY') || "Ushbu testda savollar mavjud emas");
+            icon={sendingHtml ? 'line-md:loading-loop' : 'solar:download-square-bold'}
+            disabled={questions.length === 0 || sendingHtml}
+            onClick={async () => {
+              if (questions.length === 0 || sendingHtml) {
+                if (questions.length === 0) {
+                  alert(t('ERR_QUIZ_EMPTY') || "Ushbu testda savollar mavjud emas");
+                }
                 return;
               }
-              haptic.notification('success');
-              downloadQuizAsHtml(quiz, questions);
+              setSendingHtml(true);
+              try {
+                const res = await sendQuizHtmlToChat(quizId);
+                if (res?.sent) {
+                  haptic.notification('success');
+                  const msg = t('FILE_SENT_TO_CHAT');
+                  if (window.Telegram?.WebApp?.showAlert) {
+                    window.Telegram.WebApp.showAlert(msg);
+                  } else {
+                    alert(msg);
+                  }
+                } else {
+                  haptic.notification('success');
+                  downloadQuizAsHtml(quiz, questions);
+                }
+              } catch {
+                downloadQuizAsHtml(quiz, questions);
+              } finally {
+                setSendingHtml(false);
+              }
             }}
             style={{ width: '100%' }}
           >

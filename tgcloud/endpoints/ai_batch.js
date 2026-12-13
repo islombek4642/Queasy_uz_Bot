@@ -1,7 +1,10 @@
 // tgcloud/endpoints/ai_batch.js
 // Admin-only AI Batch Answer Resolver endpoint (list, get, start, sync, export_txt)
 
+import * as sdkModule from 'sdk';
 import { EndpointError } from 'sdk';
+const api = sdkModule.api || sdkModule.default?.api;
+const InputFile = sdkModule.InputFile || sdkModule.default?.InputFile;
 import { isUserAdmin } from '../lib/services/admin_service.js';
 import {
   listBatchJobs,
@@ -128,6 +131,20 @@ export default async function (input, ctx) {
       const jobId = parseValidJobId(input?.jobId ?? input?.id);
       try {
         const { filename, content } = await exportBatchMarkedTxt(jobId);
+        if (input?.sendToChat) {
+          if (!api || typeof api.sendDocument !== 'function' || typeof InputFile !== 'function') {
+            throw new EndpointError('Bot file delivery unavailable', { code: 'UNAVAILABLE' });
+          }
+          await api.sendDocument({
+            chat_id: callerId,
+            document: new InputFile(new TextEncoder().encode(content), filename, {
+              type: 'text/plain; charset=utf-8',
+            }),
+            caption: `📄 <b>${filename}</b>`,
+            parse_mode: 'HTML',
+          });
+          return { sent: true, filename };
+        }
         return { filename, content };
       } catch (err) {
         throw wrapServiceError(err, 'Failed to export marked txt');

@@ -130,5 +130,9 @@ export async function fetchAdminEntities({ type = 'users', page = 0, pageSize = 
   return await callEndpoint(EP_GET_ADMIN_ENTITIES, payload);
 }
 
+export async function sendQuizHtmlToChat(quizId) {
+  return await callEndpoint('send_quiz_html', { quizId });
+}
+
 
 
