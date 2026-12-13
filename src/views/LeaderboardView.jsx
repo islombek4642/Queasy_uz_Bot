@@ -329,8 +329,7 @@ export function LeaderboardView() {
                         {u.name} {isMe && '⭐'}
                       </div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                        {t('LEVEL')} {u.level || 1} • {u.accuracy || 0}% {t('STATS_ACCURACY')}
-                        {u.reputation > 0 ? ` • ${t('REPUTATION_LABEL')}: ${u.reputation}` : ''}
+                        {t('LEVEL')} {u.level || 1}
                       </div>
                     </div>
                   </div>
