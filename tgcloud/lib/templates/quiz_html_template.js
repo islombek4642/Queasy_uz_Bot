@@ -1239,8 +1239,9 @@ ${KATEX_JS}
         <button type="button" id="retryQuizBtn" class="btn btn-primary" style="justify-content: center; padding: 13px;">
           🔄 Qayta ishlash
         </button>
-        <button type="button" id="retryMistakesBtn" class="btn btn-secondary" style="border-color: var(--danger); color: var(--danger); justify-content: center; padding: 13px;">
-          ❌ Xatolar ustida ishlash (<span id="mistakesCountLabel">0</span> ta xato)
+        <button type="button" id="retryMistakesBtn" class="btn btn-secondary" style="border-color: var(--danger); color: var(--danger); justify-content: center; padding: 13px; flex-wrap: wrap;">
+          <span>❌</span>
+          <span>Xatolar ustida ishlash (<strong id="mistakesCountLabel" style="word-break: normal;">0</strong> ta xato)</span>
         </button>
         <button type="button" id="toggleReviewBtn" class="btn btn-secondary" style="justify-content: center; margin-top: 4px; padding: 11px;">
           <span id="toggleReviewText">📋 Javoblarni batafsil ko'rish</span>
