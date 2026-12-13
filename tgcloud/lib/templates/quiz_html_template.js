@@ -452,6 +452,8 @@ ${KATEX_JS}
       bottom: 0;
       left: 0;
       inset: 0;
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
       width: 100%;
       max-width: 680px;
@@ -524,20 +526,6 @@ ${KATEX_JS}
     }
     .answers-grid-scroll::-webkit-scrollbar-thumb:hover {
       background: var(--accent);
-    }
-
-    .floating-bar {
-      flex-shrink: 0;
-      position: sticky;
-      bottom: 0;
-      z-index: 20;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
-      padding: 10px 14px;
     }
 
     /* MODAL WIZARD OVERLAY */
