@@ -68,45 +68,66 @@ export function LeaderboardView() {
         </p>
       </div>
 
-      {/* Capsule Segmented Control */}
+      {/* Liquid Glass Capsule Segmented Control */}
       <div
         style={{
+          position: 'relative',
           display: 'flex',
           padding: '4px',
-          gap: '4px',
-          backgroundColor: 'var(--bg-secondary)',
+          background: 'var(--surface-dock)',
+          backdropFilter: 'blur(24px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
           borderRadius: 'var(--radius-full)',
           border: '1px solid var(--surface-border)',
+          boxShadow: 'var(--shadow-sm)',
         }}
       >
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: '4px',
+            bottom: '4px',
+            left: '4px',
+            width: 'calc((100% - 8px) / 2)',
+            borderRadius: 'var(--radius-full)',
+            backgroundColor: 'var(--dock-active-bg)',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+            transform: `translateX(${timeframe === 'weekly' ? '100%' : '0%'})`,
+            transition: 'transform 0.36s cubic-bezier(0.32, 1.25, 0.45, 1)',
+            pointerEvents: 'none',
+          }}
+        />
         <button
+          type="button"
           onClick={() => handleTabChange('all')}
           style={{
+            position: 'relative',
+            zIndex: 1,
             flex: 1,
             padding: '9px 8px',
             borderRadius: 'var(--radius-full)',
-            fontWeight: '700',
+            fontWeight: timeframe === 'all' ? '700' : '600',
             fontSize: '0.85rem',
-            backgroundColor: timeframe === 'all' ? 'var(--accent-primary)' : 'transparent',
-            color: timeframe === 'all' ? '#fff' : 'var(--text-secondary)',
-            boxShadow: timeframe === 'all' ? 'var(--shadow-accent)' : 'none',
-            transition: 'all var(--transition-fast)',
+            color: timeframe === 'all' ? 'var(--accent-primary)' : 'var(--text-secondary)',
+            transition: 'color 0.22s ease',
           }}
         >
           {t('TAB_ALL_TIME')}
         </button>
         <button
+          type="button"
           onClick={() => handleTabChange('weekly')}
           style={{
+            position: 'relative',
+            zIndex: 1,
             flex: 1,
             padding: '9px 8px',
             borderRadius: 'var(--radius-full)',
-            fontWeight: '700',
+            fontWeight: timeframe === 'weekly' ? '700' : '600',
             fontSize: '0.85rem',
-            backgroundColor: timeframe === 'weekly' ? 'var(--accent-primary)' : 'transparent',
-            color: timeframe === 'weekly' ? '#fff' : 'var(--text-secondary)',
-            boxShadow: timeframe === 'weekly' ? 'var(--shadow-accent)' : 'none',
-            transition: 'all var(--transition-fast)',
+            color: timeframe === 'weekly' ? 'var(--accent-primary)' : 'var(--text-secondary)',
+            transition: 'color 0.22s ease',
           }}
         >
           {t('TAB_WEEKLY')}

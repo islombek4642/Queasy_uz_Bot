@@ -23,5 +23,6 @@ export const EP_FINISH_LIVE_ROOM = 'finish_live_room';
 export const EP_TOGGLE_LIVE_READY = 'toggle_live_ready';
 export const EP_GET_ADMIN_DASHBOARD = 'get_admin_dashboard';
 export const EP_GET_ADMIN_ENTITIES = 'get_admin_entities';
+export const EP_GET_USER_AVATAR = 'get_user_avatar';
 
 

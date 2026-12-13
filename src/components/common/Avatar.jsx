@@ -1,14 +1,86 @@
 // src/components/common/Avatar.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { callEndpoint } from '../../services/api.js';
+import { EP_GET_USER_AVATAR } from '../../constants/endpoints.js';
+
+// In-memory avatar cache per userId so non-username users are fetched at most once per session
+const avatarCache = new Map();
+const avatarInflight = new Map();
+
+function fetchAvatarByUserId(uid) {
+  if (avatarCache.has(uid)) {
+    return Promise.resolve(avatarCache.get(uid));
+  }
+  const ssKey = `queasy_avatar_${uid}`;
+  try {
+    const stored = sessionStorage.getItem(ssKey);
+    if (stored !== null) {
+      const val = stored === 'NONE' ? null : stored;
+      avatarCache.set(uid, val);
+      return Promise.resolve(val);
+    }
+  } catch {}
+
+  if (avatarInflight.has(uid)) {
+    return avatarInflight.get(uid);
+  }
+
+  const req = callEndpoint(EP_GET_USER_AVATAR, { userId: uid })
+    .then((res) => {
+      const url = res?.success && res?.dataUrl ? res.dataUrl : null;
+      avatarCache.set(uid, url);
+      try {
+        sessionStorage.setItem(ssKey, url || 'NONE');
+      } catch {}
+      avatarInflight.delete(uid);
+      return url;
+    })
+    .catch(() => {
+      avatarCache.set(uid, null);
+      avatarInflight.delete(uid);
+      return null;
+    });
+
+  avatarInflight.set(uid, req);
+  return req;
+}
 
 export function Avatar({ user, size = 40, showRing = true, level = null }) {
   const [imageError, setImageError] = useState(false);
+  const [fetchedUrl, setFetchedUrl] = useState(null);
 
-  // 1. Direct photo_url from Telegram WebApp initDataUnsafe.user
-  // 2. Public telegram userpic CDN fallback if username exists
-  const candidateUrl =
+  const uid = Number(user?.id || user?.telegramId || 0);
+  const directUrl =
     user?.photo_url ||
     (user?.username ? `https://t.me/i/userpic/320/${user.username}.jpg` : null);
+
+  useEffect(() => {
+    setImageError(false);
+    setFetchedUrl(null);
+  }, [uid, directUrl]);
+
+  useEffect(() => {
+    // Only call Telegram Bot API fallback when no direct URL exists (or direct URL failed) and uid is valid
+    if ((!directUrl || imageError) && uid > 0) {
+      if (avatarCache.has(uid)) {
+        const cached = avatarCache.get(uid);
+        if (cached) setFetchedUrl(cached);
+        return;
+      }
+      let active = true;
+      fetchAvatarByUserId(uid).then((url) => {
+        if (active && url) {
+          setImageError(false);
+          setFetchedUrl(url);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+  }, [uid, directUrl, imageError]);
+
+  const candidateUrl = (!imageError && directUrl) ? directUrl : fetchedUrl;
 
   const initial = (user?.first_name || user?.name || 'Q')[0].toUpperCase();
 
