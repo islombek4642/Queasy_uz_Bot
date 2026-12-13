@@ -166,7 +166,13 @@ ${KATEX_JS}
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    [data-theme="light"] .app-header,
+    [data-theme="light"] .floating-bar {
+      background: rgba(255, 255, 255, 0.78);
     }
 
     .icon-btn {
@@ -438,7 +444,7 @@ ${KATEX_JS}
       background: rgba(255, 255, 255, 0.1);
     }
 
-    /* Quiz Viewport Shell (Fixed Top Header + Scrollable Middle + Fixed Bottom Controls) */
+    /* Quiz Viewport Shell (Floating Glass Header & Footer over Full-Height Scrollable Middle) */
     .quiz-view-shell {
       position: fixed;
       top: 0;
@@ -446,12 +452,6 @@ ${KATEX_JS}
       bottom: 0;
       left: 0;
       inset: 0;
-      padding: 12px;
-      padding-top: max(12px, env(safe-area-inset-top, 12px));
-      padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
       overflow: hidden;
       width: 100%;
       max-width: 680px;
@@ -460,21 +460,38 @@ ${KATEX_JS}
     }
 
     .app-header-fixed {
-      flex-shrink: 0;
-      position: sticky;
-      top: 0;
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      left: 12px;
+      right: 12px;
       z-index: 20;
     }
 
+    .floating-bar {
+      position: absolute;
+      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      padding: 10px 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
     .quiz-scroll-area {
-      flex: 1;
-      min-height: 0;
+      height: 100%;
+      width: 100%;
       overflow-y: auto;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
       -webkit-overflow-scrolling: touch;
-      padding-right: 4px;
+      padding: calc(max(12px, env(safe-area-inset-top, 12px)) + 68px) 12px calc(max(12px, env(safe-area-inset-bottom, 12px)) + 78px) 12px;
+      box-sizing: border-box;
     }
 
     .quiz-scroll-area .card {
