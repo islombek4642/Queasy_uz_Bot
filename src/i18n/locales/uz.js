@@ -442,6 +442,8 @@ export default {
   ERR_QUIZ_EMPTY_DESC: 'Ushbu test bazada mavjud, biroq uning ichida hali savollar yuklanmagan (0 ta savol).',
   FILE_SENT_TO_CHAT: '📄 Fayl bot chatiga yuborildi!',
   FILE_SEND_ERR: 'Faylni bot chatiga yuborib bo\'lmadi',
+  WELCOME_GREETING_TITLE: 'Xush kelibsiz, {name}!',
+  WELCOME_GREETING_SUB: 'Testlar tuzing, yeching va do\'stlaringiz bilan bellashing.',
 };
 
 

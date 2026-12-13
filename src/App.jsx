@@ -9,6 +9,8 @@ import { ProfileView } from './views/ProfileView.jsx';
 import { QuizModeModal } from './components/quiz/QuizModeModal.jsx';
 import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { Spinner } from './components/common/Spinner.jsx';
+import { HomeSkeleton } from './components/common/HomeSkeleton.jsx';
+import { WelcomeDrawer } from './components/common/WelcomeDrawer.jsx';
 import { Card } from './components/common/Card.jsx';
 import { Button } from './components/common/Button.jsx';
 import { useTranslation } from './hooks/useTranslation.js';
@@ -74,6 +76,24 @@ export default function App() {
   const [activeRoomCode, setActiveRoomCode] = useState(null);
   const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(null);
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
+  const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
+
+  useEffect(() => {
+    if (loading || !initialData?.user) return;
+    if (activeTournamentCode || activeRoomCode || activeLiveRoomCode || activeAiBatchId || activeQuizId) return;
+    try {
+      if (!localStorage.getItem('queasy_welcome_seen')) {
+        setShowWelcomeDrawer(true);
+      }
+    } catch {}
+  }, [loading, initialData, activeTournamentCode, activeRoomCode, activeLiveRoomCode, activeAiBatchId, activeQuizId]);
+
+  const handleCloseWelcome = () => {
+    try {
+      localStorage.setItem('queasy_welcome_seen', '1');
+    } catch {}
+    setShowWelcomeDrawer(false);
+  };
 
   // Quiz Mode Modal state
   const [modeModalQuizId, setModeModalQuizId] = useState(null);
@@ -494,6 +514,9 @@ export default function App() {
         return <ProfileView initialData={initialData} onOpenAdmin={() => setShowAdminView(true)} />;
       case NAV_HOME:
       default:
+        if (loading && !initialData) {
+          return <HomeSkeleton />;
+        }
         return (
           <HomeView
             initialData={initialData}
@@ -555,6 +578,7 @@ export default function App() {
         quizId={modeModalQuizId}
         onConfirmMode={handleConfirmMode}
       />
+      <WelcomeDrawer isOpen={showWelcomeDrawer} onClose={handleCloseWelcome} />
     </div>
   );
 }

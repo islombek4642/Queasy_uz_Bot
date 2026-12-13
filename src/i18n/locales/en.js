@@ -438,6 +438,8 @@ export default {
   ERR_QUIZ_EMPTY_DESC: 'This quiz exists in the database, but it has 0 questions.',
   FILE_SENT_TO_CHAT: '📄 File sent to bot chat!',
   FILE_SEND_ERR: 'Failed to send file to bot chat',
+  WELCOME_GREETING_TITLE: 'Welcome, {name}!',
+  WELCOME_GREETING_SUB: 'Create quizzes, practice, and compete with friends.',
 };
 
 
