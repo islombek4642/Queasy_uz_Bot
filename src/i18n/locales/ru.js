@@ -444,6 +444,14 @@ export default {
   FILE_SEND_ERR: 'Не удалось отправить файл в чат бота',
   WELCOME_GREETING_TITLE: 'Добро пожаловать, {name}!',
   WELCOME_GREETING_SUB: 'Создавайте тесты, решайте и соревнуйтесь с друзьями.',
+  XP_NEXT_LEVEL_REMAINING: 'До следующего уровня {xp} XP',
+  XP_HOW_IT_WORKS: 'Как заработать XP',
+  XP_RULE_SOLO: 'Обычный тест (50%+)',
+  XP_RULE_SOLO_VAL: '+5 XP / верный',
+  XP_RULE_MISTAKES: 'Работа над ошибками',
+  XP_RULE_MISTAKES_VAL: '+3 XP / верный',
+  XP_RULE_GROUP: 'Групповой / Live тест',
+  XP_RULE_GROUP_VAL: 'Баллы + бонус',
 };
 
 

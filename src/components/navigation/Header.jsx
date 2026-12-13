@@ -6,7 +6,7 @@ import { useTranslation } from '../../hooks/useTranslation.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { THEME_DARK, THEME_LIGHT, THEME_AUTO } from '../../constants/theme.js';
 
-export function Header({ userStats }) {
+export function Header({ userStats, onOpenXpDrawer }) {
   const { haptic } = useTelegram();
   const { t, lang, setLang } = useTranslation();
   const { theme, toggleTheme, isDark } = useTheme();
@@ -101,7 +101,13 @@ export function Header({ userStats }) {
       </div>
 
       {/* Right: Floating XP Capsule */}
-      <div
+      <button
+        type="button"
+        onClick={() => {
+          haptic.selection();
+          if (onOpenXpDrawer) onOpenXpDrawer();
+        }}
+        className="glass-panel-interactive"
         style={{
           ...glassPillStyle,
           height: '38px',
@@ -114,10 +120,12 @@ export function Header({ userStats }) {
           fontWeight: '800',
           color: 'var(--text-primary)',
         }}
+        title={t('XP')}
+        aria-label={`${userStats?.xp || 0} ${t('XP')}`}
       >
         <Icon icon="solar:bolt-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
         <span>{userStats?.xp || 0} {t('XP')}</span>
-      </div>
+      </button>
     </header>
   );
 }

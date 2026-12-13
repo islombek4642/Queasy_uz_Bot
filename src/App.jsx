@@ -14,6 +14,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { Spinner } from './components/common/Spinner.jsx';
 import { HomeSkeleton } from './components/common/HomeSkeleton.jsx';
 import { WelcomeDrawer } from './components/common/WelcomeDrawer.jsx';
+import { XpDrawer } from './components/common/XpDrawer.jsx';
 import { Card } from './components/common/Card.jsx';
 import { Button } from './components/common/Button.jsx';
 import { useTranslation } from './hooks/useTranslation.js';
@@ -77,6 +78,7 @@ export default function App() {
   const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(null);
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
+  const [showXpDrawer, setShowXpDrawer] = useState(false);
 
   const getTashkentDateStr = () =>
     new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
@@ -247,7 +249,7 @@ export default function App() {
   if (missingSubChannels.length > 0) {
     return (
       <div className="app-shell" style={{ padding: '16px 14px 32px' }}>
-        <Header userStats={initialData?.user} />
+        <Header userStats={initialData?.user} onOpenXpDrawer={() => setShowXpDrawer(true)} />
         <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Card style={{ width: '100%', padding: '22px 16px', display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'center' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
@@ -546,7 +548,7 @@ export default function App() {
 
   return (
     <div className="app-shell" style={{ paddingBottom: '108px' }}>
-      <Header userStats={initialData?.user} />
+      <Header userStats={initialData?.user} onOpenXpDrawer={() => setShowXpDrawer(true)} />
       <main style={{ flex: 1 }}>
         <ErrorBoundary>
           <React.Suspense
@@ -585,6 +587,7 @@ export default function App() {
         onConfirmMode={handleConfirmMode}
       />
       <WelcomeDrawer isOpen={showWelcomeDrawer} onClose={handleCloseWelcome} />
+      <XpDrawer isOpen={showXpDrawer} onClose={() => setShowXpDrawer(false)} initialData={initialData} />
     </div>
   );
 }

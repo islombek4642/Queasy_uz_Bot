@@ -444,6 +444,14 @@ export default {
   FILE_SEND_ERR: 'Faylni bot chatiga yuborib bo\'lmadi',
   WELCOME_GREETING_TITLE: 'Xush kelibsiz, {name}!',
   WELCOME_GREETING_SUB: 'Testlar tuzing, yeching va do\'stlaringiz bilan bellashing.',
+  XP_NEXT_LEVEL_REMAINING: 'Keyingi darajagacha {xp} XP',
+  XP_HOW_IT_WORKS: 'XP qanday yig\'iladi?',
+  XP_RULE_SOLO: 'Oddiy test (50%+)',
+  XP_RULE_SOLO_VAL: '+5 XP / to\'g\'ri',
+  XP_RULE_MISTAKES: 'Xatolar ustida ishlash',
+  XP_RULE_MISTAKES_VAL: '+3 XP / to\'g\'ri',
+  XP_RULE_GROUP: 'Guruh / Live test',
+  XP_RULE_GROUP_VAL: 'Ball + sifat bonusi',
 };
 
 

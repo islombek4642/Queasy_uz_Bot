@@ -440,6 +440,14 @@ export default {
   FILE_SEND_ERR: 'Failed to send file to bot chat',
   WELCOME_GREETING_TITLE: 'Welcome, {name}!',
   WELCOME_GREETING_SUB: 'Create quizzes, practice, and compete with friends.',
+  XP_NEXT_LEVEL_REMAINING: '{xp} XP to next level',
+  XP_HOW_IT_WORKS: 'How to earn XP',
+  XP_RULE_SOLO: 'Solo quiz (50%+)',
+  XP_RULE_SOLO_VAL: '+5 XP / correct',
+  XP_RULE_MISTAKES: 'Mistakes review',
+  XP_RULE_MISTAKES_VAL: '+3 XP / correct',
+  XP_RULE_GROUP: 'Group / Live quiz',
+  XP_RULE_GROUP_VAL: 'Score + quality bonus',
 };
 
 
