@@ -434,6 +434,8 @@ export default {
   ADMIN_SORT_RECENT: 'Newest',
   ADMIN_SORT_QUIZZES: 'Most quizzes',
   ADMIN_USER_QUIZZES_EMPTY: 'This user has not created any quizzes yet',
+  ERR_QUIZ_EMPTY: 'No questions',
+  ERR_QUIZ_EMPTY_DESC: 'This quiz exists in the database, but it has 0 questions.',
 };
 
 

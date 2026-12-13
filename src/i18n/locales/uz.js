@@ -438,6 +438,8 @@ export default {
   ADMIN_SORT_RECENT: 'Eng yangi',
   ADMIN_SORT_QUIZZES: 'Ko\'p test yaratgan',
   ADMIN_USER_QUIZZES_EMPTY: 'Ushbu foydalanuvchi hali test yaratmagan',
+  ERR_QUIZ_EMPTY: 'Savollar mavjud emas',
+  ERR_QUIZ_EMPTY_DESC: 'Ushbu test bazada mavjud, biroq uning ichida hali savollar yuklanmagan (0 ta savol).',
 };
 
 

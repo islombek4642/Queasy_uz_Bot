@@ -438,6 +438,8 @@ export default {
   ADMIN_SORT_RECENT: 'Новые',
   ADMIN_SORT_QUIZZES: 'Больше тестов',
   ADMIN_USER_QUIZZES_EMPTY: 'Пользователь еще не создавал тесты',
+  ERR_QUIZ_EMPTY: 'Вопросов нет',
+  ERR_QUIZ_EMPTY_DESC: 'Этот тест есть в базе, но в нём пока нет загруженных вопросов (0 вопросов).',
 };
 
 
