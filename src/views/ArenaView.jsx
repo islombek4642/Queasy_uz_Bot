@@ -317,20 +317,6 @@ export function ArenaView({
     setWrongCount((prev) => prev + 1);
     consecutiveMissesRef.current += 1;
 
-    if (!liveRoomCode && currentQ) {
-      failedQuestionsRef.current.push({
-        id: currentQ.id,
-        mistakeId: currentQ.mistakeId,
-        questionText: currentQ.questionText,
-        options: currentQ.options || [],
-        correctOptionId: currentQ.correctOptionId ?? 0,
-        explanation: currentQ.explanation || null,
-        photoFileId: currentQ.photoFileId || null,
-        imageUrl: currentQ.imageUrl || null,
-        originalQuizId: currentQ.originalQuizId || quizId || null,
-      });
-    }
-
     if (consecutiveMissesRef.current >= 3) {
       setInactivityStopped(true);
       setTimeout(() => {

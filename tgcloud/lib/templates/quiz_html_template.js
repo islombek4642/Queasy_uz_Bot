@@ -2026,9 +2026,9 @@ ${KATEX_JS}
       const retryMistakesBtn = document.getElementById('retryMistakesBtn');
       const mistakesCountLabel = document.getElementById('mistakesCountLabel');
       if (retryMistakesBtn) {
-        if (unmastered > 0) {
+        if (wrong > 0) {
           retryMistakesBtn.style.display = 'flex';
-          if (mistakesCountLabel) mistakesCountLabel.textContent = unmastered;
+          if (mistakesCountLabel) mistakesCountLabel.textContent = wrong;
         } else {
           retryMistakesBtn.style.display = 'none';
         }
@@ -2127,7 +2127,7 @@ ${KATEX_JS}
     const retryMistakesBtn = document.getElementById('retryMistakesBtn');
     if (retryMistakesBtn) {
       retryMistakesBtn.addEventListener('click', () => {
-        const mistakes = configuredQuestions.filter((q, idx) => userAnswers[idx] !== q.correct);
+        const mistakes = configuredQuestions.filter((q, idx) => userAnswers[idx] !== undefined && userAnswers[idx] !== q.correct);
         if (mistakes.length === 0) {
           alert("Tabriklaymiz! Sizda birorta ham xato yo'q!");
           return;
