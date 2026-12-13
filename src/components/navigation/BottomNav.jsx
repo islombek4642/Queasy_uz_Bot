@@ -26,31 +26,61 @@ export function BottomNav({ activeTab, onSelectTab }) {
     { id: NAV_LEADERBOARD, label: t('NAV_LEADERBOARD'), icon: 'solar:cup-star-bold-duotone' },
   ];
 
+  const getPageScrollY = () =>
+    Math.max(
+      0,
+      window.scrollY ||
+        window.pageYOffset ||
+        document.documentElement?.scrollTop ||
+        document.body?.scrollTop ||
+        0
+    );
+
   // Always reveal dock when switching tabs
   useEffect(() => {
     setIsHidden(false);
-    lastScrollYRef.current = window.scrollY || 0;
+    lastScrollYRef.current = getPageScrollY();
   }, [activeTab]);
 
   // Auto-hide dock on scroll down, reveal immediately on scroll up or near top
   useEffect(() => {
-    lastScrollYRef.current = window.scrollY || 0;
-    const onScroll = () => {
-      const currentY = Math.max(0, window.scrollY || 0);
+    lastScrollYRef.current = getPageScrollY();
+    const onScroll = (e) => {
+      const target = e?.target;
+      const isPageTarget =
+        !target ||
+        target === window ||
+        target === document ||
+        target === document.documentElement ||
+        target === document.body;
+
+      const currentY = isPageTarget
+        ? getPageScrollY()
+        : Math.max(0, target.scrollTop || 0);
+
+      // Ignore tiny inner scrollable widgets (like small dropdowns/cards)
+      if (!isPageTarget && target.clientHeight < window.innerHeight * 0.5) {
+        return;
+      }
+
       const delta = currentY - lastScrollYRef.current;
 
-      if (currentY <= 24) {
+      if (currentY <= 16) {
         setIsHidden(false);
-      } else if (delta > 8 && currentY > 48) {
+      } else if (delta > 4 && currentY > 32) {
         setIsHidden(true);
-      } else if (delta < -4) {
+      } else if (delta < -3) {
         setIsHidden(false);
       }
       lastScrollYRef.current = currentY;
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('scroll', onScroll, { capture: true });
+    };
   }, []);
 
   const handleTabClick = (tabId) => {
