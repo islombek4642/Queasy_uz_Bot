@@ -10,7 +10,7 @@ import { calculateLevelProgress } from '../utils/gamification.js';
 import { NAV_MY_QUIZZES } from '../constants/routes.js';
 import { getCachedData, setCachedData, CACHE_KEYS } from '../utils/cacheManager.js';
 
-function MiniLineChart({ data = [] }) {
+function WeeklyActivityBars({ data = [] }) {
   const { t } = useTranslation();
   const { haptic } = useTelegram();
   const [selectedIdx, setSelectedIdx] = useState(null);
@@ -25,157 +25,106 @@ function MiniLineChart({ data = [] }) {
     { label: 'Yak', dayKey: 'DAY_SUN', value: 0 },
   ];
 
-  const values = points.map(p => Number(p.value) || 0);
-  const maxVal = Math.max(...values, 5);
-  const minVal = 0;
-  const range = maxVal - minVal || 1;
-
-  const width = 300;
-  const height = 50;
-  const paddingX = 12;
-  const paddingY = 6;
-  const chartW = width - paddingX * 2;
-  const chartH = height - paddingY * 2;
-
-  const coords = points.map((p, idx) => {
-    const x = paddingX + (idx / (points.length - 1)) * chartW;
-    const y = height - paddingY - ((Number(p.value) || 0) / range) * chartH;
-    return { x, y, ...p };
-  });
-
-  const pathD = coords.reduce((acc, curr, i, arr) => {
-    if (i === 0) return `M ${curr.x} ${curr.y}`;
-    const prev = arr[i - 1];
-    const cpX = (prev.x + curr.x) / 2;
-    return `${acc} C ${cpX} ${prev.y}, ${cpX} ${curr.y}, ${curr.x} ${curr.y}`;
-  }, '');
-
-  const areaD = `${pathD} L ${coords[coords.length - 1].x} ${height} L ${coords[0].x} ${height} Z`;
+  const values = points.map((p) => Number(p.value) || 0);
+  const maxVal = Math.max(...values, 1);
   const totalWeekly = values.reduce((a, b) => a + b, 0);
+  const selected = selectedIdx !== null ? points[selectedIdx] : null;
+  const selectedDayLabel = selected ? (selected.dayKey ? t(selected.dayKey) : selected.label) : null;
 
   return (
     <div style={{ width: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Icon icon="solar:chart-square-bold-duotone" width="18" height="18" style={{ color: 'var(--accent-primary)' }} />
           <span style={{ fontSize: '0.88rem', fontWeight: '800', color: 'var(--text-primary)' }}>
             {t('WEEKLY_ACTIVITY_TITLE')}
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: '800', color: 'var(--accent-primary)' }}>
-            +{totalWeekly}
-          </span>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-            {t('CORRECT_ANSWERS_LABEL')}
-          </span>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '3px 9px',
+            borderRadius: 'var(--radius-full)',
+            background: 'var(--accent-soft)',
+            border: '1px solid var(--accent-border)',
+            fontSize: '0.74rem',
+            fontWeight: '700',
+            color: 'var(--accent-primary)',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {selected ? (
+            <span>{selectedDayLabel}: +{Number(selected.value) || 0}</span>
+          ) : (
+            <span>+{totalWeekly} {t('CORRECT_ANSWERS_LABEL')}</span>
+          )}
         </div>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: `${height}px` }}>
-        {selectedIdx !== null && coords[selectedIdx] && (() => {
-          const sel = coords[selectedIdx];
-          const dayLabel = sel.dayKey ? t(sel.dayKey) : sel.label;
-          const pctX = (sel.x / width) * 100;
-          const tx = selectedIdx === 0 ? '0%' : selectedIdx === coords.length - 1 ? '-100%' : '-50%';
-          return (
-            <div
-              style={{
-                position: 'absolute',
-                left: `${pctX}%`,
-                top: `${Math.max(0, sel.y - 24)}px`,
-                transform: `translate(${tx}, 0)`,
-                padding: '2px 7px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: 'var(--accent-primary)',
-                color: '#fff',
-                fontSize: '0.68rem',
-                fontWeight: '800',
-                whiteSpace: 'nowrap',
-                pointerEvents: 'none',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
-                zIndex: 2,
-              }}
-            >
-              {dayLabel}: +{Number(sel.value) || 0}
-            </div>
-          );
-        })()}
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', height: '100%', overflow: 'visible' }}
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0.0" />
-            </linearGradient>
-            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="var(--accent-primary)" />
-              <stop offset="100%" stopColor="#38bdf8" />
-            </linearGradient>
-          </defs>
-
-          <path d={areaD} fill="url(#chartGradient)" />
-
-          <path
-            d={pathD}
-            fill="none"
-            stroke="url(#lineGrad)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {coords.map((c, i) => {
-            const isSelected = selectedIdx === i;
-            const isToday = i === coords.length - 1;
-            const handleSelect = () => {
-              haptic.selection();
-              setSelectedIdx(isSelected ? null : i);
-            };
-            return (
-              <g key={i} onClick={handleSelect} style={{ cursor: 'pointer' }}>
-                <circle cx={c.x} cy={c.y} r="14" fill="transparent" />
-                {isSelected && (
-                  <circle cx={c.x} cy={c.y} r="6" fill="rgba(99, 102, 241, 0.25)" />
-                )}
-                <circle
-                  cx={c.x}
-                  cy={c.y}
-                  r={isSelected ? 4 : isToday ? 3.5 : 2.3}
-                  fill={isSelected ? 'var(--accent-primary)' : isToday ? '#38bdf8' : 'var(--accent-primary)'}
-                  stroke="var(--surface-card, #1e1e2d)"
-                  strokeWidth="1.5"
-                />
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 4px', marginTop: '4px' }}>
-        {coords.map((c, i) => {
+      {/* 7-day compact pill bars */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', alignItems: 'end' }}>
+        {points.map((p, i) => {
+          const val = Number(p.value) || 0;
+          const ratio = val > 0 ? Math.max(0.22, val / maxVal) : 0;
+          const barHeight = val > 0 ? Math.round(ratio * 42) : 6;
           const isSelected = selectedIdx === i;
-          const isToday = i === coords.length - 1;
+          const isToday = i === points.length - 1;
+          const dayLabel = p.dayKey ? t(p.dayKey) : p.label;
+
           return (
-            <span
+            <button
               key={i}
+              type="button"
               onClick={() => {
                 haptic.selection();
                 setSelectedIdx(isSelected ? null : i);
               }}
               style={{
-                fontSize: '0.68rem',
-                color: isSelected || isToday ? 'var(--accent-primary)' : 'var(--text-muted)',
-                fontWeight: isSelected || isToday ? '700' : '500',
-                cursor: 'pointer',
-                padding: '2px 4px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '2px 0',
+                WebkitTapHighlightColor: 'transparent',
               }}
             >
-              {c.dayKey ? t(c.dayKey) : c.label}
-            </span>
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: '24px',
+                  height: '44px',
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
+                }}
+              >
+                <div
+                  style={{
+                    width: '100%',
+                    height: `${barHeight}px`,
+                    borderRadius: 'var(--radius-full)',
+                    background: val > 0
+                      ? (isSelected ? 'var(--accent-primary-hover)' : 'var(--accent-primary)')
+                      : 'var(--surface-border)',
+                    opacity: val > 0 ? (selectedIdx !== null && !isSelected ? 0.5 : 1) : 0.7,
+                    boxShadow: isSelected && val > 0 ? '0 0 0 2px var(--accent-soft)' : 'none',
+                    transition: 'height 0.3s ease, opacity 0.2s ease, transform 0.15s ease',
+                    transform: isSelected ? 'scaleY(1.06)' : 'scaleY(1)',
+                  }}
+                />
+              </div>
+              <span
+                style={{
+                  fontSize: '0.68rem',
+                  color: isSelected || isToday ? 'var(--accent-primary)' : 'var(--text-muted)',
+                  fontWeight: isSelected || isToday ? '700' : '500',
+                }}
+              >
+                {dayLabel}
+              </span>
+            </button>
           );
         })}
       </div>
@@ -221,22 +170,23 @@ export function HomeView({
 
   return (
     <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '20px' }} className="animate-fade-in">
-      {/* Hero Welcome Card */}
-      <Card
-        glow
-        style={{
-          background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.1) 100%)',
-          border: '1px solid var(--surface-border-glow)',
-          padding: '16px',
-        }}
-      >
-        {/* Dynamic Activity Mini Line Chart */}
-        <MiniLineChart data={stats.weeklyActivity} />
+      {/* Compact Liquid Glass Activity & Level Card */}
+      <Card style={{ padding: '16px' }}>
+        {/* 7-Day Activity Mini Bars */}
+        <WeeklyActivityBars data={stats.weeklyActivity} />
 
-        {/* Level XP Progress Bar */}
-        <div style={{ marginTop: '14px', background: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', padding: '10px 12px', borderRadius: 'var(--radius-sm)' }}>
+        {/* Compact Level XP & Streak */}
+        <div
+          style={{
+            marginTop: '12px',
+            background: 'var(--dock-active-bg)',
+            border: '1px solid var(--surface-border)',
+            padding: '10px 12px',
+            borderRadius: 'var(--radius-md)',
+          }}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', fontWeight: '600' }}>
               <Icon icon="solar:shield-star-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
               {t('LEVEL')} {progress.level} • {t(progress.rankKey)}
             </span>
@@ -249,7 +199,7 @@ export function HomeView({
               style={{
                 width: `${progress.percentage}%`,
                 height: '100%',
-                background: 'var(--accent-gradient)',
+                background: 'var(--accent-primary)',
                 borderRadius: 'var(--radius-full)',
                 transition: 'width 0.4s ease',
               }}
@@ -278,48 +228,6 @@ export function HomeView({
               )}
             </div>
           )}
-        </div>
-
-        {/* Stats Row */}
-        <div
-          style={{
-            marginTop: '16px',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: '8px',
-          }}
-        >
-          {[
-            { icon: 'solar:check-circle-bold-duotone', color: 'var(--accent-primary)', val: stats.totalSolved, label: t('STATS_TOTAL_SOLVED'), valColor: 'var(--text-primary)' },
-            { icon: 'solar:chart-2-bold-duotone', color: 'var(--color-success)', val: `${stats.accuracy}%`, label: t('STATS_ACCURACY'), valColor: 'var(--color-success)' },
-            { icon: 'solar:cup-star-bold-duotone', color: 'var(--color-warning)', val: `#${stats.globalRank}`, label: t('NAV_LEADERBOARD'), valColor: 'var(--color-warning)' },
-          ].map((item, i) => (
-            <div
-              key={i}
-              style={{
-                padding: '11px 6px',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '4px',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--dock-active-bg)',
-                backdropFilter: 'blur(16px) saturate(160%)',
-                WebkitBackdropFilter: 'blur(16px) saturate(160%)',
-                border: '1px solid var(--surface-border)',
-                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
-              }}
-            >
-              <Icon icon={item.icon} width="20" height="20" style={{ color: item.color }} />
-              <div style={{ fontSize: '1.15rem', fontWeight: '800', color: item.valColor, lineHeight: 1.1 }}>
-                {item.val}
-              </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                {item.label}
-              </div>
-            </div>
-          ))}
         </div>
       </Card>
 
