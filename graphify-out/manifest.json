@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1797195586.8875196,
-    "seen": 1797195656.0911376,
-    "ast_hash": "95928e2de4e9d5c81b09a5b282c1f012",
+    "mtime": 1797196480.1088033,
+    "seen": 1797196532.491589,
+    "ast_hash": "f62c7735f47a9227a4cf778304857c09",
     "semantic_hash": ""
   },
   "src/components/common/Badge.jsx": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "src/components/navigation/Header.jsx": {
-    "mtime": 1797192010.408683,
-    "seen": 1797192043.9078236,
-    "ast_hash": "014065c6b8579f3a8f525ada23339918",
+    "mtime": 1797196479.9040327,
+    "seen": 1797196532.4936833,
+    "ast_hash": "6ec89265fa25119b223bc9564f1941ef",
     "semantic_hash": ""
   },
   "src/components/quiz/MathText.jsx": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1797194275.4391165,
-    "seen": 1797194355.6087945,
-    "ast_hash": "fed81c9397f3e793dc6950547a16228b",
+    "mtime": 1797196674.2452936,
+    "seen": 1797196712.2044752,
+    "ast_hash": "7a24d166a01ffbc1dce7917efb57c6ff",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1797194275.7882721,
-    "seen": 1797194355.608797,
-    "ast_hash": "d7b894014f3179f75ef6064a07fd79b1",
+    "mtime": 1797196674.4780514,
+    "seen": 1797196712.2044783,
+    "ast_hash": "6a40b01801362e68afb303c04d6b594e",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1797194275.2533975,
-    "seen": 1797194355.6087997,
-    "ast_hash": "bb30ce73f8d47f5c91527545b8ac71b5",
+    "mtime": 1797196674.0053134,
+    "seen": 1797196712.2044811,
+    "ast_hash": "3cbbc41b1e97c36498510d1f3e0d4374",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -3918,9 +3918,21 @@
     "semantic_hash": ""
   },
   "src/components/common/WelcomeDrawer.jsx": {
-    "mtime": 1797194742.5416024,
-    "seen": 1797194774.8397655,
-    "ast_hash": "9557f38a46da15c7b69ba457857dfaa7",
+    "mtime": 1797196463.5996554,
+    "seen": 1797196532.4935162,
+    "ast_hash": "66b8a483c6697bef5540beb272d4c1d3",
+    "semantic_hash": ""
+  },
+  "src/components/common/BottomDrawer.jsx": {
+    "mtime": 1797196539.2377267,
+    "seen": 1797196712.1993024,
+    "ast_hash": "961adfd44bc9fa9206a1cb2515d0d156",
+    "semantic_hash": ""
+  },
+  "src/components/common/XpDrawer.jsx": {
+    "mtime": 1797196539.7874527,
+    "seen": 1797196712.200664,
+    "ast_hash": "fb56c50bb4cdad8b4cb8e493fbf781de",
     "semantic_hash": ""
   }
 }
