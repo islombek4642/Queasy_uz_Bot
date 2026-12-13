@@ -849,10 +849,16 @@ ${KATEX_JS}
 
     .stats-breakdown {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       width: 100%;
       margin-top: 14px;
+    }
+
+    @media (min-width: 520px) {
+      .stats-breakdown {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
 
     .stat-box {
@@ -1192,7 +1198,7 @@ ${KATEX_JS}
         <h2 style="font-size: 1.3rem; font-weight: 800; margin-top: 4px;" id="resultTitle">Natija</h2>
       </div>
 
-      <!-- 2. Pastida to'g'ri, noto'g'ri, jami sonlari -->
+      <!-- 2. Pastida to'g'ri, noto'g'ri, belgilanmagan, jami sonlari -->
       <div class="stats-breakdown" style="margin-bottom: 14px;">
         <div class="stat-box" style="border-color: rgba(16, 185, 129, 0.3);">
           <h4 style="color: var(--success);" id="statCorrect">0</h4>
@@ -1201,6 +1207,10 @@ ${KATEX_JS}
         <div class="stat-box" style="border-color: rgba(239, 68, 68, 0.3);">
           <h4 style="color: var(--danger);" id="statWrong">0</h4>
           <p>Noto'g'ri</p>
+        </div>
+        <div class="stat-box" style="border-color: rgba(245, 158, 11, 0.35);">
+          <h4 style="color: var(--warning);" id="statSkipped">0</h4>
+          <p>Belgilanmagan</p>
         </div>
         <div class="stat-box" style="border-color: rgba(99, 102, 241, 0.3);">
           <h4 style="color: var(--accent);" id="statTotal">0</h4>
@@ -1215,14 +1225,16 @@ ${KATEX_JS}
           <span id="resultRatioText" style="font-size: 1.15rem; font-weight: 800; color: var(--text);">0 / 0</span>
         </div>
 
-        <div style="width: 100%; height: 10px; background: rgba(239, 68, 68, 0.35); border-radius: 9999px; overflow: hidden; display: flex;">
+        <div style="width: 100%; height: 10px; background: rgba(255, 255, 255, 0.08); border-radius: 9999px; overflow: hidden; display: flex;">
           <div id="resultBarCorrect" style="height: 100%; background: var(--success); width: 0%; transition: width 0.4s ease;"></div>
-          <div id="resultBarWrong" style="height: 100%; background: var(--danger); width: 100%; transition: width 0.4s ease;"></div>
+          <div id="resultBarWrong" style="height: 100%; background: var(--danger); width: 0%; transition: width 0.4s ease;"></div>
+          <div id="resultBarSkipped" style="height: 100%; background: var(--warning); width: 0%; transition: width 0.4s ease;"></div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.84rem; font-weight: 700;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 0.84rem; font-weight: 700;">
           <span id="resultPercentCorrectText" style="color: var(--success);">0% to'g'ri</span>
           <span id="resultPercentWrongText" style="color: var(--danger);">0% xato</span>
+          <span id="resultPercentSkippedText" style="color: var(--warning); display: none;">0% belgilanmagan</span>
         </div>
       </div>
 
@@ -1945,14 +1957,23 @@ ${KATEX_JS}
 
       const total = configuredQuestions.length;
       let correct = 0;
+      let wrong = 0;
+      let skipped = 0;
       configuredQuestions.forEach((q, idx) => {
-        if (userAnswers[idx] === q.correct) correct++;
+        if (userAnswers[idx] === undefined) {
+          skipped++;
+        } else if (userAnswers[idx] === q.correct) {
+          correct++;
+        } else {
+          wrong++;
+        }
       });
-      const wrong = total - correct;
+      const unmastered = wrong + skipped;
       const correctPercent = total > 0 ? Math.round((correct / total) * 100) : 0;
-      const wrongPercent = total > 0 ? (100 - correctPercent) : 0;
+      const wrongPercent = total > 0 ? Math.round((wrong / total) * 100) : 0;
+      const skippedPercent = total > 0 ? Math.max(0, 100 - correctPercent - wrongPercent) : 0;
 
-      // Update ratio & dual-color progress bar
+      // Update ratio & tri-color progress bar
       const resultRatioText = document.getElementById('resultRatioText');
       if (resultRatioText) resultRatioText.textContent = \`\${correct} / \${total}\`;
 
@@ -1962,17 +1983,33 @@ ${KATEX_JS}
       const resultBarWrong = document.getElementById('resultBarWrong');
       if (resultBarWrong) resultBarWrong.style.width = \`\${wrongPercent}%\`;
 
+      const resultBarSkipped = document.getElementById('resultBarSkipped');
+      if (resultBarSkipped) resultBarSkipped.style.width = \`\${skippedPercent}%\`;
+
       const resultPercentCorrectText = document.getElementById('resultPercentCorrectText');
       if (resultPercentCorrectText) resultPercentCorrectText.textContent = \`\${correctPercent}% to'g'ri\`;
 
       const resultPercentWrongText = document.getElementById('resultPercentWrongText');
       if (resultPercentWrongText) resultPercentWrongText.textContent = \`\${wrongPercent}% xato\`;
 
+      const resultPercentSkippedText = document.getElementById('resultPercentSkippedText');
+      if (resultPercentSkippedText) {
+        if (skipped > 0) {
+          resultPercentSkippedText.style.display = 'inline';
+          resultPercentSkippedText.textContent = \`\${skippedPercent}% belgilanmagan\`;
+        } else {
+          resultPercentSkippedText.style.display = 'none';
+        }
+      }
+
       const statCorrect = document.getElementById('statCorrect');
       if (statCorrect) statCorrect.textContent = correct;
 
       const statWrong = document.getElementById('statWrong');
       if (statWrong) statWrong.textContent = wrong;
+
+      const statSkipped = document.getElementById('statSkipped');
+      if (statSkipped) statSkipped.textContent = skipped;
 
       const statTotal = document.getElementById('statTotal');
       if (statTotal) statTotal.textContent = total;
@@ -1989,9 +2026,9 @@ ${KATEX_JS}
       const retryMistakesBtn = document.getElementById('retryMistakesBtn');
       const mistakesCountLabel = document.getElementById('mistakesCountLabel');
       if (retryMistakesBtn) {
-        if (wrong > 0) {
+        if (unmastered > 0) {
           retryMistakesBtn.style.display = 'flex';
-          if (mistakesCountLabel) mistakesCountLabel.textContent = wrong;
+          if (mistakesCountLabel) mistakesCountLabel.textContent = unmastered;
         } else {
           retryMistakesBtn.style.display = 'none';
         }
@@ -2007,7 +2044,11 @@ ${KATEX_JS}
       if (answersGrid) {
         answersGrid.innerHTML = '';
         configuredQuestions.forEach((q, idx) => {
-          const isRight = userAnswers[idx] === q.correct;
+          const isSkipped = userAnswers[idx] === undefined;
+          const isRight = !isSkipped && userAnswers[idx] === q.correct;
+          const tileBorder = isRight ? 'rgba(16, 185, 129, 0.4)' : (isSkipped ? 'rgba(245, 158, 11, 0.45)' : 'rgba(239, 68, 68, 0.4)');
+          const tileBg = isRight ? 'rgba(16, 185, 129, 0.12)' : (isSkipped ? 'var(--warning-bg)' : 'rgba(239, 68, 68, 0.12)');
+          const tileColor = isRight ? 'var(--success)' : (isSkipped ? 'var(--warning)' : 'var(--danger)');
           const tile = document.createElement('button');
           tile.type = 'button';
           tile.textContent = idx + 1;
@@ -2016,9 +2057,9 @@ ${KATEX_JS}
             border-radius: 8px;
             font-weight: 700;
             font-size: 0.95rem;
-            border: 1px solid \${isRight ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'};
-            background: \${isRight ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)'};
-            color: \${isRight ? 'var(--success)' : 'var(--danger)'};
+            border: 1px solid \${tileBorder};
+            background: \${tileBg};
+            color: \${tileColor};
             cursor: pointer;
             transition: all 0.2s ease;
           \`;
@@ -2040,10 +2081,12 @@ ${KATEX_JS}
       if (reviewContainer) {
         reviewContainer.innerHTML = '';
         configuredQuestions.forEach((q, idx) => {
-          const isRight = userAnswers[idx] === q.correct;
+          const isSkipped = userAnswers[idx] === undefined;
+          const isRight = !isSkipped && userAnswers[idx] === q.correct;
+          const itemColor = isRight ? 'var(--success)' : (isSkipped ? 'var(--warning)' : 'var(--danger)');
           const div = document.createElement('div');
           div.id = 'review-item-' + idx;
-          div.style.cssText = \`padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid \${isRight ? 'var(--success)' : 'var(--danger)'}; transition: box-shadow 0.3s ease;\`;
+          div.style.cssText = \`padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid \${itemColor}; transition: box-shadow 0.3s ease;\`;
           const origLabel = q.originalIndex ? \` <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">(Asl #\${q.originalIndex})</span>\` : '';
           const reviewPhotoSrc = q.photoFileId || q.imageUrl || null;
           const reviewPhotoHtml = (reviewPhotoSrc && (reviewPhotoSrc.startsWith('http') || reviewPhotoSrc.startsWith('data:image/')))
@@ -2052,8 +2095,8 @@ ${KATEX_JS}
           div.innerHTML = \`
             <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 6px;">\${idx + 1}. \${formatMathText(q.question)}\${origLabel}</div>
             \${reviewPhotoHtml}
-            <div style="font-size: 0.82rem; color: \${isRight ? 'var(--success)' : 'var(--danger)'};">
-              Sizning javobingiz: \${userAnswers[idx] !== undefined ? formatMathText(q.options[userAnswers[idx]]) : "Belgilanmagan"}
+            <div style="font-size: 0.82rem; color: \${itemColor};">
+              Sizning javobingiz: \${!isSkipped ? formatMathText(q.options[userAnswers[idx]]) : "Belgilanmagan"}
             </div>
             \${!isRight ? \`<div style="font-size: 0.82rem; color: var(--success); margin-top: 2px;">To'g'ri javob: \${formatMathText(q.options[q.correct])}</div>\` : ''}
           \`;
