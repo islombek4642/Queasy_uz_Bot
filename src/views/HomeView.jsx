@@ -286,148 +286,118 @@ export function HomeView({
             marginTop: '16px',
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: '10px',
+            gap: '8px',
           }}
         >
-          <div
-            className="glass-panel"
-            style={{
-              padding: '10px 6px',
-              textAlign: 'center',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
-            <Icon icon="solar:check-circle-bold-duotone" width="20" height="20" style={{ color: 'var(--accent-primary)' }} />
-            <div style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1.1 }}>
-              {stats.totalSolved}
+          {[
+            { icon: 'solar:check-circle-bold-duotone', color: 'var(--accent-primary)', val: stats.totalSolved, label: t('STATS_TOTAL_SOLVED'), valColor: 'var(--text-primary)' },
+            { icon: 'solar:chart-2-bold-duotone', color: 'var(--color-success)', val: `${stats.accuracy}%`, label: t('STATS_ACCURACY'), valColor: 'var(--color-success)' },
+            { icon: 'solar:cup-star-bold-duotone', color: 'var(--color-warning)', val: `#${stats.globalRank}`, label: t('NAV_LEADERBOARD'), valColor: 'var(--color-warning)' },
+          ].map((item, i) => (
+            <div
+              key={i}
+              style={{
+                padding: '11px 6px',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '4px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--dock-active-bg)',
+                backdropFilter: 'blur(16px) saturate(160%)',
+                WebkitBackdropFilter: 'blur(16px) saturate(160%)',
+                border: '1px solid var(--surface-border)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+              }}
+            >
+              <Icon icon={item.icon} width="20" height="20" style={{ color: item.color }} />
+              <div style={{ fontSize: '1.15rem', fontWeight: '800', color: item.valColor, lineHeight: 1.1 }}>
+                {item.val}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                {item.label}
+              </div>
             </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              {t('STATS_TOTAL_SOLVED')}
-            </div>
-          </div>
-
-          <div
-            className="glass-panel"
-            style={{
-              padding: '10px 6px',
-              textAlign: 'center',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
-            <Icon icon="solar:chart-2-bold-duotone" width="20" height="20" style={{ color: 'var(--color-success)' }} />
-            <div style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--color-success)', lineHeight: 1.1 }}>
-              {stats.accuracy}%
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              {t('STATS_ACCURACY')}
-            </div>
-          </div>
-
-          <div
-            className="glass-panel"
-            style={{
-              padding: '10px 6px',
-              textAlign: 'center',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
-            <Icon icon="solar:cup-star-bold-duotone" width="20" height="20" style={{ color: 'var(--color-warning)' }} />
-            <div style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--color-warning)', lineHeight: 1.1 }}>
-              #{stats.globalRank}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              {t('NAV_LEADERBOARD')}
-            </div>
-          </div>
+          ))}
         </div>
       </Card>
 
-      {/* Featured Action: KIUT Tests Center */}
-      <Card
-        interactive
-        onClick={() => {
-          haptic.selection();
-          if (onOpenKiut) onOpenKiut();
-        }}
-        style={{
-          padding: '14px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'linear-gradient(135deg, var(--accent-soft) 0%, var(--surface-card) 100%)',
-          border: '1px solid var(--accent-border)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: 'var(--radius-sm)',
-              background: 'var(--accent-primary)',
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon icon="solar:diploma-verified-bold-duotone" width="24" height="24" />
+      {/* Bento Liquid Glass Quick Actions: KIUT & Create Quiz */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
+        <Card
+          interactive
+          onClick={() => {
+            haptic.selection();
+            if (onOpenKiut) onOpenKiut();
+          }}
+          style={{
+            padding: '14px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '12px',
+            background: 'linear-gradient(155deg, var(--accent-soft) 0%, var(--surface-dock) 70%)',
+            border: '1px solid var(--accent-border)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: 'var(--radius-full)',
+                background: 'var(--accent-primary)',
+                color: '#fff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: 'var(--shadow-accent)',
+              }}
+            >
+              <Icon icon="solar:diploma-verified-bold-duotone" width="20" height="20" />
+            </div>
+            <Icon icon="solar:alt-arrow-right-bold" width="18" height="18" style={{ color: 'var(--accent-primary)' }} />
           </div>
-          <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--text-primary)' }}>
+          <div style={{ fontWeight: '800', fontSize: '0.92rem', color: 'var(--text-primary)', lineHeight: 1.25 }}>
             {t('KIUT_TEST_TITLE')}
           </div>
-        </div>
-        <div style={{ color: 'var(--accent-primary)', display: 'flex', alignItems: 'center' }}>
-          <Icon icon="solar:alt-arrow-right-bold" width="20" height="20" />
-        </div>
-      </Card>
+        </Card>
 
-      {/* Quick Action: Create Quiz */}
-      <Card
-        interactive
-        onClick={onOpenCreator}
-        style={{
-          padding: '14px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'var(--surface-card)',
-          border: '1px solid var(--surface-border)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--accent-soft)',
-              color: 'var(--accent-primary)',
-              border: '1px solid var(--accent-border)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon icon="solar:add-circle-bold-duotone" width="24" height="24" />
+        <Card
+          interactive
+          onClick={onOpenCreator}
+          style={{
+            padding: '14px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent-primary)',
+                border: '1px solid var(--accent-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon icon="solar:add-circle-bold-duotone" width="20" height="20" />
+            </div>
+            <Icon icon="solar:alt-arrow-right-bold" width="18" height="18" style={{ color: 'var(--text-muted)' }} />
           </div>
-          <div style={{ fontWeight: '700', fontSize: '0.96rem', color: 'var(--text-primary)' }}>
+          <div style={{ fontWeight: '800', fontSize: '0.92rem', color: 'var(--text-primary)', lineHeight: 1.25 }}>
             {t('CREATE_QUIZ_TITLE')}
           </div>
-        </div>
-        <div style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
-          <Icon icon="solar:alt-arrow-right-bold" width="20" height="20" />
-        </div>
-      </Card>
+        </Card>
+      </div>
 
       {/* Quick Action: Mistakes Practice (if mistakes exist) */}
       {mistakesData.count > 0 && (
@@ -600,6 +570,7 @@ export function HomeView({
                         padding: '7px 14px',
                         fontSize: '0.82rem',
                         whiteSpace: 'nowrap',
+                        borderRadius: 'var(--radius-full)',
                       }}
                       onClick={() => {
                         haptic.impact('medium');
@@ -616,7 +587,7 @@ export function HomeView({
             {/* View All Button if user has more than 3 quizzes */}
             {myQuizzes.length > 3 && (
               <Button
-                variant="secondary"
+                variant="glass"
                 size="sm"
                 fullWidth
                 onClick={() => {
@@ -629,6 +600,7 @@ export function HomeView({
                   padding: '11px 16px',
                   fontSize: '0.86rem',
                   fontWeight: '700',
+                  borderRadius: 'var(--radius-full)',
                 }}
               >
                 {t('BTN_VIEW_ALL_QUIZZES', { count: myQuizzes.length })}
