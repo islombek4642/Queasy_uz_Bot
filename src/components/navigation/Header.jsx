@@ -1,14 +1,13 @@
 // src/components/navigation/Header.jsx
 import React from 'react';
 import { Icon } from '@iconify/react';
-import { Avatar } from '../common/Avatar.jsx';
 import { useTelegram } from '../../hooks/useTelegram.js';
 import { useTranslation } from '../../hooks/useTranslation.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { THEME_DARK, THEME_LIGHT, THEME_AUTO } from '../../constants/theme.js';
 
 export function Header({ userStats }) {
-  const { user, haptic } = useTelegram();
+  const { haptic } = useTelegram();
   const { t, lang, setLang } = useTranslation();
   const { theme, toggleTheme, isDark } = useTheme();
 
@@ -32,51 +31,44 @@ export function Header({ userStats }) {
 
   const themeTitle = theme === THEME_AUTO ? t('THEME_AUTO') : isDark ? t('THEME_DARK') : t('THEME_LIGHT');
 
+  const glassPillStyle = {
+    background: 'var(--surface-dock)',
+    backdropFilter: 'blur(24px) saturate(180%)',
+    WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+    border: '1px solid var(--surface-border)',
+    boxShadow: 'var(--shadow-md)',
+    pointerEvents: 'auto',
+    WebkitTapHighlightColor: 'transparent',
+  };
+
   return (
     <header
       style={{
-        padding: '12px 16px',
+        padding: '10px 12px 4px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         position: 'sticky',
         top: 0,
         zIndex: 100,
-        backgroundColor: 'var(--surface-dock)',
-        backdropFilter: 'blur(20px) saturate(160%)',
-        WebkitBackdropFilter: 'blur(20px) saturate(160%)',
-        borderBottom: '1px solid var(--surface-border)',
+        pointerEvents: 'none',
       }}
     >
-      {/* Left: User profile brief */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <Avatar user={user} size={38} showRing={true} />
-        <div>
-          <div style={{ fontWeight: '700', fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-            {user?.first_name || t('APP_TITLE')}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            <span>{t('LEVEL')} {userStats?.level || 1}</span>
-            <span>•</span>
-            <span style={{ color: 'var(--accent-primary)', fontWeight: '600' }}>{userStats?.xp || 0} {t('XP')}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Right: Quick toggles (Language & Theme) */}
+      {/* Left: Floating Language & Theme Glass Pills */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        {/* Language Switcher */}
         <button
+          type="button"
           onClick={cycleLang}
-          className="glass-pill glass-panel-interactive"
+          className="glass-panel-interactive"
           style={{
-            width: '34px',
-            height: '34px',
+            ...glassPillStyle,
+            width: '38px',
+            height: '38px',
+            borderRadius: 'var(--radius-full)',
             padding: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            border: '1px solid var(--surface-border)',
           }}
           title={t('SETTINGS_LANG')}
           aria-label={t('SETTINGS_LANG')}
@@ -84,27 +76,47 @@ export function Header({ userStats }) {
           <Icon icon={getLangFlagIcon()} width="20" height="20" />
         </button>
 
-        {/* Theme Switcher */}
         <button
+          type="button"
           onClick={() => {
             haptic.selection();
             toggleTheme();
           }}
-          className="glass-pill glass-panel-interactive"
+          className="glass-panel-interactive"
           style={{
-            width: '34px',
-            height: '34px',
+            ...glassPillStyle,
+            width: '38px',
+            height: '38px',
+            borderRadius: 'var(--radius-full)',
             padding: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            border: '1px solid var(--surface-border)',
           }}
           title={themeTitle}
           aria-label={themeTitle}
         >
           <Icon icon={getThemeIcon()} width="18" height="18" style={{ color: 'var(--accent-primary)' }} />
         </button>
+      </div>
+
+      {/* Right: Floating XP Capsule */}
+      <div
+        style={{
+          ...glassPillStyle,
+          height: '38px',
+          padding: '0 14px',
+          borderRadius: 'var(--radius-full)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '6px',
+          fontSize: '0.84rem',
+          fontWeight: '800',
+          color: 'var(--text-primary)',
+        }}
+      >
+        <Icon icon="solar:bolt-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
+        <span>{userStats?.xp || 0} {t('XP')}</span>
       </div>
     </header>
   );
