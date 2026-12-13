@@ -12,7 +12,16 @@ function escapeHtml(str = '') {
 }
 
 export function generateQuizHtml({ quiz, questions = [] }) {
-  const safeTitle = escapeHtml(quiz?.title || 'Queasy Quiz');
+  const rawTitleStr = String(quiz?.title || 'Queasy Quiz');
+  const safeTitle = escapeHtml(rawTitleStr);
+  const titleFontSize =
+    rawTitleStr.length > 60
+      ? '0.78rem'
+      : rawTitleStr.length > 40
+      ? '0.84rem'
+      : rawTitleStr.length > 24
+      ? '0.92rem'
+      : '1rem';
   const safeTimeLimit = Number(quiz?.timeLimit) > 0 ? Number(quiz.timeLimit) : 30;
 
   const rawQuizPayload = {
@@ -515,8 +524,6 @@ ${KATEX_JS}
       bottom: 0;
       left: 0;
       inset: 0;
-      height: 100vh;
-      height: 100dvh;
       background: rgba(11, 15, 25, 0.85);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -541,8 +548,7 @@ ${KATEX_JS}
       flex-direction: column;
       box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
       overflow: hidden;
-      max-height: calc(100vh - 24px);
-      max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      max-height: 100%;
       box-sizing: border-box;
     }
 
@@ -879,6 +885,13 @@ ${KATEX_JS}
       .js-warning-banner .hint-android { display: none; }
     }
 
+    @media (max-width: 480px) {
+      .modal-overlay { padding: 8px; }
+      .modal-header { padding: 11px 14px; }
+      .modal-body { padding: 12px 14px; gap: 10px; }
+      .modal-footer { padding: 10px 14px; }
+    }
+
     @media print {
       body {
         background: #fff !important;
@@ -918,7 +931,7 @@ ${KATEX_JS}
         <div id="jsWarningBanner" class="js-warning-banner">
           <strong>⚠️ Tugmalar ishlamayaptimi?</strong>
           <div class="hint-android">Bu ko‘ruvchida JavaScript o‘chiq bo‘lishi mumkin. Yuqoridagi <b>⋮</b> menyu orqali faylni <b>Chrome</b> yoki <b>Samsung Internet</b> brauzerida oching.</div>
-          <div class="hint-ios">iPhone’da Telegram ichki ko‘ruvchisi JavaScript’ni bloklaydi. Pastdagi <b>Ulashish (Share)</b> tugmasi orqali faylni <b>Safari</b> brauzerida oching.</div>
+          <div class="hint-ios">iPhone’da Telegram ko‘ruvchisi tugmalarni bloklaydi. Tepa o‘ngdagi <b>Ulashish (Share)</b> tugmasi orqali <b>Fayllarga saqlab</b>, <b>Safari</b> yoki <b>Chrome</b> brauzerida oching.</div>
         </div>
         <!-- STEP 1 -->
         <div id="step1Container" style="display: flex; flex-direction: column; gap: 16px;">
@@ -944,7 +957,7 @@ ${KATEX_JS}
               <span class="info-icon">📌</span>
               <div style="min-width: 0; flex: 1;">
                 <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Nomi</div>
-                <div id="modalQuizTitle" style="font-weight: 800; color: var(--text); overflow-wrap: anywhere; word-break: break-word; line-height: 1.4;">
+                <div id="modalQuizTitle" style="font-size: ${titleFontSize}; font-weight: 800; color: var(--text); overflow-wrap: anywhere; word-break: break-word; line-height: 1.35;">
                   ${safeTitle}
                 </div>
               </div>
@@ -990,8 +1003,8 @@ ${KATEX_JS}
               Qo'shimcha qo'lda vaqt kiritish (soniya, min: 10, max: 600):
             </label>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <input type="number" id="customTimeInput" class="input-box" placeholder="Masalan: 30" min="10" max="600" value="${safeTimeLimit}">
-              <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">sekund</span>
+              <input type="number" id="customTimeInput" class="input-box" style="min-width: 0; flex: 1;" placeholder="Masalan: 30" min="10" max="600" value="${safeTimeLimit}">
+              <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; flex-shrink: 0;">sekund</span>
             </div>
           </div>
         </div>

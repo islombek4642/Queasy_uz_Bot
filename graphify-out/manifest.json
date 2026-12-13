@@ -3288,9 +3288,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/templates/quiz_html_template.js": {
-    "mtime": 1797080546.0890422,
-    "seen": 1797080601.3599074,
-    "ast_hash": "a351a414de53bdf469b284eae2d966fa",
+    "mtime": 1797184410.3866484,
+    "seen": 1797184465.492001,
+    "ast_hash": "a42688d3f7ada31d0d11a8c979b39059",
     "semantic_hash": ""
   },
   "scripts/embed_images_in_all_docx.mjs": {
