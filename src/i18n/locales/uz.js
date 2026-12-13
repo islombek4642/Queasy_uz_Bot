@@ -3,7 +3,7 @@ export default {
   // Navigation Tabs
   NAV_HOME: 'Asosiy',
   NAV_MY_QUIZZES: 'Testlarim',
-  NAV_GROUP_HOST: 'Guruh Xosti',
+  NAV_GROUP_HOST: 'Guruh Testi',
   NAV_LEADERBOARD: 'Reyting',
   NAV_PROFILE: 'Profil',
 
