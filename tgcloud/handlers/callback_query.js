@@ -675,12 +675,32 @@ export default async function (callbackQuery, ctx) {
     return;
   }
 
-  // 7b. Solo Mode: Resume Quiz from skipped question
+  // 7b. Solo & Group Mode: Resume Quiz from skipped/stopped question
   if (data.startsWith(ACTIONS.RESUME_QUIZ_PREFIX)) {
     const sessionId = parseInt(data.replace(ACTIONS.RESUME_QUIZ_PREFIX, ''), 10);
     try {
+      const targetSession = await db
+        .select({ id: quizSessions.id, isGroup: quizSessions.isGroup, chatId: quizSessions.chatId, userId: quizSessions.userId })
+        .from(quizSessions)
+        .where(eq(quizSessions.id, sessionId))
+        .get();
+
+      if (!targetSession) {
+        await answer(getMessage('ERR_NOT_FOUND', lang), true);
+        return;
+      }
+
+      if (targetSession.isGroup) {
+        const isAdmin = await isChatAdmin(api, targetSession.chatId, userId);
+        const isCreator = targetSession.userId === userId;
+        if (!isAdmin && !isCreator) {
+          await answer(getMessage('ONLY_ADMINS_COMMAND', lang), true);
+          return;
+        }
+      }
+
       await answer(getMessage('QUIZ_STARTING', lang));
-      if (messageId) {
+      if (!targetSession.isGroup && messageId) {
         try {
           await api.deleteMessage({ chat_id: chatId, message_id: messageId });
         } catch {}

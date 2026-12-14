@@ -2,7 +2,7 @@
 // Solo and Group Quiz Sessions Manager with 4 modes & mistakes tracking
 
 import { db, cache, tasks } from 'sdk';
-import { eq, and, or, desc, sql } from 'sdk/db';
+import { eq, and, or, desc, inArray, sql } from 'sdk/db';
 import { users, quizSessions, userMistakes, groupAnswers, questions, quizzes, groupLobbies, groups } from '../../schema.js';
 import { getQuizById } from './quiz_service.js';
 import { CONFIG } from '../constants/config.js';
@@ -738,8 +738,26 @@ export async function handlePollAnswer(api, pollAnswer) {
 async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
   if (!session) return false;
   try {
-    const misses = await cache.incr(`session_misses:${session.id}`, 1, { ttl: 7200 });
-    if (misses >= 3) {
+    let shouldStop = false;
+    if (session.isGroup) {
+      // For group quizzes, check DB directly: stop only if 0 answers exist across ALL 3 consecutive questions
+      const justFinishedIndex = Number(nextIndex) - 1;
+      if (justFinishedIndex >= 2) {
+        const recentWindow = [justFinishedIndex, justFinishedIndex - 1, justFinishedIndex - 2];
+        const anyAnswer = await db
+          .select({ id: groupAnswers.id })
+          .from(groupAnswers)
+          .where(and(eq(groupAnswers.sessionId, session.id), inArray(groupAnswers.questionIndex, recentWindow)))
+          .limit(1)
+          .get();
+        shouldStop = !anyAnswer;
+      }
+    } else {
+      const misses = await cache.incr(`session_misses:${session.id}`, 1, { ttl: 7200 });
+      shouldStop = misses >= 3;
+    }
+
+    if (shouldStop) {
       try { await cache.delete(`session_misses:${session.id}`); } catch {}
       const resumeIndex = Math.max(0, Number(nextIndex) - 3);
       await db
@@ -995,16 +1013,23 @@ export async function finishSession(api, sessionId, isStopped = false) {
     text += `\n${summary}`;
 
     const botUsername = CONFIG.BOT.USERNAME || 'Queasy_uz_Bot';
-    const reply_markup = {
-      inline_keyboard: [
-        [
-          {
-            text: getMessage('BTN_REVIEW_MISTAKES', lang),
-            url: `https://t.me/${botUsername}?start=quiz_${session.quizId}`,
-          },
-        ],
+    const inline_keyboard = [
+      [
+        {
+          text: getMessage('BTN_REVIEW_MISTAKES', lang),
+          url: `https://t.me/${botUsername}?start=review_quiz_${session.quizId}`,
+        },
       ],
-    };
+    ];
+    if (isStopped && session.currentIndex < session.totalQuestions) {
+      inline_keyboard.push([
+        {
+          text: getMessage('BTN_RESUME_QUIZ', lang),
+          callback_data: `${ACTIONS.RESUME_QUIZ_PREFIX}${session.id}`,
+        },
+      ]);
+    }
+    const reply_markup = { inline_keyboard };
 
     await api.sendMessage({
       chat_id: session.chatId,
@@ -1170,16 +1195,26 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
       return false;
     }
 
-    if (session.isGroup || session.currentIndex >= session.totalQuestions) {
+    if (session.currentIndex >= session.totalQuestions) {
       return false;
     }
 
-    // Deactivate any currently active sessions for this user to avoid conflicts
-    await db
-      .update(quizSessions)
-      .set({ isActive: false })
-      .where(and(eq(quizSessions.userId, session.userId), eq(quizSessions.isActive, true)))
-      .run();
+    try { await cache.delete(`session_misses:${session.id}`); } catch {}
+
+    // Deactivate any currently active sessions for this chat (group) or user (solo) to avoid conflicts
+    if (session.isGroup) {
+      await db
+        .update(quizSessions)
+        .set({ isActive: false })
+        .where(and(eq(quizSessions.chatId, session.chatId), eq(quizSessions.isActive, true)))
+        .run();
+    } else {
+      await db
+        .update(quizSessions)
+        .set({ isActive: false })
+        .where(and(eq(quizSessions.userId, session.userId), eq(quizSessions.isActive, true)))
+        .run();
+    }
 
     // Reactivate this session
     await db
@@ -1190,10 +1225,17 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
 
     if (CONFIG.TURSO?.ENABLED) {
       try {
-        await turso.run(
-          'UPDATE quiz_sessions SET is_active = 0 WHERE user_id = ? AND is_active = 1',
-          [session.userId]
-        );
+        if (session.isGroup) {
+          await turso.run(
+            'UPDATE quiz_sessions SET is_active = 0 WHERE chat_id = ? AND is_active = 1',
+            [session.chatId]
+          );
+        } else {
+          await turso.run(
+            'UPDATE quiz_sessions SET is_active = 0 WHERE user_id = ? AND is_active = 1',
+            [session.userId]
+          );
+        }
         await turso.run(
           'UPDATE quiz_sessions SET is_active = 1, last_poll_sent_at = unixepoch(), current_index = ? WHERE id = (SELECT id FROM quiz_sessions WHERE chat_id = ? AND quiz_id = ? ORDER BY id DESC LIMIT 1)',
           [session.currentIndex || 0, session.chatId, session.quizId || 0]
@@ -1210,7 +1252,7 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
       .get();
     const lang = user?.lang || 'UZ';
 
-    // Restore bottom reply keyboard with "Testni to'xtatish" button
+    // Restore bottom reply keyboard with "Testni to'xtatish" button for solo mode
     await api.sendMessage({
       chat_id: session.chatId,
       text: getMessage('QUIZ_RESUMING', lang, {
@@ -1218,7 +1260,7 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
         total: session.totalQuestions,
       }),
       parse_mode: 'HTML',
-      reply_markup: getStopKeyboard(lang),
+      ...(session.isGroup ? {} : { reply_markup: getStopKeyboard(lang) }),
     });
 
     const quiz = await getQuizById(session.quizId);
