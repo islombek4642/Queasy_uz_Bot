@@ -775,6 +775,13 @@ async function _stopPreviousGroupPoll(api, session) {
       message_id: session.lastPollMessageId,
     });
   } catch {}
+  try {
+    await api.editMessageReplyMarkup({
+      chat_id: session.chatId,
+      message_id: session.lastPollMessageId,
+      reply_markup: { inline_keyboard: [] },
+    });
+  } catch {}
 }
 
 export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, fromIndex = null, isAutoTimeout = false) {
@@ -903,7 +910,7 @@ export async function finishSession(api, sessionId, isStopped = false) {
     return;
   }
 
-  // If there is an active poll open, stop it so answers can no longer be clicked
+  // If there is an active poll open, stop it and remove its inline "Next" button
   if (session.lastPollMessageId) {
     try {
       await api.stopPoll({
@@ -911,6 +918,15 @@ export async function finishSession(api, sessionId, isStopped = false) {
         message_id: session.lastPollMessageId,
       });
     } catch {}
+    if (session.isGroup) {
+      try {
+        await api.editMessageReplyMarkup({
+          chat_id: session.chatId,
+          message_id: session.lastPollMessageId,
+          reply_markup: { inline_keyboard: [] },
+        });
+      } catch {}
+    }
   }
 
   const user = await db
