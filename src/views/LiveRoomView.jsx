@@ -576,7 +576,6 @@ export function LiveRoomView({ roomCode, skipAutoStart = false, onStartGame, onB
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '8px' }}>
             {players.map((p) => {
-              const pInitial = String(p?.userName || 'O\'yinchi').slice(0, 1).toUpperCase();
               const isPlayerHost = Number(p.userId) === Number(room.hostId);
 
               return (
@@ -586,28 +585,38 @@ export function LiveRoomView({ roomCode, skipAutoStart = false, onStartGame, onB
                     padding: '10px 12px',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '8px',
+                    gap: '10px',
                     border: p.isCurrentUser ? '1.5px solid var(--accent-glow)' : '1px solid var(--surface-border)',
                     background: p.isCurrentUser ? 'rgba(99, 102, 241, 0.1)' : 'var(--surface-card)',
                     minWidth: 0,
                   }}
                 >
-                  <div
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      background: isPlayerHost ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'var(--accent-gradient)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#fff',
-                      fontWeight: '800',
-                      fontSize: '0.82rem',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {isPlayerHost ? '👑' : pInitial}
+                  <div style={{ position: 'relative', flexShrink: 0 }}>
+                    <Avatar
+                      user={{ id: p.userId, name: p.userName, photo_url: p.userAvatar }}
+                      size={34}
+                      showRing={isPlayerHost}
+                    />
+                    {isPlayerHost && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          bottom: '-2px',
+                          right: '-2px',
+                          width: '16px',
+                          height: '16px',
+                          borderRadius: '50%',
+                          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                          border: '1.5px solid var(--surface-card)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#fff',
+                        }}
+                      >
+                        <Icon icon="solar:crown-bold" width="9" height="9" />
+                      </div>
+                    )}
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
