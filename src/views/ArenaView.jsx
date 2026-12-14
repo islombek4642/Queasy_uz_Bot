@@ -406,7 +406,7 @@ export function ArenaView({
     if (isRevealed) return;
 
     consecutiveMissesRef.current = 0;
-    pauseTimer();
+    if (!liveRoomCode) pauseTimer();
     setSelectedOption(optIndex);
     setIsRevealed(true);
 
