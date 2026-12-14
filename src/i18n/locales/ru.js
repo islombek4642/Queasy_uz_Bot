@@ -480,6 +480,8 @@ export default {
   FLASHCARDS_RESTART_ALL: 'Начать заново',
   FLASHCARDS_ERR_EMPTY: 'Пары слов не найдены. Формат: "слово - перевод"',
   FLASHCARDS_DELETE_CONFIRM: 'Удалить этот набор карточек?',
+  FLASHCARDS_DELETE_BTN: 'Удалить',
+  FLASHCARDS_CANCEL_BTN: 'Отмена',
 };
 
 

@@ -480,6 +480,8 @@ export default {
   FLASHCARDS_RESTART_ALL: 'Barchasini qaytadan',
   FLASHCARDS_ERR_EMPTY: 'Birorta ham so\'z juftligi topilmadi. Format: "so\'z - tarjima"',
   FLASHCARDS_DELETE_CONFIRM: 'Ushbu so\'z to\'plamini o\'chirasizmi?',
+  FLASHCARDS_DELETE_BTN: 'O\'chirish',
+  FLASHCARDS_CANCEL_BTN: 'Bekor qilish',
 };
 
 

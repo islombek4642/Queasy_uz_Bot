@@ -769,9 +769,9 @@ export function FlashcardsView({ onBack }) {
         isOpen={Boolean(deleteTargetId)}
         title={t('FLASHCARDS_TITLE')}
         icon="solar:trash-bin-trash-bold"
-        confirmText={t('BTN_DELETE') || 'O\'chirish'}
+        confirmText={t('FLASHCARDS_DELETE_BTN')}
         confirmVariant="danger"
-        cancelText={t('BTN_CANCEL') || 'Bekor qilish'}
+        cancelText={t('FLASHCARDS_CANCEL_BTN')}
         onConfirm={handleDeleteDeck}
         onClose={() => setDeleteTargetId(null)}
       >

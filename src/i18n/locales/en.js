@@ -476,6 +476,8 @@ export default {
   FLASHCARDS_RESTART_ALL: 'Restart all',
   FLASHCARDS_ERR_EMPTY: 'No word pairs found. Format: "word - translation"',
   FLASHCARDS_DELETE_CONFIRM: 'Delete this flashcard deck?',
+  FLASHCARDS_DELETE_BTN: 'Delete',
+  FLASHCARDS_CANCEL_BTN: 'Cancel',
 };
 
 
