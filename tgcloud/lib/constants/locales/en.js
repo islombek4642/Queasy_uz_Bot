@@ -248,4 +248,13 @@ export default {
   ERROR_MIN_READY: 'At least 2 players must be ready',
   QUIZ_AUTO_STOPPED_INACTIVITY: '⏱ Quiz automatically stopped after 3 consecutive unanswered questions.',
   ERR_GROUP_ACTIVE_QUIZ: 'This group already has an active quiz or waiting lobby. Please finish or cancel it first.',
+  BTN_BROADCAST_PREVIEW: '👁 Test to myself',
+  BTN_BROADCAST_STOP: '🛑 Stop',
+  BTN_BROADCAST_HISTORY: '📜 Broadcast history',
+  BROADCAST_ALREADY_RUNNING: '⚠️ Another broadcast is already running! Please finish or stop it first.',
+  BROADCAST_PREVIEW_SENT: '👁 Test message sent to you!',
+  BROADCAST_PROGRESS: '📢 <b>Broadcasting...</b>\n\n📊 Sent: <b>{sent}</b> / <b>{total}</b>\n✅ Success: <b>{success}</b>\n❌ Failed: <b>{fail}</b>',
+  BROADCAST_CANCELLED: '🛑 <b>Broadcast stopped!</b>\n\n✅ Sent: <b>{success}</b>\n❌ Failed: <b>{fail}</b>',
+  BROADCAST_HISTORY_TITLE: '📜 <b>Recent broadcast history:</b>\n\n',
+  BROADCAST_HISTORY_EMPTY: 'No broadcast history yet.',
 };

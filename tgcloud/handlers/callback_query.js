@@ -57,7 +57,7 @@ import {
 
 import { listGroups, listUserGroups, getGroupsCount } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, listUsers, getUsersCount, broadcastMessage, getMediaChannel, removeMediaChannel } from '../lib/services/admin_service.js';
-import { tasks } from 'sdk';
+import { kv, tasks } from 'sdk';
 
 import { getMainKeyboard, getCancelKeyboard } from '../lib/keyboards/main_keyboard.js';
 import { getSubscribeKeyboard } from '../lib/keyboards/subscribe_keyboard.js';
@@ -1207,7 +1207,95 @@ export default async function (callbackQuery, ctx) {
       return;
     }
 
+    if (data === ACTIONS.ADMIN_BROADCAST_PREVIEW) {
+      const stateObj = await getUserState(userId);
+      const bcastData = stateObj?.data;
+      if (!bcastData || (!bcastData.messageId && !bcastData.broadcastText)) {
+        await answer(getMessage('ERR_MESSAGE_EXPIRED', lang), true);
+        return;
+      }
+
+      try {
+        if (bcastData.messageId) {
+          await api.copyMessage({
+            chat_id: chatId,
+            from_chat_id: bcastData.fromChatId || chatId,
+            message_id: bcastData.messageId,
+          });
+        } else {
+          await api.sendMessage({
+            chat_id: chatId,
+            text: String(bcastData.broadcastText),
+            parse_mode: 'HTML',
+          });
+        }
+        await answer(getMessage('BROADCAST_PREVIEW_SENT', lang), false);
+      } catch (err) {
+        await answer(`⚠️ ${err?.message || getMessage('ERR_UNKNOWN', lang)}`, true);
+      }
+      return;
+    }
+
+    if (data.startsWith(ACTIONS.ADMIN_BROADCAST_CANCEL_PREFIX)) {
+      const jobId = data.replace(ACTIONS.ADMIN_BROADCAST_CANCEL_PREFIX, '').trim();
+      const jobKey = `broadcast:job:${jobId}`;
+      const job = await kv.get(jobKey);
+      if (job && job.status === 'running') {
+        await kv.set(jobKey, { ...job, status: 'cancelled', updatedAt: Math.floor(Date.now() / 1000) }, { ttl: 86400 });
+        try { await kv.delete('broadcast:active'); } catch {}
+        await answer(getMessage('BTN_BROADCAST_STOP', lang), false);
+        await safeEditMessageText({
+          chat_id: chatId,
+          message_id: messageId,
+          text: getMessage('BROADCAST_CANCELLED', lang, { success: job.success || 0, fail: job.fail || 0 }),
+          parse_mode: 'HTML',
+        });
+      } else {
+        await answer(getMessage('ERR_NOT_FOUND', lang), true);
+      }
+      return;
+    }
+
+    if (data === ACTIONS.ADMIN_BROADCAST_HISTORY) {
+      await answer();
+      const history = (await kv.get('broadcast:history')) || [];
+      let text = getMessage('BROADCAST_HISTORY_TITLE', lang);
+      if (!Array.isArray(history) || history.length === 0) {
+        text += getMessage('BROADCAST_HISTORY_EMPTY', lang);
+      } else {
+        for (const h of history.slice(0, 12)) {
+          const dt = h.startedAt ? new Date(h.startedAt * 1000).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-';
+          const icon = h.status === 'cancelled' ? '🛑' : '✅';
+          const preview = h.preview ? escapeHtml(String(h.preview)).slice(0, 32) : 'Media';
+          text += `${icon} <b>${dt}</b> — ${h.success}/${h.totalTarget || (h.success + h.fail)} (<i>${preview}</i>)\n`;
+        }
+      }
+      await safeEditMessageText({
+        chat_id: chatId,
+        message_id: messageId,
+        text,
+        parse_mode: 'HTML',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: getMessage('BTN_ADMIN_MENU', lang), callback_data: ACTIONS.ADMIN_MENU }],
+          ],
+        },
+      });
+      return;
+    }
+
     if (data === ACTIONS.ADMIN_BROADCAST_CONFIRM) {
+      // Check active job lock first
+      const activeJobId = await kv.get('broadcast:active');
+      if (activeJobId) {
+        const activeJob = await kv.get(`broadcast:job:${activeJobId}`);
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (activeJob && activeJob.status === 'running' && (nowSec - Number(activeJob.updatedAt || activeJob.startedAt || 0)) < 1800) {
+          await answer(getMessage('BROADCAST_ALREADY_RUNNING', lang), true);
+          return;
+        }
+      }
+
       const stateObj = await getUserState(userId);
       const bcastData = stateObj?.data;
       await clearUserState(userId);
@@ -1217,28 +1305,63 @@ export default async function (callbackQuery, ctx) {
         return;
       }
 
-      await answer(getMessage('BROADCAST_STARTING', lang));
-      await api.editMessageText({
-        chat_id: chatId,
-        message_id: messageId,
-        text: getMessage('BROADCAST_STARTING', lang),
-      });
-
+      const totalTarget = await getUsersCount();
+      const jobId = `${Date.now()}_${userId}`;
+      const nowSec = Math.floor(Date.now() / 1000);
       const payload = bcastData.messageId
         ? { fromChatId: bcastData.fromChatId || chatId, messageId: bcastData.messageId }
         : bcastData.broadcastText;
 
+      await answer(getMessage('BROADCAST_STARTING', lang));
+      let statusMessageId = messageId;
       try {
-        await tasks.enqueue('broadcastBatch', {
-          payload,
-          lastId: 1000,
-          success: 0,
-          fail: 0,
-          adminChatId: chatId,
-          lang,
+        await api.editMessageText({
+          chat_id: chatId,
+          message_id: messageId,
+          text: getMessage('BROADCAST_PROGRESS', lang, {
+            sent: 0,
+            total: totalTarget,
+            success: 0,
+            fail: 0,
+          }),
+          parse_mode: 'HTML',
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: getMessage('BTN_BROADCAST_STOP', lang), callback_data: `${ACTIONS.ADMIN_BROADCAST_CANCEL_PREFIX}${jobId}` }],
+            ],
+          },
         });
+      } catch {
+        const sentStatus = await api.sendMessage({
+          chat_id: chatId,
+          text: getMessage('BROADCAST_STARTING', lang),
+        });
+        statusMessageId = sentStatus?.message_id || null;
+      }
+
+      const jobRecord = {
+        jobId,
+        status: 'running',
+        payload,
+        preview: bcastData.broadcastText || 'Media/Forwarded',
+        lastId: 1000,
+        success: 0,
+        fail: 0,
+        totalTarget,
+        adminChatId: chatId,
+        statusMessageId,
+        lang,
+        startedAt: nowSec,
+        updatedAt: nowSec,
+      };
+
+      try {
+        await kv.set('broadcast:active', jobId, { ttl: 1800 });
+        await kv.set(`broadcast:job:${jobId}`, jobRecord, { ttl: 86400 });
+        await tasks.enqueue('broadcastBatch', { jobId, batchNum: 1 });
       } catch (enqueueErr) {
         console.warn('[ADMIN_BROADCAST_CONFIRM] Task enqueue fallback to direct broadcast:', enqueueErr?.message || enqueueErr);
+        try { await kv.delete('broadcast:active'); } catch {}
         const result = await broadcastMessage(api, payload);
         await api.sendMessage({
           chat_id: chatId,

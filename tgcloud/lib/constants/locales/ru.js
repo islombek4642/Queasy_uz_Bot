@@ -248,4 +248,13 @@ export default {
   ERROR_MIN_READY: 'Минимум 2 игрока должны быть готовы',
   QUIZ_AUTO_STOPPED_INACTIVITY: '⏱ Тест автоматически завершён, так как на 3 вопроса подряд не было ответов.',
   ERR_GROUP_ACTIVE_QUIZ: 'В этой группе уже есть активный тест или зал ожидания. Сначала завершите или отмените его.',
+  BTN_BROADCAST_PREVIEW: '👁 Тест себе',
+  BTN_BROADCAST_STOP: '🛑 Остановить',
+  BTN_BROADCAST_HISTORY: '📜 История рассылок',
+  BROADCAST_ALREADY_RUNNING: '⚠️ Сейчас уже выполняется другая рассылка! Сначала завершите или остановите её.',
+  BROADCAST_PREVIEW_SENT: '👁 Тестовое сообщение отправлено вам!',
+  BROADCAST_PROGRESS: '📢 <b>Идёт рассылка...</b>\n\n📊 Отправлено: <b>{sent}</b> / <b>{total}</b>\n✅ Успешно: <b>{success}</b>\n❌ Ошибок: <b>{fail}</b>',
+  BROADCAST_CANCELLED: '🛑 <b>Рассылка остановлена!</b>\n\n✅ Отправлено: <b>{success}</b>\n❌ Ошибок: <b>{fail}</b>',
+  BROADCAST_HISTORY_TITLE: '📜 <b>История последних рассылок:</b>\n\n',
+  BROADCAST_HISTORY_EMPTY: 'История рассылок пока пуста.',
 };

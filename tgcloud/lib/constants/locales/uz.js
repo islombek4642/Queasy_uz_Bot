@@ -248,4 +248,13 @@ export default {
   ERROR_MIN_READY: 'Kamida 2 ta o\'yinchi tayyor bo\'lishi kerak',
   QUIZ_AUTO_STOPPED_INACTIVITY: '⏱ Ketma-ket 3 ta savolga javob berilmagani sababli test avtomatik yakunlandi.',
   ERR_GROUP_ACTIVE_QUIZ: 'Bu guruhda hozirda faol test yoki kutish zali mavjud. Avval uni yakunlang yoki bekor qiling.',
+  BTN_BROADCAST_PREVIEW: '👁 O\'zimga test yuborish',
+  BTN_BROADCAST_STOP: '🛑 To\'xtatish',
+  BTN_BROADCAST_HISTORY: '📜 Broadcast tarixi',
+  BROADCAST_ALREADY_RUNNING: '⚠️ Hozirda boshqa broadcast yuborilmoqda! Avval uni tugating yoki to\'xtating.',
+  BROADCAST_PREVIEW_SENT: '👁 Test xabari sizga yuborildi!',
+  BROADCAST_PROGRESS: '📢 <b>Broadcast jarayoni...</b>\n\n📊 Yuborildi: <b>{sent}</b> / <b>{total}</b>\n✅ Muvaffaqiyatli: <b>{success}</b>\n❌ Xatolik: <b>{fail}</b>',
+  BROADCAST_CANCELLED: '🛑 <b>Broadcast to\'xtatildi!</b>\n\n✅ Yuborildi: <b>{success}</b> ta\n❌ Xatolik: <b>{fail}</b> ta',
+  BROADCAST_HISTORY_TITLE: '📜 <b>Oxirgi broadcastlar tarixi:</b>\n\n',
+  BROADCAST_HISTORY_EMPTY: 'Hozircha broadcastlar tarixi mavjud emas.',
 };

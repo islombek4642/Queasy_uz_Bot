@@ -19,6 +19,9 @@ export function getAdminDashboardKeyboard(lang = 'UZ') {
         { text: getMessage('BTN_ADMIN_CHANNELS', lang), callback_data: ACTIONS.ADMIN_CHANNELS },
         { text: getMessage('BTN_ADMIN_MEDIA_CHANNEL', lang), callback_data: ACTIONS.ADMIN_MEDIA_CHANNEL },
       ],
+      [
+        { text: getMessage('BTN_BROADCAST_HISTORY', lang), callback_data: ACTIONS.ADMIN_BROADCAST_HISTORY },
+      ],
     ],
   };
 }
@@ -66,6 +69,9 @@ export function getAdminChannelsKeyboard(channelsList, lang = 'UZ') {
 export function getAdminConfirmBroadcastKeyboard(lang = 'UZ') {
   return {
     inline_keyboard: [
+      [
+        { text: getMessage('BTN_BROADCAST_PREVIEW', lang), callback_data: ACTIONS.ADMIN_BROADCAST_PREVIEW },
+      ],
       [
         { text: getMessage('BTN_CONFIRM_BROADCAST', lang), callback_data: ACTIONS.ADMIN_BROADCAST_CONFIRM },
         { text: getMessage('BTN_CANCEL', lang), callback_data: ACTIONS.ADMIN_MENU },
