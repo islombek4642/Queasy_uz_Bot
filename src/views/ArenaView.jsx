@@ -58,7 +58,23 @@ export function ArenaView({
   // Live battle synchronous state
   const [liveTotalQuestions, setLiveTotalQuestions] = useState(1);
   const [liveScoreAwarded, setLiveScoreAwarded] = useState(null);
+  const [scoreToastVisible, setScoreToastVisible] = useState(false);
   const [serverCorrectId, setServerCorrectId] = useState(null);
+
+  useEffect(() => {
+    if (liveScoreAwarded === null) {
+      setScoreToastVisible(false);
+      return;
+    }
+    const showRaf = requestAnimationFrame(() => setScoreToastVisible(true));
+    const hideTimer = setTimeout(() => setScoreToastVisible(false), 1500);
+    const clearTimer = setTimeout(() => setLiveScoreAwarded(null), 1850);
+    return () => {
+      cancelAnimationFrame(showRaf);
+      clearTimeout(hideTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [liveScoreAwarded]);
   const [countdown, setCountdown] = useState(liveRoomCode ? 3 : 0);
 
   const startTimeRef = useRef(Date.now());
@@ -758,26 +774,39 @@ export function ArenaView({
         <TimerRing timeLeft={timeLeft} totalTime={timeLimit} size={54} strokeWidth={4} />
       </div>
 
-      {/* Intermediate Result Pill for Live Battles */}
-      {liveRoomCode && isRevealed && liveScoreAwarded !== null && (
+      {/* Floating Score Toast for Live Battles (no layout shift) */}
+      {liveRoomCode && liveScoreAwarded !== null && (
         <div
-          className="animate-fade-in"
           style={{
-            padding: '10px 16px',
-            borderRadius: '12px',
-            backgroundColor: liveScoreAwarded > 0 ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.16)',
-            border: liveScoreAwarded > 0 ? '1.5px solid #10b981' : '1.5px solid #ef4444',
-            textAlign: 'center',
+            position: 'fixed',
+            top: '68px',
+            left: '50%',
+            zIndex: 300,
+            pointerEvents: 'none',
+            padding: '8px 16px',
+            borderRadius: 'var(--radius-full)',
+            background: 'var(--surface-dock)',
+            backdropFilter: 'blur(20px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+            border: liveScoreAwarded > 0
+              ? '1.5px solid var(--color-success)'
+              : '1.5px solid var(--color-error)',
+            boxShadow: 'var(--shadow-lg)',
             fontWeight: '800',
-            fontSize: '0.94rem',
+            fontSize: '0.88rem',
             color: liveScoreAwarded > 0 ? 'var(--color-success)' : 'var(--color-error)',
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
+            gap: '6px',
+            whiteSpace: 'nowrap',
+            opacity: scoreToastVisible ? 1 : 0,
+            transform: scoreToastVisible
+              ? 'translate(-50%, 0) scale(1)'
+              : 'translate(-50%, -10px) scale(0.92)',
+            transition: 'opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
-          <Icon icon={liveScoreAwarded > 0 ? 'solar:cup-star-bold' : 'solar:close-circle-bold'} width="22" height="22" />
+          <Icon icon={liveScoreAwarded > 0 ? 'solar:cup-star-bold' : 'solar:close-circle-bold'} width="18" height="18" />
           <span>{liveScoreAwarded > 0 ? t('LIVE_SCORE_AWARDED', { score: liveScoreAwarded }) : t('LIVE_SCORE_ZERO')}</span>
         </div>
       )}
@@ -787,12 +816,12 @@ export function ArenaView({
         <div
           className="animate-fade-in"
           style={{
-            padding: '8px 14px',
-            borderRadius: '10px',
-            backgroundColor: 'rgba(99, 102, 241, 0.08)',
-            border: '1px solid rgba(99, 102, 241, 0.25)',
+            padding: '7px 14px',
+            borderRadius: 'var(--radius-full)',
+            backgroundColor: 'var(--accent-soft)',
+            border: '1px solid var(--accent-border)',
             textAlign: 'center',
-            fontSize: '0.82rem',
+            fontSize: '0.8rem',
             fontWeight: '600',
             color: 'var(--text-secondary)',
             display: 'flex',
@@ -801,7 +830,7 @@ export function ArenaView({
             gap: '8px',
           }}
         >
-          <Icon icon="solar:clock-circle-bold" width="16" height="16" className="animate-spin" style={{ color: 'var(--accent-primary)' }} />
+          <Icon icon="solar:clock-circle-bold" width="15" height="15" className="animate-spin" style={{ color: 'var(--accent-primary)' }} />
           <span>{t('LIVE_WAITING_NEXT_ROUND')}</span>
         </div>
       )}
