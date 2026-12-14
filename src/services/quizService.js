@@ -92,8 +92,8 @@ export async function createLiveRoom(quizId, modeConfig = null) {
   return await callEndpoint(EP_CREATE_LIVE_ROOM, { quizId, modeConfig });
 }
 
-export async function fetchLiveRoomState(roomCode) {
-  return await callEndpoint(EP_GET_LIVE_ROOM_STATE, { roomCode });
+export async function fetchLiveRoomState(roomCode, options = {}) {
+  return await callEndpoint(EP_GET_LIVE_ROOM_STATE, { roomCode, ...(options?.light ? { light: true } : {}) });
 }
 
 export async function startLiveRoom(roomCode, modeConfig = null) {

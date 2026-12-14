@@ -62,6 +62,105 @@ export default async function (input, ctx) {
   }
 
   const isHost = currentUserId ? room.hostId === currentUserId : false;
+  const isLight = Boolean(input?.light);
+
+  // Fast lightweight path for in-game polling (skips players, readyMap, quiz/question count, and cfg queries)
+  if (isLight) {
+    let roundPhase = room.status === 'active' ? 'answering' : (room.status === 'finished' ? 'finished' : 'lobby');
+    let timeRemaining = CONFIG.POLL.DEFAULT_TIME_LIMIT;
+    let revealRemaining = 0;
+    let totalQ = 1;
+
+    if (room.status === 'active') {
+      let gameClock = null;
+      if (CONFIG.TURSO?.ENABLED) {
+        try {
+          const row = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [`live_room_game:${roomCode}`]);
+          if (row?.value) gameClock = JSON.parse(row.value);
+        } catch {}
+      }
+      if (!gameClock) {
+        const gSetting = await db
+          .select({ value: botSettings.value })
+          .from(botSettings)
+          .where(eq(botSettings.key, `live_room_game:${roomCode}`))
+          .get();
+        if (gSetting?.value) {
+          try { gameClock = JSON.parse(gSetting.value); } catch {}
+        }
+      }
+
+      if (gameClock && gameClock.gameStartedAt) {
+        const now = Math.floor(Date.now() / 1000);
+        const elapsedTotal = Math.max(0, now - Number(gameClock.gameStartedAt));
+        const countdownSec = Number(gameClock.countdownSeconds) || 3;
+        const qTimeLimit = Number(gameClock.timeLimit) || timeRemaining;
+        const revealSec = Number(gameClock.revealSeconds) || 4;
+        const roundDuration = qTimeLimit + revealSec;
+        totalQ = Number(gameClock.totalQuestions) || 1;
+        timeRemaining = qTimeLimit;
+
+        if (elapsedTotal < countdownSec) {
+          roundPhase = 'countdown';
+          timeRemaining = countdownSec - elapsedTotal;
+          room.currentQuestionIndex = 0;
+        } else {
+          const elapsedInGame = elapsedTotal - countdownSec;
+          const currentIdx = Math.floor(elapsedInGame / roundDuration);
+          const secondsIntoRound = elapsedInGame % roundDuration;
+
+          if (currentIdx >= totalQ) {
+            room.status = 'finished';
+            roundPhase = 'finished';
+            timeRemaining = 0;
+            revealRemaining = 0;
+            if (CONFIG.TURSO?.ENABLED) {
+              try { await turso.run('UPDATE live_rooms SET status = "finished" WHERE id = ?', [room.id]); } catch {}
+            }
+            try { await db.update(liveRooms).set({ status: 'finished' }).where(eq(liveRooms.id, room.id)).run(); } catch {}
+          } else {
+            if (secondsIntoRound < qTimeLimit) {
+              roundPhase = 'answering';
+              timeRemaining = qTimeLimit - secondsIntoRound;
+              revealRemaining = 0;
+            } else {
+              roundPhase = 'revealing';
+              timeRemaining = 0;
+              revealRemaining = roundDuration - secondsIntoRound;
+            }
+            if (room.currentQuestionIndex !== currentIdx) {
+              room.currentQuestionIndex = currentIdx;
+              if (CONFIG.TURSO?.ENABLED) {
+                try { await turso.run('UPDATE live_rooms SET current_question_index = ? WHERE id = ?', [currentIdx, room.id]); } catch {}
+              }
+              try { await db.update(liveRooms).set({ currentQuestionIndex: currentIdx }).where(eq(liveRooms.id, room.id)).run(); } catch {}
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      success: true,
+      light: true,
+      room: {
+        roomCode: room.roomCode,
+        hostId: room.hostId,
+        status: room.status,
+        currentQuestionIndex: room.currentQuestionIndex,
+        roundPhase,
+        timeRemaining,
+        revealRemaining,
+        isHost,
+        isFinished: room.status === 'finished',
+      },
+      quiz: {
+        id: room.quizId,
+        timeLimit: timeRemaining,
+        questionCount: totalQ,
+      },
+    };
+  }
 
   // 2. Fetch existing players to check capacity (max 10 players)
   let rawPlayers = [];

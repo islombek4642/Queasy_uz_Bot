@@ -372,12 +372,30 @@ export function ArenaView({
   const isRevealedRef = useRef(isRevealed);
   isRevealedRef.current = isRevealed;
 
+  const timeLeftRef = useRef(timeLeft);
+  timeLeftRef.current = timeLeft;
+  const countdownRef = useRef(countdown);
+  countdownRef.current = countdown;
+
   useEffect(() => {
     if (!liveRoomCode || isFinished) return;
 
-    const syncInterval = setInterval(async () => {
+    let cancelled = false;
+    let timeoutId = null;
+
+    const getNextDelay = () => {
+      // Poll every 3.5s during normal answering when >4s remain; 1.5s near transitions/reveal/countdown
+      if (countdownRef.current > 0 || isRevealedRef.current || timeLeftRef.current <= 4) {
+        return 1500;
+      }
+      return 3500;
+    };
+
+    const syncLoop = async () => {
+      if (cancelled) return;
       try {
-        const stateRes = await fetchLiveRoomState(liveRoomCode);
+        const stateRes = await fetchLiveRoomState(liveRoomCode, { light: true });
+        if (cancelled) return;
         if (stateRes && stateRes.success) {
           const room = stateRes.room || {};
           if (room.isFinished || room.status === 'finished') {
@@ -394,7 +412,7 @@ export function ArenaView({
             setServerCorrectId(null);
 
             const nextQ = await fetchLiveQuestion(liveRoomCode, serverIdx);
-            if (nextQ && nextQ.success && nextQ.question) {
+            if (!cancelled && nextQ && nextQ.success && nextQ.question) {
               setQuestions((prev) => {
                 const updated = [...prev];
                 updated[serverIdx] = nextQ.question;
@@ -419,10 +437,19 @@ export function ArenaView({
         }
       } catch (err) {
         console.error('Failed to sync live room state:', err);
+      } finally {
+        if (!cancelled) {
+          timeoutId = setTimeout(syncLoop, getNextDelay());
+        }
       }
-    }, 1500);
+    };
 
-    return () => clearInterval(syncInterval);
+    timeoutId = setTimeout(syncLoop, getNextDelay());
+
+    return () => {
+      cancelled = true;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, [liveRoomCode, isFinished, liveTotalQuestions, handleAdvance, resetTimer, pauseTimer]);
 
   // Option selection handler

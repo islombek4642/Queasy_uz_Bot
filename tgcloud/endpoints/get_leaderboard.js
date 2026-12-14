@@ -23,11 +23,52 @@ export default async function (input, ctx) {
     }
 
     if (CONFIG.TURSO?.ENABLED) {
-      let sortedStats = await getLeaderboardXpStats({ thresholdSec });
+      const CACHE_TTL_SEC = 120; // 2 minutes cache in bot_settings
+      const normKey =
+        timeframe === 'today' || timeframe === 'daily'
+          ? 'daily'
+          : timeframe === 'week' || timeframe === 'weekly'
+          ? 'weekly'
+          : timeframe === 'month' || timeframe === 'monthly'
+          ? 'monthly'
+          : 'all';
+      const cacheKey = `leaderboard_cache:${normKey}`;
 
-      // If weekly/monthly has no data yet, gracefully fallback to all-time so leaderboard is never blank
-      if (sortedStats.length === 0 && thresholdSec > 0) {
-        sortedStats = await getLeaderboardXpStats({ thresholdSec: 0 });
+      let sortedStats = null;
+      let totalUsersCount = null;
+
+      try {
+        const cachedRow = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [cacheKey]);
+        if (cachedRow?.value) {
+          const parsed = JSON.parse(cachedRow.value);
+          if (parsed && typeof parsed.ts === 'number' && (nowSec - parsed.ts) < CACHE_TTL_SEC && Array.isArray(parsed.sortedStats)) {
+            sortedStats = parsed.sortedStats;
+            totalUsersCount = typeof parsed.totalUsers === 'number' ? parsed.totalUsers : null;
+          }
+        }
+      } catch (cacheErr) {
+        console.warn('[get_leaderboard] cache read fallback:', cacheErr.message);
+      }
+
+      if (!sortedStats) {
+        sortedStats = await getLeaderboardXpStats({ thresholdSec });
+
+        // If weekly/monthly has no data yet, gracefully fallback to all-time so leaderboard is never blank
+        if (sortedStats.length === 0 && thresholdSec > 0) {
+          sortedStats = await getLeaderboardXpStats({ thresholdSec: 0 });
+        }
+
+        const totalUsersRow = await turso.get('SELECT count(*) as count FROM users');
+        totalUsersCount = Math.max(Number(totalUsersRow?.count || 0), sortedStats.length);
+
+        try {
+          await turso.run(
+            'INSERT INTO bot_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+            [cacheKey, JSON.stringify({ ts: nowSec, sortedStats, totalUsers: totalUsersCount })]
+          );
+        } catch (cacheWriteErr) {
+          console.warn('[get_leaderboard] cache write fallback:', cacheWriteErr.message);
+        }
       }
 
       const top10Stats = sortedStats.slice(0, 10);
@@ -106,13 +147,11 @@ export default async function (input, ctx) {
         }
       }
 
-      const totalUsersRow = await turso.get('SELECT count(*) as count FROM users');
-
       return {
         timeframe,
         topUsers,
         currentUserRank,
-        totalUsers: Math.max(Number(totalUsersRow?.count || 0), sortedStats.length),
+        totalUsers: Math.max(Number(totalUsersCount || 0), sortedStats.length),
       };
     }
 

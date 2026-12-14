@@ -52,9 +52,24 @@ export function LiveRoomView({ roomCode, skipAutoStart = false, onStartGame, onB
   };
 
   useEffect(() => {
-    loadState();
-    const interval = setInterval(loadState, 2000); // 2s polling
-    return () => clearInterval(interval);
+    let cancelled = false;
+    let timeoutId = null;
+
+    const poll = async () => {
+      if (cancelled) return;
+      await loadState();
+      if (cancelled) return;
+      // Stop polling once room is finished; poll slower (3.5s) while active scoreboard, 2.5s in waiting lobby
+      if (prevStatusRef.current === 'finished') return;
+      const delay = prevStatusRef.current === 'active' ? 3500 : 2500;
+      timeoutId = setTimeout(poll, delay);
+    };
+
+    poll();
+    return () => {
+      cancelled = true;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, [roomCode]);
 
   const handleStart = async () => {
