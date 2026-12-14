@@ -702,7 +702,7 @@ export default async function (message, ctx) {
       return;
     }
 
-    const prevData = stateObj?.data || {};
+    const prevData = data || {};
     const target = prevData.target || 'users';
     await setUserState(fromUser.id, STATES.ADMIN_BROADCAST_TEXT, {
       ...prevData,
