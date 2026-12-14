@@ -760,6 +760,16 @@ export async function handlePollAnswer(api, pollAnswer) {
   }
 }
 
+async function _stopPreviousGroupPoll(api, session) {
+  if (!session?.isGroup || !session?.lastPollMessageId) return;
+  try {
+    await api.stopPoll({
+      chat_id: session.chatId,
+      message_id: session.lastPollMessageId,
+    });
+  } catch {}
+}
+
 export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, fromIndex = null) {
   let session = await db
     .select()
@@ -785,6 +795,7 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
 
   const nextIndex = session.currentIndex + 1;
   if (nextIndex >= session.totalQuestions) {
+    await _stopPreviousGroupPoll(api, session);
     await finishSession(api, session.id);
   } else {
     const quiz = await getQuizById(session.quizId);
@@ -807,6 +818,7 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
       return;
     }
 
+    await _stopPreviousGroupPoll(api, session);
     await sendNextQuestionPoll(api, session.id, roundTimeLimit);
   }
 }
@@ -842,6 +854,7 @@ export async function advanceGroupRoundByPollId(api, pollId) {
     return;
   }
 
+  await _stopPreviousGroupPoll(api, session);
 
   if (nextIndex >= session.totalQuestions) {
     await finishSession(api, session.id);
