@@ -190,7 +190,7 @@ export default function App() {
     setActiveQuizTimeLimit(null);
   };
 
-  const handleExitArena = () => {
+  const handleExitArena = (returnToLiveRoom = false) => {
     setActiveQuizId(null);
     setActiveCustomQuestions(null);
     setActiveCustomTitle(null);
@@ -199,7 +199,9 @@ export default function App() {
     setActiveQuizRandomCount(null);
     setActiveQuizTimeLimit(null);
     setActiveLiveRoomCode(null);
-    setActiveRoomCode(null);
+    if (!returnToLiveRoom) {
+      setActiveRoomCode(null);
+    }
     setActiveTournamentCode(null);
     refreshData();
   };

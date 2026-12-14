@@ -333,16 +333,16 @@ export function ArenaView({
     setWrongCount((prev) => prev + 1);
     consecutiveMissesRef.current += 1;
 
+    if (liveRoomCode) {
+      // In Live Battle, player remains on question until server round transitions (never auto-stop after 3 misses)
+      return;
+    }
+
     if (consecutiveMissesRef.current >= 3) {
       setInactivityStopped(true);
       setTimeout(() => {
         handleAdvance(true);
       }, 1000);
-      return;
-    }
-
-    if (liveRoomCode) {
-      // In Live Battle, player remains on question until server round transitions
       return;
     }
 
@@ -635,7 +635,7 @@ export function ArenaView({
           startTimeRef.current = Date.now();
           loadQuiz();
         }}
-        onBackHome={() => onExit(false)}
+        onBackHome={() => onExit(Boolean(liveRoomCode))}
       />
     );
   }
