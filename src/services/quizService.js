@@ -134,5 +134,33 @@ export async function sendQuizHtmlToChat(quizId) {
   return await callEndpoint('send_quiz_html', { quizId });
 }
 
+export async function fetchFlashcardDecks() {
+  return await callEndpoint('flashcards', { action: 'list' });
+}
+
+export async function fetchFlashcardDeck(deckId) {
+  return await callEndpoint('flashcards', { action: 'get', deckId });
+}
+
+export async function parseFlashcardFile(fileName, base64) {
+  return await callEndpoint('flashcards', { action: 'parse_file', fileName, base64 });
+}
+
+export async function parseFlashcardText(text) {
+  return await callEndpoint('flashcards', { action: 'parse_text', text });
+}
+
+export async function saveFlashcardDeck({ title, cards, flipDefault = false }) {
+  return await callEndpoint('flashcards', { action: 'save', title, cards, flipDefault });
+}
+
+export async function updateFlashcardProgress(deckId, masteredIds, flipDefault) {
+  return await callEndpoint('flashcards', { action: 'progress', deckId, masteredIds, flipDefault });
+}
+
+export async function deleteFlashcardDeck(deckId) {
+  return await callEndpoint('flashcards', { action: 'delete', deckId });
+}
+
 
 

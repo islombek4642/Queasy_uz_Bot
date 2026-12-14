@@ -139,6 +139,7 @@ export function HomeView({
   onStartMistakesPractice,
   onOpenKiut,
   onOpenMistakes,
+  onOpenFlashcards,
 }) {
   const { t } = useTranslation();
   const { user, haptic } = useTelegram();
@@ -247,6 +248,52 @@ export function HomeView({
           </div>
         </Card>
       </div>
+
+      {/* Quick Action: Word Flashcards */}
+      <Card
+        interactive
+        onClick={() => {
+          haptic.selection();
+          if (onOpenFlashcards) onOpenFlashcards();
+        }}
+        style={{
+          padding: '14px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--surface-dock) 75%)',
+          border: '1px solid rgba(16, 185, 129, 0.24)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+          <div
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: 'var(--radius-full)',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              color: '#10b981',
+              border: '1px solid rgba(16, 185, 129, 0.28)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Icon icon="solar:layers-bold-duotone" width="20" height="20" />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: '800', fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+              {t('FLASHCARDS_TITLE')}
+            </div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {t('FLASHCARDS_SUBTITLE')}
+            </div>
+          </div>
+        </div>
+        <Icon icon="solar:alt-arrow-right-bold" width="18" height="18" style={{ color: '#10b981', flexShrink: 0 }} />
+      </Card>
 
       {/* Quick Action: Mistakes Practice (if mistakes exist) */}
       {mistakesData.count > 0 && (

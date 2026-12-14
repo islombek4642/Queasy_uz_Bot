@@ -44,6 +44,7 @@ const LiveRoomView = lazyWithRetry(() => import('./views/LiveRoomView.jsx').then
 const QuizDetailView = lazyWithRetry(() => import('./views/QuizDetailView.jsx').then(m => ({ default: m.QuizDetailView })));
 const AdminView = lazyWithRetry(() => import('./views/AdminView.jsx').then(m => ({ default: m.AdminView })));
 const AiBatchView = lazyWithRetry(() => import('./views/AiBatchView.jsx').then(m => ({ default: m.AiBatchView })));
+const FlashcardsView = lazyWithRetry(() => import('./views/FlashcardsView.jsx').then(m => ({ default: m.FlashcardsView })));
 import {
   NAV_HOME,
   NAV_MY_QUIZZES,
@@ -62,6 +63,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(NAV_HOME);
   const [showKiutView, setShowKiutView] = useState(false);
   const [showMistakesView, setShowMistakesView] = useState(false);
+  const [showFlashcardsView, setShowFlashcardsView] = useState(false);
   const [showAdminView, setShowAdminView] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState('stats');
   const [activeAiBatchId, setActiveAiBatchId] = useState(null);
@@ -394,6 +396,14 @@ export default function App() {
       );
     }
 
+    if (showFlashcardsView) {
+      return (
+        <div style={{ padding: '16px' }}>
+          <FlashcardsView onBack={() => setShowFlashcardsView(false)} />
+        </div>
+      );
+    }
+
     if (showKiutView) {
       return (
         <KiutView
@@ -540,6 +550,7 @@ export default function App() {
             onNavigateToTab={(tab) => {
               setShowKiutView(false);
               setShowMistakesView(false);
+              setShowFlashcardsView(false);
               setShowAdminView(false);
               setShowCreator(false);
               setInspectQuizId(null);
@@ -550,6 +561,7 @@ export default function App() {
             onStartMistakesPractice={handleStartMistakes}
             onOpenKiut={() => setShowKiutView(true)}
             onOpenMistakes={() => setShowMistakesView(true)}
+            onOpenFlashcards={() => setShowFlashcardsView(true)}
           />
         );
     }
