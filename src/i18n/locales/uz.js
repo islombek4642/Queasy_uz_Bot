@@ -236,7 +236,7 @@ export default {
   LIVE_ROOM_START_BTN: 'O\'yinni Boshlash ({count} o\'yinchi)',
   LIVE_ROOM_WAITING_CARD_TITLE: 'Boshlovchi o\'yinni boshlashini kuting...',
   LIVE_ROOM_WAITING_CARD_SUB: 'Boshlovchi "Start" tugmasini bosishi bilanoq test avtomatik boshlanadi!',
-  LIVE_ROOM_PODIUM_TITLE: 'Jonli Xona Natijalari 🏆',
+  LIVE_ROOM_PODIUM_TITLE: 'Jonli Xona Natijalari',
   LIVE_ROOM_EXIT: 'Xonadan chiqish',
   LIVE_ROOM_FINISH_BTN: 'Xonani yakunlash',
   LIVE_ROOM_LOADING: 'Xona yuklanmoqda...',

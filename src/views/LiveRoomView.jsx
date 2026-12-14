@@ -7,6 +7,7 @@ import { fetchLiveRoomState, startLiveRoom, finishLiveRoom, toggleLiveReady } fr
 import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Button } from '../components/common/Button.jsx';
+import { Avatar } from '../components/common/Avatar.jsx';
 import { Spinner } from '../components/common/Spinner.jsx';
 import { APP_CONFIG } from '../constants/config.js';
 
@@ -188,126 +189,264 @@ export function LiveRoomView({ roomCode, onStartGame, onBack }) {
   // --------------------------------------------------------------------------
   if (isFinished) {
     const topThree = players.slice(0, 3);
+    const podiumSlots = [
+      {
+        rank: 2,
+        player: topThree[1],
+        avatarSize: 44,
+        minHeight: '148px',
+        padding: '14px 6px',
+        icon: 'solar:medal-ribbons-star-bold-duotone',
+        iconSize: 20,
+        accent: '#94A3B8',
+        ringColor: 'rgba(148, 163, 184, 0.85)',
+        badgeBg: 'linear-gradient(135deg, #F1F5F9 0%, #64748B 100%)',
+        badgeColor: '#0F172A',
+        cardBg: 'linear-gradient(180deg, rgba(148, 163, 184, 0.14) 0%, var(--surface-dock) 100%)',
+        cardBorder: '1px solid rgba(148, 163, 184, 0.35)',
+        glow: false,
+      },
+      {
+        rank: 1,
+        player: topThree[0],
+        avatarSize: 54,
+        minHeight: '176px',
+        padding: '16px 6px',
+        icon: 'solar:crown-star-bold-duotone',
+        iconSize: 24,
+        accent: '#FBBF24',
+        ringColor: '#FBBF24',
+        badgeBg: 'linear-gradient(135deg, #FDE047 0%, #D97706 100%)',
+        badgeColor: '#1E1B08',
+        cardBg: 'linear-gradient(180deg, rgba(245, 158, 11, 0.16) 0%, var(--surface-dock) 100%)',
+        cardBorder: '2px solid rgba(245, 158, 11, 0.6)',
+        cardShadow: '0 8px 24px rgba(245, 158, 11, 0.25)',
+        glow: true,
+      },
+      {
+        rank: 3,
+        player: topThree[2],
+        avatarSize: 42,
+        minHeight: '138px',
+        padding: '12px 6px',
+        icon: 'solar:medal-ribbons-star-bold-duotone',
+        iconSize: 20,
+        accent: '#FB923C',
+        ringColor: 'rgba(217, 119, 6, 0.85)',
+        badgeBg: 'linear-gradient(135deg, #FDBA74 0%, #B45309 100%)',
+        badgeColor: '#1C0D02',
+        cardBg: 'linear-gradient(180deg, rgba(217, 119, 6, 0.14) 0%, var(--surface-dock) 100%)',
+        cardBorder: '1px solid rgba(217, 119, 6, 0.35)',
+        glow: false,
+      },
+    ].filter((s) => Boolean(s.player));
 
     return (
-      <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }} className="animate-fade-in">
+      <div style={{ padding: '16px 16px 28px', display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0, overflowX: 'hidden' }} className="animate-fade-in">
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
           <button
+            type="button"
             onClick={() => {
               haptic.selection();
               onBack();
             }}
-            className="glass-pill"
-            style={{ padding: '6px 12px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+            className="glass-pill glass-panel-interactive"
+            style={{
+              padding: '6px 12px',
+              fontSize: '0.82rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: 'var(--surface-dock)',
+              backdropFilter: 'blur(20px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+            }}
           >
             <Icon icon="solar:arrow-left-bold" width="16" height="16" />
             <span>{t('BTN_BACK')}</span>
           </button>
 
-          <Badge variant="success" size="sm">
-            <Icon icon="solar:cup-star-bold" width="14" height="14" style={{ marginRight: '4px' }} />
+          <Badge variant="success" size="sm" icon="solar:cup-star-bold">
             {room.status === 'finished' ? t('STATUS_FINISHED') : t('STATUS_RESULTS')}
           </Badge>
         </div>
 
-        {/* Podium Card */}
-        <Card
-          glow
-          style={{
-            padding: '24px 16px',
-            textAlign: 'center',
-            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(16, 185, 129, 0.12) 100%)',
-            border: '1px solid var(--accent-glow)',
-          }}
-        >
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '4px' }}>
-            {t('LIVE_ROOM_PODIUM_TITLE')}
-          </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginBottom: '20px' }}>
+        {/* Liquid Glass Title & Quiz Header */}
+        <Card style={{ padding: '18px 16px', textAlign: 'center', minWidth: 0 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
+            <Icon icon="solar:cup-star-bold-duotone" width="22" height="22" style={{ color: 'var(--color-warning)' }} />
+            <h2 style={{ fontSize: '1.18rem', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
+              {t('LIVE_ROOM_PODIUM_TITLE')}
+            </h2>
+          </div>
+          <p
+            style={{
+              color: 'var(--text-secondary)',
+              fontSize: '0.82rem',
+              lineHeight: 1.35,
+              margin: 0,
+              overflowWrap: 'anywhere',
+              wordBreak: 'break-word',
+            }}
+          >
             {quiz.title}
           </p>
-
-          {/* Top 3 Visual Podium */}
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: '8px', minHeight: '140px', marginBottom: '8px' }}>
-            {/* 2nd Place */}
-            {topThree[1] && (
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ fontSize: '1.5rem', marginBottom: '4px' }}>🥈</div>
-                <div style={{ fontSize: '0.82rem', fontWeight: '700', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '85px' }} title={topThree[1]?.userName || t('ROLE_PLAYER')}>
-                  {topThree[1]?.userName || t('ROLE_PLAYER')}
-                </div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', fontWeight: '800' }}>
-                  {topThree[1]?.score || 0} {t('SCORE_POINTS')}
-                </div>
-                <div style={{ height: '55px', width: '100%', background: 'rgba(148, 163, 184, 0.25)', borderTop: '3px solid #94a3b8', borderRadius: '6px 6px 0 0', marginTop: '6px' }} />
-              </div>
-            )}
-
-            {/* 1st Place */}
-            {topThree[0] && (
-              <div style={{ flex: 1.15, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ fontSize: '2rem', marginBottom: '4px' }}>🥇</div>
-                <div style={{ fontSize: '0.88rem', fontWeight: '800', color: '#f59e0b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100px' }} title={topThree[0]?.userName || t('ROLE_PLAYER')}>
-                  {topThree[0]?.userName || t('ROLE_PLAYER')}
-                </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--color-success)', fontWeight: '900' }}>
-                  {topThree[0]?.score || 0} {t('SCORE_POINTS')}
-                </div>
-                <div style={{ height: '80px', width: '100%', background: 'rgba(245, 158, 11, 0.25)', borderTop: '3px solid #f59e0b', borderRadius: '8px 8px 0 0', marginTop: '6px' }} />
-              </div>
-            )}
-
-            {/* 3rd Place */}
-            {topThree[2] && (
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ fontSize: '1.5rem', marginBottom: '4px' }}>🥉</div>
-                <div style={{ fontSize: '0.82rem', fontWeight: '700', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '85px' }} title={topThree[2]?.userName || t('ROLE_PLAYER')}>
-                  {topThree[2]?.userName || t('ROLE_PLAYER')}
-                </div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', fontWeight: '800' }}>
-                  {topThree[2]?.score || 0} {t('SCORE_POINTS')}
-                </div>
-                <div style={{ height: '40px', width: '100%', background: 'rgba(217, 119, 6, 0.2)', borderTop: '3px solid #d97706', borderRadius: '6px 6px 0 0', marginTop: '6px' }} />
-              </div>
-            )}
-          </div>
         </Card>
 
+        {/* Premium Liquid Glass Podium */}
+        {podiumSlots.length > 0 && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${podiumSlots.length}, minmax(0, 1fr))`,
+              gap: '8px',
+              alignItems: 'end',
+              maxWidth: podiumSlots.length === 1 ? '180px' : '100%',
+              width: '100%',
+              margin: '0 auto',
+            }}
+          >
+            {podiumSlots.map((slot) => (
+              <Card
+                key={slot.rank}
+                glow={slot.glow}
+                style={{
+                  padding: slot.padding,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '7px',
+                  minHeight: slot.minHeight,
+                  minWidth: 0,
+                  background: slot.cardBg,
+                  border: slot.cardBorder,
+                  ...(slot.cardShadow ? { boxShadow: slot.cardShadow } : {}),
+                }}
+              >
+                <Icon
+                  icon={slot.icon}
+                  width={slot.iconSize}
+                  height={slot.iconSize}
+                  style={{
+                    color: slot.accent,
+                    filter: `drop-shadow(0 2px 8px ${slot.ringColor})`,
+                  }}
+                />
+                <div style={{ position: 'relative', display: 'inline-flex', paddingBottom: '7px' }}>
+                  <div
+                    style={{
+                      borderRadius: '9999px',
+                      padding: '2px',
+                      border: `2px solid ${slot.ringColor}`,
+                      boxShadow: slot.rank === 1 ? '0 0 14px rgba(251, 191, 36, 0.35)' : 'none',
+                      display: 'inline-flex',
+                    }}
+                  >
+                    <Avatar
+                      user={{ id: slot.player.userId, name: slot.player.userName, photo_url: slot.player.userAvatar }}
+                      size={slot.avatarSize}
+                      showRing={false}
+                    />
+                  </div>
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      background: slot.badgeBg,
+                      color: slot.badgeColor,
+                      fontSize: '0.68rem',
+                      fontWeight: '900',
+                      lineHeight: 1,
+                      padding: '3px 7px',
+                      borderRadius: '9999px',
+                      border: '2px solid var(--bg-primary)',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.35)',
+                    }}
+                  >
+                    #{slot.rank}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    fontWeight: slot.rank === 1 ? '800' : '700',
+                    fontSize: slot.rank === 1 ? '0.86rem' : '0.8rem',
+                    textAlign: 'center',
+                    color: slot.rank === 1 ? 'var(--color-warning)' : 'var(--text-primary)',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100%',
+                  }}
+                  title={slot.player?.userName || t('ROLE_PLAYER')}
+                >
+                  {slot.player?.userName || t('ROLE_PLAYER')}
+                </div>
+                <Badge
+                  variant={slot.rank === 1 ? 'warning' : 'neutral'}
+                  size="sm"
+                  icon="solar:bolt-bold-duotone"
+                >
+                  {slot.player?.score || 0}
+                </Badge>
+              </Card>
+            ))}
+          </div>
+        )}
+
         {/* Full Leaderboard Table */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <h3 style={{ fontSize: '0.94rem', fontWeight: '800', color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0 }}>
+          <h3 style={{ fontSize: '0.92rem', fontWeight: '800', color: 'var(--text-secondary)', margin: 0 }}>
             {t('ALL_PARTICIPANTS_COUNT', { count: players.length })}
           </h3>
           {players.map((p, idx) => (
             <Card
-              key={p.id || idx}
+              key={p.id || p.userId || idx}
               style={{
                 padding: '10px 14px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                background: p.isCurrentUser ? 'rgba(99, 102, 241, 0.12)' : 'var(--surface-card)',
-                border: p.isCurrentUser ? '1px solid var(--accent-glow)' : '1px solid var(--surface-border)',
+                gap: '10px',
+                minWidth: 0,
+                background: p.isCurrentUser ? 'var(--accent-soft)' : undefined,
+                border: p.isCurrentUser ? '1px solid var(--accent-border)' : undefined,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <span style={{ fontWeight: '800', fontSize: '0.9rem', color: idx < 3 ? 'var(--accent-primary)' : 'var(--text-muted)', width: '22px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+                <span style={{ fontWeight: '800', fontSize: '0.88rem', color: idx < 3 ? 'var(--accent-primary)' : 'var(--text-muted)', width: '24px', flexShrink: 0 }}>
                   #{idx + 1}
                 </span>
-                <span style={{ fontWeight: p?.isCurrentUser ? '800' : '600', fontSize: '0.86rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={p?.userName || t('ROLE_PLAYER')}>
+                <Avatar
+                  user={{ id: p.userId, name: p.userName, photo_url: p.userAvatar }}
+                  size={34}
+                  showRing={false}
+                />
+                <span
+                  style={{
+                    fontWeight: p?.isCurrentUser ? '800' : '600',
+                    fontSize: '0.86rem',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    color: p?.isCurrentUser ? 'var(--accent-primary)' : 'var(--text-primary)',
+                  }}
+                  title={p?.userName || t('ROLE_PLAYER')}
+                >
                   {p?.userName || t('ROLE_PLAYER')} {p?.isCurrentUser && t('CURRENT_USER_TAG')}
                 </span>
               </div>
-              <div style={{ fontWeight: '800', fontSize: '0.9rem', color: 'var(--color-success)', flexShrink: 0 }}>
+              <Badge variant={p?.isCurrentUser ? 'primary' : 'success'} size="sm">
                 {p?.score || 0} {t('SCORE_POINTS')}
-              </div>
+              </Badge>
             </Card>
           ))}
         </div>
 
         {/* Action Controls */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
           {isHost && room.status !== 'finished' && (
             <Button
               variant="warning"
@@ -315,6 +454,7 @@ export function LiveRoomView({ roomCode, onStartGame, onBack }) {
               loading={finishing}
               icon="solar:stop-circle-bold"
               onClick={handleFinishRoom}
+              style={{ borderRadius: 'var(--radius-full)' }}
             >
               {t('LIVE_ROOM_FINISH_BTN')}
             </Button>
@@ -325,6 +465,7 @@ export function LiveRoomView({ roomCode, onStartGame, onBack }) {
             fullWidth
             icon="solar:arrow-left-bold"
             onClick={onBack}
+            style={{ borderRadius: 'var(--radius-full)' }}
           >
             {t('LIVE_ROOM_EXIT')}
           </Button>

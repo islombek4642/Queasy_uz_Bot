@@ -236,7 +236,7 @@ export default {
   LIVE_ROOM_START_BTN: 'Начать игру ({count} участников)',
   LIVE_ROOM_WAITING_CARD_TITLE: 'Ожидайте запуска игры...',
   LIVE_ROOM_WAITING_CARD_SUB: 'Как только ведущий нажмет "Старт", тест начнется автоматически!',
-  LIVE_ROOM_PODIUM_TITLE: 'Результаты Комнаты 🏆',
+  LIVE_ROOM_PODIUM_TITLE: 'Результаты Комнаты',
   LIVE_ROOM_EXIT: 'Выйти из комнаты',
   LIVE_ROOM_FINISH_BTN: 'Завершить комнату',
   LIVE_ROOM_LOADING: 'Комната загружается...',

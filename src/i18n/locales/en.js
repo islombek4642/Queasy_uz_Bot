@@ -234,7 +234,7 @@ export default {
   LIVE_ROOM_START_BTN: 'Start Quiz ({count} players)',
   LIVE_ROOM_WAITING_CARD_TITLE: 'Waiting for game to start...',
   LIVE_ROOM_WAITING_CARD_SUB: 'As soon as the host presses "Start", the quiz begins automatically!',
-  LIVE_ROOM_PODIUM_TITLE: 'Live Room Results 🏆',
+  LIVE_ROOM_PODIUM_TITLE: 'Live Room Results',
   LIVE_ROOM_EXIT: 'Leave Room',
   LIVE_ROOM_FINISH_BTN: 'End Room',
   LIVE_ROOM_LOADING: 'Loading room...',
