@@ -74,7 +74,32 @@ import {
   getAdminChannelsKeyboard,
   getAdminMediaChannelKeyboard,
   getAdminPaginationKeyboard,
+  getAdminBroadcastTargetKeyboard,
+  getAdminBroadcastButtonStepKeyboard,
+  getAdminConfirmBroadcastKeyboard,
 } from '../lib/keyboards/admin_keyboard.js';
+
+async function resolveBroadcastTargetInfo(target, lang) {
+  const validTarget = ['users', 'groups', 'both', 'today'].includes(target) ? target : 'users';
+  const stats = await getBotStatistics();
+  const count =
+    validTarget === 'groups'
+      ? stats.activeGroups
+      : validTarget === 'both'
+      ? stats.totalUsers + stats.activeGroups
+      : validTarget === 'today'
+      ? stats.todayUsers
+      : stats.totalUsers;
+  const label =
+    validTarget === 'groups'
+      ? getMessage('BTN_BCAST_TARGET_GROUPS', lang)
+      : validTarget === 'both'
+      ? getMessage('BTN_BCAST_TARGET_ALL', lang)
+      : validTarget === 'today'
+      ? getMessage('BTN_BCAST_TARGET_TODAY', lang)
+      : getMessage('BTN_BCAST_TARGET_USERS', lang);
+  return { validTarget, count, label };
+}
 
 function escapeHtml(str = '') {
   const text = typeof str?.toWellFormed === 'function' ? str.toWellFormed() : String(str || '');
@@ -1207,6 +1232,24 @@ export default async function (callbackQuery, ctx) {
       return;
     }
 
+    if (data === ACTIONS.ADMIN_BROADCAST_STEP_TARGET) {
+      const stateObj = await getUserState(userId);
+      const bcastData = stateObj?.data;
+      if (!bcastData || (!bcastData.messageId && !bcastData.broadcastText)) {
+        await answer(getMessage('ERR_MESSAGE_EXPIRED', lang), true);
+        return;
+      }
+      await answer();
+      await safeEditMessageText({
+        chat_id: chatId,
+        message_id: messageId,
+        text: getMessage('PROMPT_BROADCAST_TARGET', lang),
+        parse_mode: 'HTML',
+        reply_markup: getAdminBroadcastTargetKeyboard(lang),
+      });
+      return;
+    }
+
     if (data.startsWith(ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX)) {
       const target = data.replace(ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX, '').trim();
       const stateObj = await getUserState(userId);
@@ -1216,38 +1259,57 @@ export default async function (callbackQuery, ctx) {
         return;
       }
 
-      const validTarget = ['users', 'groups', 'both', 'today'].includes(target) ? target : 'users';
+      const { validTarget, count, label } = await resolveBroadcastTargetInfo(target, lang);
       await setUserState(userId, STATES.ADMIN_BROADCAST_TEXT, { ...bcastData, target: validTarget });
-
-      const stats = await getBotStatistics();
-      const count =
-        validTarget === 'groups'
-          ? stats.activeGroups
-          : validTarget === 'both'
-          ? stats.totalUsers + stats.activeGroups
-          : validTarget === 'today'
-          ? stats.todayUsers
-          : stats.totalUsers;
-
-      const targetLabel =
-        validTarget === 'groups'
-          ? getMessage('BTN_BCAST_TARGET_GROUPS', lang)
-          : validTarget === 'both'
-          ? getMessage('BTN_BCAST_TARGET_ALL', lang)
-          : validTarget === 'today'
-          ? getMessage('BTN_BCAST_TARGET_TODAY', lang)
-          : getMessage('BTN_BCAST_TARGET_USERS', lang);
-
       const hasButtons = Array.isArray(bcastData.buttons) && bcastData.buttons.length > 0;
-      const buttonsInfo = hasButtons ? `🔗 Tugmalar: <b>${bcastData.buttons.length}</b> ta\n` : '';
 
       await answer();
       await safeEditMessageText({
         chat_id: chatId,
         message_id: messageId,
-        text: getMessage('BROADCAST_CONFIRM_TARGET', lang, { target: targetLabel, count, buttons_info: buttonsInfo }),
+        text: getMessage('PROMPT_BROADCAST_BTN_STEP', lang, { target: label, count }),
         parse_mode: 'HTML',
-        reply_markup: getAdminConfirmBroadcastKeyboard(lang, validTarget, hasButtons),
+        reply_markup: getAdminBroadcastButtonStepKeyboard(lang, hasButtons),
+      });
+      return;
+    }
+
+    if (data === ACTIONS.ADMIN_BROADCAST_STEP_BTN) {
+      const stateObj = await getUserState(userId);
+      const bcastData = stateObj?.data;
+      if (!bcastData || (!bcastData.messageId && !bcastData.broadcastText)) {
+        await answer(getMessage('ERR_MESSAGE_EXPIRED', lang), true);
+        return;
+      }
+      const { count, label } = await resolveBroadcastTargetInfo(bcastData.target, lang);
+      const hasButtons = Array.isArray(bcastData.buttons) && bcastData.buttons.length > 0;
+      await answer();
+      await safeEditMessageText({
+        chat_id: chatId,
+        message_id: messageId,
+        text: getMessage('PROMPT_BROADCAST_BTN_STEP', lang, { target: label, count }),
+        parse_mode: 'HTML',
+        reply_markup: getAdminBroadcastButtonStepKeyboard(lang, hasButtons),
+      });
+      return;
+    }
+
+    if (data === ACTIONS.ADMIN_BROADCAST_SKIP_BTN) {
+      const stateObj = await getUserState(userId);
+      const bcastData = stateObj?.data;
+      if (!bcastData || (!bcastData.messageId && !bcastData.broadcastText)) {
+        await answer(getMessage('ERR_MESSAGE_EXPIRED', lang), true);
+        return;
+      }
+      const { validTarget, count, label } = await resolveBroadcastTargetInfo(bcastData.target, lang);
+      await setUserState(userId, STATES.ADMIN_BROADCAST_TEXT, { ...bcastData, target: validTarget, buttons: [] });
+      await answer();
+      await safeEditMessageText({
+        chat_id: chatId,
+        message_id: messageId,
+        text: getMessage('BROADCAST_CONFIRM_TARGET', lang, { target: label, count, buttons_info: '' }),
+        parse_mode: 'HTML',
+        reply_markup: getAdminConfirmBroadcastKeyboard(lang),
       });
       return;
     }

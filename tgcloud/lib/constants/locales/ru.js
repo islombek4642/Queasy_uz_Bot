@@ -265,4 +265,7 @@ export default {
   PROMPT_BROADCAST_BUTTONS: '🔗 <b>Добавить inline-кнопку</b>\n\nПишите в каждой строке: <code>Название | https://ссылка</code>\nПример:\n<code>🚀 Открыть | https://t.me/Queasy_uz_Bot/app</code>',
   ERR_BROADCAST_BUTTONS_FORMAT: '⚠️ Неверный формат кнопки! Пример:\n<code>Название | https://t.me/Queasy_uz_Bot</code>',
   BROADCAST_CONFIRM_TARGET: '✅ <b>Сообщение готово!</b>\n🎯 Аудитория: <b>{target}</b> ({count})\n{buttons_info}Подтвердить отправку?',
+  PROMPT_BROADCAST_TARGET: '🎯 <b>Шаг 1:</b> Кому отправить сообщение?',
+  PROMPT_BROADCAST_BTN_STEP: '🎯 Аудитория: <b>{target}</b> ({count})\n\n🔗 <b>Шаг 2:</b> Добавить кнопку-ссылку под сообщением?',
+  BTN_BROADCAST_SKIP_BTN: '⏭ Пропустить',
 };

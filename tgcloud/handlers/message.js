@@ -50,7 +50,7 @@ import { getKiutRootKeyboard } from '../lib/services/kiut_catalog_service.js';
 import { getInlineModeKeyboard } from '../lib/keyboards/mode_keyboard.js';
 import { getQuizCardKeyboard, getMyQuizzesPageKeyboard, getMistakesPageKeyboard } from '../lib/keyboards/quiz_keyboard.js';
 
-import { getAdminDashboardKeyboard, getAdminConfirmBroadcastKeyboard } from '../lib/keyboards/admin_keyboard.js';
+import { getAdminDashboardKeyboard, getAdminBroadcastTargetKeyboard, getAdminConfirmBroadcastKeyboard } from '../lib/keyboards/admin_keyboard.js';
 import { getSubscribeKeyboard, getLanguageKeyboard } from '../lib/keyboards/subscribe_keyboard.js';
 import { parseQuizInput } from '../lib/parsers/parser_engine.js';
 import { formatQuestionsAsCleanTxt } from '../lib/parsers/txt_exporter.js';
@@ -671,10 +671,10 @@ export default async function (message, ctx) {
 
     await api.sendMessage({
       chat_id: chatId,
-      text: getMessage('PROMPT_CONFIRM_BROADCAST', lang),
+      text: getMessage('PROMPT_BROADCAST_TARGET', lang),
       reply_to_message_id: message.message_id,
       parse_mode: 'HTML',
-      reply_markup: getAdminConfirmBroadcastKeyboard(lang, 'users', false),
+      reply_markup: getAdminBroadcastTargetKeyboard(lang),
     });
     return;
   }
@@ -712,9 +712,19 @@ export default async function (message, ctx) {
 
     await api.sendMessage({
       chat_id: chatId,
-      text: getMessage('PROMPT_CONFIRM_BROADCAST', lang),
+      text: getMessage('BROADCAST_CONFIRM_TARGET', lang, {
+        target: target === 'groups'
+          ? getMessage('BTN_BCAST_TARGET_GROUPS', lang)
+          : target === 'both'
+          ? getMessage('BTN_BCAST_TARGET_ALL', lang)
+          : target === 'today'
+          ? getMessage('BTN_BCAST_TARGET_TODAY', lang)
+          : getMessage('BTN_BCAST_TARGET_USERS', lang),
+        count: '...',
+        buttons_info: `🔗 Tugmalar: <b>${parsedButtons.length}</b> ta\n`,
+      }),
       parse_mode: 'HTML',
-      reply_markup: getAdminConfirmBroadcastKeyboard(lang, target, true),
+      reply_markup: getAdminConfirmBroadcastKeyboard(lang),
     });
     return;
   }

@@ -265,4 +265,7 @@ export default {
   PROMPT_BROADCAST_BUTTONS: '🔗 <b>Inline tugma qo\'shish</b>\n\nHar bir qatorga <code>Tugma nomi | https://havola</code> formatida yozing.\nMisol:\n<code>🚀 Ilovani ochish | https://t.me/Queasy_uz_Bot/app</code>',
   ERR_BROADCAST_BUTTONS_FORMAT: '⚠️ Tugma formati noto\'g\'ri! Misol:\n<code>Tugma nomi | https://t.me/Queasy_uz_Bot</code>',
   BROADCAST_CONFIRM_TARGET: '✅ <b>Xabar tayyor!</b>\n🎯 Auditoriya: <b>{target}</b> ({count} ta)\n{buttons_info}Yuborishni tasdiqlaysizmi?',
+  PROMPT_BROADCAST_TARGET: '🎯 <b>1-bosqich:</b> Xabar kimga yuborilsin?',
+  PROMPT_BROADCAST_BTN_STEP: '🎯 Auditoriya: <b>{target}</b> ({count} ta)\n\n🔗 <b>2-bosqich:</b> Xabar ostiga havola tugmasi qo\'shasizmi?',
+  BTN_BROADCAST_SKIP_BTN: '⏭ O\'tkazib yuborish',
 };

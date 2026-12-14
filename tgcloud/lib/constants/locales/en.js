@@ -265,4 +265,7 @@ export default {
   PROMPT_BROADCAST_BUTTONS: '🔗 <b>Add inline button</b>\n\nSend one per line: <code>Label | https://link</code>\nExample:\n<code>🚀 Open App | https://t.me/Queasy_uz_Bot/app</code>',
   ERR_BROADCAST_BUTTONS_FORMAT: '⚠️ Invalid button format! Example:\n<code>Label | https://t.me/Queasy_uz_Bot</code>',
   BROADCAST_CONFIRM_TARGET: '✅ <b>Message ready!</b>\n🎯 Target: <b>{target}</b> ({count})\n{buttons_info}Confirm sending?',
+  PROMPT_BROADCAST_TARGET: '🎯 <b>Step 1:</b> Who should receive this message?',
+  PROMPT_BROADCAST_BTN_STEP: '🎯 Target: <b>{target}</b> ({count})\n\n🔗 <b>Step 2:</b> Add a link button under the message?',
+  BTN_BROADCAST_SKIP_BTN: '⏭ Skip',
 };
