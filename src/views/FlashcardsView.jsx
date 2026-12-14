@@ -196,9 +196,12 @@ export function FlashcardsView({ onBack }) {
         setStudyDone(false);
         setDragX(0);
         setMode('study');
+      } else {
+        setErrorMsg(res?.error || 'Error');
       }
     } catch (err) {
       console.error('Failed to open deck:', err);
+      setErrorMsg(err?.message || 'Error');
     } finally {
       setBusy(false);
     }
@@ -722,12 +725,9 @@ export function FlashcardsView({ onBack }) {
             return (
               <Card
                 key={d.id}
-                hoverable
+                interactive
                 className="liquid-glass-card"
-                onClick={() => {
-                  haptic.impact('light');
-                  openDeckForStudy(d.id);
-                }}
+                onClick={() => openDeckForStudy(d.id)}
                 style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', cursor: 'pointer' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
