@@ -257,4 +257,12 @@ export default {
   BROADCAST_CANCELLED: '🛑 <b>Broadcast to\'xtatildi!</b>\n\n✅ Yuborildi: <b>{success}</b> ta\n❌ Xatolik: <b>{fail}</b> ta',
   BROADCAST_HISTORY_TITLE: '📜 <b>Oxirgi broadcastlar tarixi:</b>\n\n',
   BROADCAST_HISTORY_EMPTY: 'Hozircha broadcastlar tarixi mavjud emas.',
+  BTN_BCAST_TARGET_USERS: '👤 Foydalanuvchilar',
+  BTN_BCAST_TARGET_GROUPS: '👥 Guruhlar',
+  BTN_BCAST_TARGET_ALL: '🌍 Hammasi (User+Guruh)',
+  BTN_BCAST_TARGET_TODAY: '🆕 Bugun qo\'shilganlar',
+  BTN_BROADCAST_ADD_BTN: '🔗 Tugma qo\'shish',
+  PROMPT_BROADCAST_BUTTONS: '🔗 <b>Inline tugma qo\'shish</b>\n\nHar bir qatorga <code>Tugma nomi | https://havola</code> formatida yozing.\nMisol:\n<code>🚀 Ilovani ochish | https://t.me/Queasy_uz_Bot/app</code>',
+  ERR_BROADCAST_BUTTONS_FORMAT: '⚠️ Tugma formati noto\'g\'ri! Misol:\n<code>Tugma nomi | https://t.me/Queasy_uz_Bot</code>',
+  BROADCAST_CONFIRM_TARGET: '✅ <b>Xabar tayyor!</b>\n🎯 Auditoriya: <b>{target}</b> ({count} ta)\n{buttons_info}Yuborishni tasdiqlaysizmi?',
 };

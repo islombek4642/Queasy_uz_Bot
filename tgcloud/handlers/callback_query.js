@@ -1207,6 +1207,72 @@ export default async function (callbackQuery, ctx) {
       return;
     }
 
+    if (data.startsWith(ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX)) {
+      const target = data.replace(ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX, '').trim();
+      const stateObj = await getUserState(userId);
+      const bcastData = stateObj?.data;
+      if (!bcastData || (!bcastData.messageId && !bcastData.broadcastText)) {
+        await answer(getMessage('ERR_MESSAGE_EXPIRED', lang), true);
+        return;
+      }
+
+      const validTarget = ['users', 'groups', 'both', 'today'].includes(target) ? target : 'users';
+      await setUserState(userId, STATES.ADMIN_BROADCAST_TEXT, { ...bcastData, target: validTarget });
+
+      const stats = await getBotStatistics();
+      const count =
+        validTarget === 'groups'
+          ? stats.activeGroups
+          : validTarget === 'both'
+          ? stats.totalUsers + stats.activeGroups
+          : validTarget === 'today'
+          ? stats.todayUsers
+          : stats.totalUsers;
+
+      const targetLabel =
+        validTarget === 'groups'
+          ? getMessage('BTN_BCAST_TARGET_GROUPS', lang)
+          : validTarget === 'both'
+          ? getMessage('BTN_BCAST_TARGET_ALL', lang)
+          : validTarget === 'today'
+          ? getMessage('BTN_BCAST_TARGET_TODAY', lang)
+          : getMessage('BTN_BCAST_TARGET_USERS', lang);
+
+      const hasButtons = Array.isArray(bcastData.buttons) && bcastData.buttons.length > 0;
+      const buttonsInfo = hasButtons ? `🔗 Tugmalar: <b>${bcastData.buttons.length}</b> ta\n` : '';
+
+      await answer();
+      await safeEditMessageText({
+        chat_id: chatId,
+        message_id: messageId,
+        text: getMessage('BROADCAST_CONFIRM_TARGET', lang, { target: targetLabel, count, buttons_info: buttonsInfo }),
+        parse_mode: 'HTML',
+        reply_markup: getAdminConfirmBroadcastKeyboard(lang, validTarget, hasButtons),
+      });
+      return;
+    }
+
+    if (data === ACTIONS.ADMIN_BROADCAST_ADD_BTN) {
+      const stateObj = await getUserState(userId);
+      const bcastData = stateObj?.data;
+      if (!bcastData || (!bcastData.messageId && !bcastData.broadcastText)) {
+        await answer(getMessage('ERR_MESSAGE_EXPIRED', lang), true);
+        return;
+      }
+      await answer();
+      await setUserState(userId, STATES.ADMIN_BROADCAST_BUTTONS, bcastData);
+      await safeEditMessageText({
+        chat_id: chatId,
+        message_id: messageId,
+        text: getMessage('PROMPT_BROADCAST_BUTTONS', lang),
+        parse_mode: 'HTML',
+        reply_markup: {
+          inline_keyboard: [[{ text: getMessage('BTN_CANCEL', lang), callback_data: ACTIONS.ADMIN_MENU }]],
+        },
+      });
+      return;
+    }
+
     if (data === ACTIONS.ADMIN_BROADCAST_PREVIEW) {
       const stateObj = await getUserState(userId);
       const bcastData = stateObj?.data;
@@ -1215,18 +1281,24 @@ export default async function (callbackQuery, ctx) {
         return;
       }
 
+      const previewMarkup = Array.isArray(bcastData.buttons) && bcastData.buttons.length > 0
+        ? { inline_keyboard: bcastData.buttons }
+        : undefined;
+
       try {
         if (bcastData.messageId) {
           await api.copyMessage({
             chat_id: chatId,
             from_chat_id: bcastData.fromChatId || chatId,
             message_id: bcastData.messageId,
+            ...(previewMarkup ? { reply_markup: previewMarkup } : {}),
           });
         } else {
           await api.sendMessage({
             chat_id: chatId,
             text: String(bcastData.broadcastText),
             parse_mode: 'HTML',
+            ...(previewMarkup ? { reply_markup: previewMarkup } : {}),
           });
         }
         await answer(getMessage('BROADCAST_PREVIEW_SENT', lang), false);
@@ -1305,9 +1377,23 @@ export default async function (callbackQuery, ctx) {
         return;
       }
 
-      const totalTarget = await getUsersCount();
-      const jobId = `${Date.now()}_${userId}`;
+      const target = ['users', 'groups', 'both', 'today'].includes(bcastData.target) ? bcastData.target : 'users';
+      const stats = await getBotStatistics();
+      const totalTarget =
+        target === 'groups'
+          ? stats.activeGroups
+          : target === 'both'
+          ? stats.totalUsers + stats.activeGroups
+          : target === 'today'
+          ? stats.todayUsers
+          : stats.totalUsers;
+
+      // Tashkent UTC+5 start of day (unix seconds)
       const nowSec = Math.floor(Date.now() / 1000);
+      const tashkentOffset = 5 * 3600;
+      const todayStartSec = Math.floor((nowSec + tashkentOffset) / 86400) * 86400 - tashkentOffset;
+
+      const jobId = `${Date.now()}_${userId}`;
       const payload = bcastData.messageId
         ? { fromChatId: bcastData.fromChatId || chatId, messageId: bcastData.messageId }
         : bcastData.broadcastText;
@@ -1342,9 +1428,14 @@ export default async function (callbackQuery, ctx) {
       const jobRecord = {
         jobId,
         status: 'running',
+        target,
+        phase: target === 'groups' ? 'groups' : 'users',
+        todayStartSec,
+        buttons: Array.isArray(bcastData.buttons) ? bcastData.buttons : [],
         payload,
         preview: bcastData.broadcastText || 'Media/Forwarded',
         lastId: 1000,
+        lastGroupId: 0,
         success: 0,
         fail: 0,
         totalTarget,

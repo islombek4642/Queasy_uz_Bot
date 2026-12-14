@@ -665,6 +665,8 @@ export default async function (message, ctx) {
       fromChatId: chatId,
       messageId: message.message_id,
       broadcastText: text || message.caption || '',
+      target: 'users',
+      buttons: [],
     });
 
     await api.sendMessage({
@@ -672,7 +674,47 @@ export default async function (message, ctx) {
       text: getMessage('PROMPT_CONFIRM_BROADCAST', lang),
       reply_to_message_id: message.message_id,
       parse_mode: 'HTML',
-      reply_markup: getAdminConfirmBroadcastKeyboard(lang),
+      reply_markup: getAdminConfirmBroadcastKeyboard(lang, 'users', false),
+    });
+    return;
+  }
+
+  if (state === STATES.ADMIN_BROADCAST_BUTTONS && isAdmin) {
+    const rawLines = String(message.text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    const parsedButtons = [];
+    for (const line of rawLines) {
+      const parts = line.split('|');
+      if (parts.length < 2) continue;
+      const label = parts[0].trim();
+      let url = parts.slice(1).join('|').trim();
+      if (url.startsWith('t.me/')) url = `https://${url}`;
+      if (label && /^https?:\/\/.+/.test(url)) {
+        parsedButtons.push([{ text: label.slice(0, 64), url }]);
+      }
+    }
+
+    if (parsedButtons.length === 0) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('ERR_BROADCAST_BUTTONS_FORMAT', lang),
+        parse_mode: 'HTML',
+      });
+      return;
+    }
+
+    const prevData = stateObj?.data || {};
+    const target = prevData.target || 'users';
+    await setUserState(fromUser.id, STATES.ADMIN_BROADCAST_TEXT, {
+      ...prevData,
+      target,
+      buttons: parsedButtons,
+    });
+
+    await api.sendMessage({
+      chat_id: chatId,
+      text: getMessage('PROMPT_CONFIRM_BROADCAST', lang),
+      parse_mode: 'HTML',
+      reply_markup: getAdminConfirmBroadcastKeyboard(lang, target, true),
     });
     return;
   }

@@ -1,14 +1,14 @@
 // tgcloud/tasks/broadcastBatch.js
-// Background batch broadcaster with kv job lock, durable checkpoint, live progress,
-// admin cancel support, and broadcast history logging.
+// Background batch broadcaster with target filtering (users, groups, both, today),
+// optional inline buttons, kv job lock, durable checkpoint, live progress, cancel, and history.
 import { api, kv, tasks } from 'sdk';
-import { and, asc, eq, gt } from 'sdk/db';
-import { users } from '../schema.js';
+import { and, asc, desc, eq, gt, gte, lt } from 'sdk/db';
+import { users, groups } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
 import { ACTIONS } from '../lib/constants/actions.js';
 import { getMessage } from '../lib/constants/messages.js';
-import { getMainKeyboard } from '../lib/keyboards/main_keyboard.js';
 import { setUserBlocked } from '../lib/services/admin_service.js';
+import { deactivateGroup } from '../lib/services/group_service.js';
 import turso from '../lib/turso_client.js';
 
 const BATCH_SIZE = 25;
@@ -21,6 +21,7 @@ async function recordBroadcastHistory(job, finalStatus) {
     const entry = {
       jobId: job.jobId,
       adminId: job.adminChatId,
+      target: job.target || 'users',
       preview: String(job.preview || '').slice(0, 60),
       success: Number(job.success || 0),
       fail: Number(job.fail || 0),
@@ -60,6 +61,68 @@ async function updateAdminStatus(job, text, replyMarkup = undefined) {
   } catch {}
 }
 
+async function fetchBatch(job) {
+  const phase = job.phase || (job.target === 'groups' ? 'groups' : 'users');
+
+  if (phase === 'groups') {
+    const lastGroupId = Number(job.lastGroupId ?? 0);
+    if (CONFIG.TURSO?.ENABLED) {
+      try {
+        const rows = await turso.all(
+          'SELECT DISTINCT group_id as id FROM "groups" WHERE is_active = 1 AND group_id < ? ORDER BY group_id DESC LIMIT ?',
+          [lastGroupId, BATCH_SIZE]
+        );
+        if (rows && rows.length > 0) return { phase: 'groups', rows };
+      } catch (err) {
+        console.warn('[broadcastBatch] Turso groups fallback:', err?.message || err);
+      }
+    }
+    const rows = await db
+      .select({ id: groups.groupId })
+      .from(groups)
+      .where(and(eq(groups.isActive, true), lt(groups.groupId, lastGroupId)))
+      .orderBy(desc(groups.groupId))
+      .limit(BATCH_SIZE)
+      .all();
+    return { phase: 'groups', rows: rows || [] };
+  }
+
+  const lastId = Number(job.lastId ?? 1000);
+  const isToday = job.target === 'today' && Number(job.todayStartSec) > 0;
+  const todayStartSec = Number(job.todayStartSec || 0);
+
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      const rows = isToday
+        ? await turso.all(
+            'SELECT DISTINCT telegram_id as id FROM users WHERE is_blocked = 0 AND telegram_id > ? AND created_at >= ? ORDER BY telegram_id ASC LIMIT ?',
+            [lastId, todayStartSec, BATCH_SIZE]
+          )
+        : await turso.all(
+            'SELECT DISTINCT telegram_id as id FROM users WHERE is_blocked = 0 AND telegram_id > ? ORDER BY telegram_id ASC LIMIT ?',
+            [lastId, BATCH_SIZE]
+          );
+      if (rows && rows.length > 0) return { phase: 'users', rows };
+    } catch (err) {
+      console.warn('[broadcastBatch] Turso users fallback:', err?.message || err);
+    }
+  }
+
+  const cond = isToday
+    ? and(eq(users.isBlocked, false), gt(users.telegramId, lastId), gte(users.createdAt, new Date(todayStartSec * 1000)))
+    : and(eq(users.isBlocked, false), gt(users.telegramId, lastId));
+
+  const rows = await db
+    .select({ id: users.telegramId })
+    .from(users)
+    .where(cond)
+    .orderBy(asc(users.telegramId))
+    .limit(BATCH_SIZE)
+    .all();
+
+  return { phase: 'users', rows: rows || [] };
+}
+
 export default async function (input, _ctx) {
   const jobId = input?.jobId ? String(input.jobId) : null;
   const batchNum = Number(input?.batchNum || 1);
@@ -74,7 +137,6 @@ export default async function (input, _ctx) {
 
   const lang = job.lang || 'UZ';
 
-  // Stop immediately if cancelled by admin
   if (job.status === 'cancelled') {
     try { await kv.delete('broadcast:active'); } catch {}
     await recordBroadcastHistory(job, 'cancelled');
@@ -85,34 +147,19 @@ export default async function (input, _ctx) {
     return;
   }
 
-  const lastId = Number(job.lastId ?? 1000);
   let success = Number(job.success || 0);
   let fail = Number(job.fail || 0);
+  const { phase, rows: batch } = await fetchBatch(job);
 
-  let batch = [];
-  if (CONFIG.TURSO?.ENABLED) {
-    try {
-      batch = await turso.all(
-        'SELECT DISTINCT telegram_id as id FROM users WHERE is_blocked = 0 AND telegram_id > ? ORDER BY telegram_id ASC LIMIT ?',
-        [lastId, BATCH_SIZE]
-      );
-    } catch (err) {
-      console.warn('[broadcastBatch] Turso fetch fallback:', err?.message || err);
-      batch = [];
+  if (batch.length === 0) {
+    // If users phase had 0 rows and target is 'both', transition to groups phase
+    if (phase === 'users' && job.target === 'both') {
+      const nextPhaseJob = { ...job, phase: 'groups', lastGroupId: 0, updatedAt: Math.floor(Date.now() / 1000) };
+      try { await kv.set(jobKey, nextPhaseJob, { ttl: 86400 }); } catch {}
+      await tasks.enqueue('broadcastBatch', { jobId, batchNum: batchNum + 1 }, { delay: 1 });
+      return;
     }
-  }
 
-  if (!batch || batch.length === 0) {
-    batch = await db
-      .select({ id: users.telegramId })
-      .from(users)
-      .where(and(eq(users.isBlocked, false), gt(users.telegramId, lastId)))
-      .orderBy(asc(users.telegramId))
-      .limit(BATCH_SIZE)
-      .all();
-  }
-
-  if (!batch || batch.length === 0) {
     const doneJob = { ...job, status: 'done', success, fail, updatedAt: Math.floor(Date.now() / 1000) };
     try { await kv.set(jobKey, doneJob, { ttl: 86400 }); } catch {}
     try { await kv.delete('broadcast:active'); } catch {}
@@ -126,6 +173,9 @@ export default async function (input, _ctx) {
 
   const payload = job.payload;
   const isCopy = typeof payload === 'object' && payload.fromChatId && payload.messageId;
+  const replyMarkup = Array.isArray(job.buttons) && job.buttons.length > 0
+    ? { inline_keyboard: job.buttons }
+    : undefined;
   let retryAfterSec = 0;
 
   const results = await Promise.allSettled(
@@ -136,12 +186,14 @@ export default async function (input, _ctx) {
             chat_id: u.id,
             from_chat_id: payload.fromChatId,
             message_id: payload.messageId,
+            ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
           });
         } else {
           await api.sendMessage({
             chat_id: u.id,
             text: String(payload),
             parse_mode: 'HTML',
+            ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
           });
         }
         return { ok: true };
@@ -150,9 +202,13 @@ export default async function (input, _ctx) {
         if (err?.code === 429 && err?.parameters?.retry_after) {
           retryAfterSec = Math.max(retryAfterSec, Number(err.parameters.retry_after) || 2);
         }
-        if (err?.code === 403 || errMsg.includes('blocked') || errMsg.includes('deactivated')) {
+        if (err?.code === 403 || errMsg.includes('blocked') || errMsg.includes('deactivated') || errMsg.includes('kicked') || errMsg.includes('chat not found')) {
           try {
-            await setUserBlocked(u.id, true);
+            if (Number(u.id) < 0) {
+              await deactivateGroup(u.id);
+            } else {
+              await setUserBlocked(u.id, true);
+            }
           } catch {}
         }
         return { ok: false };
@@ -165,13 +221,18 @@ export default async function (input, _ctx) {
     else fail++;
   }
 
-  const nextLastId = Number(batch[batch.length - 1].id);
+  const lastRowId = Number(batch[batch.length - 1].id);
   const nowSec = Math.floor(Date.now() / 1000);
 
-  // Re-check cancellation before saving checkpoint / scheduling next batch
   const latestJob = await kv.get(jobKey);
   if (latestJob?.status === 'cancelled') {
-    const cancelledJob = { ...latestJob, lastId: nextLastId, success, fail, updatedAt: nowSec };
+    const cancelledJob = {
+      ...latestJob,
+      ...(phase === 'groups' ? { lastGroupId: lastRowId } : { lastId: lastRowId }),
+      success,
+      fail,
+      updatedAt: nowSec,
+    };
     try { await kv.set(jobKey, cancelledJob, { ttl: 86400 }); } catch {}
     try { await kv.delete('broadcast:active'); } catch {}
     await recordBroadcastHistory(cancelledJob, 'cancelled');
@@ -182,12 +243,21 @@ export default async function (input, _ctx) {
     return;
   }
 
-  if (batch.length === BATCH_SIZE) {
-    const updatedJob = { ...job, lastId: nextLastId, success, fail, updatedAt: nowSec };
+  const hasMoreInPhase = batch.length === BATCH_SIZE;
+  const shouldSwitchToGroups = !hasMoreInPhase && phase === 'users' && job.target === 'both';
+
+  if (hasMoreInPhase || shouldSwitchToGroups) {
+    const updatedJob = {
+      ...job,
+      ...(phase === 'groups' ? { lastGroupId: lastRowId } : { lastId: lastRowId }),
+      ...(shouldSwitchToGroups ? { phase: 'groups', lastGroupId: 0 } : {}),
+      success,
+      fail,
+      updatedAt: nowSec,
+    };
     try { await kv.set(jobKey, updatedJob, { ttl: 86400 }); } catch {}
     try { await kv.set('broadcast:active', jobId, { ttl: 1800 }); } catch {}
 
-    // Update live progress every 4 batches (~100 users)
     if (batchNum % 4 === 0 && updatedJob.statusMessageId) {
       await updateAdminStatus(
         updatedJob,
@@ -211,7 +281,14 @@ export default async function (input, _ctx) {
       { delay: retryAfterSec > 0 ? retryAfterSec : 1 }
     );
   } else {
-    const doneJob = { ...job, status: 'done', lastId: nextLastId, success, fail, updatedAt: nowSec };
+    const doneJob = {
+      ...job,
+      status: 'done',
+      ...(phase === 'groups' ? { lastGroupId: lastRowId } : { lastId: lastRowId }),
+      success,
+      fail,
+      updatedAt: nowSec,
+    };
     try { await kv.set(jobKey, doneJob, { ttl: 86400 }); } catch {}
     try { await kv.delete('broadcast:active'); } catch {}
     await recordBroadcastHistory(doneJob, 'done');

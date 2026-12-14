@@ -257,4 +257,12 @@ export default {
   BROADCAST_CANCELLED: '🛑 <b>Рассылка остановлена!</b>\n\n✅ Отправлено: <b>{success}</b>\n❌ Ошибок: <b>{fail}</b>',
   BROADCAST_HISTORY_TITLE: '📜 <b>История последних рассылок:</b>\n\n',
   BROADCAST_HISTORY_EMPTY: 'История рассылок пока пуста.',
+  BTN_BCAST_TARGET_USERS: '👤 Пользователи',
+  BTN_BCAST_TARGET_GROUPS: '👥 Группы',
+  BTN_BCAST_TARGET_ALL: '🌍 Все (Юзеры+Группы)',
+  BTN_BCAST_TARGET_TODAY: '🆕 Добавлены сегодня',
+  BTN_BROADCAST_ADD_BTN: '🔗 Добавить кнопку',
+  PROMPT_BROADCAST_BUTTONS: '🔗 <b>Добавить inline-кнопку</b>\n\nПишите в каждой строке: <code>Название | https://ссылка</code>\nПример:\n<code>🚀 Открыть | https://t.me/Queasy_uz_Bot/app</code>',
+  ERR_BROADCAST_BUTTONS_FORMAT: '⚠️ Неверный формат кнопки! Пример:\n<code>Название | https://t.me/Queasy_uz_Bot</code>',
+  BROADCAST_CONFIRM_TARGET: '✅ <b>Сообщение готово!</b>\n🎯 Аудитория: <b>{target}</b> ({count})\n{buttons_info}Подтвердить отправку?',
 };

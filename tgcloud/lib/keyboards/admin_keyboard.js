@@ -66,10 +66,21 @@ export function getAdminChannelsKeyboard(channelsList, lang = 'UZ') {
   return { inline_keyboard };
 }
 
-export function getAdminConfirmBroadcastKeyboard(lang = 'UZ') {
+export function getAdminConfirmBroadcastKeyboard(lang = 'UZ', target = 'users', hasButtons = false) {
+  const mark = (key, label) => (target === key ? `✓ ${label}` : label);
+  const btnLabel = hasButtons ? `✓ ${getMessage('BTN_BROADCAST_ADD_BTN', lang)}` : getMessage('BTN_BROADCAST_ADD_BTN', lang);
   return {
     inline_keyboard: [
       [
+        { text: mark('users', getMessage('BTN_BCAST_TARGET_USERS', lang)), callback_data: `${ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX}users` },
+        { text: mark('groups', getMessage('BTN_BCAST_TARGET_GROUPS', lang)), callback_data: `${ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX}groups` },
+      ],
+      [
+        { text: mark('both', getMessage('BTN_BCAST_TARGET_ALL', lang)), callback_data: `${ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX}both` },
+        { text: mark('today', getMessage('BTN_BCAST_TARGET_TODAY', lang)), callback_data: `${ACTIONS.ADMIN_BROADCAST_TARGET_PREFIX}today` },
+      ],
+      [
+        { text: btnLabel, callback_data: ACTIONS.ADMIN_BROADCAST_ADD_BTN },
         { text: getMessage('BTN_BROADCAST_PREVIEW', lang), callback_data: ACTIONS.ADMIN_BROADCAST_PREVIEW },
       ],
       [

@@ -257,4 +257,12 @@ export default {
   BROADCAST_CANCELLED: '🛑 <b>Broadcast stopped!</b>\n\n✅ Sent: <b>{success}</b>\n❌ Failed: <b>{fail}</b>',
   BROADCAST_HISTORY_TITLE: '📜 <b>Recent broadcast history:</b>\n\n',
   BROADCAST_HISTORY_EMPTY: 'No broadcast history yet.',
+  BTN_BCAST_TARGET_USERS: '👤 Users only',
+  BTN_BCAST_TARGET_GROUPS: '👥 Groups only',
+  BTN_BCAST_TARGET_ALL: '🌍 All (Users+Groups)',
+  BTN_BCAST_TARGET_TODAY: '🆕 Joined today',
+  BTN_BROADCAST_ADD_BTN: '🔗 Add button',
+  PROMPT_BROADCAST_BUTTONS: '🔗 <b>Add inline button</b>\n\nSend one per line: <code>Label | https://link</code>\nExample:\n<code>🚀 Open App | https://t.me/Queasy_uz_Bot/app</code>',
+  ERR_BROADCAST_BUTTONS_FORMAT: '⚠️ Invalid button format! Example:\n<code>Label | https://t.me/Queasy_uz_Bot</code>',
+  BROADCAST_CONFIRM_TARGET: '✅ <b>Message ready!</b>\n🎯 Target: <b>{target}</b> ({count})\n{buttons_info}Confirm sending?',
 };
