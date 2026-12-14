@@ -735,12 +735,24 @@ export async function handlePollAnswer(api, pollAnswer) {
   }
 }
 
-async function _shouldAutoStopOnTimeout(api, session) {
+async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
   if (!session) return false;
   try {
     const misses = await cache.incr(`session_misses:${session.id}`, 1, { ttl: 7200 });
     if (misses >= 3) {
       try { await cache.delete(`session_misses:${session.id}`); } catch {}
+      const resumeIndex = Math.max(0, Number(nextIndex) - 3);
+      await db
+        .update(quizSessions)
+        .set({ currentIndex: resumeIndex })
+        .where(eq(quizSessions.id, session.id))
+        .run();
+      if (CONFIG.TURSO?.ENABLED && session.chatId) {
+        turso.run(
+          'UPDATE quiz_sessions SET current_index = ? WHERE chat_id = ? AND is_active = 1',
+          [resumeIndex, session.chatId]
+        ).catch(() => {});
+      }
       const lang = session.lang || 'UZ';
       try {
         await api.sendMessage({
@@ -814,7 +826,7 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
     }
 
     await _stopPreviousGroupPoll(api, session);
-    if (isAutoTimeout && (await _shouldAutoStopOnTimeout(api, session))) return;
+    if (isAutoTimeout && (await _shouldAutoStopOnTimeout(api, session, nextIndex))) return;
     await sendNextQuestionPoll(api, session.id, roundTimeLimit);
   }
 }
@@ -855,7 +867,7 @@ export async function advanceGroupRoundByPollId(api, pollId) {
   if (nextIndex >= session.totalQuestions) {
     await finishSession(api, session.id);
   } else {
-    if (await _shouldAutoStopOnTimeout(api, session)) return;
+    if (await _shouldAutoStopOnTimeout(api, session, nextIndex)) return;
     const quiz = await getQuizById(session.quizId);
     const timeLimit = quiz?.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
     await sendNextQuestionPoll(api, session.id, timeLimit);
