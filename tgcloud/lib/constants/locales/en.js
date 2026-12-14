@@ -246,4 +246,5 @@ export default {
   ERROR_ROOM_FULL: 'Room is full (max 10 players)',
   ERROR_MIN_PLAYERS: 'At least 2 players are required to start',
   ERROR_MIN_READY: 'At least 2 players must be ready',
+  QUIZ_AUTO_STOPPED_INACTIVITY: '⏱ Quiz automatically stopped after 3 consecutive unanswered questions.',
 };

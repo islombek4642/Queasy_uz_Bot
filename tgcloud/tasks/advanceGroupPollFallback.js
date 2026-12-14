@@ -13,6 +13,6 @@ export default async function (input, _ctx) {
     return;
   }
 
-  await advanceGroupRound(api, sessionId, timeLimit, Number(expectedIndex));
+  await advanceGroupRound(api, sessionId, timeLimit, Number(expectedIndex), true);
 }
 

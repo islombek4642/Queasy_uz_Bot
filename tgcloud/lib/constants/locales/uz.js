@@ -246,4 +246,5 @@ export default {
   ERROR_ROOM_FULL: 'Xona to\'lgan (maksimal 10 ta o\'yinchi)',
   ERROR_MIN_PLAYERS: 'O\'yinni boshlash uchun kamida 2 ta o\'yinchi kerak',
   ERROR_MIN_READY: 'Kamida 2 ta o\'yinchi tayyor bo\'lishi kerak',
+  QUIZ_AUTO_STOPPED_INACTIVITY: '⏱ Ketma-ket 3 ta savolga javob berilmagani sababli test avtomatik yakunlandi.',
 };
