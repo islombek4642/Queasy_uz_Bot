@@ -499,7 +499,7 @@ export function ArenaView({
 
   const handleConfirmExit = () => {
     setShowExitModal(false);
-    onExit(true);
+    onExit(false);
   };
 
   // Telegram BackButton integration

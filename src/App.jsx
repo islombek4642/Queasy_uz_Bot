@@ -76,6 +76,7 @@ export default function App() {
   const [activeTournamentCode, setActiveTournamentCode] = useState(null);
   const [activeRoomCode, setActiveRoomCode] = useState(null);
   const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(null);
+  const [skipLiveAutoStart, setSkipLiveAutoStart] = useState(false);
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
   const [showXpDrawer, setShowXpDrawer] = useState(false);
@@ -201,6 +202,9 @@ export default function App() {
     setActiveLiveRoomCode(null);
     if (!returnToLiveRoom) {
       setActiveRoomCode(null);
+      setSkipLiveAutoStart(false);
+    } else {
+      setSkipLiveAutoStart(true);
     }
     setActiveTournamentCode(null);
     refreshData();
@@ -354,7 +358,9 @@ export default function App() {
       return (
         <LiveRoomView
           roomCode={activeRoomCode}
+          skipAutoStart={skipLiveAutoStart}
           onStartGame={(quizId, roomCode, modeConfig = {}) => {
+            setSkipLiveAutoStart(false);
             setActiveQuizId(quizId);
             setActiveQuizMode(modeConfig?.mode || 'full');
             setActiveQuizRange(modeConfig?.range || null);
@@ -364,6 +370,7 @@ export default function App() {
           onBack={() => {
             setActiveRoomCode(null);
             setActiveLiveRoomCode(null);
+            setSkipLiveAutoStart(false);
           }}
         />
       );

@@ -11,7 +11,7 @@ import { Avatar } from '../components/common/Avatar.jsx';
 import { Spinner } from '../components/common/Spinner.jsx';
 import { APP_CONFIG } from '../constants/config.js';
 
-export function LiveRoomView({ roomCode, onStartGame, onBack }) {
+export function LiveRoomView({ roomCode, skipAutoStart = false, onStartGame, onBack }) {
   const { t } = useTranslation();
   const { haptic } = useTelegram();
 
@@ -29,6 +29,7 @@ export function LiveRoomView({ roomCode, onStartGame, onBack }) {
         setRoomData(res);
         // Trigger onStartGame when room is active (for both waiting players and mid-game joiners)
         if (
+          !skipAutoStart &&
           res.room?.status === 'active' &&
           !res.hasFinished
         ) {

@@ -47,13 +47,15 @@ export default async function (input, ctx) {
     try {
       if (currentUserId) {
         const existingPlayer = await turso.get(
-          'SELECT id FROM room_players WHERE room_code = ? AND user_id = ?',
+          'SELECT id, score FROM room_players WHERE room_code = ? AND user_id = ?',
           [roomCode, currentUserId]
         );
         if (existingPlayer) {
+          // Preserve accumulated Kahoot-style points from submit_live_answer; only clamp negative sentinel (-1) to 0
+          const preservedScore = Math.max(0, Number(existingPlayer.score) || 0);
           await turso.run(
             'UPDATE room_players SET score = ?, user_name = ? WHERE id = ?',
-            [score, userName, existingPlayer.id]
+            [preservedScore, userName, existingPlayer.id]
           );
         } else {
           await turso.run(
@@ -64,7 +66,7 @@ export default async function (input, ctx) {
       }
 
       const allPlayers = await turso.all(
-        'SELECT id, user_id as userId, user_name as userName, score FROM room_players WHERE room_code = ? ORDER BY score DESC, id ASC',
+        'SELECT id, user_id as userId, user_name as userName, score FROM room_players WHERE room_code = ? ORDER BY MAX(0, score) DESC, id ASC',
         [roomCode]
       );
 
@@ -72,12 +74,13 @@ export default async function (input, ctx) {
         currentUserId ? Number(p.userId) === currentUserId : p.userName === userName
       );
       const rank = rankIdx !== -1 ? rankIdx + 1 : (allPlayers || []).length;
+      const finalPlayerScore = rankIdx !== -1 ? Math.max(0, Number(allPlayers[rankIdx]?.score) || 0) : score;
 
       return {
         success: true,
         roomCode,
         rank,
-        score,
+        score: finalPlayerScore,
         totalQuestions,
         totalTimeSeconds,
         totalPlayers: (allPlayers || []).length,
@@ -97,10 +100,11 @@ export default async function (input, ctx) {
   }
 
   if (existing) {
+    const preservedScore = Math.max(0, Number(existing.score) || 0);
     await db
       .update(roomPlayers)
       .set({
-        score,
+        score: preservedScore,
         userName,
       })
       .where(eq(roomPlayers.id, existing.id))
