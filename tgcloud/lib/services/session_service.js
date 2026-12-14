@@ -1,7 +1,7 @@
 // tgcloud/lib/services/session_service.js
 // Solo and Group Quiz Sessions Manager with 4 modes & mistakes tracking
 
-import { db } from 'sdk';
+import { db, tasks } from 'sdk';
 import { eq, and, or, desc, sql } from 'sdk/db';
 import { users, quizSessions, userMistakes, groupAnswers, questions, quizzes, groupLobbies, groups } from '../../schema.js';
 import { getQuizById } from './quiz_service.js';
@@ -460,6 +460,8 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
     const stringOptions = options.map((o) => (typeof o === 'object' ? (o.text || String(o)) : String(o)));
     const primaryOptions = hasOptionMedia ? options : stringOptions;
 
+    const openPeriod = Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION));
+
     try {
       pollMsg = await api.sendPoll({
         chat_id: session.chatId,
@@ -472,7 +474,7 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
         explanation,
         explanation_parse_mode: explanation ? 'HTML' : undefined,
         shuffle_options: shuffleOptions,
-        open_period: Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION)),
+        open_period: openPeriod,
         reply_markup: nextBtnMarkup,
       });
     } catch (htmlErr) {
@@ -487,7 +489,7 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
         correct_option_id: correctOptionId,
         explanation,
         shuffle_options: shuffleOptions,
-        open_period: Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION)),
+        open_period: openPeriod,
         reply_markup: nextBtnMarkup,
       });
     }
@@ -508,6 +510,15 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
           [session.currentIndex, session.chatId]
         ).catch(() => {});
       }
+      try {
+        await tasks.enqueue(
+          'advanceGroupPollFallback',
+          { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
+          { delay: openPeriod + 3 }
+        );
+      } catch (enqueueErr) {
+        console.warn('[_trySendQuestionPoll] Fallback task enqueue skipped:', enqueueErr?.message || enqueueErr);
+      }
       return true; // success
     }
   } catch (err) {
@@ -527,6 +538,7 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
     if (isRateLimit) {
       try {
         const stringOptions = options.map((o) => (typeof o === 'object' ? (o.text || String(o)) : String(o)));
+        const openPeriod = Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION));
         const retryPollMsg = await api.sendPoll({
           chat_id: session.chatId,
           question: questionTitle,
@@ -536,7 +548,7 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
           correct_option_id: correctOptionId,
           explanation,
           shuffle_options: shuffleOptions,
-          open_period: Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION)),
+          open_period: openPeriod,
           reply_markup: nextBtnMarkup,
         });
         if (retryPollMsg && retryPollMsg.poll) {
@@ -549,6 +561,13 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
             })
             .where(eq(quizSessions.id, sessionId))
             .run();
+          try {
+            await tasks.enqueue(
+              'advanceGroupPollFallback',
+              { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
+              { delay: openPeriod + 3 }
+            );
+          } catch {}
           return true; // success on retry
         }
       } catch (retryErr) {
