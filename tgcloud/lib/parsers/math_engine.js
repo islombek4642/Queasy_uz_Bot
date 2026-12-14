@@ -248,9 +248,9 @@ export function normalizeLatex(raw) {
  */
 export function formatLatexForRender(text) {
   if (!text || typeof text !== 'string') return '';
-  let s = text.trim();
+  const s = text.trim();
 
-  // If text contains $...$ or $$...$$ delimiters, format math and wrap non-math text in \text{...}
+  // If text contains $...$ or $$...$$ delimiters, format math and wrap non-Cyrillic prose in \text{...}
   if (s.includes('$')) {
     const parts = s.split(/(\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g);
     return parts
@@ -260,20 +260,43 @@ export function formatLatexForRender(text) {
           const formula = p.replace(/^\$+|\$+$/g, '').trim();
           return normalizeLatex(formula);
         }
-        return `\\text{${p}}`;
+        // Strip Cyrillic words so CodeCogs pdflatex never errors on UTF-8 Cyrillic
+        const safeProse = p.replace(/[\u0400-\u04FF]+/g, ' ').replace(/\s+/g, ' ');
+        return safeProse.trim() ? `\\text{${safeProse}}` : '';
       })
       .join('');
   }
 
-  // Pure formula without delimiters
-  return normalizeLatex(s);
+  // Strip any stray Cyrillic words/phrases before rendering pure formula
+  const withoutCyrillic = s.replace(/[\u0400-\u04FF]+[^\$\n\\]*/g, ' ').replace(/\s+/g, ' ').trim();
+  return normalizeLatex(withoutCyrillic || s);
+}
+
+/**
+ * Extracts only the math formula expressions (for clean Telegram poll images without prose)
+ */
+export function extractPureFormulaForRender(text) {
+  if (!text || typeof text !== 'string') return '';
+  const s = text.trim();
+  if (s.includes('$')) {
+    const matches = s.match(/\$\$[\s\S]+?\$\$|\$[^\$]+?\$/g);
+    if (matches && matches.length > 0) {
+      const formulas = matches
+        .map((m) => normalizeLatex(m.replace(/^\$+|\$+$/g, '').trim()))
+        .filter(Boolean);
+      if (formulas.length > 0) return formulas.join(' \\quad ');
+    }
+  }
+  const withoutCyrillic = s.replace(/[\u0400-\u04FF]+[^\$\n\\]*/g, ' ').replace(/\s+/g, ' ').trim();
+  return normalizeLatex(withoutCyrillic || s);
 }
 
 /**
  * Generates high-resolution 300 DPI PNG image URL using CodeCogs LaTeX service
  */
-export function generateLatexImageUrl(latex, dpi = 300) {
-  const clean = formatLatexForRender(latex);
+export function generateLatexImageUrl(latex, dpi = 300, pureFormulaOnly = false) {
+  const clean = pureFormulaOnly ? extractPureFormulaForRender(latex) : formatLatexForRender(latex);
+  if (!clean) return null;
   // CodeCogs high-res PNG URL with white background and crisp rendering
   const fullLatex = `\\dpi{${dpi}} \\bg{white} ${clean}`;
   return `https://latex.codecogs.com/png.image?${encodeURIComponent(fullLatex)}`;

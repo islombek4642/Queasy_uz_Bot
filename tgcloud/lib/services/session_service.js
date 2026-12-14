@@ -370,7 +370,7 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
   if (!photoToSend && hasMathFormula(q.questionText)) {
     try {
       // Matematik formulalar uchun Media Kanalni to'ldirmasdan to'g'ridan-to'g'ri 300 DPI CodeCogs URL ishlatamiz
-      photoToSend = generateLatexImageUrl(q.questionText, 300);
+      photoToSend = generateLatexImageUrl(q.questionText, 300, true);
     } catch (mathErr) {
       console.error(`[sendNextQuestionPoll] Auto math formula render error for question ${qNum}:`, mathErr?.message);
     }
@@ -395,10 +395,10 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
       // Agar variantda matematik/kimyoviy formula bo'lsa, 300 DPI formula rasmini biriktiramiz (Media Kanal flood'isiz)
       if (hasMathFormula(optText)) {
         const cleanMathText = latexToReadableText(optText);
-        const formulaImgUrl = generateLatexImageUrl(optText, 300);
+        const formulaImgUrl = generateLatexImageUrl(optText, 300, true);
         return {
           text: truncateOption(`${letter}) ${cleanMathText}`, CONFIG.POLL.MAX_OPTION_LENGTH),
-          media: { type: 'photo', media: formulaImgUrl },
+          ...(formulaImgUrl ? { media: { type: 'photo', media: formulaImgUrl } } : {}),
         };
       }
       return truncateOption(opt, CONFIG.POLL.MAX_OPTION_LENGTH);
