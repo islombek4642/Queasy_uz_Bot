@@ -129,7 +129,18 @@ export default async function (input, _ctx) {
   if (!jobId) return;
 
   const jobKey = `broadcast:job:${jobId}`;
-  const job = await kv.get(jobKey, { consistent: true });
+  let job = null;
+  try {
+    job = await kv.get(jobKey);
+  } catch (err) {
+    console.warn('[broadcastBatch] kv.get warning:', err?.message || err);
+  }
+
+  // Fallback to inline state passed in task input if kv read lagged or errored
+  if (!job && input?.fallbackJob) {
+    job = input.fallbackJob;
+  }
+
   if (!job || !job.payload) {
     try { await kv.delete('broadcast:active'); } catch {}
     return;
@@ -137,7 +148,14 @@ export default async function (input, _ctx) {
 
   const lang = job.lang || 'UZ';
 
-  if (job.status === 'cancelled') {
+  let isCancelled = job.status === 'cancelled';
+  if (!isCancelled) {
+    try {
+      if (await kv.get(`broadcast:cancel:${jobId}`)) isCancelled = true;
+    } catch {}
+  }
+
+  if (isCancelled) {
     try { await kv.delete('broadcast:active'); } catch {}
     await recordBroadcastHistory(job, 'cancelled');
     await updateAdminStatus(
@@ -224,10 +242,20 @@ export default async function (input, _ctx) {
   const lastRowId = Number(batch[batch.length - 1].id);
   const nowSec = Math.floor(Date.now() / 1000);
 
-  const latestJob = await kv.get(jobKey, { consistent: true });
-  if (latestJob?.status === 'cancelled') {
+  let cancelFlag = false;
+  try {
+    if (await kv.get(`broadcast:cancel:${jobId}`)) {
+      cancelFlag = true;
+    } else {
+      const latestJob = await kv.get(jobKey);
+      if (latestJob?.status === 'cancelled') cancelFlag = true;
+    }
+  } catch {}
+
+  if (cancelFlag) {
     const cancelledJob = {
-      ...latestJob,
+      ...job,
+      status: 'cancelled',
       ...(phase === 'groups' ? { lastGroupId: lastRowId } : { lastId: lastRowId }),
       success,
       fail,
@@ -277,7 +305,7 @@ export default async function (input, _ctx) {
 
     await tasks.enqueue(
       'broadcastBatch',
-      { jobId, batchNum: batchNum + 1 },
+      { jobId, batchNum: batchNum + 1, fallbackJob: updatedJob },
       { delay: retryAfterSec > 0 ? retryAfterSec : 1 }
     );
   } else {
