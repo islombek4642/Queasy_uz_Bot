@@ -55,7 +55,7 @@ import {
   resumeQuizSession,
 } from '../lib/services/session_service.js';
 
-import { listGroups, getGroupsCount } from '../lib/services/group_service.js';
+import { listGroups, listUserGroups, getGroupsCount } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, listUsers, getUsersCount, broadcastMessage, getMediaChannel, removeMediaChannel } from '../lib/services/admin_service.js';
 import { tasks } from 'sdk';
 
@@ -384,27 +384,48 @@ export default async function (callbackQuery, ctx) {
     await answer();
 
     const botUsername = CONFIG.BOT.USERNAME || 'Queasy_uz_Bot';
-    const allGroups = await listGroups(0, 50);
+    const candidateGroups = await listUserGroups(userId, 50);
     const inline_keyboard = [];
     let hasAdminGroups = false;
 
-    // Offer connected groups where user is administrator or added the bot
-    for (const g of allGroups) {
-      let isAllowed = false;
+    const allowedGroups = [];
+    const needAdminCheck = [];
+
+    for (const g of candidateGroups) {
       if (g.addedBy && Number(g.addedBy) === Number(userId)) {
-        isAllowed = true;
+        allowedGroups.push(g);
       } else {
-        isAllowed = await isChatAdmin(api, g.groupId, userId, null, false);
+        needAdminCheck.push(g);
       }
-      if (isAllowed) {
-        hasAdminGroups = true;
-        inline_keyboard.push([
-          {
-            text: `👥 ${g.title}`,
-            callback_data: `${ACTIONS.CONFIRM_GROUP_QUIZ_PREFIX}${quiz.id}:${g.groupId}`,
-          },
-        ]);
+    }
+
+    // Check admin status in parallel batches of 10 instead of sequential loop
+    const BATCH = 10;
+    for (let i = 0; i < needAdminCheck.length; i += BATCH) {
+      const slice = needAdminCheck.slice(i, i + BATCH);
+      const checks = await Promise.all(
+        slice.map(async (g) => {
+          try {
+            const ok = await isChatAdmin(api, g.groupId, userId, null, false);
+            return ok ? g : null;
+          } catch {
+            return null;
+          }
+        })
+      );
+      for (const match of checks) {
+        if (match) allowedGroups.push(match);
       }
+    }
+
+    for (const g of allowedGroups) {
+      hasAdminGroups = true;
+      inline_keyboard.push([
+        {
+          text: `👥 ${g.title}`,
+          callback_data: `${ACTIONS.CONFIRM_GROUP_QUIZ_PREFIX}${quiz.id}:${g.groupId}`,
+        },
+      ]);
     }
 
     const adminPerms = 'post_messages+delete_messages+restrict_members+pin_messages+manage_topics';

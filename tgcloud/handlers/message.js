@@ -185,7 +185,7 @@ export default async function (message, ctx) {
     }
 
     if (chatId) {
-      await upsertGroup(chatId, message.chat.title || 'Guruh', message.chat.username || null);
+      await upsertGroup(chatId, message.chat.title || 'Guruh', message.chat.username || null, fromUser?.id || null);
     }
 
     const text = message.text?.trim() || '';

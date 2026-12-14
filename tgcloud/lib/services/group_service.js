@@ -15,7 +15,7 @@ export async function upsertGroup(groupId, title, username = null, addedBy = nul
   if (CONFIG.TURSO?.ENABLED) {
     try {
       await turso.run(
-        'INSERT INTO "groups" (group_id, title, username, added_by, is_active, created_at) VALUES (?, ?, ?, ?, 1, unixepoch()) ON CONFLICT(group_id) DO UPDATE SET title = excluded.title, username = excluded.username, is_active = 1, added_by = COALESCE(excluded.added_by, "groups".added_by)',
+        'INSERT INTO "groups" (group_id, title, username, added_by, is_active, created_at) VALUES (?, ?, ?, ?, 1, unixepoch()) ON CONFLICT(group_id) DO UPDATE SET title = excluded.title, username = excluded.username, is_active = 1, added_by = COALESCE("groups".added_by, excluded.added_by)',
         [numId, title, username, numAddedBy]
       );
       return;
@@ -228,12 +228,51 @@ export async function listGroups(page = 0, pageSize = CONFIG.PAGINATION.GROUPS |
   return filtered.slice(offset, offset + actualPageSize);
 }
 
+export async function listUserGroups(userId, recentLimit = 50) {
+  const uid = Number(userId);
+  let ownedRows = [];
+
+  if (uid > 0 && CONFIG.TURSO?.ENABLED) {
+    try {
+      const rows = await turso.all(
+        'SELECT group_id, title, username, added_by, is_active, created_at FROM "groups" WHERE is_active = 1 AND added_by = ? ORDER BY created_at DESC',
+        [uid]
+      );
+      ownedRows = (rows || []).map((g) => ({
+        groupId: Number(g.group_id),
+        title: g.title,
+        username: g.username,
+        addedBy: g.added_by ? Number(g.added_by) : null,
+        isActive: Boolean(g.is_active),
+        createdAt: g.created_at,
+      }));
+    } catch (err) {
+      console.warn('[group_service] Turso listUserGroups fallback:', err.message);
+    }
+  }
+
+  if (uid > 0 && ownedRows.length === 0) {
+    try {
+      ownedRows = await db
+        .select()
+        .from(groups)
+        .where(and(eq(groups.isActive, true), eq(groups.addedBy, uid)))
+        .orderBy(desc(groups.createdAt))
+        .all();
+    } catch {}
+  }
+
+  const recentRows = await listGroups(0, recentLimit);
+  return deduplicateGroups([...ownedRows, ...recentRows]);
+}
+
 export default {
   upsertGroup,
   deactivateGroup,
   getGroup,
   getGroupsCount,
   listGroups,
+  listUserGroups,
   filterGroupsBySearch,
 };
 
