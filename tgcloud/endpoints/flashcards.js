@@ -2,7 +2,7 @@
 // Self-contained Flashcards (Word Memorization) endpoint strictly scoped to ctx.initData.user.id.
 import { EndpointError } from 'sdk';
 import { CONFIG } from '../lib/constants/config.js';
-import { extractLinesFromDocx } from '../lib/parsers/docx_reader.js';
+import { extractFileFromZip } from '../lib/utils/unzip.js';
 import { extractLinesFromPdf } from '../lib/parsers/pdf_reader.js';
 import turso from '../lib/turso_client.js';
 
@@ -38,12 +38,99 @@ function base64ToUint8Array(base64) {
   return bytes;
 }
 
+function decodeXmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+}
+
+function extractParagraphPlainText(pXml) {
+  const xmlWithBreaks = String(pXml || '')
+    .replace(/<w:tab(?:\s[^>]*)?\/>/gi, '\t')
+    .replace(/<w:br(?:\s[^>]*)?\/>/gi, '\n')
+    .replace(/<w:cr(?:\s[^>]*)?\/>/gi, '\n');
+
+  let out = '';
+  const tokenRe = /(<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>|\t|\n)/gi;
+  let m;
+  while ((m = tokenRe.exec(xmlWithBreaks)) !== null) {
+    const tok = m[1];
+    if (tok === '\t' || tok === '\n') {
+      out += tok;
+    } else {
+      const inner = tok.replace(/^<w:t(?:\s[^>]*)?>/i, '').replace(/<\/w:t>$/i, '');
+      out += decodeXmlEntities(inner);
+    }
+  }
+  return out;
+}
+
+export function extractFlashcardLinesFromDocx(docxBytes) {
+  const xml = extractFileFromZip(docxBytes, 'word/document.xml');
+  if (!xml) {
+    throw new EndpointError('Invalid .docx file', { code: 'INVALID_DOCX' });
+  }
+
+  const bodyMatch = /<w:body(?:\s[^>]*)?>([\s\S]*)<\/w:body>/i.exec(xml);
+  const bodyXml = bodyMatch ? bodyMatch[1] : xml;
+
+  const lines = [];
+  const tokenRegex = /<w:tbl(?:\s[^>]*)?>[\s\S]*?<\/w:tbl>|<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g;
+  let match;
+  while ((match = tokenRegex.exec(bodyXml)) !== null) {
+    const full = match[0];
+    if (full.startsWith('<w:tbl')) {
+      const trRegex = /<w:tr(?:\s[^>]*)?>([\s\S]*?)<\/w:tr>/g;
+      let trMatch;
+      while ((trMatch = trRegex.exec(full)) !== null) {
+        const cells = [];
+        const tcRegex = /<w:tc(?:\s[^>]*)?>([\s\S]*?)<\/w:tc>/g;
+        let tcMatch;
+        while ((tcMatch = tcRegex.exec(trMatch[1])) !== null) {
+          const cellParts = [];
+          const pRegex = /<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g;
+          let pm;
+          while ((pm = pRegex.exec(tcMatch[1])) !== null) {
+            const pt = extractParagraphPlainText(pm[1]).trim();
+            if (pt) cellParts.push(pt);
+          }
+          cells.push(cellParts.join(' ').trim());
+        }
+        const nonEmpty = cells.filter(Boolean);
+        if (nonEmpty.length === 2) {
+          lines.push(`${nonEmpty[0]}\t${nonEmpty[1]}`);
+        } else if (nonEmpty.length >= 3 && /^\d+[.)]?$/.test(nonEmpty[0])) {
+          lines.push(`${nonEmpty[1]}\t${nonEmpty[2]}`);
+        } else if (nonEmpty.length >= 3) {
+          lines.push(`${nonEmpty[0]}\t${nonEmpty.slice(1).join(' ')}`);
+        } else if (nonEmpty.length === 1) {
+          for (const sub of nonEmpty[0].split(/\r?\n/)) {
+            if (sub.trim()) lines.push(sub.trim());
+          }
+        }
+      }
+    } else {
+      const pText = extractParagraphPlainText(match[1]);
+      for (const sub of pText.split(/\r?\n/)) {
+        if (sub.trim()) lines.push(sub.trim());
+      }
+    }
+  }
+
+  return lines;
+}
+
 export function parseWordPairs(lines) {
   const cards = [];
   const rawLines = Array.isArray(lines) ? lines : String(lines || '').split(/\r?\n/);
 
   for (const raw of rawLines) {
-    let line = String(raw || '').trim();
+    let line = String(raw || '').replace(/\u00A0/g, ' ').trim();
     if (!line) continue;
 
     // Strip optional numbering like "1.", "1)", "1 -", "• ", "- "
@@ -59,12 +146,12 @@ export function parseWordPairs(lines) {
       front = line.slice(0, tabIdx).trim();
       back = line.slice(tabIdx + 1).trim();
     } else {
-      const spacedMatch = line.match(/^(.+?)\s+(?:—|–|-|=|\||:)\s+(.+)$/);
+      const spacedMatch = line.match(/^(.+?)\s+(?:—|–|-|=|\||:|→|->|=>)\s+(.+)$/);
       if (spacedMatch) {
         front = spacedMatch[1].trim();
         back = spacedMatch[2].trim();
       } else {
-        const tightMatch = line.match(/^(.+?)\s*(?:—|–|=|\||:)\s*(.+)$/);
+        const tightMatch = line.match(/^(.+?)\s*(?:—|–|=|\||:|→|->|=>)\s*(.+)$/);
         if (tightMatch) {
           front = tightMatch[1].trim();
           back = tightMatch[2].trim();
@@ -73,6 +160,12 @@ export function parseWordPairs(lines) {
           if (hyphenMatch) {
             front = hyphenMatch[1].trim();
             back = hyphenMatch[2].trim();
+          } else {
+            const multiSpaceMatch = line.match(/^(.+?)\s{2,}(.+)$/);
+            if (multiSpaceMatch) {
+              front = multiSpaceMatch[1].trim();
+              back = multiSpaceMatch[2].trim();
+            }
           }
         }
       }
@@ -113,7 +206,7 @@ export default async function (input, ctx) {
     const bytes = base64ToUint8Array(base64);
     let lines = [];
     if (fileName.endsWith('.docx')) {
-      lines = extractLinesFromDocx(bytes);
+      lines = extractFlashcardLinesFromDocx(bytes);
     } else if (fileName.endsWith('.pdf')) {
       lines = extractLinesFromPdf(bytes, 'UZ');
     } else {
