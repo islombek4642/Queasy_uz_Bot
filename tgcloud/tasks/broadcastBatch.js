@@ -16,7 +16,7 @@ const HISTORY_LIMIT = 20;
 
 async function recordBroadcastHistory(job, finalStatus) {
   try {
-    const existing = (await kv.get('broadcast:history')) || [];
+    const existing = (await kv.get('broadcast:history', { consistent: true })) || [];
     const list = Array.isArray(existing) ? existing : [];
     const entry = {
       jobId: job.jobId,

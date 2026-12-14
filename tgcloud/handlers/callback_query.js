@@ -1392,7 +1392,7 @@ export default async function (callbackQuery, ctx) {
 
     if (data === ACTIONS.ADMIN_BROADCAST_HISTORY) {
       await answer();
-      const history = (await kv.get('broadcast:history')) || [];
+      const history = (await kv.get('broadcast:history', { consistent: true })) || [];
       let text = getMessage('BROADCAST_HISTORY_TITLE', lang);
       if (!Array.isArray(history) || history.length === 0) {
         text += getMessage('BROADCAST_HISTORY_EMPTY', lang);
