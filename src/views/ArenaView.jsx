@@ -352,11 +352,16 @@ export function ArenaView({
   }, [isRevealed, isFinished, haptic, handleAdvance, customQuestions, currentQ, quizId, liveRoomCode]);
 
   // Timer hook
-  const { timeLeft, reset: resetTimer, pause: pauseTimer } = useQuizTimer(timeLimit, handleTimeout);
+  const { timeLeft, isRunning: isTimerRunning, reset: resetTimer, pause: pauseTimer } = useQuizTimer(timeLimit, handleTimeout);
+  const isTimerRunningRef = useRef(isTimerRunning);
+  isTimerRunningRef.current = isTimerRunning;
 
-  // Reset timer on question change (only for solo/tournament, live battle uses synchronized clock)
+  // Reset timer on question change (solo/tournament) or right when Live Battle 3-2-1 countdown ends on Q1
   useEffect(() => {
-    if (!liveRoomCode && !loading && !isFinished && countdown <= 0) {
+    if (loading || isFinished || countdown > 0) return;
+    if (!liveRoomCode) {
+      resetTimer(timeLimit);
+    } else if (!isTimerRunningRef.current && !isRevealedRef.current) {
       resetTimer(timeLimit);
     }
   }, [liveRoomCode, currentIndex, loading, isFinished, timeLimit, resetTimer, countdown]);
@@ -404,6 +409,9 @@ export function ArenaView({
                 pauseTimer();
               }
             }
+          } else if (room.roundPhase === 'answering' && !isTimerRunningRef.current && !isRevealedRef.current) {
+            setCountdown(0);
+            resetTimer(Math.max(1, room.timeRemaining || timeLimit));
           } else if (room.roundPhase === 'revealing' && !isRevealedRef.current) {
             setIsRevealed(true);
             pauseTimer();
