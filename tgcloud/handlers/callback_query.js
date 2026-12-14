@@ -57,7 +57,31 @@ import {
 
 import { listGroups, listUserGroups, getGroupsCount } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, listUsers, getUsersCount, broadcastMessage, getMediaChannel, removeMediaChannel } from '../lib/services/admin_service.js';
-import { kv, tasks } from 'sdk';
+import { tasks } from 'sdk';
+
+async function getBcastSetting(key) {
+  try {
+    const row = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [key]);
+    return row?.value ? JSON.parse(row.value) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function setBcastSetting(key, val) {
+  try {
+    await turso.run(
+      'INSERT INTO bot_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      [key, JSON.stringify(val)]
+    );
+  } catch {}
+}
+
+async function delBcastSetting(key) {
+  try {
+    await turso.run('DELETE FROM bot_settings WHERE key = ?', [key]);
+  } catch {}
+}
 
 import { getMainKeyboard, getCancelKeyboard } from '../lib/keyboards/main_keyboard.js';
 import { getSubscribeKeyboard } from '../lib/keyboards/subscribe_keyboard.js';
@@ -1372,12 +1396,11 @@ export default async function (callbackQuery, ctx) {
 
     if (data.startsWith(ACTIONS.ADMIN_BROADCAST_CANCEL_PREFIX)) {
       const jobId = data.replace(ACTIONS.ADMIN_BROADCAST_CANCEL_PREFIX, '').trim();
-      const jobKey = `broadcast:job:${jobId}`;
-      try { await kv.set(`broadcast:cancel:${jobId}`, 1, { ttl: 3600 }); } catch {}
-      const job = await kv.get(jobKey);
+      const jobKey = `broadcast_job:${jobId}`;
+      const job = await getBcastSetting(jobKey);
       if (job && job.status === 'running') {
-        try { await kv.set(jobKey, { ...job, status: 'cancelled', updatedAt: Math.floor(Date.now() / 1000) }, { ttl: 86400 }); } catch {}
-        try { await kv.delete('broadcast:active'); } catch {}
+        await setBcastSetting(jobKey, { ...job, status: 'cancelled', updatedAt: Math.floor(Date.now() / 1000) });
+        await delBcastSetting('broadcast_active');
         await answer(getMessage('BTN_BROADCAST_STOP', lang), false);
         await safeEditMessageText({
           chat_id: chatId,
@@ -1386,7 +1409,7 @@ export default async function (callbackQuery, ctx) {
           parse_mode: 'HTML',
         });
       } else {
-        try { await kv.delete('broadcast:active'); } catch {}
+        await delBcastSetting('broadcast_active');
         await answer(getMessage('ERR_NOT_FOUND', lang), true);
       }
       return;
@@ -1394,7 +1417,7 @@ export default async function (callbackQuery, ctx) {
 
     if (data === ACTIONS.ADMIN_BROADCAST_HISTORY) {
       await answer();
-      const history = (await kv.get('broadcast:history', { consistent: true })) || [];
+      const history = (await getBcastSetting('broadcast_history')) || [];
       let text = getMessage('BROADCAST_HISTORY_TITLE', lang);
       if (!Array.isArray(history) || history.length === 0) {
         text += getMessage('BROADCAST_HISTORY_EMPTY', lang);
@@ -1422,9 +1445,9 @@ export default async function (callbackQuery, ctx) {
 
     if (data === ACTIONS.ADMIN_BROADCAST_CONFIRM) {
       // Check active job lock first
-      const activeJobId = await kv.get('broadcast:active');
-      if (activeJobId) {
-        const activeJob = await kv.get(`broadcast:job:${activeJobId}`);
+      const activeLock = await getBcastSetting('broadcast_active');
+      if (activeLock?.jobId) {
+        const activeJob = await getBcastSetting(`broadcast_job:${activeLock.jobId}`);
         const nowSec = Math.floor(Date.now() / 1000);
         if (activeJob && activeJob.status === 'running' && (nowSec - Number(activeJob.updatedAt || activeJob.startedAt || 0)) < 1800) {
           await answer(getMessage('BROADCAST_ALREADY_RUNNING', lang), true);
@@ -1511,12 +1534,12 @@ export default async function (callbackQuery, ctx) {
       };
 
       try {
-        await kv.set('broadcast:active', jobId, { ttl: 1800 });
-        await kv.set(`broadcast:job:${jobId}`, jobRecord, { ttl: 86400 });
+        await setBcastSetting('broadcast_active', { jobId, updatedAt: nowSec });
+        await setBcastSetting(`broadcast_job:${jobId}`, jobRecord);
         await tasks.enqueue('broadcastBatch', { jobId, batchNum: 1, fallbackJob: jobRecord }, { delay: 1 });
       } catch (enqueueErr) {
         console.warn('[ADMIN_BROADCAST_CONFIRM] Task enqueue fallback to direct broadcast:', enqueueErr?.message || enqueueErr);
-        try { await kv.delete('broadcast:active'); } catch {}
+        await delBcastSetting('broadcast_active');
         const result = await broadcastMessage(api, payload);
         await api.sendMessage({
           chat_id: chatId,
