@@ -664,35 +664,8 @@ export async function handlePollAnswer(api, pollAnswer) {
       }
     }
 
-    // Check if all expected participants from the lobby have answered this question
-    const answersForCurrentQ = await db
-      .select()
-      .from(groupAnswers)
-      .where(and(eq(groupAnswers.sessionId, session.id), eq(groupAnswers.questionIndex, session.currentIndex)))
-      .all();
-
-    const lobby = await db
-      .select()
-      .from(groupLobbies)
-      .where(and(eq(groupLobbies.chatId, session.chatId), eq(groupLobbies.quizId, session.quizId)))
-      .orderBy(desc(groupLobbies.id))
-      .limit(1)
-      .get();
-
-    let expectedCount = 1;
-    if (lobby && lobby.readyUsersJson) {
-      try {
-        const usersList = JSON.parse(lobby.readyUsersJson);
-        if (Array.isArray(usersList) && usersList.length > 0) {
-          expectedCount = usersList.length;
-        }
-      } catch {}
-    }
-
-    if (answersForCurrentQ.length >= expectedCount) {
-      // All ready participants answered! Advance atomically
-      await advanceGroupRoundByPollId(api, pollId);
-    }
+    // Group polls stay open for the full open_period so all group members (not just lobby-ready users)
+    // can answer; round advances automatically on timer expiry (poll webhook / fallback task) or admin "Next".
   } else {
     // Solo Mode: update score and record mistake if wrong
     const nextIndex = session.currentIndex + 1;
