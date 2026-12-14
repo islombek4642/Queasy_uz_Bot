@@ -1479,12 +1479,26 @@ export async function announceGroupLobby(api, { chatId, userId, quizId }) {
     return { success: false, error: getMessage('ERR_QUIZ_EMPTY', lang) };
   }
 
-  // Cancel any existing waiting lobbies for this group
-  await db
-    .update(groupLobbies)
-    .set({ status: 'cancelled' })
+  // Prevent launching a new lobby if an active quiz session or waiting lobby already exists in this group
+  const activeSession = await db
+    .select({ id: quizSessions.id })
+    .from(quizSessions)
+    .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
+    .limit(1)
+    .get();
+  if (activeSession) {
+    return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
+  }
+
+  const waitingLobby = await db
+    .select({ id: groupLobbies.id })
+    .from(groupLobbies)
     .where(and(eq(groupLobbies.chatId, chatId), eq(groupLobbies.status, 'waiting')))
-    .run();
+    .limit(1)
+    .get();
+  if (waitingLobby) {
+    return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
+  }
 
   // Insert new lobby record
   await db

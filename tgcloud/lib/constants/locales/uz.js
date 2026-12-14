@@ -247,4 +247,5 @@ export default {
   ERROR_MIN_PLAYERS: 'O\'yinni boshlash uchun kamida 2 ta o\'yinchi kerak',
   ERROR_MIN_READY: 'Kamida 2 ta o\'yinchi tayyor bo\'lishi kerak',
   QUIZ_AUTO_STOPPED_INACTIVITY: '⏱ Ketma-ket 3 ta savolga javob berilmagani sababli test avtomatik yakunlandi.',
+  ERR_GROUP_ACTIVE_QUIZ: 'Bu guruhda hozirda faol test yoki kutish zali mavjud. Avval uni yakunlang yoki bekor qiling.',
 };

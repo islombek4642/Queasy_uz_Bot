@@ -487,9 +487,21 @@ export default async function (callbackQuery, ctx) {
 
     if (res.success) {
       await answer(getMessage('GROUP_LOBBY_PREPARED', lang), false);
+      const announcedText = getMessage('GROUP_LOBBY_ANNOUNCED', lang);
+      if (messageId) {
+        try {
+          await api.editMessageText({
+            chat_id: chatId,
+            message_id: messageId,
+            text: announcedText,
+            parse_mode: 'HTML',
+          });
+          return;
+        } catch {}
+      }
       await api.sendMessage({
         chat_id: chatId,
-        text: getMessage('GROUP_LOBBY_ANNOUNCED', lang),
+        text: announcedText,
         parse_mode: 'HTML',
       });
     } else {
