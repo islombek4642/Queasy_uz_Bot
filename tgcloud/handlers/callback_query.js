@@ -1373,7 +1373,7 @@ export default async function (callbackQuery, ctx) {
     if (data.startsWith(ACTIONS.ADMIN_BROADCAST_CANCEL_PREFIX)) {
       const jobId = data.replace(ACTIONS.ADMIN_BROADCAST_CANCEL_PREFIX, '').trim();
       const jobKey = `broadcast:job:${jobId}`;
-      const job = await kv.get(jobKey);
+      const job = await kv.get(jobKey, { consistent: true });
       if (job && job.status === 'running') {
         await kv.set(jobKey, { ...job, status: 'cancelled', updatedAt: Math.floor(Date.now() / 1000) }, { ttl: 86400 });
         try { await kv.delete('broadcast:active'); } catch {}
@@ -1420,9 +1420,9 @@ export default async function (callbackQuery, ctx) {
 
     if (data === ACTIONS.ADMIN_BROADCAST_CONFIRM) {
       // Check active job lock first
-      const activeJobId = await kv.get('broadcast:active');
+      const activeJobId = await kv.get('broadcast:active', { consistent: true });
       if (activeJobId) {
-        const activeJob = await kv.get(`broadcast:job:${activeJobId}`);
+        const activeJob = await kv.get(`broadcast:job:${activeJobId}`, { consistent: true });
         const nowSec = Math.floor(Date.now() / 1000);
         if (activeJob && activeJob.status === 'running' && (nowSec - Number(activeJob.updatedAt || activeJob.startedAt || 0)) < 1800) {
           await answer(getMessage('BROADCAST_ALREADY_RUNNING', lang), true);
@@ -1511,7 +1511,7 @@ export default async function (callbackQuery, ctx) {
       try {
         await kv.set('broadcast:active', jobId, { ttl: 1800 });
         await kv.set(`broadcast:job:${jobId}`, jobRecord, { ttl: 86400 });
-        await tasks.enqueue('broadcastBatch', { jobId, batchNum: 1 });
+        await tasks.enqueue('broadcastBatch', { jobId, batchNum: 1 }, { delay: 1 });
       } catch (enqueueErr) {
         console.warn('[ADMIN_BROADCAST_CONFIRM] Task enqueue fallback to direct broadcast:', enqueueErr?.message || enqueueErr);
         try { await kv.delete('broadcast:active'); } catch {}

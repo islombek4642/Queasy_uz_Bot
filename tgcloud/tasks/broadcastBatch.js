@@ -129,7 +129,7 @@ export default async function (input, _ctx) {
   if (!jobId) return;
 
   const jobKey = `broadcast:job:${jobId}`;
-  const job = await kv.get(jobKey);
+  const job = await kv.get(jobKey, { consistent: true });
   if (!job || !job.payload) {
     try { await kv.delete('broadcast:active'); } catch {}
     return;
@@ -224,7 +224,7 @@ export default async function (input, _ctx) {
   const lastRowId = Number(batch[batch.length - 1].id);
   const nowSec = Math.floor(Date.now() / 1000);
 
-  const latestJob = await kv.get(jobKey);
+  const latestJob = await kv.get(jobKey, { consistent: true });
   if (latestJob?.status === 'cancelled') {
     const cancelledJob = {
       ...latestJob,
@@ -258,7 +258,7 @@ export default async function (input, _ctx) {
     try { await kv.set(jobKey, updatedJob, { ttl: 86400 }); } catch {}
     try { await kv.set('broadcast:active', jobId, { ttl: 1800 }); } catch {}
 
-    if (batchNum % 4 === 0 && updatedJob.statusMessageId) {
+    if ((batchNum === 1 || batchNum % 2 === 0) && updatedJob.statusMessageId) {
       await updateAdminStatus(
         updatedJob,
         getMessage('BROADCAST_PROGRESS', lang, {
