@@ -57,3 +57,4 @@ export default async function (_input, _ctx) {
 
   console.info('[cleanupStaleRooms] completed', { closedRooms, nowSec });
 }
+

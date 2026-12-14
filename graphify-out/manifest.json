@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/callback_query.js": {
-    "mtime": 1797185191.8349903,
-    "seen": 1797185388.726777,
-    "ast_hash": "e022c879fa9e9589bd355e4edf6e20a5",
+    "mtime": 1797265511.4366605,
+    "seen": 1797265549.0797572,
+    "ast_hash": "7b5bba7ef2124f76081cbd5c96c9da3c",
     "semantic_hash": ""
   },
   "tgcloud/handlers/inline_query.js": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1796658403.1590014,
-    "seen": 1796658517.366946,
-    "ast_hash": "de478a843f85c447e9cd8342a9e17fd4",
+    "mtime": 1797264932.5256822,
+    "seen": 1797264971.360526,
+    "ast_hash": "4f40439051d5c39eea0bebf40445a481",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/group_service.js": {
-    "mtime": 1796315154.6248596,
-    "seen": 1796315731.0968862,
-    "ast_hash": "814818dbdd32a727de58f68625959a80",
+    "mtime": 1797264932.0604224,
+    "seen": 1797264971.3657062,
+    "ast_hash": "5b17472d709f02a9d31ada5e62ae9a9d",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/quiz_service.js": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {
-    "mtime": 1796403588.673559,
-    "seen": 1796569003.2041225,
-    "ast_hash": "1fe9b9022afd25cf4505211b720d1c3d",
+    "mtime": 1797265511.2536848,
+    "seen": 1797265549.08605,
+    "ast_hash": "7ed12149c8c31fa8ebbb7b547391dc3d",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/user_service.js": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/en.js": {
-    "mtime": 1797185192.4684703,
-    "seen": 1797185388.7281332,
-    "ast_hash": "a77ea02372ed34a91f3107df83375d13",
+    "mtime": 1797263933.7651348,
+    "seen": 1797263974.5462148,
+    "ast_hash": "ffe0d01feb95f7763c9db24b5ee49b59",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/ru.js": {
-    "mtime": 1797185192.2390687,
-    "seen": 1797185388.7281363,
-    "ast_hash": "5483967f9df4a95eb7e599893c08a95e",
+    "mtime": 1797263933.587721,
+    "seen": 1797263974.546219,
+    "ast_hash": "adf5fea422c09bdb374953fc69225698",
     "semantic_hash": ""
   },
   "tgcloud/lib/constants/locales/uz.js": {
-    "mtime": 1797185192.0463314,
-    "seen": 1797185388.7281387,
-    "ast_hash": "ac44f974f5539d3110c26b28481b94d6",
+    "mtime": 1797263933.4182618,
+    "seen": 1797263974.5462217,
+    "ast_hash": "2d16ab95afd9085e256a1c3ea147742b",
     "semantic_hash": ""
   },
   "tests/test_admin_media_channel.mjs": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1797196480.1088033,
-    "seen": 1797196532.491589,
-    "ast_hash": "f62c7735f47a9227a4cf778304857c09",
+    "mtime": 1797230281.7942722,
+    "seen": 1797230333.5140934,
+    "ast_hash": "ab92eb54c8659c3d379b3f182d5e906f",
     "semantic_hash": ""
   },
   "src/components/common/Badge.jsx": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.js": {
-    "mtime": 1797196674.2452936,
-    "seen": 1797196712.2044752,
-    "ast_hash": "7a24d166a01ffbc1dce7917efb57c6ff",
+    "mtime": 1797229665.423131,
+    "seen": 1797229732.9585066,
+    "ast_hash": "f9dda25bd4fb75796bd108b45703391b",
     "semantic_hash": ""
   },
   "src/i18n/locales/ru.js": {
-    "mtime": 1797196674.4780514,
-    "seen": 1797196712.2044783,
-    "ast_hash": "6a40b01801362e68afb303c04d6b594e",
+    "mtime": 1797229665.68549,
+    "seen": 1797229732.9585109,
+    "ast_hash": "94d5bfe6161d87c3fd07ff3cab485fe9",
     "semantic_hash": ""
   },
   "src/i18n/locales/uz.js": {
-    "mtime": 1797196674.0053134,
-    "seen": 1797196712.2044811,
-    "ast_hash": "3cbbc41b1e97c36498510d1f3e0d4374",
+    "mtime": 1797229665.0723357,
+    "seen": 1797229732.958514,
+    "ast_hash": "886b3f2189022f95745be48f56600008",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -504,15 +504,15 @@
     "semantic_hash": ""
   },
   "src/services/quizService.js": {
-    "mtime": 1797186889.3380716,
-    "seen": 1797186929.3380697,
-    "ast_hash": "bcf5953e3d1fac212e97c3515d40b094",
+    "mtime": 1797260627.3859487,
+    "seen": 1797260690.2639792,
+    "ast_hash": "5e6f63f9f5ffce528ee37f2f7af84b61",
     "semantic_hash": ""
   },
   "src/views/ArenaView.jsx": {
-    "mtime": 1797189241.5359,
-    "seen": 1797189284.8032954,
-    "ast_hash": "bff1c5c2b3ac6b58675cde2ee25f3451",
+    "mtime": 1797260627.5263307,
+    "seen": 1797260690.2648816,
+    "ast_hash": "e6bdfccea9d08a24c1edb93011c7fff7",
     "semantic_hash": ""
   },
   "src/views/GroupHostView.jsx": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_leaderboard.js": {
-    "mtime": 1796319239.3150642,
-    "seen": 1796319340.6753526,
-    "ast_hash": "cd5082ac618268b8627a791ab5d19c6b",
+    "mtime": 1797261882.1134992,
+    "seen": 1797261921.2379708,
+    "ast_hash": "c3ee87a355ad6070cb849af3b724749d",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/save_custom_quiz.js": {
@@ -2778,9 +2778,9 @@
     "semantic_hash": ""
   },
   "src/views/LiveRoomView.jsx": {
-    "mtime": 1794667342.658919,
-    "seen": 1794667442.4953065,
-    "ast_hash": "0456e456f794d318c8a873bd5ee8a82c",
+    "mtime": 1797260912.0809171,
+    "seen": 1797260941.8940406,
+    "ast_hash": "5d85b1c74429bc537872e70c34274470",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/create_live_room.js": {
@@ -2790,15 +2790,15 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/get_live_room_state.js": {
-    "mtime": 1794663972.0667577,
-    "seen": 1794664072.3479586,
-    "ast_hash": "fe549b06fa5b247d9515884936f61d14",
+    "mtime": 1797261882.4044583,
+    "seen": 1797261921.2381277,
+    "ast_hash": "b238667ef879a04f31352bddc346f744",
     "semantic_hash": ""
   },
   "tgcloud/endpoints/start_live_room.js": {
-    "mtime": 1794658680.4567685,
-    "seen": 1794659334.8978982,
-    "ast_hash": "78c199dce61cef2536c268da94261bbf",
+    "mtime": 1797261882.2518904,
+    "seen": 1797261921.2397676,
+    "ast_hash": "6cda118a325cdfb2ef80138db6f372f7",
     "semantic_hash": ""
   },
   "tests/test_auth_endpoints.mjs": {
@@ -2856,9 +2856,9 @@
     "semantic_hash": ""
   },
   "tgcloud/endpoints/submit_live_room_result.js": {
-    "mtime": 1792267183.4398851,
-    "seen": 1792267730.2287583,
-    "ast_hash": "d723063cdbfac851fec34223d0d4c70e",
+    "mtime": 1797230281.4949105,
+    "seen": 1797230333.5375898,
+    "ast_hash": "1063243a381a73c7cb55f56c8e941705",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-13-group-host-fixes.md": {
@@ -3933,6 +3933,24 @@
     "mtime": 1797196539.7874527,
     "seen": 1797196712.200664,
     "ast_hash": "fb56c50bb4cdad8b4cb8e493fbf781de",
+    "semantic_hash": ""
+  },
+  "tgcloud/tasks/cleanupStaleRooms.js": {
+    "mtime": 1797261929.2292187,
+    "seen": 1797262701.8176334,
+    "ast_hash": "7a749b8e30da5628a9e2957d6388cf2c",
+    "semantic_hash": ""
+  },
+  "tgcloud/tasks/advanceGroupPollFallback.js": {
+    "mtime": 1797263934.0580895,
+    "seen": 1797263974.5517983,
+    "ast_hash": "dc4345834363b826514db03444d42a5d",
+    "semantic_hash": ""
+  },
+  "tgcloud/tasks/broadcastBatch.js": {
+    "mtime": 1797263689.9503021,
+    "seen": 1797263974.5518017,
+    "ast_hash": "a02f512f1d21e272d4dbadb41a3cf854",
     "semantic_hash": ""
   }
 }
