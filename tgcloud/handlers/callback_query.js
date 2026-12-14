@@ -57,6 +57,7 @@ import {
 
 import { listGroups, getGroupsCount } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, listUsers, getUsersCount, broadcastMessage, getMediaChannel, removeMediaChannel } from '../lib/services/admin_service.js';
+import { tasks } from 'sdk';
 
 import { getMainKeyboard, getCancelKeyboard } from '../lib/keyboards/main_keyboard.js';
 import { getSubscribeKeyboard } from '../lib/keyboards/subscribe_keyboard.js';
@@ -1174,16 +1175,28 @@ export default async function (callbackQuery, ctx) {
         ? { fromChatId: bcastData.fromChatId || chatId, messageId: bcastData.messageId }
         : bcastData.broadcastText;
 
-      const result = await broadcastMessage(api, payload);
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage('BROADCAST_FINISHED', lang, {
-          success: result.success,
-          fail: result.fail,
-        }),
-        parse_mode: 'HTML',
-        reply_markup: getMainKeyboard(lang, isAdmin),
-      });
+      try {
+        await tasks.enqueue('broadcastBatch', {
+          payload,
+          lastId: 1000,
+          success: 0,
+          fail: 0,
+          adminChatId: chatId,
+          lang,
+        });
+      } catch (enqueueErr) {
+        console.warn('[ADMIN_BROADCAST_CONFIRM] Task enqueue fallback to direct broadcast:', enqueueErr?.message || enqueueErr);
+        const result = await broadcastMessage(api, payload);
+        await api.sendMessage({
+          chat_id: chatId,
+          text: getMessage('BROADCAST_FINISHED', lang, {
+            success: result.success,
+            fail: result.fail,
+          }),
+          parse_mode: 'HTML',
+          reply_markup: getMainKeyboard(lang, isAdmin),
+        });
+      }
       return;
     }
 

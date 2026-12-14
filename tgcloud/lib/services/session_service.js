@@ -1,7 +1,7 @@
 // tgcloud/lib/services/session_service.js
 // Solo and Group Quiz Sessions Manager with 4 modes & mistakes tracking
 
-import { db, tasks } from 'sdk';
+import { db, cache, tasks } from 'sdk';
 import { eq, and, or, desc, sql } from 'sdk/db';
 import { users, quizSessions, userMistakes, groupAnswers, questions, quizzes, groupLobbies, groups } from '../../schema.js';
 import { getQuizById } from './quiz_service.js';
@@ -668,6 +668,7 @@ export async function handlePollAnswer(api, pollAnswer) {
     // can answer; round advances automatically on timer expiry (poll webhook / fallback task) or admin "Next".
   } else {
     // Solo Mode: update score and record mistake if wrong
+    try { await cache.delete(`solo_misses:${session.id}`); } catch {}
     const nextIndex = session.currentIndex + 1;
     const nextCorrect = isCorrect ? session.correctCount + 1 : session.correctCount;
     const nextWrong = !isCorrect ? session.wrongCount + 1 : session.wrongCount;
@@ -733,6 +734,29 @@ export async function handlePollAnswer(api, pollAnswer) {
   }
 }
 
+async function _shouldAutoStopSoloOnTimeout(api, session) {
+  if (!session || session.isGroup) return false;
+  try {
+    const misses = await cache.incr(`solo_misses:${session.id}`, 1, { ttl: 7200 });
+    if (misses >= 3) {
+      try { await cache.delete(`solo_misses:${session.id}`); } catch {}
+      const lang = session.lang || 'UZ';
+      const stopMsg =
+        lang === 'RU'
+          ? '⏱ Тест автоматически завершён, так как вы не ответили на 3 вопроса подряд.'
+          : lang === 'EN'
+          ? '⏱ Quiz automatically stopped after 3 consecutive unanswered questions.'
+          : "⏱ Ketma-ket 3 ta savolga javob berilmagani sababli test avtomatik yakunlandi.";
+      try {
+        await api.sendMessage({ chat_id: session.chatId, text: stopMsg });
+      } catch {}
+      await finishSession(api, session.id, true);
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
 async function _stopPreviousGroupPoll(api, session) {
   if (!session?.isGroup || !session?.lastPollMessageId) return;
   try {
@@ -792,6 +816,7 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
     }
 
     await _stopPreviousGroupPoll(api, session);
+    if (await _shouldAutoStopSoloOnTimeout(api, session)) return;
     await sendNextQuestionPoll(api, session.id, roundTimeLimit);
   }
 }
@@ -832,6 +857,7 @@ export async function advanceGroupRoundByPollId(api, pollId) {
   if (nextIndex >= session.totalQuestions) {
     await finishSession(api, session.id);
   } else {
+    if (await _shouldAutoStopSoloOnTimeout(api, session)) return;
     const quiz = await getQuizById(session.quizId);
     const timeLimit = quiz?.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
     await sendNextQuestionPoll(api, session.id, timeLimit);
