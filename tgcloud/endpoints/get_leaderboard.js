@@ -1,5 +1,5 @@
 // tgcloud/endpoints/get_leaderboard.js
-import { db } from 'sdk';
+import { db, cache } from 'sdk';
 import { eq, and, sql, desc, inArray } from 'sdk/db';
 import { users, quizSessions } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
@@ -33,21 +33,39 @@ export default async function (input, ctx) {
           ? 'monthly'
           : 'all';
       const cacheKey = `leaderboard_cache:${normKey}`;
+      const memCacheKey = `leaderboard_v1:${normKey}`;
 
       let sortedStats = null;
       let totalUsersCount = null;
 
+      // 1a. Fast TgCloud volatile cache (0 Turso reads on hit)
       try {
-        const cachedRow = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [cacheKey]);
-        if (cachedRow?.value) {
-          const parsed = JSON.parse(cachedRow.value);
-          if (parsed && typeof parsed.ts === 'number' && (nowSec - parsed.ts) < CACHE_TTL_SEC && Array.isArray(parsed.sortedStats)) {
-            sortedStats = parsed.sortedStats;
-            totalUsersCount = typeof parsed.totalUsers === 'number' ? parsed.totalUsers : null;
-          }
+        const memHit = await cache.get(memCacheKey);
+        if (memHit && typeof memHit.ts === 'number' && (nowSec - memHit.ts) < CACHE_TTL_SEC && Array.isArray(memHit.sortedStats)) {
+          sortedStats = memHit.sortedStats;
+          totalUsersCount = typeof memHit.totalUsers === 'number' ? memHit.totalUsers : null;
         }
-      } catch (cacheErr) {
-        console.warn('[get_leaderboard] cache read fallback:', cacheErr.message);
+      } catch (memErr) {
+        console.warn('[get_leaderboard] sdk cache read fallback:', memErr?.message || memErr);
+      }
+
+      // 1b. Persistent Turso bot_settings cache fallback
+      if (!sortedStats) {
+        try {
+          const cachedRow = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [cacheKey]);
+          if (cachedRow?.value) {
+            const parsed = JSON.parse(cachedRow.value);
+            if (parsed && typeof parsed.ts === 'number' && (nowSec - parsed.ts) < CACHE_TTL_SEC && Array.isArray(parsed.sortedStats)) {
+              sortedStats = parsed.sortedStats;
+              totalUsersCount = typeof parsed.totalUsers === 'number' ? parsed.totalUsers : null;
+              try {
+                await cache.set(memCacheKey, parsed, { ttl: CACHE_TTL_SEC });
+              } catch {}
+            }
+          }
+        } catch (cacheErr) {
+          console.warn('[get_leaderboard] cache read fallback:', cacheErr.message);
+        }
       }
 
       if (!sortedStats) {
@@ -61,10 +79,16 @@ export default async function (input, ctx) {
         const totalUsersRow = await turso.get('SELECT count(*) as count FROM users');
         totalUsersCount = Math.max(Number(totalUsersRow?.count || 0), sortedStats.length);
 
+        const payload = { ts: nowSec, sortedStats, totalUsers: totalUsersCount };
+        try {
+          await cache.set(memCacheKey, payload, { ttl: CACHE_TTL_SEC });
+        } catch (memWriteErr) {
+          console.warn('[get_leaderboard] sdk cache write fallback:', memWriteErr?.message || memWriteErr);
+        }
         try {
           await turso.run(
             'INSERT INTO bot_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-            [cacheKey, JSON.stringify({ ts: nowSec, sortedStats, totalUsers: totalUsersCount })]
+            [cacheKey, JSON.stringify(payload)]
           );
         } catch (cacheWriteErr) {
           console.warn('[get_leaderboard] cache write fallback:', cacheWriteErr.message);

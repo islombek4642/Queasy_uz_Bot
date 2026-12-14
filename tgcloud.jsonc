@@ -3,5 +3,11 @@
   "static": {
     "source": "dist",
     "spa": true
+  },
+  "schedules": {
+    "cleanup-stale-rooms": {
+      "task": "cleanupStaleRooms",
+      "cron": "0 22 * * *"
+    }
   }
 }

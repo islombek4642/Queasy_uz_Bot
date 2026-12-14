@@ -1,5 +1,5 @@
 // tgcloud/endpoints/start_live_room.js
-import { db } from 'sdk';
+import { db, cache } from 'sdk';
 import { eq, and } from 'sdk/db';
 import { liveRooms, roomPlayers, quizzes, questions, botSettings } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
@@ -151,6 +151,10 @@ export default async function (input, ctx) {
     countdownSeconds: 3,
     totalQuestions,
   };
+
+  try {
+    await cache.set(`live_room_game:${roomCode}`, gameClock, { ttl: 7200 });
+  } catch {}
 
   if (CONFIG.TURSO?.ENABLED) {
     try {

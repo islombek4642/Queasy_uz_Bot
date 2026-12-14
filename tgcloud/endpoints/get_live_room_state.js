@@ -1,5 +1,5 @@
 // tgcloud/endpoints/get_live_room_state.js
-import { db } from 'sdk';
+import { db, cache } from 'sdk';
 import { eq, desc, and } from 'sdk/db';
 import { liveRooms, roomPlayers, quizzes, questions, botSettings } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
@@ -73,10 +73,17 @@ export default async function (input, ctx) {
 
     if (room.status === 'active') {
       let gameClock = null;
-      if (CONFIG.TURSO?.ENABLED) {
+      try {
+        const cachedClock = await cache.get(`live_room_game:${roomCode}`);
+        if (cachedClock && cachedClock.gameStartedAt) gameClock = cachedClock;
+      } catch {}
+      if (!gameClock && CONFIG.TURSO?.ENABLED) {
         try {
           const row = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [`live_room_game:${roomCode}`]);
-          if (row?.value) gameClock = JSON.parse(row.value);
+          if (row?.value) {
+            gameClock = JSON.parse(row.value);
+            try { await cache.set(`live_room_game:${roomCode}`, gameClock, { ttl: 7200 }); } catch {}
+          }
         } catch {}
       }
       if (!gameClock) {
@@ -304,10 +311,17 @@ export default async function (input, ctx) {
 
   if (room.status === 'active') {
     let gameClock = null;
-    if (CONFIG.TURSO?.ENABLED) {
+    try {
+      const cachedClock = await cache.get(`live_room_game:${roomCode}`);
+      if (cachedClock && cachedClock.gameStartedAt) gameClock = cachedClock;
+    } catch {}
+    if (!gameClock && CONFIG.TURSO?.ENABLED) {
       try {
         const row = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [`live_room_game:${roomCode}`]);
-        if (row?.value) gameClock = JSON.parse(row.value);
+        if (row?.value) {
+          gameClock = JSON.parse(row.value);
+          try { await cache.set(`live_room_game:${roomCode}`, gameClock, { ttl: 7200 }); } catch {}
+        }
       } catch {}
     }
     if (!gameClock) {
