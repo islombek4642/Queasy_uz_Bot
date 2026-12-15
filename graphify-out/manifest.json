@@ -198,15 +198,15 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/quiz_service.js": {
-    "mtime": 1796145286.5900302,
-    "seen": 1796145330.1288173,
-    "ast_hash": "f27311fcbe0861ab87cf5807dfe961a7",
+    "mtime": 1797363092.3999436,
+    "seen": 1797363136.0176215,
+    "ast_hash": "f41ef393fd189c17c7d8b7ee1b0b656e",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {
-    "mtime": 1797361867.2657616,
-    "seen": 1797361936.267197,
-    "ast_hash": "2df8515e5afa0caed3c80176af1b28c0",
+    "mtime": 1797363092.814538,
+    "seen": 1797363136.0176256,
+    "ast_hash": "a5edae8512f8a6ede6f9fcda8b7333dc",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/user_service.js": {

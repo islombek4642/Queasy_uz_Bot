@@ -4,7 +4,7 @@
 import { db, cache, tasks } from 'sdk';
 import { eq, and, or, desc, inArray, sql } from 'sdk/db';
 import { users, quizSessions, userMistakes, groupAnswers, questions, quizzes, groupLobbies, groups } from '../../schema.js';
-import { getQuizById } from './quiz_service.js';
+import { getQuizById, getQuizMetaById } from './quiz_service.js';
 import { CONFIG } from '../constants/config.js';
 import { ACTIONS } from '../constants/actions.js';
 import { getMessage } from '../constants/messages.js';
@@ -326,7 +326,7 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
   let timeLimit = customTimeLimit;
   let quiz = null;
   if (session.quizId) {
-    quiz = await getQuizById(session.quizId);
+    quiz = await getQuizMetaById(session.quizId);
     if (!timeLimit) {
       timeLimit = quiz?.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
     }
@@ -914,7 +914,7 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
     await _stopPreviousGroupPoll(api, session);
     await finishSession(api, session.id);
   } else {
-    const quiz = await getQuizById(session.quizId);
+    const quiz = await getQuizMetaById(session.quizId);
     const roundTimeLimit = quiz?.timeLimit || timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
 
     // Atomik CAS: Faqat currentIndex kutilgan holatda bo'lsagina yangilaymiz (orqama-ketin 2 marta bosilsa savol tashlab ketmaydi)
@@ -979,7 +979,7 @@ export async function advanceGroupRoundByPollId(api, pollId) {
     await finishSession(api, session.id);
   } else {
     if (await _shouldAutoStopOnTimeout(api, session, nextIndex)) return;
-    const quiz = await getQuizById(session.quizId);
+    const quiz = await getQuizMetaById(session.quizId);
     const timeLimit = quiz?.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
     await sendNextQuestionPoll(api, session.id, timeLimit);
   }
@@ -1066,7 +1066,7 @@ export async function finishSession(api, sessionId, isStopped = false) {
       }
     }
 
-    const quiz = await getQuizById(session.quizId);
+    const quiz = await getQuizMetaById(session.quizId);
     const quizTitle = quiz?.title || 'Test';
 
     // Sort by: correct desc, then totalTime asc
@@ -1349,7 +1349,7 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
       ...(session.isGroup ? {} : { reply_markup: getStopKeyboard(lang) }),
     });
 
-    const quiz = await getQuizById(session.quizId);
+    const quiz = await getQuizMetaById(session.quizId);
     const timeLimit = quiz?.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
 
     // Dispatch the skipped/next question
@@ -1675,7 +1675,7 @@ export async function handleLobbyJoin(api, lobbyId, tgUser) {
     return { success: false, alreadyReady: true };
   }
 
-  const quiz = await getQuizById(lobby.quizId);
+  const quiz = await getQuizMetaById(lobby.quizId);
   const lang = 'UZ';
 
   const userName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || getMessage('DEFAULT_USER_NAME', lang);
@@ -1766,7 +1766,7 @@ export async function handleLobbyStart(api, lobbyId, callerId) {
     .where(eq(groupLobbies.id, lobbyId))
     .run();
 
-  const quiz = await getQuizById(lobby.quizId);
+  const quiz = await getQuizMetaById(lobby.quizId);
   const quizTitle = quiz ? quiz.title : getMessage('DEFAULT_QUIZ_TITLE', 'UZ');
 
   if (lobby.messageId) {

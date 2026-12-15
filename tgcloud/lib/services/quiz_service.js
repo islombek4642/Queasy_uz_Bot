@@ -1,7 +1,7 @@
 // tgcloud/lib/services/quiz_service.js
 // Quizzes and questions CRUD operations
 
-import { db } from 'sdk';
+import { db, cache } from 'sdk';
 import { eq, desc, sql } from 'sdk/db';
 import { quizzes, questions, userMistakes } from '../../schema.js';
 
@@ -117,6 +117,60 @@ export async function createQuiz(ownerId, title, rawQuestions, options = {}) {
   }
 
   return insertedQuiz;
+}
+
+export async function getQuizMetaById(quizId) {
+  const qId = Number(quizId);
+  if (!qId) return null;
+
+  const cacheKey = `quiz_meta:${qId}`;
+  try {
+    const cached = await cache.get(cacheKey);
+    if (cached) return typeof cached === 'string' ? JSON.parse(cached) : cached;
+  } catch {}
+
+  let meta = null;
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      const quiz = await turso.get('SELECT * FROM quizzes WHERE id = ?', [qId]);
+      if (quiz) {
+        meta = {
+          id: quiz.id,
+          ownerId: quiz.owner_id,
+          title: quiz.title,
+          description: quiz.description,
+          category: quiz.category,
+          isPublic: Boolean(quiz.is_public),
+          timeLimit: quiz.time_limit || 30,
+          shuffleOptions: Boolean(quiz.shuffle_options),
+          createdAt: quiz.created_at,
+        };
+      }
+    } catch (err) {
+      console.warn('[quiz_service] Turso getQuizMetaById fallback to local db:', err.message);
+    }
+  }
+
+  if (!meta) {
+    const quiz = await db.select().from(quizzes).where(eq(quizzes.id, qId)).get();
+    if (!quiz) return null;
+    meta = {
+      id: quiz.id,
+      ownerId: quiz.ownerId,
+      title: quiz.title,
+      description: quiz.description,
+      category: quiz.category,
+      isPublic: Boolean(quiz.isPublic),
+      timeLimit: quiz.timeLimit || 30,
+      shuffleOptions: Boolean(quiz.shuffleOptions),
+      createdAt: quiz.createdAt,
+    };
+  }
+
+  try {
+    await cache.set(cacheKey, JSON.stringify(meta), { ttl: 300 });
+  } catch {}
+  return meta;
 }
 
 export async function getQuizById(quizId) {
@@ -258,6 +312,7 @@ export async function getUserQuizzesCount(userId) {
 export async function deleteQuiz(quizId, ownerId) {
   const qId = Number(quizId);
   const oId = Number(ownerId);
+  try { await cache.delete(`quiz_meta:${qId}`); } catch {}
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
@@ -307,6 +362,7 @@ export async function deleteQuiz(quizId, ownerId) {
 
 export async function updateQuizSettings(quizId, updates = {}) {
   const qId = Number(quizId);
+  try { await cache.delete(`quiz_meta:${qId}`); } catch {}
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
