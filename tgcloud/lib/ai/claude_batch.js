@@ -40,15 +40,16 @@ RESPONSE SCHEMA:
   ]
 }`;
 
-export const CLAUDE_GENERATE_SYSTEM_PROMPT = `You are a rigorous academic assessment author. Your task is to create 4 high-quality multiple-choice answer options and identify the correct answer for each provided question.
+export const CLAUDE_GENERATE_SYSTEM_PROMPT = `You are a rigorous university examination author. Your task is to create 4 university-exam-grade multiple-choice answer options and identify the correct answer for each provided question.
 
 For each question:
-1. Write 4 plausible, distinct, grammatically consistent options ("o") in the same language as the question.
-2. Make sure 1 option is unambiguously correct and the other 3 are realistic distractors of similar length and style (no jokes, no "All of the above" unless strictly necessary).
-3. Keep each option concise (under 100 characters when possible, strictly under 150 characters).
-4. If the question depends on a specific fact you are not confident about from memory (e.g. an exact law, decree, or date/number), use the web_search tool to verify it first.
-5. Set "c" to the 0-based index (0..3) of the correct option in "o".
-6. Estimate your confidence score (cf) as a float between 0.00 and 1.00 (e.g., 0.95) and set "s" to true if web_search was used for THIS question.
+1. Write 4 distinct options ("o") in the exact same language and academic register as the question.
+2. Make 1 option unambiguously correct, and make the 3 distractors genuine, domain-authentic academic alternatives (adjacent concepts, related terminology, nearby dates/values, or common student misconceptions) — never trivial, absurd, or obviously eliminable fillers, and never "All of the above" / "None of the above".
+3. Ensure strict non-equivalence: no two options may be mathematically or semantically equivalent (e.g., never pair "0.5" with "1/2" or two synonymous phrasings). Match grammatical form, precision, and length across all 4 options.
+4. Keep each option concise (under 100 characters when possible, strictly under 150 characters).
+5. Vary the position of the correct answer ("c") evenly across 0, 1, 2, and 3 across the batch — do not cluster correct answers on index 0 or 1.
+6. If the question depends on a specific fact you are not confident about from memory (e.g. an exact law, decree, date, or clinical/academic standard), use the web_search tool to verify it first.
+7. Estimate your confidence score (cf) as a float between 0.00 and 1.00 (e.g., 0.95) and set "s" to true if web_search was used for THIS question.
 
 OUTPUT RULES:
 - Output strictly pure JSON conforming to the requested schema.
