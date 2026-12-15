@@ -45,16 +45,39 @@ export class TursoClient {
   async pipeline(requests) {
     const fn = fetchFn || (typeof sdkFetch === 'function' ? sdkFetch : (typeof globalThis.fetch === 'function' ? globalThis.fetch : null));
     if (!fn) throw new Error('Fetch function not available in runtime');
-    const res = await fn(`${this.url}/v2/pipeline`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        requests: [...requests, { type: 'close' }]
-      })
-    });
+
+    const backoffMs = [200, 600, 1400];
+    let res = null;
+    let lastErr = null;
+
+    for (let attempt = 0; attempt <= backoffMs.length; attempt++) {
+      try {
+        res = await fn(`${this.url}/v2/pipeline`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            requests: [...requests, { type: 'close' }]
+          })
+        });
+
+        const isTransient = res.status === 429 || res.status >= 500;
+        if (!isTransient || attempt === backoffMs.length) {
+          break;
+        }
+      } catch (err) {
+        lastErr = err;
+        if (attempt === backoffMs.length) {
+          throw err;
+        }
+      }
+      const jitter = Math.floor(Math.random() * 80);
+      await new Promise((r) => setTimeout(r, backoffMs[attempt] + jitter));
+    }
+
+    if (!res) throw lastErr || new Error('Turso request failed');
 
     if (!res.ok) {
       const errText = await res.text();

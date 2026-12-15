@@ -541,6 +541,32 @@ async function readAnthropicError(res) {
   return `Anthropic Batch API error (${res.status}): ${detail}`;
 }
 
+async function fetchAnthropicWithBackoff(url, init) {
+  const fn = getFetch();
+  const delaysMs = [500, 1500, 3000];
+  let res = null;
+  let lastErr = null;
+
+  for (let attempt = 0; attempt <= delaysMs.length; attempt++) {
+    try {
+      res = await fn(url, init);
+      const isTransient = res.status === 429 || res.status === 529 || res.status >= 500;
+      if (!isTransient || attempt === delaysMs.length) {
+        return res;
+      }
+      const retryHdr = Number(res.headers?.get?.('retry-after') || 0);
+      const waitMs = retryHdr > 0 && retryHdr <= 5 ? retryHdr * 1000 : delaysMs[attempt];
+      await new Promise((r) => setTimeout(r, waitMs + Math.floor(Math.random() * 120)));
+    } catch (err) {
+      lastErr = err;
+      if (attempt === delaysMs.length) throw err;
+      await new Promise((r) => setTimeout(r, delaysMs[attempt] + Math.floor(Math.random() * 120)));
+    }
+  }
+  if (!res) throw lastErr || new Error('Anthropic request failed');
+  return res;
+}
+
 /**
  * Submits a new Message Batch job to Anthropic.
  */
@@ -549,7 +575,7 @@ export async function createAnthropicBatch(apiKey, requests) {
     throw new Error('Batch requests array cannot be empty');
   }
 
-  const res = await getFetch()(ANTHROPIC_BATCHES_URL, {
+  const res = await fetchAnthropicWithBackoff(ANTHROPIC_BATCHES_URL, {
     method: 'POST',
     headers: buildAnthropicHeaders(apiKey, { jsonBody: true }),
     body: JSON.stringify({ requests }),
@@ -571,7 +597,7 @@ export async function retrieveAnthropicBatch(apiKey, batchId) {
   }
 
   const url = `${ANTHROPIC_BATCHES_URL}/${encodeURIComponent(batchId.trim())}`;
-  const res = await getFetch()(url, {
+  const res = await fetchAnthropicWithBackoff(url, {
     method: 'GET',
     headers: buildAnthropicHeaders(apiKey),
   });
@@ -596,7 +622,7 @@ export async function fetchAnthropicBatchResults(apiKey, resultsUrl) {
     ? trimmed
     : `${ANTHROPIC_BATCHES_URL}/${encodeURIComponent(trimmed)}/results`;
 
-  const res = await getFetch()(url, {
+  const res = await fetchAnthropicWithBackoff(url, {
     method: 'GET',
     headers: buildAnthropicHeaders(apiKey),
   });

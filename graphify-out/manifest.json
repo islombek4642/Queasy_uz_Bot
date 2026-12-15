@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "tgcloud/handlers/message.js": {
-    "mtime": 1797349966.4331574,
-    "seen": 1797350088.2302613,
-    "ast_hash": "fe69513df9df254645c407b55bfbd599",
+    "mtime": 1797350506.9898734,
+    "seen": 1797355943.9861484,
+    "ast_hash": "c7cab3f895212660205804d26d8fe544",
     "semantic_hash": ""
   },
   "tgcloud/handlers/my_chat_member.js": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/parser_engine.js": {
-    "mtime": 1797349892.9646442,
-    "seen": 1797350088.237987,
-    "ast_hash": "4d881e931056083aff793c8035852558",
+    "mtime": 1797350506.832163,
+    "seen": 1797355943.989773,
+    "ast_hash": "801f89b6af705945a961925cd3579785",
     "semantic_hash": ""
   },
   "tgcloud/lib/parsers/validator.js": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/services/session_service.js": {
-    "mtime": 1797276666.1385381,
-    "seen": 1797276723.7042286,
-    "ast_hash": "9a2d2a0fafe15a63dd3ad7b8861ce38c",
+    "mtime": 1797355900.942954,
+    "seen": 1797355943.9964855,
+    "ast_hash": "53a00af0cbd1fd7d4d03b997cc8afb5b",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/user_service.js": {
@@ -3030,9 +3030,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/turso_client.js": {
-    "mtime": 1792261325.852266,
-    "seen": 1792262806.068592,
-    "ast_hash": "29bbb9f7461a583b8cc68963c4a0cece",
+    "mtime": 1797355900.4008932,
+    "seen": 1797355943.9971304,
+    "ast_hash": "e28afd9708335630d56a3cc843b22fbd",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-17-turso-migration-plan.md": {
@@ -3846,9 +3846,9 @@
     "semantic_hash": ""
   },
   "tgcloud/lib/ai/claude_batch.js": {
-    "mtime": 1797349983.721029,
-    "seen": 1797350088.2307248,
-    "ast_hash": "52432aefedc88fa834af533452237266",
+    "mtime": 1797355900.6476815,
+    "seen": 1797355943.986614,
+    "ast_hash": "e99958c86efd2283a107f804906669a3",
     "semantic_hash": ""
   },
   "tgcloud/lib/services/ai_batch_service.js": {
@@ -3966,9 +3966,15 @@
     "semantic_hash": ""
   },
   "tgcloud/tasks/syncAiBatchTask.js": {
-    "mtime": 1797349999.4465237,
-    "seen": 1797350088.2417467,
-    "ast_hash": "bad4c4f5b9171955e079162d129eceef",
+    "mtime": 1797350100.8575573,
+    "seen": 1797355943.998085,
+    "ast_hash": "2aba955b6d9c3a2947f8a53227319217",
+    "semantic_hash": ""
+  },
+  "tgcloud/tasks/retryGroupMessageTask.js": {
+    "mtime": 1797355931.801568,
+    "seen": 1797355943.9980812,
+    "ast_hash": "edd05a4f2720e5bf458b1a86e4331ee9",
     "semantic_hash": ""
   }
 }

@@ -742,9 +742,29 @@ async function _sendMessageWithRetry(api, payload) {
     const retryAfter = Number(err?.parameters?.retry_after || 0);
     const isRateLimit = err?.error_code === 429 || err?.message?.includes('429') || retryAfter > 0;
     if (isRateLimit) {
-      const waitMs = Math.min(Math.max(1, retryAfter || 2), 5) * 1000;
-      await new Promise((r) => setTimeout(r, waitMs));
-      return await api.sendMessage(payload);
+      if (retryAfter <= 5) {
+        const waitMs = Math.max(1, retryAfter || 2) * 1000;
+        await new Promise((r) => setTimeout(r, waitMs));
+        try {
+          return await api.sendMessage(payload);
+        } catch (err2) {
+          const retry2 = Number(err2?.parameters?.retry_after || 0);
+          const isRate2 = err2?.error_code === 429 || err2?.message?.includes('429') || retry2 > 0;
+          if (!isRate2) throw err2;
+          await tasks.enqueue(
+            'retryGroupMessageTask',
+            { payload, attempt: 1 },
+            { delay: Math.min(Math.max(8, retry2 + 2), 35) }
+          ).catch(() => {});
+          return null;
+        }
+      }
+      await tasks.enqueue(
+        'retryGroupMessageTask',
+        { payload, attempt: 1 },
+        { delay: Math.min(Math.max(6, retryAfter + 1), 35) }
+      ).catch(() => {});
+      return null;
     }
     throw err;
   }
