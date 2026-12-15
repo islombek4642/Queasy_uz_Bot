@@ -68,6 +68,7 @@ export const ACTIONS = {
   ADMIN_MEDIA_CHANNEL: 'admin_media_channel',
   ADMIN_SET_MEDIA_CHANNEL: 'admin_set_media_channel',
   ADMIN_DEL_MEDIA_CHANNEL: 'admin_del_media_channel',
+  ADMIN_CLONE_TO_USER_PREFIX: 'admin_clone_user:',
 };
 
 export const STATES = {
@@ -80,6 +81,7 @@ export const STATES = {
   ADMIN_BROADCAST_BUTTONS: 'ADMIN_BROADCAST_BUTTONS',
   ADMIN_ADD_CHANNEL: 'ADMIN_ADD_CHANNEL',
   WAITING_FOR_MEDIA_CHANNEL: 'WAITING_FOR_MEDIA_CHANNEL',
+  ADMIN_CLONE_TO_USER: 'ADMIN_CLONE_TO_USER',
 };
 
 export default { ACTIONS, STATES };

@@ -26,6 +26,7 @@ import {
 
 import {
   createQuiz,
+  cloneQuiz,
   getQuizById,
   getUserQuizzes,
   getUserQuizzesCount,
@@ -508,6 +509,75 @@ export default async function (message, ctx) {
 
   // Get current user FSM state
   const { state, data } = await getUserState(fromUser.id);
+
+  // Admin-only: handle user selection from personal chats for cloning a quiz
+  if (state === STATES.ADMIN_CLONE_TO_USER && isAdmin && (message.users_shared || message.user_shared)) {
+    const shared = message.users_shared || message.user_shared;
+    const picked = Array.isArray(shared?.users) ? shared.users[0] : shared;
+    const targetUserId = Number(picked?.user_id || 0);
+    const quizId = Number(data?.quizId || shared?.request_id || 0);
+
+    await clearUserState(fromUser.id);
+
+    if (!targetUserId || !quizId) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('ADMIN_CLONE_FAILED', lang),
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+      return;
+    }
+
+    const origQuiz = await getQuizById(quizId);
+    const cloned = origQuiz
+      ? await cloneQuiz(quizId, targetUserId, lang, origQuiz.title)
+      : null;
+
+    if (!cloned) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('ADMIN_CLONE_FAILED', lang),
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+      return;
+    }
+
+    const safeTitle = String(cloned.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const pickedName = [picked?.first_name, picked?.last_name].filter(Boolean).join(' ').trim();
+    const targetLabel = picked?.username
+      ? `@${picked.username}`
+      : pickedName
+        ? `${pickedName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')} (<code>${targetUserId}</code>)`
+        : `<code>${targetUserId}</code>`;
+
+    const targetDbUser = await getUser(targetUserId).catch(() => null);
+    const targetLang = targetDbUser?.lang || lang || 'UZ';
+    const targetIsAdmin = isUserAdmin(targetUserId);
+
+    let dmSent = false;
+    try {
+      await api.sendMessage({
+        chat_id: targetUserId,
+        text: getMessage('ADMIN_CLONE_RECEIVER_NOTICE', targetLang, { title: safeTitle }),
+        parse_mode: 'HTML',
+        reply_markup: getQuizCardKeyboard(cloned, targetLang, true, false, null, targetIsAdmin),
+      });
+      dmSent = true;
+    } catch {
+      dmSent = false;
+    }
+
+    await api.sendMessage({
+      chat_id: chatId,
+      text: getMessage(dmSent ? 'ADMIN_CLONE_SUCCESS' : 'ADMIN_CLONE_SUCCESS_NO_DM', lang, {
+        title: safeTitle,
+        target: targetLabel,
+      }),
+      parse_mode: 'HTML',
+      reply_markup: getMainKeyboard(lang, isAdmin),
+    });
+    return;
+  }
 
   // Handle Cancel / Back command / button
   if (
@@ -1022,7 +1092,7 @@ export default async function (message, ctx) {
           result,
           lang
         );
-        const successMarkup = getQuizCardKeyboard(newQuiz, lang, true, false);
+        const successMarkup = getQuizCardKeyboard(newQuiz, lang, true, false, null, isAdmin);
 
         let edited = false;
         if (progressMsg?.message_id) {
@@ -1098,7 +1168,7 @@ export default async function (message, ctx) {
             shuffle: quiz.shuffleOptions ? getMessage('LABEL_YES', lang) : getMessage('LABEL_NO', lang),
           }),
           parse_mode: 'HTML',
-          reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, mistakesCount > 0),
+          reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, mistakesCount > 0, null, isAdmin),
         });
         return;
       }
@@ -1292,7 +1362,7 @@ export default async function (message, ctx) {
           lang
         ),
         parse_mode: 'HTML',
-        reply_markup: getQuizCardKeyboard(newQuiz, lang, true, false),
+        reply_markup: getQuizCardKeyboard(newQuiz, lang, true, false, null, isAdmin),
       });
 
       await api.sendMessage({

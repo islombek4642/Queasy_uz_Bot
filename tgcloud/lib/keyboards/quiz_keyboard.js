@@ -5,7 +5,7 @@ import { getMessage } from '../constants/messages.js';
 import { ACTIONS } from '../constants/actions.js';
 import { CONFIG } from '../constants/config.js';
 
-export function getQuizCardKeyboard(quiz, lang = 'UZ', isOwner = true, hasMistakes = false, backCallbackData = null) {
+export function getQuizCardKeyboard(quiz, lang = 'UZ', isOwner = true, hasMistakes = false, backCallbackData = null, isAdmin = false) {
   const inline_keyboard = [];
 
   // 1. Review mistakes button if any
@@ -80,6 +80,16 @@ export function getQuizCardKeyboard(quiz, lang = 'UZ', isOwner = true, hasMistak
       {
         text: getMessage('BTN_CLONE_QUIZ', lang),
         callback_data: `${ACTIONS.CLONE_QUIZ_PREFIX}${quiz.id}`,
+      },
+    ]);
+  }
+
+  // 4b. Admin-only: copy/clone quiz directly to another user
+  if (isAdmin && !isEmpty) {
+    inline_keyboard.push([
+      {
+        text: getMessage('BTN_CLONE_TO_USER', lang),
+        callback_data: `${ACTIONS.ADMIN_CLONE_TO_USER_PREFIX}${quiz.id}`,
       },
     ]);
   }

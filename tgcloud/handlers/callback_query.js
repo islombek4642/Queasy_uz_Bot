@@ -898,7 +898,7 @@ export default async function (callbackQuery, ctx) {
           shuffle: quiz.shuffleOptions ? getMessage('LABEL_YES', lang) : getMessage('LABEL_NO', lang),
         }),
         parse_mode: 'HTML',
-        reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, mistakesCount > 0, backCallbackData),
+        reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, mistakesCount > 0, backCallbackData, isUserAdmin(userId)),
       });
     } catch {
       await api.sendMessage({
@@ -911,7 +911,7 @@ export default async function (callbackQuery, ctx) {
           shuffle: quiz.shuffleOptions ? getMessage('LABEL_YES', lang) : getMessage('LABEL_NO', lang),
         }),
         parse_mode: 'HTML',
-        reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, mistakesCount > 0, backCallbackData),
+        reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, mistakesCount > 0, backCallbackData, isUserAdmin(userId)),
       });
     }
     return;
@@ -1020,7 +1020,7 @@ export default async function (callbackQuery, ctx) {
           shuffle: quiz.shuffleOptions ? getMessage('LABEL_YES', lang) : getMessage('LABEL_NO', lang),
         }),
         parse_mode: 'HTML',
-        reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, false),
+        reply_markup: getQuizCardKeyboard(quiz, lang, isOwner, false, null, isUserAdmin(userId)),
       });
     }
     return;
@@ -1085,11 +1085,52 @@ export default async function (callbackQuery, ctx) {
           shuffle: cloned.shuffleOptions ? getMessage('LABEL_YES', lang) : getMessage('LABEL_NO', lang),
         }),
         parse_mode: 'HTML',
-        reply_markup: getQuizCardKeyboard(cloned, lang, true, false),
+        reply_markup: getQuizCardKeyboard(cloned, lang, true, false, null, isUserAdmin(userId)),
       });
     } else {
       await answer(getMessage('ERR_CLONE_FAILED', lang), true);
     }
+    return;
+  }
+
+  // 16b. Admin-only: Clone Quiz to Another User (pick from personal chats)
+  if (data.startsWith(ACTIONS.ADMIN_CLONE_TO_USER_PREFIX)) {
+    if (!isUserAdmin(userId)) {
+      await answer(getMessage('ERR_NO_PERMISSION', lang), true);
+      return;
+    }
+    const quizId = parseInt(data.replace(ACTIONS.ADMIN_CLONE_TO_USER_PREFIX, ''), 10);
+    if (!quizId) {
+      await answer(getMessage('ERR_NOT_FOUND', lang), true);
+      return;
+    }
+
+    await setUserState(userId, STATES.ADMIN_CLONE_TO_USER, { quizId });
+    await answer();
+    await api.sendMessage({
+      chat_id: chatId,
+      text: getMessage('ADMIN_CLONE_PICK_PROMPT', lang),
+      parse_mode: 'HTML',
+      reply_markup: {
+        keyboard: [
+          [
+            {
+              text: getMessage('BTN_PICK_USER_FROM_CHAT', lang),
+              request_users: {
+                request_id: quizId,
+                user_is_bot: false,
+                max_quantity: 1,
+                request_name: true,
+                request_username: true,
+              },
+            },
+          ],
+          [{ text: getMessage('BTN_CANCEL', lang) }],
+        ],
+        resize_keyboard: true,
+        one_time_keyboard: true,
+      },
+    });
     return;
   }
 

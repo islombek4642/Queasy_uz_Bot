@@ -11,6 +11,7 @@ import turso, { TursoClient } from '../turso_client.js';
 import { createQuiz, getQuizById } from './quiz_service.js';
 import { getUser } from './user_service.js';
 import { getQuizCardKeyboard } from '../keyboards/quiz_keyboard.js';
+import { isUserAdmin } from './admin_service.js';
 import { sanitizeQuestionText, sanitizeOptionsList } from '../parsers/sanitizer.js';
 import {
   chunkQuestionsForBatch,
@@ -998,7 +999,7 @@ export async function syncBatchJob(
           time: quizForCard.timeLimit,
         }),
         parse_mode: 'HTML',
-        reply_markup: getQuizCardKeyboard(quizForCard, userLang, true, false),
+        reply_markup: getQuizCardKeyboard(quizForCard, userLang, true, false, null, isUserAdmin(job.ownerId)),
       });
     }
   } catch (notifyErr) {
