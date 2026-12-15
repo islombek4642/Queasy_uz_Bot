@@ -12,7 +12,7 @@ import { deactivateGroup } from '../lib/services/group_service.js';
 import { logAppError } from '../lib/services/session_service.js';
 import turso from '../lib/turso_client.js';
 
-const BATCH_SIZE = 25;
+const BATCH_SIZE = 15;
 const HISTORY_LIMIT = 20;
 
 async function getSettingJson(key) {
@@ -213,7 +213,7 @@ export default async function (input, _ctx) {
       if (phase === 'users' && job.target === 'both') {
         const nextPhaseJob = { ...job, phase: 'groups', lastGroupId: 0, updatedAt: Math.floor(Date.now() / 1000) };
         await setSettingJson(jobKey, nextPhaseJob);
-        await tasks.enqueue('broadcastBatch', { jobId, batchNum: batchNum + 1, fallbackJob: nextPhaseJob }, { delay: 1 });
+        await tasks.enqueue('broadcastBatch', { jobId, batchNum: batchNum + 1, fallbackJob: nextPhaseJob }, { delay: 2 });
         return;
       }
 
@@ -335,7 +335,7 @@ export default async function (input, _ctx) {
       await tasks.enqueue(
         'broadcastBatch',
         { jobId, batchNum: batchNum + 1, fallbackJob: updatedJob },
-        { delay: retryAfterSec > 0 ? retryAfterSec : 1 }
+        { delay: retryAfterSec > 0 ? retryAfterSec : 2 }
       );
     } else {
       const doneJob = {

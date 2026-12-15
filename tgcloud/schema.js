@@ -112,7 +112,9 @@ export const groupAnswers = table('group_answers', {
   isCorrect:     integer('is_correct', { mode: 'boolean' }).notNull(),
   timeTaken:     integer('time_taken').default(0),
   answeredAt:    integer('answered_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  lookupIdx: index('idx_group_answers_lookup').on(t.sessionId, t.questionIndex, t.userId),
+}));
 
 // 8. Required Channels for Force Subscription
 export const requiredChannels = table('required_channels', {

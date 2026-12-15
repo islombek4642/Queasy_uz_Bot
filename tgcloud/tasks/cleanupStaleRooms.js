@@ -3,7 +3,7 @@
 // and prune stale bot_settings cache/room entries.
 import { db } from 'sdk';
 import { and, inArray, lt, sql } from 'sdk/db';
-import { liveRooms, botSettings } from '../schema.js';
+import { liveRooms, botSettings, quizSessions, groupAnswers } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
 import turso from '../lib/turso_client.js';
 
@@ -39,6 +39,24 @@ export default async function (_input, _ctx) {
                )
            )`,
         [oldCutoff]
+      );
+      // Purge group_answers and heavy selected_questions_json for inactive sessions older than 14 days
+      const sessionCutoff = nowSec - 14 * 24 * 3600;
+      await turso.run(
+        `DELETE FROM group_answers
+         WHERE session_id IN (
+           SELECT id FROM quiz_sessions WHERE is_active = 0 AND started_at < ?
+         )`,
+        [sessionCutoff]
+      );
+      await turso.run(
+        `UPDATE quiz_sessions
+         SET selected_questions_json = '[]'
+         WHERE is_active = 0 AND started_at < ? AND selected_questions_json != '[]'`,
+        [sessionCutoff]
+      );
+      await turso.run(
+        'CREATE INDEX IF NOT EXISTS idx_group_answers_lookup ON group_answers (session_id, question_index, user_id)'
       );
     } catch (err) {
       console.warn('[cleanupStaleRooms] Turso cleanup warning:', err?.message || err);

@@ -609,10 +609,15 @@ export async function handlePollAnswer(api, pollAnswer) {
 
   if (selectedOptionId === undefined) return;
 
-  // Ensure user is recorded in users table
+  // Ensure user is recorded in users table (cached 1h to avoid DB hit on every poll_answer)
   if (tgUser && tgUser.id) {
     try {
-      await getOrCreateUser(tgUser);
+      const seenKey = `user_seen:${tgUser.id}`;
+      const seen = await cache.get(seenKey);
+      if (!seen) {
+        await getOrCreateUser(tgUser);
+        await cache.set(seenKey, 1, { ttl: 3600 });
+      }
     } catch {}
   }
 
@@ -645,37 +650,40 @@ export async function handlePollAnswer(api, pollAnswer) {
     const userHandle = tgUser.username ? `@${tgUser.username}` : '';
     const userName = userHandle ? `${fullName} (${userHandle})` : fullName;
 
-    // Check if this user already answered this question in this session to prevent duplicate entries
-    const existingAnswer = await db
-      .select()
-      .from(groupAnswers)
-      .where(
-        and(
-          eq(groupAnswers.sessionId, session.id),
-          eq(groupAnswers.questionIndex, session.currentIndex),
-          eq(groupAnswers.userId, tgUser.id)
+    const ansCacheKey = `ga:${session.id}:${session.currentIndex}:${tgUser.id}`;
+    const alreadyCached = await cache.get(ansCacheKey).catch(() => null);
+    if (!alreadyCached) {
+      const existingAnswer = await db
+        .select({ id: groupAnswers.id })
+        .from(groupAnswers)
+        .where(
+          and(
+            eq(groupAnswers.sessionId, session.id),
+            eq(groupAnswers.questionIndex, session.currentIndex),
+            eq(groupAnswers.userId, tgUser.id)
+          )
         )
-      )
-      .get();
+        .get();
 
-    if (!existingAnswer) {
-      // Record individual participant response
-      await db
-        .insert(groupAnswers)
-        .values({
-          sessionId: session.id,
-          pollId,
-          userId: tgUser.id,
-          userName,
-          questionIndex: session.currentIndex,
-          isCorrect,
-          timeTaken,
-        })
-        .run();
+      if (!existingAnswer) {
+        await cache.set(ansCacheKey, 1, { ttl: 300 }).catch(() => {});
+        await db
+          .insert(groupAnswers)
+          .values({
+            sessionId: session.id,
+            pollId,
+            userId: tgUser.id,
+            userName,
+            questionIndex: session.currentIndex,
+            isCorrect,
+            timeTaken,
+          })
+          .run();
 
-      // If answer was incorrect, record in userMistakes so they can review in private chat
-      if (!isCorrect) {
-        await saveUserMistake(tgUser.id, currentQ, session.quizId);
+        // If answer was incorrect, record in userMistakes so they can review in private chat
+        if (!isCorrect) {
+          await saveUserMistake(tgUser.id, currentQ, session.quizId);
+        }
       }
     }
 
@@ -862,14 +870,13 @@ async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
 
 async function _stopPreviousGroupPoll(api, session, alreadyClosedByTelegram = false) {
   if (!session?.isGroup || !session?.lastPollMessageId) return;
-  if (!alreadyClosedByTelegram) {
-    try {
-      await api.stopPoll({
-        chat_id: session.chatId,
-        message_id: session.lastPollMessageId,
-      });
-    } catch {}
-  }
+  if (alreadyClosedByTelegram) return; // Poll already closed by open_period; skip extra API calls to save group/global rate limits
+  try {
+    await api.stopPoll({
+      chat_id: session.chatId,
+      message_id: session.lastPollMessageId,
+    });
+  } catch {}
   try {
     await api.editMessageReplyMarkup({
       chat_id: session.chatId,
@@ -927,6 +934,7 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
       return;
     }
 
+    await cache.set(`poll_done:${session.id}:${session.currentIndex}`, 1, { ttl: 300 }).catch(() => {});
     await _stopPreviousGroupPoll(api, session);
     if (isAutoTimeout && (await _shouldAutoStopOnTimeout(api, session, nextIndex))) return;
     await sendNextQuestionPoll(api, session.id, roundTimeLimit);
@@ -964,6 +972,7 @@ export async function advanceGroupRoundByPollId(api, pollId) {
     return;
   }
 
+  await cache.set(`poll_done:${session.id}:${session.currentIndex}`, 1, { ttl: 300 }).catch(() => {});
   await _stopPreviousGroupPoll(api, session, true);
 
   if (nextIndex >= session.totalQuestions) {
