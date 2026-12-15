@@ -200,6 +200,37 @@ function countQuestionOnlyLines(lines) {
   return 0;
 }
 
+function extractQuestionOnlyItems(lines) {
+  if (!Array.isArray(lines) || lines.length === 0) return [];
+  const items = [];
+
+  for (const raw of lines) {
+    let t = String(raw || '').trim();
+    if (!t || t.length < 6) continue;
+
+    const isNumbered = /^(?:№\s*)?\d{1,4}[.)"']\s*\S/.test(t);
+    const isQPrefixed = /^\?+\s*\S/.test(t);
+    const isQEnded = t.endsWith('?') && t.split(/\s+/).length >= 3;
+
+    if (!isNumbered && !isQPrefixed && !isQEnded) continue;
+
+    t = t
+      .replace(/^(?:№\s*)?\d{1,4}[.)"']\s*/, '')
+      .replace(/^\?+\s*/, '')
+      .trim();
+
+    if (t.length >= 4) {
+      items.push({
+        questionText: t,
+        options: [],
+        correctOptionId: -1,
+      });
+    }
+  }
+
+  return items;
+}
+
 /**
  * Universal parse entrypoint.
  * Accepts:
@@ -256,11 +287,13 @@ export function parseQuizInput(input, fileName = 'test.txt', lang = 'UZ') {
       }
       const openCount = countQuestionOnlyLines(extractedLines);
       if (openCount >= 2) {
+        const questionOnlyQuestions = extractQuestionOnlyItems(extractedLines);
         return {
           success: false,
           questions: [],
           noOptions: true,
           foundCount: openCount,
+          questionOnlyQuestions,
           error: getMessage('PARSER_ERR_NO_OPTIONS', lang, { count: openCount }),
         };
       }

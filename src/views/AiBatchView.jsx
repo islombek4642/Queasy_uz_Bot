@@ -349,7 +349,12 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
           <Badge variant="primary" icon="solar:question-circle-bold" size="sm">
             {t('AI_BATCH_QUESTIONS_COUNT', { count: job.totalQuestions || questions.length })}
           </Badge>
-          {dominantOptionCount && (
+          {meta.mode === 'generate' && (
+            <Badge variant="warning" icon="solar:magic-stick-3-bold" size="sm">
+              {t('AI_BATCH_MODE_GENERATE')}
+            </Badge>
+          )}
+          {meta.mode !== 'generate' && dominantOptionCount && (
             <Badge variant="neutral" icon="solar:list-check-bold" size="sm">
               {t('AI_BATCH_OPTIONS_DIST', { count: dominantOptionCount })}
             </Badge>

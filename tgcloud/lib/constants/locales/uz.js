@@ -65,6 +65,8 @@ export default {
   PARSER_WARN_OPTION_COUNT_MISMATCH: '\n\n⚠️ <b>Tekshiring:</b> Asosiy savollar <b>{expected}</b> variantli, lekin {count} ta savolda variantlar soni farq qiladi: <code>{items}</code>',
   PARSER_CLEAN_TXT_CAPTION: '⚠️ <b>Test yaratilmadi:</b> Faylda <b>{count} ta savol</b> topildi, lekin to\'g\'ri javob belgilanmagan.\n\n📄 <b>Tartiblangan .txt fayl ilova qilindi</b> — kerakli variant oldiga <code>*</code> yoki <code>+</code> qo\'yib qayta yuboring.',
   BTN_AI_RESOLVE: '🤖 To\'g\'ri javobni aniqlash',
+  BTN_AI_GENERATE: '🤖 4 ta variant + javob tuzish',
+  AI_QUESTION_ONLY_DETECTED: '📝 <b>{count} ta variantsiz savol aniqlandi.</b>\n\nAI yordamida har bir savolga 4 tadan variant va to\'g\'ri javob tuzib, test yaratishingiz mumkin:',
   BTN_AI_CHECK_STATUS: '⏳ Holatni tekshirish',
   DOCX_ERR_INVALID_FORMAT: 'Noto\'g\'ri Word (.docx) fayl formati: word/document.xml topilmadi.',
   POLL_FALLBACK_OPTION_1: 'Variant 1',

@@ -165,6 +165,52 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
   return true;
 }
 
+async function sendQuestionOnlyAiDraft(chatId, baseName, result, lang, adminCtx = null) {
+  if (!adminCtx?.isAdmin || !adminCtx?.ownerId) return false;
+  const items = result?.questionOnlyQuestions;
+  if (!Array.isArray(items) || items.length === 0) return false;
+
+  let draftTitle = String(baseName || '')
+    .replace(/\.[^/.]+$/, '')
+    .trim();
+  if (!draftTitle || /^(test|document)$/i.test(draftTitle)) {
+    const firstText = String(items[0]?.questionText || '').trim();
+    draftTitle = firstText
+      ? firstText.length > 40
+        ? `${firstText.slice(0, 40)}...`
+        : firstText
+      : draftTitle || 'Test';
+  }
+
+  const draft = await createBatchDraft(adminCtx.ownerId, {
+    title: draftTitle,
+    questions: items,
+    mode: 'generate',
+  });
+  if (!draft?.id) return false;
+
+  const sentMsg = await api.sendMessage({
+    chat_id: chatId,
+    text: getMessage('AI_QUESTION_ONLY_DETECTED', lang, { count: items.length }),
+    parse_mode: 'HTML',
+    reply_markup: {
+      inline_keyboard: [
+        [
+          {
+            text: getMessage('BTN_AI_GENERATE', lang),
+            web_app: { url: `${CONFIG.BOT.WEBAPP_URL}?startapp=ai_batch_${draft.id}` },
+          },
+        ],
+      ],
+    },
+  });
+
+  if (sentMsg?.message_id) {
+    await setBatchSourceMessageId(draft.id, sentMsg.message_id).catch(() => {});
+  }
+  return true;
+}
+
 export default async function (message, ctx) {
   if (!message || !message.chat) return;
 
@@ -930,6 +976,14 @@ export default async function (message, ctx) {
               console.warn('Failed to send clean txt:', e?.message || e);
               return false;
             });
+          } else if (isAdmin && result.noOptions && result.questionOnlyQuestions?.length > 0) {
+            sentCombined = await sendQuestionOnlyAiDraft(chatId, fileName, result, lang, {
+              isAdmin,
+              ownerId: fromUser.id,
+            }).catch((e) => {
+              console.warn('Failed to create AI generate draft:', e?.message || e);
+              return false;
+            });
           }
           if (!sentCombined) {
             await api.sendMessage({
@@ -1248,6 +1302,26 @@ export default async function (message, ctx) {
         return false;
       });
       if (!sentCombined) {
+        await api.sendMessage({
+          chat_id: chatId,
+          text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,
+          parse_mode: 'HTML',
+          reply_markup: replyMarkup,
+        });
+      }
+      return;
+    }
+
+    if (isAdmin && result.noOptions && result.questionOnlyQuestions?.length > 0) {
+      const replyMarkup = getMainKeyboard(lang, isAdmin);
+      const sentDraft = await sendQuestionOnlyAiDraft(chatId, 'Test', result, lang, {
+        isAdmin,
+        ownerId: fromUser.id,
+      }).catch((e) => {
+        console.warn('Failed to create AI generate draft:', e?.message || e);
+        return false;
+      });
+      if (!sentDraft) {
         await api.sendMessage({
           chat_id: chatId,
           text: `${getMessage('PARSER_ERROR_HEADER', lang)}${result.error}`,

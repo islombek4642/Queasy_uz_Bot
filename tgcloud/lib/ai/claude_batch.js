@@ -40,13 +40,44 @@ RESPONSE SCHEMA:
   ]
 }`;
 
+export const CLAUDE_GENERATE_SYSTEM_PROMPT = `You are a rigorous academic assessment author. Your task is to create 4 high-quality multiple-choice answer options and identify the correct answer for each provided question.
+
+For each question:
+1. Write 4 plausible, distinct, grammatically consistent options ("o") in the same language as the question.
+2. Make sure 1 option is unambiguously correct and the other 3 are realistic distractors of similar length and style (no jokes, no "All of the above" unless strictly necessary).
+3. Keep each option concise (under 100 characters when possible, strictly under 150 characters).
+4. If the question depends on a specific fact you are not confident about from memory (e.g. an exact law, decree, or date/number), use the web_search tool to verify it first.
+5. Set "c" to the 0-based index (0..3) of the correct option in "o".
+6. Estimate your confidence score (cf) as a float between 0.00 and 1.00 (e.g., 0.95) and set "s" to true if web_search was used for THIS question.
+
+OUTPUT RULES:
+- Output strictly pure JSON conforming to the requested schema.
+- Do NOT wrap the JSON inside markdown code blocks.
+- Do NOT output any conversational text or explanations — only the JSON.
+
+RESPONSE SCHEMA:
+{
+  "answers": [
+    {
+      "id": <int matching question id>,
+      "o": ["option 1", "option 2", "option 3", "option 4"],
+      "c": <int index 0..3 of correct option>,
+      "cf": <float confidence score between 0.0 and 1.0>,
+      "s": <bool, true if web_search was used for this question>
+    }
+  ]
+}`;
+
 export const WEB_SEARCH_TOOL = {
   type: 'web_search_20260209',
   name: 'web_search',
   max_uses: 25,
 };
 
-export function makeUserPrompt(questionsJson) {
+export function makeUserPrompt(questionsJson, mode = 'resolve') {
+  if (mode === 'generate') {
+    return `Generate 4 options and identify the correct answer for each of the following questions:\n\n${questionsJson}\n\nRemember: Output ONLY raw JSON matching the response schema. No code fences. No explanations.`;
+  }
   return `Find the correct answers for the following questions:\n\n${questionsJson}\n\nRemember: Output ONLY raw JSON matching the response schema. No code fences. No explanations.`;
 }
 
@@ -94,28 +125,34 @@ export function chunkQuestionsForBatch(questions, chunkSize = CONFIG.AI?.CHUNK_S
 /**
  * Builds Anthropic Message Batches request objects for each chunk.
  */
-export function buildBatchRequests(chunks, model = CONFIG.AI?.MODEL || 'claude-opus-5-5') {
+export function buildBatchRequests(chunks, model = CONFIG.AI?.MODEL || 'claude-opus-5-5', opts = {}) {
   if (!Array.isArray(chunks) || chunks.length === 0) return [];
   const resolvedModel = model || CONFIG.AI?.MODEL || 'claude-opus-5-5';
+  const mode = opts?.mode === 'generate' ? 'generate' : 'resolve';
+  const systemPrompt = mode === 'generate' ? CLAUDE_GENERATE_SYSTEM_PROMPT : CLAUDE_SYSTEM_PROMPT;
+  const maxTokens = mode === 'generate' ? 8000 : 4000;
 
   return chunks.map((chunk, idx) => {
-    const questionsJson = JSON.stringify({ questions: chunk });
+    const payloadChunk = mode === 'generate'
+      ? chunk.map(({ id, q }) => ({ id, q }))
+      : chunk;
+    const questionsJson = JSON.stringify({ questions: payloadChunk });
     return {
       custom_id: `chunk-${idx + 1}`,
       params: {
         model: resolvedModel,
-        max_tokens: 4000,
+        max_tokens: maxTokens,
         system: [
           {
             type: 'text',
-            text: CLAUDE_SYSTEM_PROMPT,
+            text: systemPrompt,
             cache_control: { type: 'ephemeral' },
           },
         ],
         messages: [
           {
             role: 'user',
-            content: makeUserPrompt(questionsJson),
+            content: makeUserPrompt(questionsJson, mode),
           },
         ],
         tools: [{ ...WEB_SEARCH_TOOL }],
@@ -136,12 +173,19 @@ function normalizeAnswersPayload(parsed) {
     if (!Number.isInteger(id) || id < 1 || Number.isNaN(c)) continue;
     const rawCf = Number(raw.cf);
     const cf = Number.isFinite(rawCf) ? Math.max(0, Math.min(1, rawCf)) : 0;
-    answers.push({
+    const item = {
       id,
       c,
       cf,
       s: Boolean(raw.s),
-    });
+    };
+    if (Array.isArray(raw.o)) {
+      item.o = raw.o
+        .map((opt) => String(opt ?? '').trim())
+        .filter(Boolean)
+        .slice(0, 6);
+    }
+    answers.push(item);
   }
   return { answers };
 }
@@ -279,7 +323,7 @@ export function classifyConfidence(cf) {
  * Merges Anthropic Message Batch JSONL output into original questions.
  * Unresolved / errored / out-of-range answers safely fall back to correctOptionId: 0, cf: 0, MANUAL_REVIEW.
  */
-export function mergeBatchResults(questions, jsonlText) {
+export function mergeBatchResults(questions, jsonlText, mode = 'resolve') {
   const safeQuestions = Array.isArray(questions) ? questions : [];
   const answerMap = new Map();
 
@@ -360,7 +404,7 @@ export function mergeBatchResults(questions, jsonlText) {
   for (let idx = 0; idx < safeQuestions.length; idx++) {
     const q = safeQuestions[idx] || {};
     const qText = String(q.questionText ?? q.q ?? '');
-    const opts = Array.isArray(q.options)
+    let opts = Array.isArray(q.options)
       ? q.options
       : Array.isArray(q.o)
         ? q.o
@@ -372,9 +416,19 @@ export function mergeBatchResults(questions, jsonlText) {
     let tier = 'MANUAL_REVIEW';
     let searched = false;
 
+    if (mode === 'generate' && opts.length < 2) {
+      if (ans && Array.isArray(ans.o) && ans.o.length >= 2) {
+        opts = ans.o.slice(0, 4);
+      } else {
+        opts = ['Variant A', 'Variant B', 'Variant C', 'Variant D'];
+      }
+    }
+
     if (ans && Number.isInteger(ans.c) && ans.c >= 0 && ans.c < opts.length) {
       correctOptionId = ans.c;
-      cf = Math.round(ans.cf * 10000) / 10000;
+      cf = mode === 'generate' && (!Array.isArray(ans.o) || ans.o.length < 2)
+        ? 0
+        : Math.round(ans.cf * 10000) / 10000;
       tier = classifyConfidence(cf);
       searched = Boolean(ans.s);
     }

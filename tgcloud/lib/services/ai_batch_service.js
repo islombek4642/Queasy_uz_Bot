@@ -402,13 +402,15 @@ export async function createBatchDraft(
     questions,
     dominantOptionCount = null,
     anomalousOptionItems = [],
+    mode = 'resolve',
   } = {}
 ) {
   if (!Array.isArray(questions) || questions.length === 0) {
     throw new Error('Questions array cannot be empty');
   }
 
-  const minOptions = CONFIG.POLL?.MIN_OPTIONS || 2;
+  const resolvedMode = mode === 'generate' ? 'generate' : 'resolve';
+  const minOptions = resolvedMode === 'generate' ? 0 : (CONFIG.POLL?.MIN_OPTIONS || 2);
   const maxOptions = CONFIG.POLL?.MAX_OPTIONS || 12;
   const sanitizedQuestions = [];
 
@@ -418,14 +420,16 @@ export async function createBatchDraft(
 
     const cleanQ = sanitizeQuestionText(String(q.questionText || '')).trim();
     const rawOpts = Array.isArray(q.options) ? q.options : [];
-    const cleanOpts = sanitizeOptionsList(rawOpts)
-      .map((opt) =>
-        opt && typeof opt === 'object'
-          ? String(opt.text || '').trim()
-          : String(opt || '').trim()
-      )
-      .filter(Boolean)
-      .slice(0, maxOptions);
+    const cleanOpts = resolvedMode === 'generate' && rawOpts.length === 0
+      ? []
+      : sanitizeOptionsList(rawOpts)
+          .map((opt) =>
+            opt && typeof opt === 'object'
+              ? String(opt.text || '').trim()
+              : String(opt || '').trim()
+          )
+          .filter(Boolean)
+          .slice(0, maxOptions);
 
     if (!cleanQ || cleanOpts.length < minOptions) {
       continue;
@@ -481,6 +485,7 @@ export async function createBatchDraft(
   const totalQuestions = sanitizedQuestions.length;
   const questionsJson = JSON.stringify(sanitizedQuestions);
   const resultMeta = {
+    mode: resolvedMode,
     dominantOptionCount: resolvedDominant,
     anomalousOptionItems: resolvedAnomalous,
   };
@@ -721,10 +726,11 @@ export async function startBatchJob(jobId, _ownerId = null) {
   let submittedChunksCount = 0;
 
   try {
-    const chunkSize = CONFIG.AI?.CHUNK_SIZE || 25;
+    const mode = job.resultMeta?.mode === 'generate' ? 'generate' : 'resolve';
+    const chunkSize = mode === 'generate' ? 12 : (CONFIG.AI?.CHUNK_SIZE || 25);
     const chunks = chunkQuestionsForBatch(job.questions, chunkSize);
     const model = job.model || CONFIG.AI?.MODEL || 'claude-opus-5-5';
-    const requests = buildBatchRequests(chunks, model);
+    const requests = buildBatchRequests(chunks, model, { mode });
     const batch = await createAnthropicBatch(apiKey, requests);
 
     if (!batch || !batch.id) {
@@ -738,6 +744,7 @@ export async function startBatchJob(jobId, _ownerId = null) {
       job.resultMeta && typeof job.resultMeta === 'object' ? job.resultMeta : {};
     const nextStartMeta = {
       ...existingStartMeta,
+      mode,
       submittedAt,
     };
 
@@ -754,6 +761,16 @@ export async function startBatchJob(jobId, _ownerId = null) {
       ...job,
       resultMeta: nextStartMeta,
     });
+
+    // Schedule automatic background sync so quiz is created & sent even without manual "Check" click
+    try {
+      const sdkTasks = sdkModule.tasks || sdkModule.default?.tasks;
+      if (sdkTasks && typeof sdkTasks.enqueue === 'function') {
+        await sdkTasks.enqueue('syncAiBatchTask', { jobId: id, attempt: 1 }, { delay: 30 });
+      }
+    } catch (taskErr) {
+      console.warn('[ai_batch_service] Failed to enqueue syncAiBatchTask:', taskErr?.message || taskErr);
+    }
   } catch (err) {
     const errorMessage = String(err?.message || err || 'Failed to submit Anthropic batch').slice(0, 1000);
     await updateJobFields(
@@ -904,8 +921,9 @@ export async function syncBatchJob(
   let meta = null;
 
   try {
+    const mode = job.resultMeta?.mode === 'generate' ? 'generate' : 'resolve';
     const jsonlText = await fetchAnthropicBatchResults(apiKey, batch.results_url);
-    const merged = mergeBatchResults(job.questions, jsonlText);
+    const merged = mergeBatchResults(job.questions, jsonlText, mode);
     resolvedQuestions = merged.resolvedQuestions;
     meta = merged.meta;
 
@@ -929,6 +947,7 @@ export async function syncBatchJob(
     job.resultMeta && typeof job.resultMeta === 'object' ? job.resultMeta : {};
   const completedAt = Math.floor(Date.now() / 1000);
   const mergedResultMeta = {
+    mode: existingMeta.mode || 'resolve',
     dominantOptionCount:
       existingMeta.dominantOptionCount ?? job.dominantOptionCount ?? null,
     anomalousOptionItems: Array.isArray(existingMeta.anomalousOptionItems)
