@@ -22,3 +22,4 @@ export default async function (input, _ctx) {
 
   await sendNextQuestionPoll(api, sessionId, timeLimit);
 }
+
