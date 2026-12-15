@@ -735,6 +735,21 @@ export async function handlePollAnswer(api, pollAnswer) {
   }
 }
 
+async function _sendMessageWithRetry(api, payload) {
+  try {
+    return await api.sendMessage(payload);
+  } catch (err) {
+    const retryAfter = Number(err?.parameters?.retry_after || 0);
+    const isRateLimit = err?.error_code === 429 || err?.message?.includes('429') || retryAfter > 0;
+    if (isRateLimit) {
+      const waitMs = Math.min(Math.max(1, retryAfter || 2), 5) * 1000;
+      await new Promise((r) => setTimeout(r, waitMs));
+      return await api.sendMessage(payload);
+    }
+    throw err;
+  }
+}
+
 async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
   if (!session) return false;
   try {
@@ -766,22 +781,32 @@ async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
         .where(eq(quizSessions.id, session.id))
         .run();
       if (CONFIG.TURSO?.ENABLED && session.chatId) {
-        turso.run(
+        await turso.run(
           'UPDATE quiz_sessions SET current_index = ? WHERE chat_id = ? AND is_active = 1',
           [resumeIndex, session.chatId]
         ).catch(() => {});
       }
       const lang = session.lang || 'UZ';
       try {
-        await api.sendMessage({
+        await _sendMessageWithRetry(api, {
           chat_id: session.chatId,
           text: getMessage('QUIZ_AUTO_STOPPED_INACTIVITY', lang),
         });
-      } catch {}
+      } catch (msgErr) {
+        await logAppError('_shouldAutoStopOnTimeout:sendMessage', msgErr?.message || String(msgErr), {
+          sessionId: session.id,
+          chatId: session.chatId,
+        });
+      }
       await finishSession(api, session.id, true);
       return true;
     }
-  } catch {}
+  } catch (err) {
+    await logAppError('_shouldAutoStopOnTimeout:ERROR', err?.message || String(err), {
+      sessionId: session?.id,
+      chatId: session?.chatId,
+    });
+  }
   return false;
 }
 
@@ -916,7 +941,7 @@ export async function finishSession(api, sessionId, isStopped = false) {
     .run();
 
   if (CONFIG.TURSO?.ENABLED && session?.chatId) {
-    turso.run(
+    await turso.run(
       'UPDATE quiz_sessions SET is_active = 0, correct_count = ?, wrong_count = ?, current_index = ? WHERE chat_id = ? AND is_active = 1',
       [session.correctCount || 0, session.wrongCount || 0, session.currentIndex || 0, session.chatId]
     ).catch(() => {});
@@ -1031,7 +1056,7 @@ export async function finishSession(api, sessionId, isStopped = false) {
     }
     const reply_markup = { inline_keyboard };
 
-    await api.sendMessage({
+    await _sendMessageWithRetry(api, {
       chat_id: session.chatId,
       text,
       parse_mode: 'HTML',
