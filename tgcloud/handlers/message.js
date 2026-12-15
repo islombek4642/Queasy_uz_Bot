@@ -567,15 +567,33 @@ export default async function (message, ctx) {
       dmSent = false;
     }
 
-    await api.sendMessage({
-      chat_id: chatId,
-      text: getMessage(dmSent ? 'ADMIN_CLONE_SUCCESS' : 'ADMIN_CLONE_SUCCESS_NO_DM', lang, {
-        title: safeTitle,
-        target: targetLabel,
-      }),
-      parse_mode: 'HTML',
-      reply_markup: getMainKeyboard(lang, isAdmin),
+    const confirmText = getMessage(dmSent ? 'ADMIN_CLONE_SUCCESS' : 'ADMIN_CLONE_SUCCESS_NO_DM', lang, {
+      title: safeTitle,
+      target: targetLabel,
     });
+    const promptMessageId = Number(data?.promptMessageId || 0);
+    let edited = false;
+    if (promptMessageId) {
+      try {
+        await api.editMessageText({
+          chat_id: chatId,
+          message_id: promptMessageId,
+          text: confirmText,
+          parse_mode: 'HTML',
+        });
+        edited = true;
+      } catch {
+        edited = false;
+      }
+    }
+    if (!edited) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: confirmText,
+        parse_mode: 'HTML',
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+    }
     return;
   }
 

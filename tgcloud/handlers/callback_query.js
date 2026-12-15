@@ -1105,9 +1105,8 @@ export default async function (callbackQuery, ctx) {
       return;
     }
 
-    await setUserState(userId, STATES.ADMIN_CLONE_TO_USER, { quizId });
     await answer();
-    await api.sendMessage({
+    const promptMsg = await api.sendMessage({
       chat_id: chatId,
       text: getMessage('ADMIN_CLONE_PICK_PROMPT', lang),
       parse_mode: 'HTML',
@@ -1130,6 +1129,10 @@ export default async function (callbackQuery, ctx) {
         resize_keyboard: true,
         one_time_keyboard: true,
       },
+    });
+    await setUserState(userId, STATES.ADMIN_CLONE_TO_USER, {
+      quizId,
+      promptMessageId: promptMsg?.message_id || null,
     });
     return;
   }
