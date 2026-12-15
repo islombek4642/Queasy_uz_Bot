@@ -202,29 +202,60 @@ function countQuestionOnlyLines(lines) {
 
 function extractQuestionOnlyItems(lines) {
   if (!Array.isArray(lines) || lines.length === 0) return [];
+
+  let numberedCount = 0;
+  let qPrefixedCount = 0;
+  for (const raw of lines) {
+    const t = String(raw || '').trim();
+    if (!t || t.length < 6) continue;
+    if (/^(?:№\s*)?\d{1,4}[.)"']\s*\S/.test(t)) numberedCount++;
+    else if (/^\?+\s*\S/.test(t)) qPrefixedCount++;
+  }
+
+  const useNumbered = numberedCount >= 2;
+  const useQPrefixed = !useNumbered && qPrefixedCount >= 2;
   const items = [];
 
+  if (useNumbered || useQPrefixed) {
+    const startRe = useNumbered
+      ? /^(?:№\s*)?\d{1,4}[.)"']\s*(\S[\s\S]*)$/
+      : /^\?+\s*(\S[\s\S]*)$/;
+    let current = '';
+
+    for (const raw of lines) {
+      const t = String(raw || '').trim();
+      if (!t) continue;
+      if (/^\d{1,3}$/.test(t)) continue; // skip stray page numbers
+
+      const m = startRe.exec(t);
+      if (m) {
+        if (current.length >= 4) {
+          items.push({ questionText: current, options: [], correctOptionId: -1 });
+        }
+        current = m[1].trim();
+      } else if (current) {
+        current = `${current} ${t}`.replace(/\s+/g, ' ').trim();
+      }
+    }
+    if (current.length >= 4) {
+      items.push({ questionText: current, options: [], correctOptionId: -1 });
+    }
+    return items;
+  }
+
+  // Fallback: questions ending with '?' (merge multi-line continuations until '?')
+  let buffer = '';
   for (const raw of lines) {
-    let t = String(raw || '').trim();
-    if (!t || t.length < 6) continue;
-
-    const isNumbered = /^(?:№\s*)?\d{1,4}[.)"']\s*\S/.test(t);
-    const isQPrefixed = /^\?+\s*\S/.test(t);
-    const isQEnded = t.endsWith('?') && t.split(/\s+/).length >= 3;
-
-    if (!isNumbered && !isQPrefixed && !isQEnded) continue;
-
-    t = t
-      .replace(/^(?:№\s*)?\d{1,4}[.)"']\s*/, '')
-      .replace(/^\?+\s*/, '')
-      .trim();
-
-    if (t.length >= 4) {
-      items.push({
-        questionText: t,
-        options: [],
-        correctOptionId: -1,
-      });
+    const t = String(raw || '').trim();
+    if (!t) {
+      buffer = '';
+      continue;
+    }
+    if (/^\d{1,3}$/.test(t)) continue;
+    buffer = buffer ? `${buffer} ${t}` : t;
+    if (t.endsWith('?') && buffer.split(/\s+/).length >= 3 && buffer.length >= 6) {
+      items.push({ questionText: buffer.trim(), options: [], correctOptionId: -1 });
+      buffer = '';
     }
   }
 

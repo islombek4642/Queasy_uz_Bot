@@ -189,9 +189,21 @@ async function sendQuestionOnlyAiDraft(chatId, baseName, result, lang, adminCtx 
   });
   if (!draft?.id) return false;
 
-  const sentMsg = await api.sendMessage({
+  const txtContent = items
+    .map((q, idx) => `${idx + 1}. ${String(q.questionText || '').trim()}`)
+    .join('\n\n');
+  const safeBase = String(baseName || 'test')
+    .replace(/\.[^/.]+$/, '')
+    .replace(/[^a-zA-Z0-9а-яА-ЯёЁўқғҳЎҚҒҲ\s_-]/g, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .slice(0, 40) || 'test';
+  const bytes = new TextEncoder().encode(txtContent);
+
+  const sentMsg = await api.sendDocument({
     chat_id: chatId,
-    text: getMessage('AI_QUESTION_ONLY_DETECTED', lang, { count: items.length }),
+    document: new InputFile(bytes, `${safeBase}_questions.txt`, { type: 'text/plain; charset=utf-8' }),
+    caption: getMessage('AI_QUESTION_ONLY_DETECTED', lang, { count: items.length }),
     parse_mode: 'HTML',
     reply_markup: {
       inline_keyboard: [
