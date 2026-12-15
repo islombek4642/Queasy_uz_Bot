@@ -536,47 +536,61 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
       description: err?.description,
     });
     if (isRateLimit) {
-      try {
-        const stringOptions = options.map((o) => (typeof o === 'object' ? (o.text || String(o)) : String(o)));
-        const openPeriod = Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION));
-        const retryPollMsg = await api.sendPoll({
-          chat_id: session.chatId,
-          question: questionTitle,
-          options: stringOptions,
-          is_anonymous: false,
-          type: 'quiz',
-          correct_option_id: correctOptionId,
-          explanation,
-          shuffle_options: shuffleOptions,
-          open_period: openPeriod,
-          reply_markup: nextBtnMarkup,
-        });
-        if (retryPollMsg && retryPollMsg.poll) {
-          await db
-            .update(quizSessions)
-            .set({
-              lastPollId: retryPollMsg.poll.id,
-              lastPollMessageId: retryPollMsg.message_id,
-              lastPollSentAt: Math.floor(Date.now() / 1000),
-            })
-            .where(eq(quizSessions.id, sessionId))
-            .run();
-          try {
-            await tasks.enqueue(
-              'advanceGroupPollFallback',
-              { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
-              { delay: openPeriod + 3 }
-            );
-          } catch {}
-          return true; // success on retry
+      const retryAfter = Number(err?.parameters?.retry_after || 0);
+      if (retryAfter > 0 && retryAfter <= 5) {
+        await new Promise((r) => setTimeout(r, retryAfter * 1000));
+        try {
+          const stringOptions = options.map((o) => (typeof o === 'object' ? (o.text || String(o)) : String(o)));
+          const openPeriod = Math.max(CONFIG.POLL.MIN_DURATION, Math.min(timeLimit, CONFIG.POLL.MAX_DURATION));
+          const retryPollMsg = await api.sendPoll({
+            chat_id: session.chatId,
+            question: questionTitle,
+            options: stringOptions,
+            is_anonymous: false,
+            type: 'quiz',
+            correct_option_id: correctOptionId,
+            explanation,
+            shuffle_options: shuffleOptions,
+            open_period: openPeriod,
+            reply_markup: nextBtnMarkup,
+          });
+          if (retryPollMsg && retryPollMsg.poll) {
+            await db
+              .update(quizSessions)
+              .set({
+                lastPollId: retryPollMsg.poll.id,
+                lastPollMessageId: retryPollMsg.message_id,
+                lastPollSentAt: Math.floor(Date.now() / 1000),
+              })
+              .where(eq(quizSessions.id, sessionId))
+              .run();
+            if (CONFIG.TURSO?.ENABLED) {
+              turso.run(
+                'UPDATE quiz_sessions SET last_poll_sent_at = unixepoch(), current_index = ? WHERE chat_id = ? AND is_active = 1',
+                [session.currentIndex, session.chatId]
+              ).catch(() => {});
+            }
+            try {
+              await tasks.enqueue(
+                'advanceGroupPollFallback',
+                { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
+                { delay: openPeriod + 3 }
+              );
+            } catch {}
+            return true; // success on retry
+          }
+        } catch (retryErr) {
+          console.error(`[_trySendQuestionPoll] Rate limit retry failed:`, retryErr?.message);
+          await logAppError('_trySendQuestionPoll:RETRY_FAILED', retryErr?.message || String(retryErr), {
+            sessionId,
+            currentIndex: session?.currentIndex,
+          });
+          const retry2 = Number(retryErr?.parameters?.retry_after || retryAfter || 5);
+          await _enqueueGroupPollRetry(sessionId, session.currentIndex, timeLimit, retry2);
+          return 'RATE_LIMITED';
         }
-      } catch (retryErr) {
-        console.error(`[_trySendQuestionPoll] Rate limit retry failed:`, retryErr?.message);
-        await logAppError('_trySendQuestionPoll:RETRY_FAILED', retryErr?.message || String(retryErr), {
-          sessionId,
-          currentIndex: session?.currentIndex,
-        });
       }
+      await _enqueueGroupPollRetry(sessionId, session.currentIndex, timeLimit, retryAfter || 5);
       return 'RATE_LIMITED';
     }
     return false;
@@ -735,6 +749,22 @@ export async function handlePollAnswer(api, pollAnswer) {
   }
 }
 
+async function _enqueueGroupPollRetry(sessionId, expectedIndex, timeLimit, retryAfterSec = 5) {
+  try {
+    const key = `poll_retry:${sessionId}:${expectedIndex}`;
+    const attempt = await cache.incr(key, 1, { ttl: 300 });
+    if (attempt > 5) return;
+    const delay = Math.min(Math.max(5, Number(retryAfterSec || 5) + 2), 45);
+    await tasks.enqueue(
+      'retryGroupPollTask',
+      { sessionId, expectedIndex, timeLimit },
+      { delay }
+    );
+  } catch (err) {
+    console.warn('[_enqueueGroupPollRetry] Failed:', err?.message || err);
+  }
+}
+
 async function _sendMessageWithRetry(api, payload) {
   try {
     return await api.sendMessage(payload);
@@ -830,14 +860,16 @@ async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
   return false;
 }
 
-async function _stopPreviousGroupPoll(api, session) {
+async function _stopPreviousGroupPoll(api, session, alreadyClosedByTelegram = false) {
   if (!session?.isGroup || !session?.lastPollMessageId) return;
-  try {
-    await api.stopPoll({
-      chat_id: session.chatId,
-      message_id: session.lastPollMessageId,
-    });
-  } catch {}
+  if (!alreadyClosedByTelegram) {
+    try {
+      await api.stopPoll({
+        chat_id: session.chatId,
+        message_id: session.lastPollMessageId,
+      });
+    } catch {}
+  }
   try {
     await api.editMessageReplyMarkup({
       chat_id: session.chatId,
@@ -932,7 +964,7 @@ export async function advanceGroupRoundByPollId(api, pollId) {
     return;
   }
 
-  await _stopPreviousGroupPoll(api, session);
+  await _stopPreviousGroupPoll(api, session, true);
 
   if (nextIndex >= session.totalQuestions) {
     await finishSession(api, session.id);
