@@ -16,7 +16,7 @@ export default {
 
   // Mode buttons
   BTN_MODE_FULL: '• Full Quiz',
-  BTN_MODE_RANGE: '• Range Quiz',
+  BTN_MODE_RANGE: '• Split Play',
   BTN_MODE_RANDOM: '• Random Quiz',
   BTN_STOP_QUIZ: '🛑 Stop Quiz',
   BTN_CANCEL: '❌ Cancel',
@@ -40,7 +40,7 @@ export default {
 
   // Start & Help
   START_WELCOME: '👋 <b>Hello, {name}!</b>\n\n🎯 Welcome to <b>Queasy Test Platform</b>!\n\nEasily create and upload quizzes, take them solo or in Telegram groups, and track your performance.\n\nSend a quiz text or file, or pick an option below:',
-  HELP_TEXT: '📖 <b>Bot User Guide:</b>\n\n1️⃣ <b>Upload Quiz:</b> Send quiz text or upload PDF (.pdf), Word (.docx), Excel (.xlsx), or .txt.\n2️⃣ <b>Formats:</b> ABC (A, B, C, D), GIFT, Block (==== / ++++), Legacy (? / + / =).\n3️⃣ <b>Modes:</b>\n• <i>Full Quiz</i> — all questions sequentially.\n• <i>Range Quiz</i> — specific range, e.g. 1-30.\n• <i>Random Quiz</i> — shuffled sample questions.\n4️⃣ <b>In Groups:</b> Add bot to your group and use /quiz command!',
+  HELP_TEXT: '📖 <b>Bot User Guide:</b>\n\n1️⃣ <b>Upload Quiz:</b> Send quiz text or upload PDF (.pdf), Word (.docx), Excel (.xlsx), or .txt.\n2️⃣ <b>Formats:</b> ABC (A, B, C, D), GIFT, Block (==== / ++++), Legacy (? / + / =).\n3️⃣ <b>Modes:</b>\n• <i>Full Quiz</i> — all questions sequentially.\n• <i>Split Play</i> — solve by parts, e.g. 1-30.\n• <i>Random Quiz</i> — shuffled sample questions.\n4️⃣ <b>In Groups:</b> Add bot to your group and use /quiz command!',
 
   // Upload & Parser
   UPLOAD_INSTRUCTION: '📝 <b>Send quiz text</b> or upload a <b>.pdf / .docx / .xlsx / .txt</b> file.\n\nSupported formats:\n• <b>ABC format:</b> 1. Question... A) Answer...\n• <b>GIFT format:</b> Question { =Correct ~Wrong }\n• <b>Block format:</b> ++++ and ====\n• <b>Legacy format:</b> ?Question +Correct =Wrong',
@@ -78,7 +78,7 @@ export default {
   SPLIT_QUIZ_SUCCESS: '✅ Quiz split into <b>{count} parts</b>!\n\n{list}\n\nAll parts are saved in «📚 My Quizzes».',
   SPLIT_QUIZ_TOO_SMALL: '⚠️ Not enough questions to split this quiz.',
   SPLIT_QUIZ_TOO_MANY: '⚠️ Cannot create more than 20 parts. Pick a larger chunk size.',
-  RANGE_PICK_PROMPT: '📦 <b>Range / Split Play</b> ({total} questions)\n\nPick a chunk size and tap any part to start:',
+  RANGE_PICK_PROMPT: '📦 <b>Split Play</b> ({total} questions)\n\nPick a chunk size and tap any part to start:',
   BTN_RANGE_STEP: '{n} each',
   BTN_RANGE_MANUAL: '✏️ Enter manually',
   GROUP_LAUNCH_MODE_PROMPT: '👥 <b>Group Launch</b> — «{title}» ({total} questions)\n\nStart all questions or launch a part?',
@@ -91,7 +91,7 @@ export default {
   POLL_FALLBACK_OPTION_2: 'Option 2',
 
   // Quiz Modes & Prompts
-  PROMPT_SELECT_MODE: '📚 <b>Select Quiz Mode:</b>\n\n• <b>Full Quiz</b> — Solve all questions sequentially.\n• <b>Range Quiz</b> — Select a specific range of questions (e.g. 1-25).\n• <b>Random Quiz</b> — Solve a random sample of questions.',
+  PROMPT_SELECT_MODE: '📚 <b>Select Quiz Mode:</b>\n\n• <b>Full Quiz</b> — Solve all questions sequentially.\n• <b>Split Play</b> — Solve a specific part of questions (e.g. 1-25).\n• <b>Random Quiz</b> — Solve a random sample of questions.',
   PROMPT_ENTER_RANGE: '📝 <b>Enter question range</b> (e.g. 1-25 or 50-100):\nTotal questions: <b>{total}</b>',
   PROMPT_ENTER_RANDOM_COUNT: '🔢 <b>How many random questions do you want to solve?</b>\n(Enter a number between 1 and {total}):',
   ERR_INVALID_RANGE: '⚠️ Invalid range. E.g.: 1-25 or 50-100',
