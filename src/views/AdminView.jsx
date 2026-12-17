@@ -527,7 +527,14 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 {distSessions.map((item) => {
                   const isExpanded = expandedDistId === item.id;
                   const diffMin = item.startedAt ? Math.max(0, Math.floor((Date.now() / 1000 - item.startedAt) / 60)) : null;
-                  const agoLabel = diffMin === null ? '' : diffMin < 1 ? 'hozir' : `${diffMin}m`;
+                  const agoLabel =
+                    diffMin === null
+                      ? ''
+                      : diffMin < 1
+                        ? 'hozir'
+                        : diffMin >= 60
+                          ? `${Math.floor(diffMin / 60)}h${diffMin % 60 ? ` ${diffMin % 60}m` : ''}`
+                          : `${diffMin}m`;
                   const startedTime = item.startedAt
                     ? new Date(item.startedAt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                     : '';
