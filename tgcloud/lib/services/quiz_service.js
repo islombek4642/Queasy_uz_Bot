@@ -523,7 +523,8 @@ export async function splitQuizIntoParts(quizId, ownerId, chunkSize = 50, lang =
     const startIdx = p * step;
     const endIdx = Math.min(total, startIdx + step);
     const slice = quiz.questions.slice(startIdx, endIdx);
-    const partTitle = `${baseTitle} (${p + 1}/${totalParts}: ${startIdx + 1}–${endIdx})`;
+    const partPrefix = `[${p + 1}/${totalParts}: ${startIdx + 1}–${endIdx}] `;
+    const partTitle = `${partPrefix}${baseTitle}`.slice(0, 200);
     const created = await createQuiz(oId, partTitle, slice, {
       timeLimit: quiz.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT,
       shuffleOptions: quiz.shuffleOptions !== false,
