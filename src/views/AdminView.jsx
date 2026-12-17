@@ -574,13 +574,10 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                                 Boshlangan: <strong>{startedTime}</strong> ({agoLabel})
                               </span>
                             )}
-                            {item.username ? (
+                            {(item.username || item.userId) && (
                               <button
                                 type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openTelegramProfile(item.username);
-                                }}
+                                onClick={(e) => openTelegramProfile(e, item.username, item.userId)}
                                 style={{
                                   padding: '4px 10px',
                                   borderRadius: 'var(--radius-full)',
@@ -592,13 +589,9 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                                   cursor: 'pointer',
                                 }}
                               >
-                                @{item.username} ↗
+                                {item.username ? `@${item.username}` : `ID: ${item.userId}`} ↗
                               </button>
-                            ) : item.userId ? (
-                              <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                                ID: {item.userId}
-                              </span>
-                            ) : null}
+                            )}
                           </div>
                         </div>
                       )}
