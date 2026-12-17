@@ -426,52 +426,84 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
         </button>
       </div>
 
-      {/* Segmented Tab Bar */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-          gap: '4px',
-          padding: '4px',
-          width: '100%',
-          boxSizing: 'border-box',
-          borderRadius: 'var(--radius-md)',
-          backgroundColor: 'var(--bg-secondary)',
-          border: '1px solid var(--surface-border)',
-        }}
-      >
-        {[
+      {/* Liquid Glass Capsule Segmented Tab Bar */}
+      {(() => {
+        const adminTabs = [
           { id: 'stats', label: t('ADMIN_TAB_STATS') },
           { id: 'users', label: t('ADMIN_TAB_USERS') },
           { id: 'groups', label: t('ADMIN_TAB_GROUPS') },
           { id: 'ai_batch', label: t('ADMIN_TAB_AI_BATCH') },
-        ].map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => handleTabChange(tab.id)}
+        ];
+        const activeTabIndex = Math.max(0, adminTabs.findIndex((tb) => tb.id === activeTab));
+        return (
+          <div
+            style={{
+              position: 'relative',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+              padding: '4px',
+              width: '100%',
+              boxSizing: 'border-box',
+              borderRadius: 'var(--radius-full)',
+              background: 'var(--surface-dock)',
+              backdropFilter: 'blur(24px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+              border: '1px solid var(--surface-border)',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
+            <div
+              aria-hidden="true"
               style={{
-                padding: '8px 4px',
-                borderRadius: 'var(--radius-sm)',
-                border: 'none',
-                fontWeight: '700',
-                fontSize: '0.76rem',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                minWidth: 0,
-                backgroundColor: isActive ? 'var(--accent-primary)' : 'transparent',
-                color: isActive ? '#fff' : 'var(--text-secondary)',
-                transition: 'all var(--transition-fast)',
-                cursor: 'pointer',
+                position: 'absolute',
+                top: '4px',
+                bottom: '4px',
+                left: '4px',
+                width: 'calc((100% - 8px) / 4)',
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: 'var(--dock-active-bg)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+                transform: `translateX(${activeTabIndex * 100}%)`,
+                transition: 'transform 0.36s cubic-bezier(0.32, 1.25, 0.45, 1)',
+                pointerEvents: 'none',
               }}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+            />
+            {adminTabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabChange(tab.id)}
+                  style={{
+                    position: 'relative',
+                    zIndex: 1,
+                    padding: '9px 4px',
+                    borderRadius: 'var(--radius-full)',
+                    border: 'none',
+                    fontWeight: isActive ? '700' : '600',
+                    fontSize: '0.76rem',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    minWidth: 0,
+                    backgroundColor: 'transparent',
+                    color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                    WebkitUserSelect: 'none',
+                    touchAction: 'manipulation',
+                    WebkitTapHighlightColor: 'transparent',
+                    transition: 'color 0.22s ease',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        );
+      })()}
 
       {/* Inner Sub-page: User Detail */}
       {selectedUserDetail ? (() => {

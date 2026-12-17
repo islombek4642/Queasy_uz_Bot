@@ -582,10 +582,11 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <BottomNav
-        activeTab={showKiutView || showMistakesView || showCreator || inspectQuizId || showAdminView || activeAiBatchId ? null : activeTab}
+        activeTab={showKiutView || showMistakesView || showFlashcardsView || showCreator || inspectQuizId || showAdminView || activeAiBatchId ? null : activeTab}
         onSelectTab={(tab) => {
           setShowKiutView(false);
           setShowMistakesView(false);
+          setShowFlashcardsView(false);
           setShowAdminView(false);
           setAdminInitialTab('stats');
           setActiveAiBatchId(null);

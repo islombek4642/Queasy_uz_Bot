@@ -172,37 +172,53 @@ export function BottomNav({ activeTab, onSelectTab }) {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '2px',
                 padding: '6px 4px',
                 borderRadius: 'var(--radius-full)',
                 color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                transform: isPressed ? 'scale(0.91)' : 'scale(1)',
-                transition: 'color 0.22s ease, transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
+                cursor: 'pointer',
+                userSelect: 'none',
+                WebkitUserSelect: 'none',
+                touchAction: 'manipulation',
+                transition: 'color 0.22s ease',
                 WebkitTapHighlightColor: 'transparent',
               }}
             >
-              <Icon
-                icon={tab.icon}
-                width="20"
-                height="20"
+              <div
                 style={{
-                  transform: isActive ? 'scale(1.08)' : 'scale(1)',
-                  transition: 'transform 0.32s cubic-bezier(0.32, 1.25, 0.45, 1)',
-                }}
-              />
-              <span
-                style={{
-                  fontSize: '0.67rem',
-                  fontWeight: isActive ? '700' : '500',
-                  letterSpacing: '-0.15px',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  maxWidth: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '2px',
+                  width: '100%',
+                  pointerEvents: 'none',
+                  transform: isPressed ? 'scale(0.91)' : 'scale(1)',
+                  transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
                 }}
               >
-                {tab.label}
-              </span>
+                <Icon
+                  icon={tab.icon}
+                  width="20"
+                  height="20"
+                  style={{
+                    transform: isActive ? 'scale(1.08)' : 'scale(1)',
+                    transition: 'transform 0.32s cubic-bezier(0.32, 1.25, 0.45, 1)',
+                  }}
+                />
+                <span
+                  style={{
+                    fontSize: '0.67rem',
+                    fontWeight: isActive ? '700' : '500',
+                    letterSpacing: '-0.15px',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100%',
+                  }}
+                >
+                  {tab.label}
+                </span>
+              </div>
             </button>
           );
         })}
@@ -236,13 +252,27 @@ export function BottomNav({ activeTab, onSelectTab }) {
           boxShadow: isProfileActive
             ? '0 6px 20px var(--accent-glow)'
             : 'var(--shadow-lg)',
-          transform: pressedId === NAV_PROFILE ? 'scale(0.91)' : 'scale(1)',
-          transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1), border-color 0.22s ease, box-shadow 0.22s ease',
+          cursor: 'pointer',
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
+          touchAction: 'manipulation',
+          transition: 'border-color 0.22s ease, box-shadow 0.22s ease',
           pointerEvents: isHidden ? 'none' : 'auto',
           WebkitTapHighlightColor: 'transparent',
         }}
       >
-        <Avatar user={user} size={40} showRing={false} />
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+            transform: pressedId === NAV_PROFILE ? 'scale(0.91)' : 'scale(1)',
+            transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
+          }}
+        >
+          <Avatar user={user} size={40} showRing={false} />
+        </div>
       </button>
     </div>
   );
