@@ -75,6 +75,17 @@ export function getQuizCardKeyboard(quiz, lang = 'UZ', isOwner = true, hasMistak
         callback_data: `${ACTIONS.DELETE_QUIZ_PREFIX}${quiz.id}`,
       },
     ]);
+    const qTotal = Array.isArray(quiz.questions)
+      ? quiz.questions.length
+      : Number(quiz.questionCount || 0);
+    if (qTotal >= 20) {
+      inline_keyboard.push([
+        {
+          text: getMessage('BTN_SPLIT_QUIZ', lang),
+          callback_data: `${ACTIONS.SPLIT_QUIZ_PREFIX}${quiz.id}`,
+        },
+      ]);
+    }
   } else {
     inline_keyboard.push([
       {
@@ -240,11 +251,67 @@ export function getMistakesPageKeyboard(grouped, page = 0, lang = 'UZ') {
   return { inline_keyboard };
 }
 
+export function buildChunkPickerKeyboard({
+  total,
+  step = 50,
+  stepPrefix,
+  pickPrefix,
+  manualCallbackData = null,
+  backCallbackData = null,
+  lang = 'UZ',
+}) {
+  const inline_keyboard = [];
+  const steps = [25, 50, 100].filter((s) => s < total);
+  if (steps.length > 0) {
+    inline_keyboard.push(
+      steps.map((s) => ({
+        text: `${s === step ? '✓ ' : ''}${getMessage('BTN_RANGE_STEP', lang, { n: s })}`,
+        callback_data: `${stepPrefix}${s}`,
+      }))
+    );
+  }
+
+  const effectiveStep = Math.max(10, Math.min(step, total));
+  const chunks = [];
+  for (let start = 1; start <= total; start += effectiveStep) {
+    const end = Math.min(total, start + effectiveStep - 1);
+    chunks.push({
+      text: `${start}–${end}`,
+      callback_data: `${pickPrefix}${start}:${end}`,
+    });
+  }
+
+  for (let i = 0; i < chunks.length; i += 3) {
+    inline_keyboard.push(chunks.slice(i, i + 3));
+  }
+
+  if (manualCallbackData) {
+    inline_keyboard.push([
+      {
+        text: getMessage('BTN_RANGE_MANUAL', lang),
+        callback_data: manualCallbackData,
+      },
+    ]);
+  }
+
+  if (backCallbackData) {
+    inline_keyboard.push([
+      {
+        text: getMessage('BTN_BACK', lang),
+        callback_data: backCallbackData,
+      },
+    ]);
+  }
+
+  return { inline_keyboard };
+}
+
 export default {
   getQuizCardKeyboard,
   getMyQuizzesPageKeyboard,
   getTimeLimitKeyboard,
   getConfirmDeleteKeyboard,
   getMistakesPageKeyboard,
+  buildChunkPickerKeyboard,
 };
 

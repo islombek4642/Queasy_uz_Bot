@@ -33,6 +33,7 @@ import {
   deleteQuiz,
   updateQuizSettings,
   cloneQuiz,
+  splitQuizIntoParts,
 } from '../lib/services/quiz_service.js';
 
 import {
@@ -92,6 +93,7 @@ import {
   getTimeLimitKeyboard,
   getConfirmDeleteKeyboard,
   getMistakesPageKeyboard,
+  buildChunkPickerKeyboard,
 } from '../lib/keyboards/quiz_keyboard.js';
 import {
   getAdminDashboardKeyboard,
@@ -524,9 +526,59 @@ export default async function (callbackQuery, ctx) {
   // 4c. Confirm Group Quiz launch in selected group
   if (data.startsWith(ACTIONS.CONFIRM_GROUP_QUIZ_PREFIX)) {
     const raw = data.replace(ACTIONS.CONFIRM_GROUP_QUIZ_PREFIX, '');
-    const [quizIdStr, targetGroupIdStr] = raw.split(':');
+    const [quizIdStr, targetGroupIdStr, launchMode] = raw.split(':');
     const quizId = parseInt(quizIdStr, 10);
     const targetGroupId = parseInt(targetGroupIdStr, 10);
+
+    const quiz = await getQuizById(quizId);
+    if (!quiz || !quiz.questions || quiz.questions.length === 0) {
+      await answer(getMessage('ERR_QUIZ_EMPTY', lang), true);
+      return;
+    }
+
+    if (quiz.questions.length > 30 && launchMode !== 'full') {
+      await answer();
+      const promptText = getMessage('GROUP_LAUNCH_MODE_PROMPT', lang, {
+        title: quiz.title,
+        total: quiz.questions.length,
+      });
+      const reply_markup = {
+        inline_keyboard: [
+          [
+            {
+              text: getMessage('BTN_GROUP_LAUNCH_FULL', lang, { total: quiz.questions.length }),
+              callback_data: `${ACTIONS.CONFIRM_GROUP_QUIZ_PREFIX}${quizId}:${targetGroupId}:full`,
+            },
+          ],
+          [
+            {
+              text: getMessage('BTN_GROUP_LAUNCH_SPLIT', lang),
+              callback_data: `${ACTIONS.GROUP_CHUNK_STEP_PREFIX}${quizId}:${targetGroupId}:50`,
+            },
+          ],
+          [
+            {
+              text: getMessage('BTN_BACK', lang),
+              callback_data: `${ACTIONS.START_GROUP_QUIZ_PREFIX}${quizId}`,
+            },
+          ],
+        ],
+      };
+      if (messageId) {
+        try {
+          await api.editMessageText({
+            chat_id: chatId,
+            message_id: messageId,
+            text: promptText,
+            parse_mode: 'HTML',
+            reply_markup,
+          });
+          return;
+        } catch {}
+      }
+      await api.sendMessage({ chat_id: chatId, text: promptText, parse_mode: 'HTML', reply_markup });
+      return;
+    }
 
     const res = await announceGroupLobby(api, {
       chatId: targetGroupId,
@@ -553,6 +605,76 @@ export default async function (callbackQuery, ctx) {
         text: announcedText,
         parse_mode: 'HTML',
       });
+    } else {
+      await answer(`⚠️ ${res.error || getMessage('ERR_UNKNOWN', lang)}`, true);
+    }
+    return;
+  }
+
+  // 4c2. Group chunk step selector
+  if (data.startsWith(ACTIONS.GROUP_CHUNK_STEP_PREFIX)) {
+    const raw = data.replace(ACTIONS.GROUP_CHUNK_STEP_PREFIX, '');
+    const [quizIdStr, targetGroupIdStr, stepStr] = raw.split(':');
+    const quizId = parseInt(quizIdStr, 10);
+    const targetGroupId = parseInt(targetGroupIdStr, 10);
+    const step = parseInt(stepStr, 10) || 50;
+
+    const quiz = await getQuizById(quizId);
+    if (!quiz || !quiz.questions?.length) {
+      await answer(getMessage('ERR_QUIZ_EMPTY', lang), true);
+      return;
+    }
+    await answer();
+    const reply_markup = buildChunkPickerKeyboard({
+      total: quiz.questions.length,
+      step,
+      stepPrefix: `${ACTIONS.GROUP_CHUNK_STEP_PREFIX}${quizId}:${targetGroupId}:`,
+      pickPrefix: `${ACTIONS.GROUP_CHUNK_PICK_PREFIX}${quizId}:${targetGroupId}:`,
+      backCallbackData: `${ACTIONS.CONFIRM_GROUP_QUIZ_PREFIX}${quizId}:${targetGroupId}`,
+      lang,
+    });
+    const text = getMessage('RANGE_PICK_PROMPT', lang, { total: quiz.questions.length });
+    if (messageId) {
+      try {
+        await api.editMessageText({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML', reply_markup });
+        return;
+      } catch {}
+    }
+    await api.sendMessage({ chat_id: chatId, text, parse_mode: 'HTML', reply_markup });
+    return;
+  }
+
+  // 4c3. Group chunk selected -> announce lobby with range
+  if (data.startsWith(ACTIONS.GROUP_CHUNK_PICK_PREFIX)) {
+    const raw = data.replace(ACTIONS.GROUP_CHUNK_PICK_PREFIX, '');
+    const [quizIdStr, targetGroupIdStr, startStr, endStr] = raw.split(':');
+    const quizId = parseInt(quizIdStr, 10);
+    const targetGroupId = parseInt(targetGroupIdStr, 10);
+    const start = parseInt(startStr, 10);
+    const end = parseInt(endStr, 10);
+
+    const res = await announceGroupLobby(api, {
+      chatId: targetGroupId,
+      userId,
+      quizId,
+      range: [start, end],
+    });
+
+    if (res.success) {
+      await answer(getMessage('GROUP_LOBBY_PREPARED', lang), false);
+      const announcedText = getMessage('GROUP_LOBBY_ANNOUNCED', lang);
+      if (messageId) {
+        try {
+          await api.editMessageText({
+            chat_id: chatId,
+            message_id: messageId,
+            text: announcedText,
+            parse_mode: 'HTML',
+          });
+          return;
+        } catch {}
+      }
+      await api.sendMessage({ chat_id: chatId, text: announcedText, parse_mode: 'HTML' });
     } else {
       await answer(`⚠️ ${res.error || getMessage('ERR_UNKNOWN', lang)}`, true);
     }
@@ -674,7 +796,7 @@ export default async function (callbackQuery, ctx) {
     return;
   }
 
-  // 6. Solo Mode: Range Test
+  // 6. Solo Mode: Range Test (instant chunk picker + manual option)
   if (data.startsWith('mode_range:')) {
     const quizId = parseInt(data.replace('mode_range:', ''), 10);
     const quiz = await getQuizById(quizId);
@@ -687,15 +809,105 @@ export default async function (callbackQuery, ctx) {
       return;
     }
 
+    const total = quiz.questions.length;
+    const defaultStep = total > 50 ? 50 : 25;
     await answer();
-    await setUserState(userId, STATES.WAITING_FOR_RANGE, { quizId });
 
+    const reply_markup = buildChunkPickerKeyboard({
+      total,
+      step: defaultStep,
+      stepPrefix: `${ACTIONS.RANGE_STEP_PREFIX}${quizId}:`,
+      pickPrefix: `${ACTIONS.RANGE_PICK_PREFIX}${quizId}:`,
+      manualCallbackData: `${ACTIONS.RANGE_MANUAL_PREFIX}${quizId}`,
+      backCallbackData: `${ACTIONS.START_QUIZ_PREFIX}${quizId}`,
+      lang,
+    });
+    const text = getMessage('RANGE_PICK_PROMPT', lang, { total });
     if (messageId) {
       try {
-        await api.deleteMessage({ chat_id: chatId, message_id: messageId });
+        await api.editMessageText({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML', reply_markup });
+        return;
       } catch {}
     }
+    await api.sendMessage({ chat_id: chatId, text, parse_mode: 'HTML', reply_markup });
+    return;
+  }
 
+  // 6a. Solo Range step switch
+  if (data.startsWith(ACTIONS.RANGE_STEP_PREFIX)) {
+    const [quizIdStr, stepStr] = data.replace(ACTIONS.RANGE_STEP_PREFIX, '').split(':');
+    const quizId = parseInt(quizIdStr, 10);
+    const step = parseInt(stepStr, 10) || 50;
+    const quiz = await getQuizById(quizId);
+    if (!quiz || !quiz.questions?.length) {
+      await answer(getMessage('ERR_NOT_FOUND', lang), true);
+      return;
+    }
+    await answer();
+    const reply_markup = buildChunkPickerKeyboard({
+      total: quiz.questions.length,
+      step,
+      stepPrefix: `${ACTIONS.RANGE_STEP_PREFIX}${quizId}:`,
+      pickPrefix: `${ACTIONS.RANGE_PICK_PREFIX}${quizId}:`,
+      manualCallbackData: `${ACTIONS.RANGE_MANUAL_PREFIX}${quizId}`,
+      backCallbackData: `${ACTIONS.START_QUIZ_PREFIX}${quizId}`,
+      lang,
+    });
+    if (messageId) {
+      try {
+        await api.editMessageText({
+          chat_id: chatId,
+          message_id: messageId,
+          text: getMessage('RANGE_PICK_PROMPT', lang, { total: quiz.questions.length }),
+          parse_mode: 'HTML',
+          reply_markup,
+        });
+      } catch {}
+    }
+    return;
+  }
+
+  // 6b. Solo Range chunk picked -> start immediately
+  if (data.startsWith(ACTIONS.RANGE_PICK_PREFIX)) {
+    const [quizIdStr, startStr, endStr] = data.replace(ACTIONS.RANGE_PICK_PREFIX, '').split(':');
+    const quizId = parseInt(quizIdStr, 10);
+    const start = parseInt(startStr, 10);
+    const end = parseInt(endStr, 10);
+    await answer(getMessage('QUIZ_STARTING', lang));
+    if (messageId) {
+      try { await api.deleteMessage({ chat_id: chatId, message_id: messageId }); } catch {}
+    }
+    const sessionRes = await startQuizSession(api, {
+      chatId,
+      userId,
+      quizId,
+      isGroup: false,
+      mode: ACTIONS.MODE_RANGE,
+      range: [start, end],
+    });
+    if (sessionRes && sessionRes.success === false) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: sessionRes.error || getMessage('ERR_QUIZ_EMPTY', lang),
+        reply_markup: getMainKeyboard(lang, isUserAdmin(userId)),
+      });
+    }
+    return;
+  }
+
+  // 6c. Solo Range manual text input
+  if (data.startsWith(ACTIONS.RANGE_MANUAL_PREFIX)) {
+    const quizId = parseInt(data.replace(ACTIONS.RANGE_MANUAL_PREFIX, ''), 10);
+    const quiz = await getQuizById(quizId);
+    if (!quiz || !quiz.questions?.length) {
+      await answer(getMessage('ERR_NOT_FOUND', lang), true);
+      return;
+    }
+    await answer();
+    await setUserState(userId, STATES.WAITING_FOR_RANGE, { quizId });
+    if (messageId) {
+      try { await api.deleteMessage({ chat_id: chatId, message_id: messageId }); } catch {}
+    }
     await api.sendMessage({
       chat_id: chatId,
       text: getMessage('PROMPT_ENTER_RANGE', lang, { total: quiz.questions.length }),
@@ -1133,6 +1345,79 @@ export default async function (callbackQuery, ctx) {
     await setUserState(userId, STATES.ADMIN_CLONE_TO_USER, {
       quizId,
       promptMessageId: promptMsg?.message_id || null,
+    });
+    return;
+  }
+
+  // 16c. Split Quiz into permanent parts
+  if (data.startsWith(ACTIONS.SPLIT_QUIZ_PREFIX)) {
+    const parts = data.replace(ACTIONS.SPLIT_QUIZ_PREFIX, '').split(':');
+    const quizId = parseInt(parts[0], 10);
+    const chosenStep = parts[1] ? parseInt(parts[1], 10) : 0;
+
+    const quiz = await getQuizById(quizId);
+    if (!quiz || Number(quiz.ownerId) !== Number(userId)) {
+      await answer(getMessage('ERR_NOT_FOUND', lang), true);
+      return;
+    }
+    const total = quiz.questions?.length || 0;
+    if (total < 20) {
+      await answer(getMessage('SPLIT_QUIZ_TOO_SMALL', lang), true);
+      return;
+    }
+
+    if (!chosenStep) {
+      await answer();
+      const stepOptions = [25, 50, 100].filter((s) => s < total && Math.ceil(total / s) <= 20);
+      if (stepOptions.length === 0) {
+        stepOptions.push(Math.ceil(total / 2));
+      }
+      const inline_keyboard = [
+        stepOptions.map((s) => ({
+          text: getMessage('BTN_RANGE_STEP', lang, { n: s }),
+          callback_data: `${ACTIONS.SPLIT_QUIZ_PREFIX}${quizId}:${s}`,
+        })),
+        [
+          {
+            text: getMessage('BTN_BACK', lang),
+            callback_data: `${ACTIONS.VIEW_QUIZ_PREFIX}${quizId}`,
+          },
+        ],
+      ];
+      await api.editMessageText({
+        chat_id: chatId,
+        message_id: messageId,
+        text: getMessage('SPLIT_QUIZ_PROMPT', lang, { title: quiz.title, total }),
+        parse_mode: 'HTML',
+        reply_markup: { inline_keyboard },
+      });
+      return;
+    }
+
+    const res = await splitQuizIntoParts(quizId, userId, chosenStep, lang);
+    if (!res.success) {
+      const errKey = res.error === 'TOO_MANY_PARTS' ? 'SPLIT_QUIZ_TOO_MANY' : 'SPLIT_QUIZ_TOO_SMALL';
+      await answer(getMessage(errKey, lang), true);
+      return;
+    }
+
+    await answer();
+    const listText = res.parts.map((p) => `• ${p.title} (${p.count})`).join('\n');
+    await api.editMessageText({
+      chat_id: chatId,
+      message_id: messageId,
+      text: getMessage('SPLIT_QUIZ_SUCCESS', lang, { count: res.parts.length, list: listText }),
+      parse_mode: 'HTML',
+      reply_markup: {
+        inline_keyboard: [
+          [
+            {
+              text: getMessage('BTN_BACK', lang),
+              callback_data: `${ACTIONS.VIEW_QUIZ_PREFIX}${quizId}`,
+            },
+          ],
+        ],
+      },
     });
     return;
   }

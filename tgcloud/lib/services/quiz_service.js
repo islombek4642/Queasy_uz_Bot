@@ -499,12 +499,52 @@ export async function cloneQuiz(quizId, newOwnerId, lang = CONFIG.I18N.DEFAULT_L
   };
 }
 
+export async function splitQuizIntoParts(quizId, ownerId, chunkSize = 50, lang = CONFIG.I18N.DEFAULT_LANG) {
+  const qId = Number(quizId);
+  const oId = Number(ownerId);
+  const step = Math.max(10, Number(chunkSize) || 50);
+
+  const quiz = await getQuizById(qId);
+  if (!quiz || Number(quiz.ownerId) !== oId) {
+    return { success: false, error: 'NOT_FOUND' };
+  }
+  const total = quiz.questions?.length || 0;
+  if (total < 20 || step >= total) {
+    return { success: false, error: 'TOO_SMALL' };
+  }
+  const totalParts = Math.ceil(total / step);
+  if (totalParts > 20) {
+    return { success: false, error: 'TOO_MANY_PARTS' };
+  }
+
+  const baseTitle = String(quiz.title || 'Test').trim().slice(0, 160);
+  const parts = [];
+  for (let p = 0; p < totalParts; p++) {
+    const startIdx = p * step;
+    const endIdx = Math.min(total, startIdx + step);
+    const slice = quiz.questions.slice(startIdx, endIdx);
+    const partTitle = `${baseTitle} (${p + 1}/${totalParts}: ${startIdx + 1}–${endIdx})`;
+    const created = await createQuiz(oId, partTitle, slice, {
+      timeLimit: quiz.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT,
+      shuffleOptions: quiz.shuffleOptions !== false,
+      description: quiz.description || null,
+    });
+    if (created) {
+      parts.push({ id: created.id, title: created.title, count: slice.length });
+    }
+  }
+
+  return { success: true, parts, totalParts };
+}
+
 export default {
   createQuiz,
+  getQuizMetaById,
   getQuizById,
   getUserQuizzes,
   getUserQuizzesCount,
   deleteQuiz,
   updateQuizSettings,
   cloneQuiz,
+  splitQuizIntoParts,
 };

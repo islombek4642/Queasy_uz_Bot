@@ -30,6 +30,12 @@ export const ACTIONS = {
   LOBBY_START_PREFIX: 'start_lobby:',
   LOBBY_CANCEL_PREFIX: 'cancel_lobby:',
   CONFIRM_GROUP_QUIZ_PREFIX: 'conf_group:',
+  GROUP_CHUNK_STEP_PREFIX: 'grp_cstep:',
+  GROUP_CHUNK_PICK_PREFIX: 'grp_cpick:',
+  RANGE_STEP_PREFIX: 'range_step:',
+  RANGE_PICK_PREFIX: 'range_pick:',
+  RANGE_MANUAL_PREFIX: 'range_manual:',
+  SPLIT_QUIZ_PREFIX: 'split_quiz:',
 
   // Navigation & Pagination
   MY_QUIZZES_PAGE_PREFIX: 'quizzes_page:',
