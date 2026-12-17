@@ -146,13 +146,16 @@ function deduplicateGroups(allActiveList) {
     }
   }
 
+  const seenGroupIds = new Set();
   return allActiveList.filter((g) => {
     const s = String(g.groupId);
+    if (seenGroupIds.has(s)) return false;
     if (!s.startsWith('-100')) {
       if (supergroupTitles.has(g.title) || supergroupIdSuffixes.has(s)) {
         return false;
       }
     }
+    seenGroupIds.add(s);
     return true;
   });
 }
