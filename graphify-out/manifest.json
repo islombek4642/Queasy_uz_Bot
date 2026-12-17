@@ -3438,9 +3438,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/AdminCharts.jsx": {
-    "mtime": 1797525684.9731662,
-    "seen": 1797525740.553498,
-    "ast_hash": "c8996cff97d39cee2f773614d4fa1b61",
+    "mtime": 1797526043.0244105,
+    "seen": 1797526077.5064752,
+    "ast_hash": "e23a0aa9224b1e81b294b53c01e96691",
     "semantic_hash": ""
   },
   "src/components/admin/adminChartUtils.js": {
@@ -3450,9 +3450,9 @@
     "semantic_hash": ""
   },
   "src/views/AdminView.jsx": {
-    "mtime": 1797525685.1083279,
-    "seen": 1797525740.5612323,
-    "ast_hash": "8b1e4d640980d4862a01dbacbf484329",
+    "mtime": 1797526043.13911,
+    "seen": 1797526077.5141852,
+    "ast_hash": "19f8d84c7c3e4bf2b857004809436d07",
     "semantic_hash": ""
   },
   "tests/test_webapp_admin_panel.mjs": {

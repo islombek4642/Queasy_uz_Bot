@@ -61908,7 +61908,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/admin/AdminCharts.jsx",
-      "source_location": "L233",
+      "source_location": "L229",
       "weight": 1.0
     },
     {
@@ -61920,7 +61920,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/admin/AdminCharts.jsx",
-      "source_location": "L243",
+      "source_location": "L232",
       "weight": 1.0
     },
     {
@@ -63252,7 +63252,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L155",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -63264,7 +63264,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L241",
+      "source_location": "L243",
       "weight": 1.0
     },
     {
@@ -63276,7 +63276,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L260",
+      "source_location": "L262",
       "weight": 1.0
     },
     {
@@ -63288,19 +63288,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L455",
-      "weight": 1.0
-    },
-    {
-      "source": "src_views_adminview_adminview",
-      "target": "src_views_adminview_errorretrycard",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/views/AdminView.jsx",
-      "source_location": "L457",
+      "source_location": "L520",
       "weight": 1.0
     },
     {
@@ -63312,7 +63300,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L466",
+      "source_location": "L522",
+      "weight": 1.0
+    },
+    {
+      "source": "src_views_adminview_adminview",
+      "target": "src_views_adminview_errorretrycard",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/views/AdminView.jsx",
+      "source_location": "L614",
       "weight": 1.0
     },
     {
@@ -63324,7 +63324,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L485",
+      "source_location": "L642",
       "weight": 1.0
     },
     {
@@ -63336,7 +63336,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L486",
+      "source_location": "L643",
       "weight": 1.0
     },
     {
@@ -63348,7 +63348,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L555",
+      "source_location": "L708",
       "weight": 1.0
     },
     {
@@ -63360,7 +63360,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L655",
+      "source_location": "L808",
       "weight": 1.0
     },
     {
@@ -63372,7 +63372,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L714",
+      "source_location": "L867",
       "weight": 1.0
     },
     {
@@ -63384,7 +63384,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/views/AdminView.jsx",
-      "source_location": "L792",
+      "source_location": "L945",
       "weight": 1.0
     },
     {
@@ -142740,5 +142740,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "a5dad49cbc3c69db07b1858c5907b43e342c11e3"
+  "built_at_commit": "ca7025f2db935d8643959a9ef2c599504efae533"
 }

@@ -141,14 +141,11 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   const [selectedDistCat, setSelectedDistCat] = useState(null);
   const [distSessions, setDistSessions] = useState([]);
   const [distLoading, setDistLoading] = useState(false);
+  const [expandedDistId, setExpandedDistId] = useState(null);
 
-  const handleSelectDistCategory = useCallback(async (catKey) => {
-    haptic.selection();
-    if (selectedDistCat === catKey) {
-      setSelectedDistCat(null);
-      return;
-    }
+  const loadDistCategory = useCallback(async (catKey) => {
     setSelectedDistCat(catKey);
+    setExpandedDistId(null);
     setDistLoading(true);
     setDistSessions([]);
     try {
@@ -159,7 +156,12 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     } finally {
       setDistLoading(false);
     }
-  }, [selectedDistCat, haptic]);
+  }, []);
+
+  const handleSelectDistCategory = useCallback((catKey) => {
+    haptic.selection();
+    loadDistCategory(catKey);
+  }, [haptic, loadDistCategory]);
 
   const loadEntities = useCallback(async (type, targetPage, searchTerm, sortBy = 'recent') => {
     setDirLoading(true);
@@ -451,7 +453,162 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
 
       {/* Tab Content: Statistics */}
       {activeTab === 'stats' && (
-        dashLoading ? (
+        selectedDistCat ? (
+          <div key={`dist-${selectedDistCat}`} className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  setSelectedDistCat(null);
+                  setExpandedDistId(null);
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: 'var(--bg-secondary)',
+                  color: 'var(--text-primary)',
+                  fontWeight: '700',
+                  fontSize: '0.82rem',
+                  border: '1px solid var(--surface-border)',
+                  cursor: 'pointer',
+                }}
+              >
+                <Icon icon="solar:alt-arrow-left-bold" width="16" height="16" />
+                <span>{t('BTN_BACK')}</span>
+              </button>
+
+              <span style={{ fontWeight: '800', fontSize: '0.9rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, textAlign: 'center' }}>
+                {t(
+                  selectedDistCat === 'botPrivate'
+                    ? 'ADMIN_DIST_BOT_PRIVATE'
+                    : selectedDistCat === 'botGroup'
+                      ? 'ADMIN_DIST_BOT_GROUP'
+                      : selectedDistCat === 'webappSolo'
+                        ? 'ADMIN_DIST_WEBAPP_SOLO'
+                        : 'ADMIN_DIST_WEBAPP_LIVE'
+                )}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  loadDistCategory(selectedDistCat);
+                }}
+                style={{
+                  padding: '8px',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: 'var(--bg-secondary)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--surface-border)',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                title="Refresh"
+              >
+                <Icon icon={distLoading ? 'line-md:loading-loop' : 'solar:refresh-bold'} width="16" height="16" />
+              </button>
+            </div>
+
+            {distLoading ? (
+              <StatsSkeleton />
+            ) : distSessions.length === 0 ? (
+              <Card style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                {t('ADMIN_CHART_NO_ACTIVE')}
+              </Card>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {distSessions.map((item) => {
+                  const isExpanded = expandedDistId === item.id;
+                  const diffMin = item.startedAt ? Math.max(0, Math.floor((Date.now() / 1000 - item.startedAt) / 60)) : null;
+                  const agoLabel = diffMin === null ? '' : diffMin < 1 ? 'hozir' : `${diffMin}m`;
+                  const startedTime = item.startedAt
+                    ? new Date(item.startedAt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : '';
+
+                  return (
+                    <Card
+                      key={`${selectedDistCat}-${item.id}`}
+                      style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'pointer' }}
+                      interactive
+                      onClick={() => setExpandedDistId(isExpanded ? null : item.id)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: '0.88rem', fontWeight: '700', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: isExpanded ? 'normal' : 'nowrap', wordBreak: 'break-word' }}>
+                            {item.title}
+                          </div>
+                          {!isExpanded && (
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '2px' }}>
+                              {item.subtitle}
+                            </div>
+                          )}
+                        </div>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                          {agoLabel && (
+                            <span style={{ fontSize: '0.72rem', fontWeight: '600', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                              {agoLabel}
+                            </span>
+                          )}
+                          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                            {isExpanded ? '▲' : '▼'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {isExpanded && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '8px', borderTop: '1px solid var(--surface-border)', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                          <div style={{ wordBreak: 'break-word', lineHeight: 1.4 }}>
+                            <strong style={{ color: 'var(--text-primary)' }}>Test / Tafsilot: </strong>
+                            {item.subtitle}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                            {startedTime && (
+                              <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                                Boshlangan: <strong>{startedTime}</strong> ({agoLabel})
+                              </span>
+                            )}
+                            {item.username ? (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openTelegramProfile(item.username);
+                                }}
+                                style={{
+                                  padding: '4px 10px',
+                                  borderRadius: 'var(--radius-full)',
+                                  backgroundColor: 'var(--accent-soft)',
+                                  color: 'var(--accent-primary)',
+                                  fontWeight: '700',
+                                  fontSize: '0.74rem',
+                                  border: 'none',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                @{item.username} ↗
+                              </button>
+                            ) : item.userId ? (
+                              <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                                ID: {item.userId}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : dashLoading ? (
           <StatsSkeleton />
         ) : dashError ? (
           <ErrorRetryCard
@@ -486,11 +643,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
             <ActiveDistributionBar
               stats={stats}
               t={t}
-              selectedCategory={selectedDistCat}
-              sessionsLoading={distLoading}
-              sessionsList={distSessions}
               onSelectCategory={handleSelectDistCategory}
-              onOpenProfile={openTelegramProfile}
             />
 
             {/* Top Quiz Creators */}
