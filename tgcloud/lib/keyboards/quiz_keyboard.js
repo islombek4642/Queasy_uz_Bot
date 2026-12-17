@@ -265,7 +265,7 @@ export function buildChunkPickerKeyboard({
   if (steps.length > 0) {
     inline_keyboard.push(
       steps.map((s) => ({
-        text: `${s === step ? '✓ ' : ''}${getMessage('BTN_RANGE_STEP', lang, { n: s })}`,
+        text: `${s === step ? '✅ ' : ''}${getMessage('BTN_RANGE_STEP', lang, { n: s })}`,
         callback_data: `${stepPrefix}${s}`,
       }))
     );
