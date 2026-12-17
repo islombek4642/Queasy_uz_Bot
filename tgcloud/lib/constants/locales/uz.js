@@ -15,7 +15,7 @@ export default {
   KIUT_MENU_HEADER: '🏛 <b>KIUT Testlar Markazi</b>\n\nQuyidagi ta\'lim shakllaridan birini tanlang yoki Mini App orqali barcha testlar katalogini ko\'ring:',
 
   // Mode buttons
-  BTN_MODE_FULL: '• To\'liq test',
+  BTN_MODE_FULL: '• To\'liq yechish',
   BTN_MODE_RANGE: '• Bo\'lib yechish',
   BTN_MODE_RANDOM: '• Tasodifiy savollar',
   BTN_STOP_QUIZ: '🛑 Testni to\'xtatish',
@@ -40,7 +40,7 @@ export default {
 
   // Start & Help
   START_WELCOME: '👋 <b>Assalomu alaykum, {name}!</b>\n\n🎯 <b>Queasy Test Platformasiga</b> xush kelibsiz!\n\nBu bot orqali testlarni tezkor yuklashingiz, shaxsiy va guruhda yechishingiz hamda natijalarni kuzatishingiz mumkin.\n\nTest yuklash uchun shunchaki matn yoki fayl yuboring, yoki menyudan tanlang:',
-  HELP_TEXT: '📖 <b>Botdan foydalanish bo\'yicha qo\'llanma:</b>\n\n1️⃣ <b>Test yuklash:</b> Matn yuboring yoki PDF (.pdf), Word (.docx), Excel (.xlsx), .txt faylini yuklang.\n2️⃣ <b>Formatlar:</b> ABC (A, B, C, D), GIFT, Jadval-blok (==== / ++++), Legacy (? / + / =).\n3️⃣ <b>Rejimlar:</b>\n• <i>To\'liq test</i> — barcha savollar navbat bilan.\n• <i>Bo\'lib yechish</i> — masalan 1-30 savollar.\n• <i>Tasodifiy savollar</i> — aralash savollar.\n4️⃣ <b>Guruhda:</b> Botni guruhga qo\'shing va /quiz buyrug\'ini yozing!',
+  HELP_TEXT: '📖 <b>Botdan foydalanish bo\'yicha qo\'llanma:</b>\n\n1️⃣ <b>Test yuklash:</b> Matn yuboring yoki PDF (.pdf), Word (.docx), Excel (.xlsx), .txt faylini yuklang.\n2️⃣ <b>Formatlar:</b> ABC (A, B, C, D), GIFT, Jadval-blok (==== / ++++), Legacy (? / + / =).\n3️⃣ <b>Rejimlar:</b>\n• <i>To\'liq yechish</i> — barcha savollar navbat bilan.\n• <i>Bo\'lib yechish</i> — masalan 1-30 savollar.\n• <i>Tasodifiy savollar</i> — aralash savollar.\n4️⃣ <b>Guruhda:</b> Botni guruhga qo\'shing va /quiz buyrug\'ini yozing!',
 
   // Upload & Parser
   UPLOAD_INSTRUCTION: '📝 <b>Test matnini yuboring</b> yoki <b>.pdf / .docx / .xlsx / .txt</b> faylni yuklang.\n\nQo\'llab-quvvatlanadigan formatlar:\n• <b>ABC format:</b> 1. Savol... A) Javob...\n• <b>GIFT format:</b> Savol { =To\'g\'ri ~Xato }\n• <b>Jadval-blok:</b> ++++ va ====\n• <b>Legacy format:</b> ?Savol +To\'g\'ri =Xato',
@@ -91,7 +91,7 @@ export default {
   POLL_FALLBACK_OPTION_2: 'Variant 2',
 
   // Quiz Modes & Prompts
-  PROMPT_SELECT_MODE: '📚 <b>Test rejimini tanlang:</b>\n\n• <b>To\'liq test</b> — Barcha savollarni ketma-ket yechish.\n• <b>Bo\'lib yechish</b> — Ma\'lum bir savollar oralig\'ini tanlash (masalan: 1-25).\n• <b>Tasodifiy savollar</b> — Savollar orasidan tasodifiy sonlisini tanlash.',
+  PROMPT_SELECT_MODE: '📚 <b>Test rejimini tanlang:</b>\n\n• <b>To\'liq yechish</b> — Barcha savollarni ketma-ket yechish.\n• <b>Bo\'lib yechish</b> — Ma\'lum bir savollar oralig\'ini tanlash (masalan: 1-25).\n• <b>Tasodifiy savollar</b> — Savollar orasidan tasodifiy sonlisini tanlash.',
   PROMPT_ENTER_RANGE: '📝 <b>Test oralig\'ini kiriting</b> (masalan: 1-25 yoki 50-100):\nJami savollar: <b>{total}</b> ta',
   PROMPT_ENTER_RANDOM_COUNT: '🔢 <b>Tasodifiy nechta savol yechmoqchisiz?</b>\n(1 dan {total} gacha son kiriting):',
   ERR_INVALID_RANGE: '⚠️ Noto\'g\'ri oraliq kiritildi. Masalan: 1-25 yoki 50-100',

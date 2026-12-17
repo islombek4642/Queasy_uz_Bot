@@ -15,7 +15,7 @@ export default {
   KIUT_MENU_HEADER: '🏛 <b>KIUT Test Center</b>\n\nChoose your study mode or open the full catalog in Mini App:',
 
   // Mode buttons
-  BTN_MODE_FULL: '• Full Quiz',
+  BTN_MODE_FULL: '• Solve Full',
   BTN_MODE_RANGE: '• Split Play',
   BTN_MODE_RANDOM: '• Random Questions',
   BTN_STOP_QUIZ: '🛑 Stop Quiz',
@@ -40,7 +40,7 @@ export default {
 
   // Start & Help
   START_WELCOME: '👋 <b>Hello, {name}!</b>\n\n🎯 Welcome to <b>Queasy Test Platform</b>!\n\nEasily create and upload quizzes, take them solo or in Telegram groups, and track your performance.\n\nSend a quiz text or file, or pick an option below:',
-  HELP_TEXT: '📖 <b>Bot User Guide:</b>\n\n1️⃣ <b>Upload Quiz:</b> Send quiz text or upload PDF (.pdf), Word (.docx), Excel (.xlsx), or .txt.\n2️⃣ <b>Formats:</b> ABC (A, B, C, D), GIFT, Block (==== / ++++), Legacy (? / + / =).\n3️⃣ <b>Modes:</b>\n• <i>Full Quiz</i> — all questions sequentially.\n• <i>Split Play</i> — solve by parts, e.g. 1-30.\n• <i>Random Questions</i> — shuffled sample questions.\n4️⃣ <b>In Groups:</b> Add bot to your group and use /quiz command!',
+  HELP_TEXT: '📖 <b>Bot User Guide:</b>\n\n1️⃣ <b>Upload Quiz:</b> Send quiz text or upload PDF (.pdf), Word (.docx), Excel (.xlsx), or .txt.\n2️⃣ <b>Formats:</b> ABC (A, B, C, D), GIFT, Block (==== / ++++), Legacy (? / + / =).\n3️⃣ <b>Modes:</b>\n• <i>Solve Full</i> — all questions sequentially.\n• <i>Split Play</i> — solve by parts, e.g. 1-30.\n• <i>Random Questions</i> — shuffled sample questions.\n4️⃣ <b>In Groups:</b> Add bot to your group and use /quiz command!',
 
   // Upload & Parser
   UPLOAD_INSTRUCTION: '📝 <b>Send quiz text</b> or upload a <b>.pdf / .docx / .xlsx / .txt</b> file.\n\nSupported formats:\n• <b>ABC format:</b> 1. Question... A) Answer...\n• <b>GIFT format:</b> Question { =Correct ~Wrong }\n• <b>Block format:</b> ++++ and ====\n• <b>Legacy format:</b> ?Question +Correct =Wrong',
@@ -91,7 +91,7 @@ export default {
   POLL_FALLBACK_OPTION_2: 'Option 2',
 
   // Quiz Modes & Prompts
-  PROMPT_SELECT_MODE: '📚 <b>Select Quiz Mode:</b>\n\n• <b>Full Quiz</b> — Solve all questions sequentially.\n• <b>Split Play</b> — Solve a specific part of questions (e.g. 1-25).\n• <b>Random Questions</b> — Solve a random sample of questions.',
+  PROMPT_SELECT_MODE: '📚 <b>Select Quiz Mode:</b>\n\n• <b>Solve Full</b> — Solve all questions sequentially.\n• <b>Split Play</b> — Solve a specific part of questions (e.g. 1-25).\n• <b>Random Questions</b> — Solve a random sample of questions.',
   PROMPT_ENTER_RANGE: '📝 <b>Enter question range</b> (e.g. 1-25 or 50-100):\nTotal questions: <b>{total}</b>',
   PROMPT_ENTER_RANDOM_COUNT: '🔢 <b>How many random questions do you want to solve?</b>\n(Enter a number between 1 and {total}):',
   ERR_INVALID_RANGE: '⚠️ Invalid range. E.g.: 1-25 or 50-100',
