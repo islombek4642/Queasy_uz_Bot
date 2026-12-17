@@ -643,8 +643,8 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                   <Card
                     key={q.id}
                     padding="11px 12px"
+                    interactive={Boolean(onInspectQuiz)}
                     onClick={() => {
-                      haptic.selection();
                       onInspectQuiz?.(q.id);
                     }}
                     style={{ cursor: onInspectQuiz ? 'pointer' : 'default' }}
