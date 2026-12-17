@@ -121,7 +121,7 @@ export function ProfileView({ initialData, onOpenAdmin }) {
 
       {/* Admin Panel Entry (visible to bot admins only) */}
       {isAdmin && (
-        <Card style={{ padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
             <div
               style={{
@@ -138,33 +138,39 @@ export function ProfileView({ initialData, onOpenAdmin }) {
             >
               <Icon icon="solar:shield-user-bold-duotone" width="22" height="22" style={{ color: 'var(--accent-primary)' }} />
             </div>
-            <div style={{ minWidth: 0 }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontWeight: '700', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
                 {t('ADMIN_PANEL_TITLE')}
               </div>
-              <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.35, marginTop: '2px' }}>
                 {t('ADMIN_PANEL_SUBTITLE')}
               </div>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => {
               haptic.selection();
               onOpenAdmin?.();
             }}
             style={{
-              padding: '8px 14px',
+              width: '100%',
+              padding: '10px 14px',
               borderRadius: 'var(--radius-sm)',
               backgroundColor: 'var(--accent-primary)',
               color: '#fff',
               fontWeight: '700',
-              fontSize: '0.8rem',
+              fontSize: '0.84rem',
               border: 'none',
               cursor: 'pointer',
-              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
             }}
           >
-            {t('ADMIN_OPEN_BTN')}
+            <span>{t('ADMIN_OPEN_BTN')}</span>
+            <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" />
           </button>
         </Card>
       )}
