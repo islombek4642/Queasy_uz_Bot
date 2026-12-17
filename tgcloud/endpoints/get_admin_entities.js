@@ -5,6 +5,7 @@ import {
   listUsers,
   getUsersCount,
   getUserQuizzesForAdmin,
+  getActiveSessionsByCategory,
 } from '../lib/services/admin_service.js';
 import {
   listGroups,
@@ -19,6 +20,17 @@ export default async function (input, ctx) {
   const callerId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : 0;
   if (!isUserAdmin(callerId)) {
     throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
+  }
+
+  if (input?.type === 'active_sessions') {
+    const items = await getActiveSessionsByCategory(input?.category);
+    return {
+      items,
+      total: items.length,
+      page: 0,
+      pageSize: items.length,
+      hasMore: false,
+    };
   }
 
   if (input?.type === 'user_quizzes') {

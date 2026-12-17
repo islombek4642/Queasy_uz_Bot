@@ -690,10 +690,84 @@ export async function removeMediaChannel() {
   }
 }
 
+export async function getActiveSessionsByCategory(category = 'botGroup') {
+  const cat = String(category || 'botGroup');
+  if (!CONFIG.TURSO?.ENABLED) return [];
+
+  const formatUserLabel = (r) => {
+    const full = [r.firstName, r.lastName].filter(Boolean).join(' ').trim();
+    if (full) return full;
+    if (r.username) return `@${r.username}`;
+    return r.userId ? `ID: ${r.userId}` : 'Foydalanuvchi';
+  };
+
+  try {
+    if (cat === 'webappLive') {
+      const rows = await turso.all(
+        `SELECT lr.id, lr.room_code as roomCode, lr.host_id as userId, lr.created_at as startedAt,
+                q.title as quizTitle, u.first_name as firstName, u.last_name as lastName, u.username,
+                (SELECT count(*) FROM room_players rp WHERE rp.room_code = lr.room_code) as playersCount
+         FROM live_rooms lr
+         LEFT JOIN quizzes q ON q.id = lr.quiz_id
+         LEFT JOIN users u ON u.telegram_id = lr.host_id
+         WHERE lr.status = 'in_progress' AND lr.created_at > unixepoch() - 7200
+         ORDER BY lr.id DESC
+         LIMIT 50`
+      );
+      return (rows || []).map((r) => ({
+        id: Number(r.id),
+        title: r.quizTitle || `Xona #${r.roomCode}`,
+        subtitle: `${formatUserLabel(r)} • ${Number(r.playersCount || 1)} ta o'yinchi`,
+        username: r.username || null,
+        userId: Number(r.userId || 0),
+        startedAt: Number(r.startedAt || 0),
+      }));
+    }
+
+    let whereClause = 'qs.is_active = 1 AND (qs.is_group = 1 OR qs.chat_id < 0)';
+    if (cat === 'botPrivate') {
+      whereClause = 'qs.is_active = 1 AND qs.is_group = 0 AND qs.chat_id > 0';
+    } else if (cat === 'webappSolo') {
+      whereClause = 'qs.is_active = 1 AND qs.chat_id = 0';
+    }
+
+    const rows = await turso.all(
+      `SELECT qs.id, qs.chat_id as chatId, qs.user_id as userId, qs.started_at as startedAt,
+              g.title as groupTitle, q.title as quizTitle,
+              u.first_name as firstName, u.last_name as lastName, u.username
+       FROM quiz_sessions qs
+       LEFT JOIN [groups] g ON g.group_id = qs.chat_id
+       LEFT JOIN quizzes q ON q.id = qs.quiz_id
+       LEFT JOIN users u ON u.telegram_id = qs.user_id
+       WHERE ${whereClause}
+       ORDER BY qs.id DESC
+       LIMIT 50`
+    );
+
+    return (rows || []).map((r) => {
+      const isGroupRow = cat === 'botGroup';
+      const userLabel = formatUserLabel(r);
+      const quizName = r.quizTitle || 'Test';
+      return {
+        id: Number(r.id),
+        title: isGroupRow ? (r.groupTitle || `Guruh ${r.chatId}`) : userLabel,
+        subtitle: isGroupRow ? `${quizName} • ${userLabel}` : quizName,
+        username: r.username || null,
+        userId: Number(r.userId || 0),
+        startedAt: Number(r.startedAt || 0),
+      };
+    });
+  } catch (err) {
+    console.warn('[admin_service] getActiveSessionsByCategory error:', err?.message || err);
+    return [];
+  }
+}
+
 export default {
   isUserAdmin,
   cleanupStaleSessions,
   getBotStatistics,
+  getActiveSessionsByCategory,
   getAdminWeeklyTrends,
   listUsers,
   getUsersCount,

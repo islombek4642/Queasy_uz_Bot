@@ -138,6 +138,29 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     }
   }, []);
 
+  const [selectedDistCat, setSelectedDistCat] = useState(null);
+  const [distSessions, setDistSessions] = useState([]);
+  const [distLoading, setDistLoading] = useState(false);
+
+  const handleSelectDistCategory = useCallback(async (catKey) => {
+    haptic.selection();
+    if (selectedDistCat === catKey) {
+      setSelectedDistCat(null);
+      return;
+    }
+    setSelectedDistCat(catKey);
+    setDistLoading(true);
+    setDistSessions([]);
+    try {
+      const res = await fetchAdminEntities({ type: 'active_sessions', category: catKey });
+      setDistSessions(Array.isArray(res?.items) ? res.items : []);
+    } catch {
+      setDistSessions([]);
+    } finally {
+      setDistLoading(false);
+    }
+  }, [selectedDistCat, haptic]);
+
   const loadEntities = useCallback(async (type, targetPage, searchTerm, sortBy = 'recent') => {
     setDirLoading(true);
     setDirError(false);
@@ -460,7 +483,15 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
             </div>
 
             <WeeklyTrendChart data={dashboard?.weeklyTrends || []} t={t} />
-            <ActiveDistributionBar stats={stats} t={t} />
+            <ActiveDistributionBar
+              stats={stats}
+              t={t}
+              selectedCategory={selectedDistCat}
+              sessionsLoading={distLoading}
+              sessionsList={distSessions}
+              onSelectCategory={handleSelectDistCategory}
+              onOpenProfile={openTelegramProfile}
+            />
 
             {/* Top Quiz Creators */}
             <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>

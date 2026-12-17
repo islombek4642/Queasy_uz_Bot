@@ -221,8 +221,23 @@ export function WeeklyTrendChart({ data = [], t }) {
 /**
  * Segmented bar + 2x2 legend showing live distribution across bot and Mini App modes.
  */
-export function ActiveDistributionBar({ stats, t }) {
+export function ActiveDistributionBar({
+  stats,
+  t,
+  selectedCategory = null,
+  sessionsLoading = false,
+  sessionsList = [],
+  onSelectCategory = null,
+  onOpenProfile = null,
+}) {
   const { total, segments } = useMemo(() => computeDistributionSegments(stats), [stats]);
+
+  const formatStartedAgo = (sec) => {
+    if (!sec) return '';
+    const diffMin = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 60));
+    if (diffMin < 1) return 'hozir';
+    return `${diffMin}m`;
+  };
 
   return (
     <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -277,31 +292,102 @@ export function ActiveDistributionBar({ stats, t }) {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {segments.map((seg) => (
-              <div
-                key={seg.key}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '6px',
-                  padding: '8px 10px',
-                  borderRadius: 'var(--radius-sm)',
-                  backgroundColor: 'var(--bg-secondary)',
-                  fontSize: '0.78rem',
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0, color: 'var(--text-secondary)' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: 'var(--radius-full)', backgroundColor: seg.color, flexShrink: 0 }} />
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {t(seg.labelKey)}
-                  </span>
-                </span>
-                <span style={{ fontWeight: '700', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                  {seg.count} ({seg.pct}%)
-                </span>
-              </div>
-            ))}
+            {segments.map((seg) => {
+              const isSelected = selectedCategory === seg.key;
+              return (
+                <div key={seg.key} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCategory && onSelectCategory(seg.key)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '6px',
+                      padding: '9px 10px',
+                      borderRadius: 'var(--radius-sm)',
+                      backgroundColor: 'var(--bg-secondary)',
+                      border: isSelected ? `1px solid ${seg.color}` : '1px solid transparent',
+                      fontSize: '0.78rem',
+                      cursor: onSelectCategory ? 'pointer' : 'default',
+                      width: '100%',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0, color: 'var(--text-secondary)' }}>
+                      <span style={{ width: '8px', height: '8px', borderRadius: 'var(--radius-full)', backgroundColor: seg.color, flexShrink: 0 }} />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: isSelected ? '700' : '500', color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                        {t(seg.labelKey)}
+                      </span>
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '700', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                      <span>{seg.count} ({seg.pct}%)</span>
+                      <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                        {isSelected ? '▲' : '▼'}
+                      </span>
+                    </span>
+                  </button>
+
+                  {isSelected && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px',
+                        padding: '8px',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'var(--bg-secondary)',
+                        border: '1px solid var(--surface-border)',
+                      }}
+                    >
+                      {sessionsLoading ? (
+                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textAlign: 'center', padding: '6px 0' }}>
+                          {t('LOADING')}
+                        </div>
+                      ) : sessionsList.length === 0 ? (
+                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textAlign: 'center', padding: '6px 0' }}>
+                          {t('ADMIN_CHART_NO_ACTIVE')}
+                        </div>
+                      ) : (
+                        sessionsList.map((item) => {
+                          const canOpenProfile = Boolean(item.username && onOpenProfile);
+                          return (
+                            <div
+                              key={`${seg.key}-${item.id}`}
+                              onClick={() => canOpenProfile && onOpenProfile(item.username)}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                                padding: '6px 8px',
+                                borderRadius: '8px',
+                                backgroundColor: 'var(--bg-primary)',
+                                cursor: canOpenProfile ? 'pointer' : 'default',
+                              }}
+                            >
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {item.title}
+                                </div>
+                                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {item.subtitle}
+                                </div>
+                              </div>
+                              {item.startedAt > 0 && (
+                                <span style={{ fontSize: '0.7rem', fontWeight: '600', color: 'var(--text-muted)', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+                                  {formatStartedAgo(item.startedAt)}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </>
       )}

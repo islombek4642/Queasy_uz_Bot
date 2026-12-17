@@ -124,9 +124,10 @@ export async function fetchAdminDashboard() {
   return await callEndpoint(EP_GET_ADMIN_DASHBOARD);
 }
 
-export async function fetchAdminEntities({ type = 'users', page = 0, pageSize = 20, search = '', sortBy = 'recent', userId = null } = {}) {
+export async function fetchAdminEntities({ type = 'users', page = 0, pageSize = 20, search = '', sortBy = 'recent', userId = null, category = null } = {}) {
   const payload = { type, page, pageSize, search, sortBy };
   if (userId !== null && userId !== undefined) payload.userId = userId;
+  if (category) payload.category = category;
   return await callEndpoint(EP_GET_ADMIN_ENTITIES, payload);
 }
 
