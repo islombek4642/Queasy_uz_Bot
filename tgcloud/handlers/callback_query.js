@@ -818,7 +818,6 @@ export default async function (callbackQuery, ctx) {
       step: defaultStep,
       stepPrefix: `${ACTIONS.RANGE_STEP_PREFIX}${quizId}:`,
       pickPrefix: `${ACTIONS.RANGE_PICK_PREFIX}${quizId}:`,
-      manualCallbackData: `${ACTIONS.RANGE_MANUAL_PREFIX}${quizId}`,
       backCallbackData: `${ACTIONS.START_QUIZ_PREFIX}${quizId}`,
       lang,
     });
@@ -849,7 +848,6 @@ export default async function (callbackQuery, ctx) {
       step,
       stepPrefix: `${ACTIONS.RANGE_STEP_PREFIX}${quizId}:`,
       pickPrefix: `${ACTIONS.RANGE_PICK_PREFIX}${quizId}:`,
-      manualCallbackData: `${ACTIONS.RANGE_MANUAL_PREFIX}${quizId}`,
       backCallbackData: `${ACTIONS.START_QUIZ_PREFIX}${quizId}`,
       lang,
     });
