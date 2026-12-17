@@ -1115,13 +1115,8 @@ export async function finishSession(api, sessionId, isStopped = false) {
         },
       ]);
     }
-    if (lobby && validRange) {
-    try {
-      await cache.set(`lobby_range:${lobby.id}`, JSON.stringify(validRange), { ttl: 86400 });
-    } catch {}
-  }
 
-  const reply_markup = { inline_keyboard };
+    const reply_markup = { inline_keyboard };
 
     await _sendMessageWithRetry(api, {
       chat_id: session.chatId,
@@ -1631,9 +1626,13 @@ export async function announceGroupLobby(api, { chatId, userId, quizId, range = 
     ready_count: 0,
   });
 
-  if (lobby && validRange) {
+  if (lobby) {
     try {
-      await cache.set(`lobby_range:${lobby.id}`, JSON.stringify(validRange), { ttl: 86400 });
+      await cache.set(
+        `lobby_range:${lobby.id}`,
+        JSON.stringify({ range: validRange, count: displayCount, title: displayTitle }),
+        { ttl: 86400 }
+      );
     } catch {}
   }
 
@@ -1710,19 +1709,26 @@ export async function handleLobbyJoin(api, lobbyId, tgUser) {
     .where(eq(groupLobbies.id, lobbyId))
     .run();
 
+  let lobbyMeta = null;
+  try {
+    const rawMeta = await cache.get(`lobby_range:${lobby.id}`);
+    if (rawMeta) {
+      const parsed = typeof rawMeta === 'string' ? JSON.parse(rawMeta) : rawMeta;
+      if (parsed && !Array.isArray(parsed)) lobbyMeta = parsed;
+    }
+  } catch {}
+
+  const fullQuiz = lobbyMeta ? null : await getQuizById(lobby.quizId);
+  const displayTitle = lobbyMeta?.title || fullQuiz?.title || quiz?.title || 'Test';
+  const displayCount = lobbyMeta?.count ?? fullQuiz?.questions?.length ?? 0;
+
   const text = getMessage('QUIZ_LOBBY_MSG', lang, {
-    title: quiz ? quiz.title : 'Test',
-    count: quiz ? (quiz.questions?.length || 0) : 0,
+    title: displayTitle,
+    count: displayCount,
     time: quiz ? (quiz.timeLimit || 30) : 30,
     shuffle: quiz && quiz.shuffleOptions !== false ? getMessage('LABEL_YES', lang) : getMessage('LABEL_NO', lang),
     ready_count: readyUsers.length,
   });
-
-  if (lobby && validRange) {
-    try {
-      await cache.set(`lobby_range:${lobby.id}`, JSON.stringify(validRange), { ttl: 86400 });
-    } catch {}
-  }
 
   const reply_markup = {
     inline_keyboard: [
@@ -1815,6 +1821,7 @@ export async function handleLobbyStart(api, lobbyId, callerId) {
     if (rawRange) {
       const parsed = typeof rawRange === 'string' ? JSON.parse(rawRange) : rawRange;
       if (Array.isArray(parsed) && parsed.length === 2) lobbyRange = parsed;
+      else if (parsed && Array.isArray(parsed.range) && parsed.range.length === 2) lobbyRange = parsed.range;
     }
   } catch {}
 
