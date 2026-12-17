@@ -20,7 +20,7 @@ export function MistakesView({ onBack, onStartMistakesPractice }) {
     setLoading(true);
     fetchUserMistakes()
       .then((res) => {
-        if (res) {
+        if (res && res.success !== false) {
           setData(res);
         }
       })

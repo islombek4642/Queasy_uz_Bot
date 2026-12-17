@@ -115,7 +115,7 @@ export default function App() {
   const refreshData = () => {
     fetchInitialData()
       .then((data) => {
-        if (data && data.user) {
+        if (data && data.success !== false && Number(data.user?.id) > 0) {
           setInitialData(data);
           setCachedData(CACHE_KEYS.INITIAL_DATA, data);
         }
@@ -152,11 +152,9 @@ export default function App() {
     // 2. Fetch initial app data
     fetchInitialData()
       .then((data) => {
-        if (data) {
+        if (data && data.success !== false && Number(data.user?.id) > 0) {
           setInitialData(data);
-          if (data.user) {
-            setCachedData(CACHE_KEYS.INITIAL_DATA, data);
-          }
+          setCachedData(CACHE_KEYS.INITIAL_DATA, data);
         }
       })
       .catch((err) => {
@@ -236,7 +234,7 @@ export default function App() {
     setSubFailedMsg('');
     try {
       const data = await fetchInitialData();
-      if (data && data.user) {
+      if (data && data.success !== false && Number(data.user?.id) > 0) {
         setInitialData(data);
         setCachedData(CACHE_KEYS.INITIAL_DATA, data);
       }

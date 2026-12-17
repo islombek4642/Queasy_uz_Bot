@@ -16,6 +16,7 @@ export default async function (input, ctx) {
 
   if (!userId) {
     return {
+      success: false,
       isAdmin: false,
       user: { id: 0, name: 'Guest', level: 1, xp: 0 },
       myQuizzes: [],
@@ -34,7 +35,18 @@ export default async function (input, ctx) {
         userRow = await turso.get('SELECT * FROM users WHERE telegram_id = ?', [userId]);
       }
 
-      const [rawQuizzes, xpSummary] = await Promise.all([
+      const isAdmin = isUserAdmin(userId);
+      const subPromise = (!isAdmin && api && typeof api.getChatMember === 'function')
+        ? Promise.race([
+            checkUserSubscribed(api, userId).catch((subErr) => {
+              console.warn('[get_initial_data] checkUserSubscribed skipped:', subErr.message);
+              return { isSubscribed: true, missingChannels: [] };
+            }),
+            new Promise((resolve) => setTimeout(() => resolve({ isSubscribed: true, missingChannels: [] }), 2500)),
+          ])
+        : Promise.resolve({ isSubscribed: true, missingChannels: [] });
+
+      const [rawQuizzes, xpSummary, subCheck] = await Promise.all([
         turso.all(`
           SELECT q.id, q.title, q.description, q.time_limit, q.shuffle_options, count(qst.id) as question_count
           FROM quizzes q
@@ -45,6 +57,7 @@ export default async function (input, ctx) {
           LIMIT 200
         `, [userId]),
         getUserXpSummary(userId),
+        subPromise,
       ]);
 
       const myQuizzes = (rawQuizzes || []).map(q => ({
@@ -57,18 +70,9 @@ export default async function (input, ctx) {
       }));
 
       const fullName = [userRow?.first_name, userRow?.last_name].filter(Boolean).join(' ') || tgUser?.first_name || 'Foydalanuvchi';
-      const isAdmin = isUserAdmin(userId);
-      let subscriptionRequired = null;
-      if (!isAdmin && api && typeof api.getChatMember === 'function') {
-        try {
-          const subCheck = await checkUserSubscribed(api, userId);
-          if (!subCheck.isSubscribed && subCheck.missingChannels.length > 0) {
-            subscriptionRequired = { missingChannels: subCheck.missingChannels };
-          }
-        } catch (subErr) {
-          console.warn('[get_initial_data] checkUserSubscribed skipped:', subErr.message);
-        }
-      }
+      const subscriptionRequired = (!subCheck?.isSubscribed && subCheck?.missingChannels?.length > 0)
+        ? { missingChannels: subCheck.missingChannels }
+        : null;
 
       return {
         isAdmin,

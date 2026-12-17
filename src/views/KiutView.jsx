@@ -31,7 +31,7 @@ export function KiutView({ onBack, onStartQuiz, myQuizzes = [], onQuizSaved }) {
     }
     fetchKiutCatalog(path, search)
       .then((res) => {
-        if (res) {
+        if (res && res.success !== false) {
           setData(res);
           if (!path && !search && res.categories?.length) {
             setCachedData(CACHE_KEYS.KIUT_ROOT, res);

@@ -29,7 +29,7 @@ export function LeaderboardView() {
     }
     fetchLeaderboard(timeframe)
       .then((data) => {
-        if (isMounted && data) {
+        if (isMounted && data && data.success !== false) {
           setCachedData(CACHE_KEYS.LEADERBOARD_PREFIX + timeframe, data);
           setLeaderboardData(data);
         }

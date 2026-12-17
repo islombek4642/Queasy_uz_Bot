@@ -60,57 +60,95 @@ function getCleanDefaults(endpointName) {
   }
 }
 
-export async function callEndpoint(endpointName, params = {}) {
-  const serverless = window.Telegram?.WebApp?.Serverless;
+const READ_ONLY_RETRY_TIMEOUT_MS = 15000;
 
-  if (serverless && typeof serverless.call === 'function') {
-    return new Promise((resolve) => {
-      let resolved = false;
+async function waitForServerless(maxWaitMs = 600) {
+  let serverless = window.Telegram?.WebApp?.Serverless;
+  if (serverless && typeof serverless.call === 'function') return serverless;
 
-      // 12s watchdog timeout
-      const timer = setTimeout(() => {
-        if (!resolved) {
-          resolved = true;
-          console.warn(`[API Timeout] ${endpointName}`);
-          resolve({
-            ...getCleanDefaults(endpointName),
-            success: false,
-            error: 'Server javob bermadi (taymaut)',
-          });
-        }
-      }, 12000);
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 60));
+    serverless = window.Telegram?.WebApp?.Serverless;
+    if (serverless && typeof serverless.call === 'function') return serverless;
+  }
+  return null;
+}
 
-      try {
-        serverless.call(endpointName, params, (err, res) => {
-          if (resolved) return;
-          resolved = true;
-          clearTimeout(timer);
+function invokeServerlessOnce(serverless, endpointName, params, timeoutMs = READ_ONLY_RETRY_TIMEOUT_MS) {
+  return new Promise((resolve) => {
+    let resolved = false;
 
-          if (err) {
-            console.error(`[API Error] ${endpointName}:`, err);
-            const errMsg = err?.description || err?.message || 'Server bilan bog\'lanishda xatolik';
-            resolve({
-              ...getCleanDefaults(endpointName),
-              success: false,
-              error: errMsg,
-            });
-          } else {
-            resolve(res);
-          }
+    const timer = setTimeout(() => {
+      if (!resolved) {
+        resolved = true;
+        console.warn(`[API Timeout] ${endpointName}`);
+        resolve({
+          ...getCleanDefaults(endpointName),
+          success: false,
+          _transient: true,
+          error: 'Server javob bermadi (taymaut)',
         });
-      } catch (ex) {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timer);
-          console.error(`[API Exception] ${endpointName}:`, ex);
+      }
+    }, timeoutMs);
+
+    try {
+      serverless.call(endpointName, params, (err, res) => {
+        if (resolved) return;
+        resolved = true;
+        clearTimeout(timer);
+
+        if (err) {
+          console.error(`[API Error] ${endpointName}:`, err);
+          const errMsg = err?.description || err?.message || 'Server bilan bog\'lanishda xatolik';
           resolve({
             ...getCleanDefaults(endpointName),
             success: false,
-            error: ex?.message || 'Server bilan bog\'lanishda xatolik',
+            _transient: true,
+            error: errMsg,
           });
+        } else {
+          resolve(res);
         }
+      });
+    } catch (ex) {
+      if (!resolved) {
+        resolved = true;
+        clearTimeout(timer);
+        console.error(`[API Exception] ${endpointName}:`, ex);
+        resolve({
+          ...getCleanDefaults(endpointName),
+          success: false,
+          _transient: true,
+          error: ex?.message || 'Server bilan bog\'lanishda xatolik',
+        });
       }
-    });
+    }
+  });
+}
+
+export async function callEndpoint(endpointName, params = {}) {
+  const serverless = await waitForServerless();
+
+  if (serverless) {
+    const firstRes = await invokeServerlessOnce(serverless, endpointName, params);
+    const isSafeReadRetry = endpointName.startsWith('get_');
+
+    if (isSafeReadRetry && firstRes && firstRes.success === false && firstRes._transient) {
+      await new Promise((r) => setTimeout(r, 400));
+      const retryRes = await invokeServerlessOnce(serverless, endpointName, params);
+      if (retryRes && '_transient' in retryRes) {
+        const { _transient, ...cleanRetry } = retryRes;
+        return cleanRetry;
+      }
+      return retryRes;
+    }
+
+    if (firstRes && '_transient' in firstRes) {
+      const { _transient, ...cleanFirst } = firstRes;
+      return cleanFirst;
+    }
+    return firstRes;
   }
 
   // Fallback for browsers outside Telegram

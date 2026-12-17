@@ -151,11 +151,9 @@ export function HomeView({
   useEffect(() => {
     fetchUserMistakes()
       .then((res) => {
-        if (res && typeof res.count === 'number') {
+        if (res && res.success !== false && typeof res.count === 'number') {
           setMistakesData(res);
           setCachedData(CACHE_KEYS.MISTAKES, res);
-        } else {
-          setMistakesData({ mistakes: [], count: 0 });
         }
       })
       .catch(() => {

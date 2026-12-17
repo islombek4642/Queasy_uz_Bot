@@ -34,7 +34,7 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
     setLoading(true);
     fetchGroupSessions()
       .then((res) => {
-        if (res) setData(res);
+        if (res && res.success !== false) setData(res);
       })
       .catch((err) => {
         console.error('Failed to load group sessions:', err);
