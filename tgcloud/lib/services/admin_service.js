@@ -694,6 +694,8 @@ export async function getActiveSessionsByCategory(category = 'botGroup') {
   const cat = String(category || 'botGroup');
   if (!CONFIG.TURSO?.ENABLED) return [];
 
+  await cleanupStaleSessions(300);
+
   const formatUserLabel = (r) => {
     const full = [r.firstName, r.lastName].filter(Boolean).join(' ').trim();
     if (full) return full;
