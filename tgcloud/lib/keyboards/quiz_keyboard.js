@@ -261,7 +261,7 @@ export function buildChunkPickerKeyboard({
   lang = 'UZ',
 }) {
   const inline_keyboard = [];
-  const steps = [25, 50, 100].filter((s) => s < total);
+  const steps = [30, 50, 100].filter((s) => s < total);
   if (steps.length > 0) {
     inline_keyboard.push(
       steps.map((s) => ({

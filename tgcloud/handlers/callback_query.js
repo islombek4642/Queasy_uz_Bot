@@ -810,7 +810,7 @@ export default async function (callbackQuery, ctx) {
     }
 
     const total = quiz.questions.length;
-    const defaultStep = total > 50 ? 50 : 25;
+    const defaultStep = total > 50 ? 50 : 30;
     await answer();
 
     const reply_markup = buildChunkPickerKeyboard({
@@ -1368,7 +1368,7 @@ export default async function (callbackQuery, ctx) {
 
     if (!chosenStep) {
       await answer();
-      const stepOptions = [25, 50, 100].filter((s) => s < total && Math.ceil(total / s) <= 20);
+      const stepOptions = [30, 50, 100].filter((s) => s < total && Math.ceil(total / s) <= 20);
       if (stepOptions.length === 0) {
         stepOptions.push(Math.ceil(total / 2));
       }
