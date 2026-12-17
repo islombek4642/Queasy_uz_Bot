@@ -16,10 +16,24 @@ import { Button } from '../components/common/Button.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Modal } from '../components/common/Modal.jsx';
 
-function readFileAsBase64(file) {
+async function readFileAsBase64(file) {
+  if (typeof file?.arrayBuffer === 'function') {
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const chunkSize = 0x8000;
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(bin);
+  }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onload = () => {
+      const res = String(reader.result || '');
+      const commaIdx = res.indexOf(',');
+      resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+    };
     reader.onerror = () => reject(new Error('File read error'));
     reader.readAsDataURL(file);
   });
@@ -120,7 +134,7 @@ export function FlashcardsView({ onBack }) {
         setMode('preview');
       } else {
         haptic.notification('error');
-        setErrorMsg(t('FLASHCARDS_ERR_EMPTY'));
+        setErrorMsg(res?.error || t('FLASHCARDS_ERR_EMPTY'));
       }
     } catch (err) {
       haptic.notification('error');

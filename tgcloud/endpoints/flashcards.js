@@ -29,7 +29,11 @@ async function ensureFlashcardsTable() {
 }
 
 function base64ToUint8Array(base64) {
-  const clean = String(base64 || '').replace(/^data:[^;]+;base64,/, '').trim();
+  const raw = String(base64 || '').trim();
+  const clean = (raw.startsWith('data:') && raw.includes(',') ? raw.slice(raw.indexOf(',') + 1) : raw)
+    .replace(/\s+/g, '')
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
   const bin = atob(clean);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) {
@@ -80,20 +84,20 @@ export function extractFlashcardLinesFromDocx(docxBytes) {
   const bodyXml = bodyMatch ? bodyMatch[1] : xml;
 
   const lines = [];
-  const tokenRegex = /<w:tbl(?:\s[^>]*)?>[\s\S]*?<\/w:tbl>|<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g;
+  const tokenRegex = /<w:tbl(?:\s[^>]*(?<!\/))?>[\s\S]*?<\/w:tbl>|<w:p(?:\s[^>]*(?<!\/))?>([\s\S]*?)<\/w:p>/g;
   let match;
   while ((match = tokenRegex.exec(bodyXml)) !== null) {
     const full = match[0];
     if (full.startsWith('<w:tbl')) {
-      const trRegex = /<w:tr(?:\s[^>]*)?>([\s\S]*?)<\/w:tr>/g;
+      const trRegex = /<w:tr(?:\s[^>]*(?<!\/))?>([\s\S]*?)<\/w:tr>/g;
       let trMatch;
       while ((trMatch = trRegex.exec(full)) !== null) {
         const cells = [];
-        const tcRegex = /<w:tc(?:\s[^>]*)?>([\s\S]*?)<\/w:tc>/g;
+        const tcRegex = /<w:tc(?:\s[^>]*(?<!\/))?>([\s\S]*?)<\/w:tc>/g;
         let tcMatch;
         while ((tcMatch = tcRegex.exec(trMatch[1])) !== null) {
           const cellParts = [];
-          const pRegex = /<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g;
+          const pRegex = /<w:p(?:\s[^>]*(?<!\/))?>([\s\S]*?)<\/w:p>/g;
           let pm;
           while ((pm = pRegex.exec(tcMatch[1])) !== null) {
             const pt = extractParagraphPlainText(pm[1]).trim();
