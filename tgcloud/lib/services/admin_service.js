@@ -357,6 +357,7 @@ export async function getUserQuizzesForAdmin(userId, limit = 30) {
         `SELECT
           q.id,
           q.title,
+          q.time_limit as timeLimit,
           q.created_at as createdAt,
           (SELECT COUNT(*) FROM questions qst WHERE qst.quiz_id = q.id) as questionCount
         FROM quizzes q
@@ -368,6 +369,7 @@ export async function getUserQuizzesForAdmin(userId, limit = 30) {
       return (rows || []).map((r) => ({
         id: Number(r.id),
         title: String(r.title || ''),
+        timeLimit: Number(r.timeLimit || 30),
         questionCount: Number(r.questionCount || 0),
         createdAt: r.createdAt ? Number(r.createdAt) : null,
       }));
@@ -390,6 +392,49 @@ export async function getUserQuizzesForAdmin(userId, limit = 30) {
     questionCount: 0,
     createdAt: toUnixSeconds(r.createdAt),
   }));
+}
+
+export async function getUserDetailForAdmin(userId) {
+  const uid = Number(userId);
+  if (!Number.isInteger(uid) || uid <= 0) return null;
+
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      const row = await turso.get(
+        `SELECT
+          u.telegram_id as telegramId,
+          u.first_name as firstName,
+          u.last_name as lastName,
+          u.username,
+          u.lang,
+          u.xp,
+          u.is_blocked as isBlocked,
+          u.created_at as createdAt,
+          (SELECT COUNT(*) FROM quizzes q WHERE q.owner_id = u.telegram_id) as quizCount,
+          (SELECT COUNT(*) FROM quiz_sessions qs WHERE qs.user_id = u.telegram_id) as sessionsCount
+        FROM users u
+        WHERE u.telegram_id = ?`,
+        [uid]
+      );
+      if (row) {
+        return {
+          telegramId: Number(row.telegramId),
+          firstName: row.firstName || null,
+          lastName: row.lastName || null,
+          username: row.username || null,
+          lang: String(row.lang || 'UZ').toUpperCase(),
+          xp: Number(row.xp || 0),
+          isBlocked: Boolean(Number(row.isBlocked)),
+          createdAt: row.createdAt ? Number(row.createdAt) : null,
+          quizCount: Number(row.quizCount || 0),
+          sessionsCount: Number(row.sessionsCount || 0),
+        };
+      }
+    } catch (err) {
+      console.warn('[admin_service] getUserDetailForAdmin error:', err?.message || err);
+    }
+  }
+  return null;
 }
 
 export async function listUsers(page = 0, pageSize = CONFIG.PAGINATION.USERS, search = '', sortBy = 'recent') {

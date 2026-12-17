@@ -118,9 +118,9 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(0);
   const [userSortBy, setUserSortBy] = useState('recent'); // 'recent' | 'quizzes'
-  const [expandedUserId, setExpandedUserId] = useState(null);
-  const [userQuizzesMap, setUserQuizzesMap] = useState({});
-  const [loadingUserQuizId, setLoadingUserQuizId] = useState(null);
+  const [selectedUserDetail, setSelectedUserDetail] = useState(null);
+  const [userDetailQuizzes, setUserDetailQuizzes] = useState([]);
+  const [userDetailLoading, setUserDetailLoading] = useState(false);
   const [entities, setEntities] = useState({ items: [], total: 0, page: 0, pageSize: PAGE_SIZE, hasMore: false });
   const [dirLoading, setDirLoading] = useState(false);
   const [dirError, setDirError] = useState(false);
@@ -202,25 +202,42 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     }
   };
 
-  const toggleUserExpand = async (uid) => {
+  const openUserDetail = useCallback(async (userObj) => {
+    const uid = typeof userObj === 'object' ? (userObj?.telegramId || userObj?.id) : userObj;
+    if (!uid) return;
     haptic.selection();
-    if (expandedUserId === uid) {
-      setExpandedUserId(null);
-      return;
-    }
-    setExpandedUserId(uid);
-    if (!userQuizzesMap[uid]) {
-      setLoadingUserQuizId(uid);
-      try {
-        const res = await fetchAdminEntities({ type: 'user_quizzes', userId: uid });
-        setUserQuizzesMap((prev) => ({ ...prev, [uid]: res?.items || [] }));
-      } catch {
-        setUserQuizzesMap((prev) => ({ ...prev, [uid]: [] }));
-      } finally {
-        setLoadingUserQuizId(null);
+    setSelectedUserDetail(typeof userObj === 'object' ? userObj : { telegramId: uid });
+    setUserDetailQuizzes([]);
+    setUserDetailLoading(true);
+    try {
+      const res = await fetchAdminEntities({ type: 'user_quizzes', userId: uid });
+      if (res?.profile) {
+        setSelectedUserDetail(res.profile);
       }
+      setUserDetailQuizzes(Array.isArray(res?.items) ? res.items : []);
+    } catch {
+      setUserDetailQuizzes([]);
+    } finally {
+      setUserDetailLoading(false);
     }
-  };
+  }, [haptic]);
+
+  const refreshUserDetail = useCallback(async () => {
+    if (!selectedUserDetail?.telegramId) return;
+    haptic.selection();
+    setUserDetailLoading(true);
+    try {
+      const res = await fetchAdminEntities({ type: 'user_quizzes', userId: selectedUserDetail.telegramId });
+      if (res?.profile) {
+        setSelectedUserDetail(res.profile);
+      }
+      setUserDetailQuizzes(Array.isArray(res?.items) ? res.items : []);
+    } catch {
+      // Keep current list on error
+    } finally {
+      setUserDetailLoading(false);
+    }
+  }, [selectedUserDetail, haptic]);
 
   // Load dashboard on mount
   useEffect(() => {
@@ -278,8 +295,9 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   }, [activeTab, page, debouncedSearch, userSortBy, loadEntities, loadAiBatches]);
 
   const handleTabChange = (tab) => {
-    if (tab === activeTab) return;
+    if (tab === activeTab && !selectedUserDetail) return;
     haptic.selection();
+    setSelectedUserDetail(null);
     setActiveTab(tab);
     setPage(0);
     setSearchInput('');
@@ -288,6 +306,10 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
 
   const handleRefresh = () => {
     haptic.selection();
+    if (selectedUserDetail) {
+      refreshUserDetail();
+      return;
+    }
     if (activeTab === 'stats') {
       loadDashboard();
     } else if (activeTab === 'ai_batch') {
@@ -451,6 +473,201 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
         })}
       </div>
 
+      {/* Inner Sub-page: User Detail */}
+      {selectedUserDetail ? (() => {
+        const detailName = [selectedUserDetail.firstName, selectedUserDetail.lastName].filter(Boolean).join(' ')
+          || `User ${selectedUserDetail.telegramId}`;
+        const avatarLetter = (detailName.trim()[0] || 'U').toUpperCase();
+        const langLabel = String(selectedUserDetail.lang || 'uz').toUpperCase();
+        return (
+          <div key={`user-detail-${selectedUserDetail.telegramId}`} className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
+            {/* Sub-page Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  setSelectedUserDetail(null);
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--surface-border)',
+                  backgroundColor: 'var(--bg-secondary)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.8rem',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                <Icon icon="solar:alt-arrow-left-bold" width="16" height="16" />
+                <span>Orqaga</span>
+              </button>
+              <div style={{ fontSize: '0.9rem', fontWeight: '800', color: 'var(--text-primary)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {detailName}
+              </div>
+              <button
+                type="button"
+                onClick={refreshUserDetail}
+                aria-label="Refresh user"
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--surface-border)',
+                  backgroundColor: 'var(--bg-secondary)',
+                  color: 'var(--text-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  cursor: 'pointer',
+                }}
+              >
+                <Icon icon="solar:refresh-linear" width="16" height="16" />
+              </button>
+            </div>
+
+            {/* Top Profile Card */}
+            <Card padding="14px">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                <div
+                  style={{
+                    width: '46px',
+                    height: '46px',
+                    borderRadius: '50%',
+                    backgroundColor: 'rgba(59, 130, 246, 0.14)',
+                    color: 'var(--accent-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1.15rem',
+                    fontWeight: '800',
+                    flexShrink: 0,
+                  }}
+                >
+                  {avatarLetter}
+                </div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--text-primary)', wordBreak: 'break-word', lineHeight: 1.25 }}>
+                    {detailName}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginTop: '5px' }}>
+                    <button
+                      type="button"
+                      onClick={(e) => openTelegramProfile(e, selectedUserDetail.username, selectedUserDetail.telegramId)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        border: 'none',
+                        backgroundColor: 'rgba(59, 130, 246, 0.12)',
+                        color: 'var(--accent-primary)',
+                        fontSize: '0.74rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>{selectedUserDetail.username ? `@${selectedUserDetail.username}` : `ID: ${selectedUserDetail.telegramId}`}</span>
+                      <Icon icon="solar:arrow-right-up-linear" width="12" height="12" />
+                    </button>
+                    <Badge variant="default" size="sm">{langLabel}</Badge>
+                    {selectedUserDetail.isBlocked && (
+                      <Badge variant="error" size="sm">Bloklangan</Badge>
+                    )}
+                    {selectedUserDetail.createdAt && (
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+                        {formatShortDate(selectedUserDetail.createdAt)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* 3 Compact Stat Tiles */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginTop: '12px' }}>
+                <div style={{ padding: '8px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--text-primary)' }}>
+                    {selectedUserDetail.quizCount ?? userDetailQuizzes.length}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px' }}>
+                    Testlari
+                  </div>
+                </div>
+                <div style={{ padding: '8px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--text-primary)' }}>
+                    {selectedUserDetail.sessionsCount ?? 0}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px' }}>
+                    Yechganlari
+                  </div>
+                </div>
+                <div style={{ padding: '8px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--accent-primary)' }}>
+                    {selectedUserDetail.xp ?? 0}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px' }}>
+                    XP
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Bottom Quizzes List */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2px' }}>
+              <span style={{ fontSize: '0.84rem', fontWeight: '800', color: 'var(--text-primary)' }}>
+                Testlari ({userDetailQuizzes.length})
+              </span>
+            </div>
+
+            {userDetailLoading ? (
+              <Card padding="18px">
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+                  ...
+                </div>
+              </Card>
+            ) : userDetailQuizzes.length === 0 ? (
+              <Card padding="18px">
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+                  {t('ADMIN_USER_QUIZZES_EMPTY')}
+                </div>
+              </Card>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {userDetailQuizzes.map((q) => (
+                  <Card
+                    key={q.id}
+                    padding="11px 12px"
+                    onClick={() => {
+                      haptic.selection();
+                      onInspectQuiz?.(q.id);
+                    }}
+                    style={{ cursor: onInspectQuiz ? 'pointer' : 'default' }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontSize: '0.86rem', fontWeight: '700', color: 'var(--text-primary)', wordBreak: 'break-word', lineHeight: 1.35 }}>
+                          {q.title}
+                        </div>
+                        <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                          {q.questionCount} {t('QUESTIONS_COUNT')} • {q.timeLimit || 30}s • {formatShortDate(q.createdAt)}
+                        </div>
+                      </div>
+                      <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })() : (
+        <>
       {/* Tab Content: Statistics */}
       {activeTab === 'stats' && (
         selectedDistCat ? (
@@ -665,21 +882,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                     return (
                       <div
                         key={creator.telegramId}
-                        onClick={() => {
-                          haptic.selection();
-                          setActiveTab('users');
-                          setPage(0);
-                          setSearchInput(String(creator.telegramId));
-                          setDebouncedSearch(String(creator.telegramId));
-                          setExpandedUserId(creator.telegramId);
-                          if (!userQuizzesMap[creator.telegramId]) {
-                            setLoadingUserQuizId(creator.telegramId);
-                            fetchAdminEntities({ type: 'user_quizzes', userId: creator.telegramId })
-                              .then((res) => setUserQuizzesMap((prev) => ({ ...prev, [creator.telegramId]: res?.items || [] })))
-                              .catch(() => {})
-                              .finally(() => setLoadingUserQuizId(null));
-                          }
-                        }}
+                        onClick={() => openUserDetail(creator)}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -825,9 +1028,6 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                   ? [item.firstName, item.lastName].filter(Boolean).join(' ') || `User ${id}`
                   : item.title || `Group ${id}`;
                 const usernameLabel = item.username ? `@${item.username}` : t('ADMIN_NO_USERNAME');
-                const isExpanded = isUser && expandedUserId === id;
-                const userQuizzes = userQuizzesMap[id] || [];
-                const isQuizzesLoading = loadingUserQuizId === id;
 
                 return (
                   <Card
@@ -840,7 +1040,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                     }}
                   >
                     <div
-                      onClick={isUser ? () => toggleUserExpand(id) : undefined}
+                      onClick={isUser ? () => openUserDetail(item) : undefined}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -970,62 +1170,6 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                       </div>
                     </div>
 
-                    {isExpanded && (
-                      <div
-                        style={{
-                          paddingTop: '8px',
-                          borderTop: '1px solid var(--surface-border)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '6px',
-                          maxHeight: '220px',
-                          overflowY: 'auto',
-                          WebkitOverflowScrolling: 'touch',
-                          paddingRight: '2px',
-                        }}
-                      >
-                        {isQuizzesLoading ? (
-                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '4px 0' }}>
-                            ...
-                          </div>
-                        ) : userQuizzes.length === 0 ? (
-                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '2px 0' }}>
-                            {t('ADMIN_USER_QUIZZES_EMPTY')}
-                          </div>
-                        ) : (
-                          userQuizzes.map((q) => (
-                            <div
-                              key={q.id}
-                              onClick={() => {
-                                haptic.selection();
-                                onInspectQuiz?.(q.id);
-                              }}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: '8px',
-                                padding: '8px 10px',
-                                borderRadius: 'var(--radius-sm)',
-                                backgroundColor: 'var(--bg-secondary)',
-                                border: '1px solid var(--surface-border)',
-                                cursor: onInspectQuiz ? 'pointer' : 'default',
-                              }}
-                            >
-                              <div style={{ minWidth: 0, flex: 1 }}>
-                                <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {q.title}
-                                </div>
-                                <div style={{ fontSize: '0.71rem', color: 'var(--text-muted)' }}>
-                                  {q.questionCount} {t('QUESTIONS_COUNT')} • {formatShortDate(q.createdAt)}
-                                </div>
-                              </div>
-                              <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    )}
                   </Card>
                 );
               })}
@@ -1208,6 +1352,8 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
             })}
           </div>
         )
+      )}
+        </>
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import {
   listUsers,
   getUsersCount,
   getUserQuizzesForAdmin,
+  getUserDetailForAdmin,
   getActiveSessionsByCategory,
 } from '../lib/services/admin_service.js';
 import {
@@ -35,8 +36,12 @@ export default async function (input, ctx) {
 
   if (input?.type === 'user_quizzes') {
     const targetUserId = Number(input?.userId);
-    const items = await getUserQuizzesForAdmin(targetUserId, 50);
+    const [profile, items] = await Promise.all([
+      getUserDetailForAdmin(targetUserId),
+      getUserQuizzesForAdmin(targetUserId, 50),
+    ]);
     return {
+      profile,
       items,
       total: items.length,
       page: 0,
