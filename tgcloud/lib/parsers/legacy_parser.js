@@ -32,6 +32,7 @@ export function parseLegacyFormat(lines) {
   const eqOptCount = lines.filter((l) => /^\s*=/.test(l)).length;
   const dashOptCount = lines.filter((l) => /^\s*-\s*\S/.test(l)).length;
   const allowDashAsOption = eqOptCount === 0 || dashOptCount > eqOptCount;
+  const hasQuestionMarks = lines.filter((l) => /^\s*\?+/.test(l)).length >= 5;
 
   function commit() {
     if (currentQuestion && currentQuestion.trim() && currentOptions.length >= 1) {
@@ -60,13 +61,13 @@ export function parseLegacyFormat(lines) {
           currentCorrect = newCorrect;
         }
       }
-      if (!isMath && allowDashAsOption && currentOptions.length < 4 && currentOptions.some((o) => /\s+-\S/.test(o))) {
+      if (!isMath && allowDashAsOption && currentOptions.length < 4 && currentOptions.some((o) => /\s+\.?-\S/.test(o))) {
         const expanded = [];
         let newCorrect = currentCorrect;
         for (let i = 0; i < currentOptions.length; i++) {
           const opt = currentOptions[i];
-          if (/\s+-\S/.test(opt)) {
-            const parts = opt.split(/\s+-(?=\S)/).map((p) => p.trim()).filter(Boolean);
+          if (/\s+\.?-\S/.test(opt)) {
+            const parts = opt.split(/\s+\.?-(?=\S)/).map((p) => p.trim()).filter(Boolean);
             if (parts.length > 1) {
               for (let pIdx = 0; pIdx < parts.length; pIdx++) {
                 const { text: cleanPart, isCorrect: partCorrect } = stripTrailingCorrectMarker(parts[pIdx]);
@@ -168,17 +169,39 @@ export function parseLegacyFormat(lines) {
       pendingImage = '';
     } else if (/^[+✔✅☑✓]/.test(trimmed)) {
       if (currentQuestion !== null) {
-        if (currentCorrect >= 0 && currentOptions.length >= 2) {
+        if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
+          const lastOpt = currentOptions[currentOptions.length - 1] || '';
+          const gluedM = lastOpt.match(/^(.+?)\s+([A-ZА-ЯЁ"«\u201c][^A-ZА-ЯЁ]*?(?:\s+\S+){2,})$/)
+            || lastOpt.match(/^(.+?[a-zа-яёʻʼ.)"'%\d])\s+([A-ZА-ЯЁ"«\u201c]\S+(?:\s+\S+){2,})$/);
+          if (gluedM && gluedM[1].trim().length >= 2 && gluedM[2].trim().length >= 12) {
+            currentOptions[currentOptions.length - 1] = gluedM[1].trim();
+            commit();
+            currentQuestion = gluedM[2].trim();
+          } else {
+            commit();
+            currentQuestion = 'Savol';
+          }
+        } else if (!hasQuestionMarks && currentCorrect >= 0 && currentOptions.length >= 2) {
           // A second '+' appeared: previous question has finished and a new question started
           commit();
           currentQuestion = 'Savol';
         }
-        currentOptions.push(trimmed.slice(1).trim());
-        currentCorrect = currentOptions.length - 1;
+        const optBody = stripTrailingCorrectMarker(trimmed.slice(1)).text;
+        currentOptions.push(optBody);
+        if (currentCorrect < 0) currentCorrect = currentOptions.length - 1;
       }
     } else if (trimmed.startsWith('=') || (allowDashAsOption && /^-\s*\S/.test(trimmed))) {
       pendingHyphenJoin = false;
       if (currentQuestion !== null) {
+        if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
+          const lastOpt = currentOptions[currentOptions.length - 1] || '';
+          const gluedM = lastOpt.match(/^(.+?[a-zа-яёʻʼ.)"'%\d])\s+([A-ZА-ЯЁ"«\u201c]\S+(?:\s+\S+){2,})$/);
+          if (gluedM && gluedM[1].trim().length >= 2 && gluedM[2].trim().length >= 12) {
+            currentOptions[currentOptions.length - 1] = gluedM[1].trim();
+            commit();
+            currentQuestion = gluedM[2].trim();
+          }
+        }
         if (currentOptions.length < 12) {
           const { text: optText, isCorrect: hasTrailingMarker } = stripTrailingCorrectMarker(trimmed.slice(1));
           currentOptions.push(optText);
