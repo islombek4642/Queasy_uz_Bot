@@ -45,6 +45,7 @@ export default {
   // Upload & Parser
   UPLOAD_INSTRUCTION: '📝 <b>Send quiz text</b> or upload a <b>.pdf / .docx / .xlsx / .txt</b> file.\n\nSupported formats:\n• <b>ABC format:</b> 1. Question... A) Answer...\n• <b>GIFT format:</b> Question { =Correct ~Wrong }\n• <b>Block format:</b> ++++ and ====\n• <b>Legacy format:</b> ?Question +Correct =Wrong',
   PARSER_SUCCESS: '✅ <b>Quiz uploaded successfully!</b>\n\n📌 <b>Title:</b> {title}\n📊 <b>Total questions:</b> {total}\n⏱ <b>Default timer:</b> {time}s\n\nUse buttons below to start or configure your quiz:',
+  QUIZ_DUPLICATE_FOUND: '⚠️ <b>You already have this quiz!</b>\n\n📌 <b>Title:</b> {title}\n📊 <b>Total questions:</b> {total}\n\nNo need to upload it again — tap <b>📚 My Quizzes</b> or start it directly using the buttons below:',
   PARSER_ERROR_HEADER: '⚠️ <b>Error processing quiz:</b>\n\n',
   PARSER_ERROR_NO_QUESTIONS: 'No questions found in file or text. Please check the format.',
   FILE_PROCESSING: '⏳ Quiz file received, parsing...',

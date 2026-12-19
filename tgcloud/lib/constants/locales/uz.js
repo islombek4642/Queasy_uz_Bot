@@ -45,6 +45,7 @@ export default {
   // Upload & Parser
   UPLOAD_INSTRUCTION: '📝 <b>Test matnini yuboring</b> yoki <b>.pdf / .docx / .xlsx / .txt</b> faylni yuklang.\n\nQo\'llab-quvvatlanadigan formatlar:\n• <b>ABC format:</b> 1. Savol... A) Javob...\n• <b>GIFT format:</b> Savol { =To\'g\'ri ~Xato }\n• <b>Jadval-blok:</b> ++++ va ====\n• <b>Legacy format:</b> ?Savol +To\'g\'ri =Xato',
   PARSER_SUCCESS: '✅ <b>Test muvaffaqiyatli yuklandi!</b>\n\n📌 <b>Nomi:</b> {title}\n📊 <b>Jami savollar:</b> {total} ta\n⏱ <b>Standart vaqt:</b> {time} soniya\n\nQuyidagi tugmalar orqali testni boshlashingiz yoki sozlashingiz mumkin:',
+  QUIZ_DUPLICATE_FOUND: '⚠️ <b>Bu test sizda allaqachon mavjud!</b>\n\n📌 <b>Nomi:</b> {title}\n📊 <b>Jami savollar:</b> {total} ta\n\nQayta yuklash shart emas — pastdagi <b>📚 Mening testlarim</b> tugmasini bosing yoki quyidagi tugmalar orqali testni boshlang:',
   PARSER_ERROR_HEADER: '⚠️ <b>Testni o\'qishda xatolik yuz berdi:</b>\n\n',
   PARSER_ERROR_NO_QUESTIONS: 'Fayl yoki matn ichidan bitta ham savol topilmadi. Format to\'g\'riligini tekshiring.',
   FILE_PROCESSING: '⏳ Test fayli qabul qilindi, tahlil qilinmoqda...',

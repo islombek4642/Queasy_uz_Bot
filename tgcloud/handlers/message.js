@@ -26,6 +26,7 @@ import {
 
 import {
   createQuiz,
+  findDuplicateQuizForUser,
   cloneQuiz,
   getQuizById,
   getUserQuizzes,
@@ -1096,6 +1097,47 @@ export default async function (message, ctx) {
           return;
         }
 
+        const existingDup = await findDuplicateQuizForUser(fromUser.id, result.title, result.questions);
+        if (existingDup) {
+          if (state && state !== STATES.IDLE) {
+            await clearUserState(fromUser.id);
+          }
+          const safeTitle = String(existingDup.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const dupText = getMessage('QUIZ_DUPLICATE_FOUND', lang, {
+            title: safeTitle,
+            total: existingDup.totalQuestions,
+          });
+          const dupMarkup = getQuizCardKeyboard(existingDup, lang, true, false, null, isAdmin);
+          let editedDup = false;
+          if (progressMsg?.message_id) {
+            try {
+              await api.editMessageText({
+                chat_id: chatId,
+                message_id: progressMsg.message_id,
+                text: dupText,
+                parse_mode: 'HTML',
+                reply_markup: dupMarkup,
+              });
+              editedDup = true;
+            } catch {}
+          }
+          if (!editedDup) {
+            await api.sendMessage({
+              chat_id: chatId,
+              text: dupText,
+              parse_mode: 'HTML',
+              reply_markup: dupMarkup,
+            });
+          }
+          await api.sendMessage({
+            chat_id: chatId,
+            text: getMessage('MAIN_MENU_CAPTION', lang),
+            parse_mode: 'HTML',
+            reply_markup: getMainKeyboard(lang, isAdmin),
+          });
+          return;
+        }
+
         const newQuiz = await createQuiz(fromUser.id, result.title, result.questions);
         if (state && state !== STATES.IDLE) {
           await clearUserState(fromUser.id);
@@ -1365,6 +1407,28 @@ export default async function (message, ctx) {
   if (text.includes('\n') && (text.includes('A)') || text.includes('?') || text.includes('++++') || text.includes('1.'))) {
     const result = parseQuizInput(text, 'Test.txt', lang);
     if (result.success && result.questions.length > 0) {
+      const existingDup = await findDuplicateQuizForUser(fromUser.id, result.title, result.questions);
+      if (existingDup) {
+        await clearUserState(fromUser.id);
+        const safeTitle = String(existingDup.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        await api.sendMessage({
+          chat_id: chatId,
+          text: getMessage('QUIZ_DUPLICATE_FOUND', lang, {
+            title: safeTitle,
+            total: existingDup.totalQuestions,
+          }),
+          parse_mode: 'HTML',
+          reply_markup: getQuizCardKeyboard(existingDup, lang, true, false, null, isAdmin),
+        });
+        await api.sendMessage({
+          chat_id: chatId,
+          text: getMessage('MAIN_MENU_CAPTION', lang),
+          parse_mode: 'HTML',
+          reply_markup: getMainKeyboard(lang, isAdmin),
+        });
+        return;
+      }
+
       const newQuiz = await createQuiz(fromUser.id, result.title, result.questions);
       await clearUserState(fromUser.id);
 

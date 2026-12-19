@@ -10,6 +10,87 @@ import { getMessage } from '../constants/messages.js';
 import { hasMathFormula, generateLatexImageUrl } from '../parsers/math_engine.js';
 import turso from '../turso_client.js';
 
+function normalizeDuplicateTitle(t) {
+  return String(t || '')
+    .toLowerCase()
+    .replace(/\s*\((?:\d+|nusxa|copy|копия)\)\s*$/gi, '')
+    .replace(/[^a-z0-9а-яё]+/gi, ' ')
+    .trim();
+}
+
+function normalizeQuestionFingerprint(t) {
+  return String(t || '')
+    .toLowerCase()
+    .replace(/^\s*(?:\?+|\d+[.)])\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+}
+
+/**
+ * Checks if a user already owns a quiz with the same question count and matching title or first question.
+ */
+export async function findDuplicateQuizForUser(ownerId, title, rawQuestions) {
+  const oId = Number(ownerId);
+  const qLen = Array.isArray(rawQuestions) ? rawQuestions.length : 0;
+  if (!oId || qLen === 0) return null;
+
+  const targetTitle = normalizeDuplicateTitle(title);
+  const targetFirstQ = normalizeQuestionFingerprint(rawQuestions[0]?.questionText);
+
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      const rows = await turso.all(
+        `SELECT q.id, q.title, q.time_limit as timeLimit, q.shuffle_options as shuffleOptions, count(qst.id) as questionCount
+         FROM quizzes q
+         LEFT JOIN questions qst ON qst.quiz_id = q.id
+         WHERE q.owner_id = ?
+         GROUP BY q.id
+         HAVING questionCount = ?
+         ORDER BY q.id DESC
+         LIMIT 20`,
+        [oId, qLen]
+      );
+      if (!rows || rows.length === 0) return null;
+
+      for (const r of rows) {
+        if (targetTitle && normalizeDuplicateTitle(r.title) === targetTitle) {
+          return {
+            id: Number(r.id),
+            title: r.title,
+            timeLimit: Number(r.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT),
+            shuffleOptions: Boolean(r.shuffleOptions),
+            totalQuestions: Number(r.questionCount || qLen),
+            questionCount: Number(r.questionCount || qLen),
+          };
+        }
+      }
+
+      if (targetFirstQ) {
+        for (const r of rows.slice(0, 10)) {
+          const firstRow = await turso.get(
+            'SELECT question_text as questionText FROM questions WHERE quiz_id = ? ORDER BY order_index ASC, id ASC LIMIT 1',
+            [r.id]
+          );
+          if (firstRow && normalizeQuestionFingerprint(firstRow.questionText) === targetFirstQ) {
+            return {
+              id: Number(r.id),
+              title: r.title,
+              timeLimit: Number(r.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT),
+              shuffleOptions: Boolean(r.shuffleOptions),
+              totalQuestions: Number(r.questionCount || qLen),
+              questionCount: Number(r.questionCount || qLen),
+            };
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[quiz_service] findDuplicateQuizForUser skipped:', err?.message || err);
+    }
+  }
+  return null;
+}
+
 export async function createQuiz(ownerId, title, rawQuestions, options = {}) {
   const timeLimit = options.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
   const shuffleOptions = options.shuffleOptions !== undefined ? options.shuffleOptions : true;
