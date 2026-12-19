@@ -172,8 +172,8 @@ export function parseLegacyFormat(lines) {
         if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
           const lastOpt = currentOptions[currentOptions.length - 1] || '';
           const gluedM = lastOpt.match(/^(.+?)\s+([A-ZА-ЯЁ"«\u201c][^A-ZА-ЯЁ]*?(?:\s+\S+){2,})$/)
-            || lastOpt.match(/^(.+?[a-zа-яёʻʼ.)"'%\d])\s+([A-ZА-ЯЁ"«\u201c]\S+(?:\s+\S+){2,})$/);
-          if (gluedM && gluedM[1].trim().length >= 2 && gluedM[2].trim().length >= 12) {
+            || lastOpt.match(/^(.+?[a-zа-яёʻʼ.)"'%\d;:,A-Z])\s+((?:[A-ZА-ЯЁ"«\u201c]|['"][A-Za-z]|\d+[-a-zA-Z])\S*(?:\s+\S+){2,})$/);
+          if (gluedM && gluedM[1].trim().length >= 1 && gluedM[2].trim().length >= 12) {
             currentOptions[currentOptions.length - 1] = gluedM[1].trim();
             commit();
             currentQuestion = gluedM[2].trim();
@@ -195,8 +195,8 @@ export function parseLegacyFormat(lines) {
       if (currentQuestion !== null) {
         if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
           const lastOpt = currentOptions[currentOptions.length - 1] || '';
-          const gluedM = lastOpt.match(/^(.+?[a-zа-яёʻʼ.)"'%\d])\s+([A-ZА-ЯЁ"«\u201c]\S+(?:\s+\S+){2,})$/);
-          if (gluedM && gluedM[1].trim().length >= 2 && gluedM[2].trim().length >= 12) {
+          const gluedM = lastOpt.match(/^(.+?[a-zа-яёʻʼ.)"'%\d;:,A-Z])\s+((?:[A-ZА-ЯЁ"«\u201c]|['"][A-Za-z]|\d+[-a-zA-Z])\S*(?:\s+\S+){2,})$/);
+          if (gluedM && gluedM[1].trim().length >= 1 && gluedM[2].trim().length >= 12) {
             currentOptions[currentOptions.length - 1] = gluedM[1].trim();
             commit();
             currentQuestion = gluedM[2].trim();
