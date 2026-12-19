@@ -10,33 +10,42 @@ import { getMessage } from '../constants/messages.js';
 import { hasMathFormula, generateLatexImageUrl } from '../parsers/math_engine.js';
 import turso from '../turso_client.js';
 
-function normalizeDuplicateTitle(t) {
-  return String(t || '')
-    .toLowerCase()
-    .replace(/\s*\((?:\d+|nusxa|copy|копия)\)\s*$/gi, '')
-    .replace(/[^a-z0-9а-яё]+/gi, ' ')
-    .trim();
-}
-
-function normalizeQuestionFingerprint(t) {
+function normalizeFingerprintPart(t) {
   return String(t || '')
     .toLowerCase()
     .replace(/^\s*(?:\?+|\d+[.)])\s*/, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 120);
+    .slice(0, 140);
+}
+
+function buildQuestionWithOptionsFingerprint(qText, optionsVal) {
+  const stem = normalizeFingerprintPart(qText);
+  if (!stem) return '';
+  let opts = [];
+  if (Array.isArray(optionsVal)) {
+    opts = optionsVal;
+  } else if (typeof optionsVal === 'string') {
+    try { opts = JSON.parse(optionsVal || '[]'); } catch { opts = []; }
+  }
+  const normOpts = opts.map((o) => normalizeFingerprintPart(o)).filter(Boolean).sort();
+  return `${stem}|${normOpts.join('||')}`;
 }
 
 /**
- * Checks if a user already owns a quiz with the same question count and matching title or first question.
+ * Checks if a user already owns a quiz with the same question count and matching first & last question+options.
  */
 export async function findDuplicateQuizForUser(ownerId, title, rawQuestions) {
   const oId = Number(ownerId);
   const qLen = Array.isArray(rawQuestions) ? rawQuestions.length : 0;
   if (!oId || qLen === 0) return null;
 
-  const targetTitle = normalizeDuplicateTitle(title);
-  const targetFirstQ = normalizeQuestionFingerprint(rawQuestions[0]?.questionText);
+  const targetFirstFp = buildQuestionWithOptionsFingerprint(rawQuestions[0]?.questionText, rawQuestions[0]?.options);
+  const targetLastFp = buildQuestionWithOptionsFingerprint(
+    rawQuestions[qLen - 1]?.questionText,
+    rawQuestions[qLen - 1]?.options
+  );
+  if (!targetFirstFp || !targetLastFp) return null;
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
@@ -53,36 +62,39 @@ export async function findDuplicateQuizForUser(ownerId, title, rawQuestions) {
       );
       if (!rows || rows.length === 0) return null;
 
-      for (const r of rows) {
-        if (targetTitle && normalizeDuplicateTitle(r.title) === targetTitle) {
-          return {
-            id: Number(r.id),
-            title: r.title,
-            timeLimit: Number(r.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT),
-            shuffleOptions: Boolean(r.shuffleOptions),
-            totalQuestions: Number(r.questionCount || qLen),
-            questionCount: Number(r.questionCount || qLen),
-          };
-        }
-      }
-
-      if (targetFirstQ) {
-        for (const r of rows.slice(0, 10)) {
-          const firstRow = await turso.get(
-            'SELECT question_text as questionText FROM questions WHERE quiz_id = ? ORDER BY order_index ASC, id ASC LIMIT 1',
+      for (const r of rows.slice(0, 15)) {
+        const [firstRow, lastRow] = await Promise.all([
+          turso.get(
+            'SELECT question_text as questionText, options_json as optionsJson FROM questions WHERE quiz_id = ? ORDER BY order_index ASC, id ASC LIMIT 1',
             [r.id]
-          );
-          if (firstRow && normalizeQuestionFingerprint(firstRow.questionText) === targetFirstQ) {
-            return {
-              id: Number(r.id),
-              title: r.title,
-              timeLimit: Number(r.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT),
-              shuffleOptions: Boolean(r.shuffleOptions),
-              totalQuestions: Number(r.questionCount || qLen),
-              questionCount: Number(r.questionCount || qLen),
-            };
-          }
+          ),
+          qLen === 1
+            ? Promise.resolve(null)
+            : turso.get(
+                'SELECT question_text as questionText, options_json as optionsJson FROM questions WHERE quiz_id = ? ORDER BY order_index DESC, id DESC LIMIT 1',
+                [r.id]
+              ),
+        ]);
+        const dbFirstFp = firstRow
+          ? buildQuestionWithOptionsFingerprint(firstRow.questionText, firstRow.optionsJson)
+          : '';
+        if (dbFirstFp !== targetFirstFp) continue;
+
+        if (qLen > 1) {
+          const dbLastFp = lastRow
+            ? buildQuestionWithOptionsFingerprint(lastRow.questionText, lastRow.optionsJson)
+            : '';
+          if (dbLastFp !== targetLastFp) continue;
         }
+
+        return {
+          id: Number(r.id),
+          title: r.title,
+          timeLimit: Number(r.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT),
+          shuffleOptions: Boolean(r.shuffleOptions),
+          totalQuestions: Number(r.questionCount || qLen),
+          questionCount: Number(r.questionCount || qLen),
+        };
       }
     } catch (err) {
       console.warn('[quiz_service] findDuplicateQuizForUser skipped:', err?.message || err);
