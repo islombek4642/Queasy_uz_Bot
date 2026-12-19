@@ -32,6 +32,11 @@ function isRunHighlightOrShading(rPrXml) {
     const fill = (shdMatch[1] || '').toLowerCase();
     if (fill && fill !== 'none' && fill !== 'auto' && fill !== 'ffffff') return true;
   }
+  const colorMatch = /<w:color(?:\s+[^>]*w:val="([^"]+)")?/i.exec(rPrXml);
+  if (colorMatch) {
+    const col = (colorMatch[1] || '').toLowerCase();
+    if (col && col !== 'auto' && col !== '000000' && col !== 'ffffff') return true;
+  }
   return false;
 }
 
@@ -210,12 +215,15 @@ function extractParagraphText(pXml, docxBuffer, mediaRelMap, listState = null) {
 
   if (
     isHighlighted &&
-    OPTION_START_RE.test(paragraphText) &&
     !paragraphText.startsWith('#') &&
     !paragraphText.startsWith('*') &&
     !paragraphText.startsWith('+')
   ) {
-    paragraphText = `#${paragraphText}`;
+    if (paragraphText.startsWith('=')) {
+      paragraphText = `+${paragraphText.slice(1)}`;
+    } else if (OPTION_START_RE.test(paragraphText)) {
+      paragraphText = `#${paragraphText}`;
+    }
   } else if (hasNumPr && listState && !ALREADY_PREFIXED_RE.test(paragraphText)) {
     const info = listState.numbering && numId ? listState.numbering.numMap.get(numId)?.get(ilvl) : null;
     if (info && (info.numFmt === 'none' || info.numFmt === 'bullet')) {

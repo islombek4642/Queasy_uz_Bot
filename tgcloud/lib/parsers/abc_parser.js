@@ -143,10 +143,10 @@ export function parseAbcFormat(lines) {
         optText = optText.replace(/^[#*+✔✅☑✓]+\s*/, '').trim();
       }
 
-      // Check if option text ends with * or checkmark (e.g. "A) Javob*" or "#a) (9x3)-0 ✓")
-      if (/[*✔✅☑✓]$/.test(optText)) {
+      // Check if option text ends with *, (+), checkmark, or heart emoji (e.g. "A) Javob*", "A) Javob (+)", "A) Javob 💙")
+      if (/(?:\(\+\)|[*✔✅☑✓💙❤️💚💜🧡💛])$/.test(optText)) {
         isCorrect = true;
-        optText = optText.replace(/\s*[*✔✅☑✓]+$/, '').trim();
+        optText = optText.replace(/\s*(?:\(\+\)|[*✔✅☑✓💙❤️💚💜🧡💛])+$/, '').trim();
       }
 
       if (currentOptions.length < 12) {

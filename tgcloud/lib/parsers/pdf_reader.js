@@ -9,6 +9,37 @@ import { getMessage } from '../constants/messages.js';
 const STREAM_KW = new Uint8Array([115, 116, 114, 101, 97, 109]); // 'stream'
 const ENDSTREAM_KW = new Uint8Array([101, 110, 100, 115, 116, 114, 101, 97, 109]); // 'endstream'
 
+function decodeAscii85(inputBytes) {
+  const out = [];
+  let tuple = 0;
+  let count = 0;
+  const len = inputBytes.length;
+  for (let i = 0; i < len; i++) {
+    const ch = inputBytes[i];
+    if (ch === 0x7e && inputBytes[i + 1] === 0x3e) break; // ~>
+    if (ch <= 32) continue;
+    if (ch === 0x7a && count === 0) {
+      out.push(0, 0, 0, 0);
+      continue;
+    }
+    if (ch < 33 || ch > 117) continue;
+    tuple = tuple * 85 + (ch - 33);
+    count++;
+    if (count === 5) {
+      out.push((tuple >>> 24) & 0xff, (tuple >>> 16) & 0xff, (tuple >>> 8) & 0xff, tuple & 0xff);
+      tuple = 0;
+      count = 0;
+    }
+  }
+  if (count > 0) {
+    for (let i = count; i < 5; i++) tuple = tuple * 85 + 84;
+    for (let i = 0; i < count - 1; i++) {
+      out.push((tuple >>> (24 - i * 8)) & 0xff);
+    }
+  }
+  return new Uint8Array(out);
+}
+
 function findSubarray(haystack, needle, start = 0) {
   const hLen = haystack.length;
   const nLen = needle.length;
@@ -227,8 +258,20 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
   const opRegex = /\/([A-Za-z0-9_]+)\s+[\d.]+\s+Tf|(?:\(((?:\\.|[^\r\n]){0,1000}?)\)\s*(Tj|'|")|\[([^\r\n\]]{0,4096})\]\s*TJ|<([0-9a-fA-F\s]{1,4096})>\s*Tj|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm|(T\*))/g;
 
   const flushLine = () => {
-    const trimmed = currentLine.trim();
-    if (trimmed.length > 0) extractedLines.push(trimmed);
+    let trimmed = currentLine.trim();
+    if (trimmed.length > 0) {
+      if (/^\x00\s+/.test(trimmed)) {
+        trimmed = `+ ${trimmed.replace(/^\x00\s+/, '')}`;
+      } else if (/^\x03\s+/.test(trimmed)) {
+        trimmed = `= ${trimmed.replace(/^\x03\s+/, '')}`;
+      }
+      if (/\s+\x00$/.test(trimmed)) {
+        trimmed = `${trimmed.replace(/\s+\x00$/, '')} 💙`;
+      }
+      // ReportLab custom-font apostrophes (\001-\004 between letters)
+      trimmed = trimmed.replace(/([A-Za-zА-Яа-яЁё])[\x01-\x04]([A-Za-zА-Яа-яЁё])/g, "$1'$2");
+      extractedLines.push(trimmed);
+    }
     currentLine = '';
   };
 
@@ -341,6 +384,7 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
     const lastObj = objMatches.length ? objMatches[objMatches.length - 1] : null;
     const streamObjId = lastObj ? lastObj[1] : null;
     const dictHeader = lastObj ? preHeader.slice(lastObj.index) : preHeader;
+    const isAscii85 = /\/Filter\s*\/ASCII85Decode/i.test(dictHeader) || /\/Filter\s*\[[^\]]*\/ASCII85Decode/i.test(dictHeader);
     const isFlate = /\/Filter\s*\/FlateDecode/i.test(dictHeader) || /\/Filter\s*\[[^\]]*\/FlateDecode/i.test(dictHeader);
 
     let streamEnd = -1;
@@ -369,21 +413,28 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
       continue;
     }
 
+    let decodedSlice = streamSlice;
+    if (isAscii85) {
+      try {
+        decodedSlice = decodeAscii85(decodedSlice);
+      } catch {}
+    }
+
     let decompressedStr = '';
     if (isFlate) {
       try {
-        const decompBytes = inflateZlib(streamSlice);
+        const decompBytes = inflateZlib(decodedSlice);
         decompressedStr = new TextDecoder('utf-8').decode(decompBytes);
       } catch {
         try {
-          const decompBytes = inflateRaw(streamSlice);
+          const decompBytes = inflateRaw(decodedSlice);
           decompressedStr = new TextDecoder('utf-8').decode(decompBytes);
         } catch {
-          decompressedStr = latin1Decoder.decode(streamSlice);
+          decompressedStr = latin1Decoder.decode(decodedSlice);
         }
       }
     } else {
-      decompressedStr = new TextDecoder('utf-8').decode(streamSlice);
+      decompressedStr = new TextDecoder('utf-8').decode(decodedSlice);
     }
 
     if (decompressedStr) {
@@ -429,7 +480,45 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
     }
   }
 
-  const cleaned = cleanRawTextLines(allLines.join('\n'));
+  // Handle numbered-question PDFs where options have no A)/=/- prefix and correct option ends with 💙
+  const numberedQIdxs = [];
+  let heartLineCount = 0;
+  let existingOptMarkerCount = 0;
+  for (let i = 0; i < allLines.length; i++) {
+    const t = allLines[i].trim();
+    if (/^\d{1,4}[.)]\s+\S/.test(t)) numberedQIdxs.push(i);
+    if (/💙$/.test(t)) heartLineCount++;
+    if (/^(?:[=#*+]|-\s+\S|[A-Da-dА-Га-г][.)]\s)/.test(t)) existingOptMarkerCount++;
+  }
+
+  let linesForClean = allLines;
+  if (numberedQIdxs.length >= 10 && heartLineCount >= 10 && existingOptMarkerCount < numberedQIdxs.length) {
+    const isOptIdx = new Set();
+    for (let p = 0; p < numberedQIdxs.length; p++) {
+      const qStart = numberedQIdxs[p];
+      const qEnd = p + 1 < numberedQIdxs.length ? numberedQIdxs[p + 1] : allLines.length;
+      const bodyIdxs = [];
+      for (let k = qStart + 1; k < qEnd; k++) {
+        if (allLines[k].trim()) bodyIdxs.push(k);
+      }
+      if (bodyIdxs.length >= 2) {
+        const optStart = Math.max(0, bodyIdxs.length - 4);
+        for (let k = optStart; k < bodyIdxs.length; k++) {
+          isOptIdx.add(bodyIdxs[k]);
+        }
+      }
+    }
+    linesForClean = allLines.map((ln, idx) => {
+      const t = ln.trim();
+      if (!isOptIdx.has(idx)) return t;
+      if (/💙$/.test(t)) {
+        return `+ ${t.replace(/\s*💙+$/, '').trim()}`;
+      }
+      return `= ${t}`;
+    });
+  }
+
+  const cleaned = cleanRawTextLines(linesForClean.join('\n'));
   if (cleaned.length === 0) {
     throw new Error(getMessage('PDF_ERR_NO_TEXT', lang));
   }

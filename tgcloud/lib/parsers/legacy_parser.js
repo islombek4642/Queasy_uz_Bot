@@ -3,6 +3,14 @@
 
 import { hasMathFormula } from './math_engine.js';
 
+const TRAILING_CORRECT_RE = /\s*(?:\(\+\)|[✔✅☑✓💙❤️💚💜🧡💛])+$/;
+
+function stripTrailingCorrectMarker(text) {
+  if (TRAILING_CORRECT_RE.test(text)) {
+    return { text: text.replace(TRAILING_CORRECT_RE, '').trim(), isCorrect: true };
+  }
+  return { text: text.trim(), isCorrect: false };
+}
 /**
  * Checks if an option is a mathematical equation or formula (e.g. "x = 5", "f(x) = 2", "a = b + c")
  */
@@ -47,6 +55,32 @@ export function parseLegacyFormat(lines) {
           expanded.push(opt.trim());
         }
         // Strict guard: only accept if it expands cleanly to exactly 4 standard options!
+        if (expanded.length === 4) {
+          currentOptions = expanded;
+          currentCorrect = newCorrect;
+        }
+      }
+      if (!isMath && allowDashAsOption && currentOptions.length < 4 && currentOptions.some((o) => /\s+-\S/.test(o))) {
+        const expanded = [];
+        let newCorrect = currentCorrect;
+        for (let i = 0; i < currentOptions.length; i++) {
+          const opt = currentOptions[i];
+          if (/\s+-\S/.test(opt)) {
+            const parts = opt.split(/\s+-(?=\S)/).map((p) => p.trim()).filter(Boolean);
+            if (parts.length > 1) {
+              for (let pIdx = 0; pIdx < parts.length; pIdx++) {
+                const { text: cleanPart, isCorrect: partCorrect } = stripTrailingCorrectMarker(parts[pIdx]);
+                if (partCorrect || (i === currentCorrect && pIdx === 0)) {
+                  newCorrect = expanded.length;
+                }
+                expanded.push(cleanPart);
+              }
+              continue;
+            }
+          }
+          if (i === currentCorrect) newCorrect = expanded.length;
+          expanded.push(opt.trim());
+        }
         if (expanded.length === 4) {
           currentOptions = expanded;
           currentCorrect = newCorrect;
@@ -146,8 +180,18 @@ export function parseLegacyFormat(lines) {
       pendingHyphenJoin = false;
       if (currentQuestion !== null) {
         if (currentOptions.length < 12) {
-          currentOptions.push(trimmed.slice(1).trim());
+          const { text: optText, isCorrect: hasTrailingMarker } = stripTrailingCorrectMarker(trimmed.slice(1));
+          currentOptions.push(optText);
+          if (hasTrailingMarker) {
+            currentCorrect = currentOptions.length - 1;
+          }
         }
+      }
+    } else if (currentQuestion !== null && currentOptions.length === 0 && TRAILING_CORRECT_RE.test(trimmed)) {
+      const { text: optText } = stripTrailingCorrectMarker(trimmed);
+      if (optText) {
+        currentOptions.push(optText);
+        currentCorrect = 0;
       }
     } else if (currentOptions.length > 0) {
       if (/^\?+/.test(trimmed)) {

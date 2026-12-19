@@ -228,8 +228,14 @@ export function cleanRawTextLines(text) {
   const preprocessed = preprocessSpacedSeparators(splitInlineAbcOptions(splitGluedQuestions(text)));
   const rawLines = preprocessed
     .split(/\r\n|\r|\n/)
-    .map((l) => normalizeUzbekApostrophes(l))
-    .filter((l) => l.length > 0 && !/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(l));
+    .map((l) => {
+      const ctrlMatches = l.match(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g);
+      if (ctrlMatches && ctrlMatches.length > Math.max(3, l.length * 0.25)) {
+        return '';
+      }
+      return normalizeUzbekApostrophes(l.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ''));
+    })
+    .filter((l) => l.length > 0);
 
   const withoutHeaders = stripExamHeadersAndPageNumbers(rawLines);
   return fixBrokenLineJoins(withoutHeaders);
