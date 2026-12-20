@@ -533,6 +533,7 @@ export default {
   ADMIN_PROMO_CREATE_BTN: 'Create',
   ADMIN_PROMO_EMPTY: 'No promo codes yet',
   ADMIN_PROMO_DEACTIVATE: 'Disable',
+  ADMIN_TAB_SUB: 'Pro',
 };
 
 

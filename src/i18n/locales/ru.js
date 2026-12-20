@@ -537,6 +537,7 @@ export default {
   ADMIN_PROMO_CREATE_BTN: 'Создать',
   ADMIN_PROMO_EMPTY: 'Промокодов пока нет',
   ADMIN_PROMO_DEACTIVATE: 'Отключить',
+  ADMIN_TAB_SUB: 'Подписка',
 };
 
 

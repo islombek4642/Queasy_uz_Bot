@@ -106,7 +106,7 @@ function ErrorRetryCard({ message, retryLabel, onRetry }) {
 
 export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = 'stats', activeTab: controlledTab, onTabChange }) {
   const { t } = useTranslation();
-  const { haptic } = useTelegram();
+  const { haptic, backButton } = useTelegram();
 
   const [internalTab, setInternalTab] = useState(controlledTab || initialTab); // 'stats' | 'users' | 'groups' | 'ai_batch'
   const activeTab = controlledTab ?? internalTab;
@@ -176,6 +176,21 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   const [distSessions, setDistSessions] = useState([]);
   const [distLoading, setDistLoading] = useState(false);
   const [expandedDistId, setExpandedDistId] = useState(null);
+
+  useEffect(() => {
+    const handleTgBack = () => {
+      haptic.selection();
+      if (selectedUserDetail) {
+        setSelectedUserDetail(null);
+      } else if (selectedDistCat) {
+        setSelectedDistCat(null);
+      } else {
+        onBack?.();
+      }
+    };
+    backButton.show(handleTgBack);
+    return () => backButton.hide(handleTgBack);
+  }, [backButton, haptic, onBack, selectedUserDetail, selectedDistCat]);
 
   const loadDistCategory = useCallback(async (catKey) => {
     setSelectedDistCat(catKey);

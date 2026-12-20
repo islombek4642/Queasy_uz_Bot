@@ -537,6 +537,7 @@ export default {
   ADMIN_PROMO_CREATE_BTN: 'Yaratish',
   ADMIN_PROMO_EMPTY: 'Hozircha promokodlar yo\'q',
   ADMIN_PROMO_DEACTIVATE: 'O\'chirish',
+  ADMIN_TAB_SUB: 'Obuna',
 };
 
 

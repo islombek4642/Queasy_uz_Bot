@@ -12,7 +12,16 @@ import { APP_CONFIG } from '../constants/config.js';
 
 export function TournamentView({ shareCode, onStartTournament, onBack }) {
   const { t } = useTranslation();
-  const { haptic } = useTelegram();
+  const { haptic, backButton } = useTelegram();
+
+  useEffect(() => {
+    const handleTgBack = () => {
+      haptic.selection();
+      onBack?.();
+    };
+    backButton.show(handleTgBack);
+    return () => backButton.hide(handleTgBack);
+  }, [backButton, haptic, onBack]);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

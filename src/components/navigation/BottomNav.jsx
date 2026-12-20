@@ -38,6 +38,7 @@ export function BottomNav({
     { id: 'users', label: t('ADMIN_TAB_USERS'), icon: 'solar:users-group-two-rounded-bold-duotone' },
     { id: 'groups', label: t('ADMIN_TAB_GROUPS'), icon: 'solar:chat-round-dots-bold-duotone' },
     { id: 'ai_batch', label: t('ADMIN_TAB_AI_BATCH'), icon: 'solar:cpu-bolt-bold-duotone' },
+    { id: 'subscription', label: t('ADMIN_TAB_SUB'), icon: 'solar:crown-bold-duotone' },
   ];
 
   const tabs = isAdminMode ? adminTabs : mainTabs;
@@ -112,7 +113,7 @@ export function BottomNav({
   };
 
   const activeIndex = tabs.findIndex((tab) => tab.id === currentTab);
-  const isProfileActive = isAdminMode ? adminTab === 'subscription' : activeTab === NAV_PROFILE;
+  const isProfileActive = !isAdminMode && activeTab === NAV_PROFILE;
 
   return (
     <div
@@ -162,7 +163,7 @@ export function BottomNav({
             top: '5px',
             bottom: '5px',
             left: '5px',
-            width: 'calc((100% - 10px) / 4)',
+            width: `calc((100% - 10px) / ${tabs.length})`,
             borderRadius: 'var(--radius-full)',
             backgroundColor: 'var(--dock-active-bg)',
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
@@ -254,70 +255,59 @@ export function BottomNav({
         })}
       </nav>
 
-      {/* Detached Circular Profile / Admin-Subscription Button */}
-      <button
-        type="button"
-        onClick={() => {
-          if (isAdminMode) {
-            haptic.selection();
-            onSelectAdminTab?.('subscription');
-          } else {
-            handleTabClick(NAV_PROFILE);
-          }
-        }}
-        onPointerDown={() => setPressedId(isAdminMode ? '__admin_sub__' : NAV_PROFILE)}
-        onPointerUp={() => setPressedId(null)}
-        onPointerLeave={() => setPressedId(null)}
-        onPointerCancel={() => setPressedId(null)}
-        aria-label={isAdminMode ? t('ADMIN_SUB_TITLE') : t('NAV_PROFILE')}
-        title={isAdminMode ? t('ADMIN_SUB_TITLE') : t('NAV_PROFILE')}
-        style={{
-          width: '52px',
-          height: '52px',
-          flexShrink: 0,
-          borderRadius: '9999px',
-          padding: '4px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'var(--surface-dock)',
-          backdropFilter: 'blur(24px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-          border: isProfileActive
-            ? '2px solid var(--accent-primary)'
-            : '1px solid var(--surface-border)',
-          boxShadow: isProfileActive
-            ? '0 6px 20px var(--accent-glow)'
-            : 'var(--shadow-lg)',
-          color: isAdminMode
-            ? (isProfileActive ? 'var(--accent-primary)' : 'var(--color-warning)')
-            : 'var(--text-primary)',
-          cursor: 'pointer',
-          userSelect: 'none',
-          WebkitUserSelect: 'none',
-          touchAction: 'manipulation',
-          transition: 'border-color 0.22s ease, box-shadow 0.22s ease, transform 0.24s ease, color 0.22s ease',
-          pointerEvents: isHidden ? 'none' : 'auto',
-          WebkitTapHighlightColor: 'transparent',
-        }}
-      >
-        <div
+      {/* Detached Circular Profile Button (hidden in Admin mode) */}
+      {!isAdminMode && (
+        <button
+          type="button"
+          onClick={() => handleTabClick(NAV_PROFILE)}
+          onPointerDown={() => setPressedId(NAV_PROFILE)}
+          onPointerUp={() => setPressedId(null)}
+          onPointerLeave={() => setPressedId(null)}
+          onPointerCancel={() => setPressedId(null)}
+          aria-label={t('NAV_PROFILE')}
+          title={t('NAV_PROFILE')}
           style={{
+            width: '52px',
+            height: '52px',
+            flexShrink: 0,
+            borderRadius: '9999px',
+            padding: '4px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            pointerEvents: 'none',
-            transform: pressedId === (isAdminMode ? '__admin_sub__' : NAV_PROFILE) ? 'scale(0.91)' : 'scale(1)',
-            transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
+            background: 'var(--surface-dock)',
+            backdropFilter: 'blur(24px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+            border: isProfileActive
+              ? '2px solid var(--accent-primary)'
+              : '1px solid var(--surface-border)',
+            boxShadow: isProfileActive
+              ? '0 6px 20px var(--accent-glow)'
+              : 'var(--shadow-lg)',
+            color: 'var(--text-primary)',
+            cursor: 'pointer',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            touchAction: 'manipulation',
+            transition: 'border-color 0.22s ease, box-shadow 0.22s ease, transform 0.24s ease, color 0.22s ease',
+            pointerEvents: isHidden ? 'none' : 'auto',
+            WebkitTapHighlightColor: 'transparent',
           }}
         >
-          {isAdminMode ? (
-            <Icon icon="solar:crown-bold-duotone" width="24" height="24" />
-          ) : (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              pointerEvents: 'none',
+              transform: pressedId === NAV_PROFILE ? 'scale(0.91)' : 'scale(1)',
+              transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
+            }}
+          >
             <Avatar user={user} size={40} showRing={false} />
-          )}
-        </div>
-      </button>
+          </div>
+        </button>
+      )}
     </div>
   );
 }

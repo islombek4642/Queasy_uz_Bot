@@ -1,5 +1,5 @@
 // src/context/TelegramContext.jsx
-import React, { createContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useEffect, useState, useMemo, useRef } from 'react';
 
 export const TelegramContext = createContext(null);
 
@@ -52,21 +52,50 @@ export function TelegramProvider({ children }) {
     [tg]
   );
 
+  const backStackRef = useRef([]);
+
+  useEffect(() => {
+    if (!tg?.BackButton) return;
+    const handleMasterBack = () => {
+      const top = backStackRef.current[backStackRef.current.length - 1];
+      if (typeof top === 'function') {
+        top();
+      }
+    };
+    tg.BackButton.onClick(handleMasterBack);
+    return () => {
+      try {
+        tg.BackButton.offClick(handleMasterBack);
+      } catch {}
+    };
+  }, [tg]);
+
   const backButton = useMemo(
     () => ({
       show: (callback) => {
+        if (typeof callback === 'function') {
+          const stack = backStackRef.current;
+          const idx = stack.indexOf(callback);
+          if (idx !== -1) stack.splice(idx, 1);
+          stack.push(callback);
+        }
         if (tg?.BackButton) {
           tg.BackButton.show();
-          if (callback) {
-            tg.BackButton.onClick(callback);
-          }
         }
       },
       hide: (callback) => {
+        const stack = backStackRef.current;
+        if (typeof callback === 'function') {
+          const idx = stack.lastIndexOf(callback);
+          if (idx !== -1) stack.splice(idx, 1);
+        } else if (stack.length > 0) {
+          stack.pop();
+        }
         if (tg?.BackButton) {
-          tg.BackButton.hide();
-          if (callback) {
-            tg.BackButton.offClick(callback);
+          if (stack.length === 0) {
+            tg.BackButton.hide();
+          } else {
+            tg.BackButton.show();
           }
         }
       },
