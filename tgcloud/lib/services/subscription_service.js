@@ -455,6 +455,34 @@ export async function deactivatePromoCode(code) {
   return true;
 }
 
+export function formatSubscriptionTimeVars({ startedAt = 0, expiresAt = 0, aiQuotaRemaining = 0 } = {}, lang = 'UZ') {
+  const fmt = (unixSec) => {
+    if (!unixSec) return '-';
+    const d = new Date((Number(unixSec) + 5 * 3600) * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  };
+  const nowSec = Math.floor(Date.now() / 1000);
+  const remSec = Math.max(0, Number(expiresAt || 0) - nowSec);
+  const remDays = Math.floor(remSec / 86400);
+  const remHours = Math.floor((remSec % 86400) / 3600);
+  const remMins = Math.floor((remSec % 3600) / 60);
+  const l = String(lang || 'UZ').toUpperCase();
+  const unitD = l === 'RU' ? 'дн.' : l === 'EN' ? 'd' : 'kun';
+  const unitH = l === 'RU' ? 'ч' : l === 'EN' ? 'h' : 'soat';
+  const unitM = l === 'RU' ? 'мин' : l === 'EN' ? 'm' : 'daqiqa';
+  const parts = [];
+  if (remDays > 0) parts.push(`${remDays} ${unitD}`);
+  if (remHours > 0) parts.push(`${remHours} ${unitH}`);
+  if (remDays === 0 && remMins > 0) parts.push(`${remMins} ${unitM}`);
+  return {
+    started: fmt(startedAt || nowSec),
+    expires: fmt(expiresAt),
+    remaining: parts.join(' ') || `< 1 ${unitM}`,
+    totalAi: Math.max(0, Number(aiQuotaRemaining || 0)),
+  };
+}
+
 export async function redeemPromoCode(userId, rawCode) {
   const uid = Number(userId || 0);
   const code = String(rawCode || '').trim().toUpperCase();
@@ -497,7 +525,9 @@ export async function redeemPromoCode(userId, rawCode) {
     success: true,
     days: Number(promo.days),
     aiQuota: Number(promo.ai_quota || 0),
+    startedAt: granted?.startedAt || 0,
     expiresAt: granted?.expiresAt || 0,
+    remainingSeconds: granted?.expiresAt ? Math.max(0, granted.expiresAt - Math.floor(Date.now() / 1000)) : 0,
     aiQuotaRemaining: granted?.aiQuotaRemaining || 0,
   };
 }

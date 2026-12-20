@@ -58,7 +58,7 @@ import {
 
 import { listGroups, listUserGroups, getGroupsCount } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, listUsers, getUsersCount, broadcastMessage, getMediaChannel, removeMediaChannel } from '../lib/services/admin_service.js';
-import { checkQuizAccess, getSubscriptionStatus } from '../lib/services/subscription_service.js';
+import { checkQuizAccess, getSubscriptionStatus, formatSubscriptionTimeVars } from '../lib/services/subscription_service.js';
 import { createTezCheckBill, verifyTezCheckBill } from '../lib/services/tezcheck_service.js';
 import { getSubscriptionKeyboard, getBillPaymentKeyboard } from '../lib/keyboards/subscription_keyboard.js';
 import { tasks } from 'sdk';
@@ -425,8 +425,8 @@ export default async function (callbackQuery, ctx) {
     if (res.success && res.status === 'paid') {
       await answer('✅', false);
       const st = await getSubscriptionStatus(userId);
-      const expStr = new Date((st.expiresAt || 0) * 1000).toLocaleDateString('uz-UZ');
-      const text = getMessage('SUB_ACTIVATED', lang, { expires: expStr, ai: st.aiQuotaRemaining });
+      const tv = formatSubscriptionTimeVars(st, lang);
+      const text = getMessage('SUB_ACTIVATED', lang, { ...tv, ai: st.aiQuotaRemaining });
       if (messageId) {
         try {
           await api.editMessageText({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML' });

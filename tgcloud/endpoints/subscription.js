@@ -20,6 +20,7 @@ import {
   revokeSubscription,
   getAdminSubscriptionOverview,
   findUsersForSubscriptionAdmin,
+  formatSubscriptionTimeVars,
 } from '../lib/services/subscription_service.js';
 import {
   createTezCheckBill,
@@ -219,12 +220,7 @@ export default async function (input, ctx) {
         const granted = await grantSubscription(targetId, days, aiQuota);
         let notified = false;
         if (api && typeof api.sendMessage === 'function' && granted?.expiresAt) {
-          const fmtTashkent = (unixSec) => {
-            if (!unixSec) return '-';
-            const d = new Date((Number(unixSec) + 5 * 3600) * 1000);
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
-          };
+          const tv = formatSubscriptionTimeVars(granted, 'UZ');
           try {
             await api.sendMessage({
               chat_id: targetId,
@@ -232,10 +228,12 @@ export default async function (input, ctx) {
                 `👑 <b>Queasy Pro faollashtirildi!</b>\n\n` +
                 `🎁 Admin tomonidan <b>+${days} kun</b>` +
                 (aiQuota > 0 ? ` va <b>+${aiQuota} ta AI test</b>` : '') +
-                ` berildi.\n` +
-                `🟢 Olingan: <b>${fmtTashkent(granted.startedAt)}</b>\n` +
-                `📅 Tugash vaqti: <b>${fmtTashkent(granted.expiresAt)}</b>\n` +
-                `🤖 Jami AI limit: <b>${granted.aiQuotaRemaining} ta</b>`,
+                ` berildi.\n\n` +
+                `🟢 Boshlanish vaqti: <b>${tv.started}</b>\n` +
+                `📅 Tugash vaqti: <b>${tv.expires}</b>\n` +
+                `⏳ Qolgan vaqt: <b>${tv.remaining}</b>\n` +
+                `🤖 Jami AI limit: <b>${granted.aiQuotaRemaining} ta</b>\n\n` +
+                `✅ Endi cheksiz test yechishingiz va barcha Pro imkoniyatlaridan foydalanishingiz mumkin!`,
               parse_mode: 'HTML',
             });
             notified = true;

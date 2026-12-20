@@ -50,6 +50,7 @@ import {
   checkAiQuota,
   getSubscriptionStatus,
   redeemPromoCode,
+  formatSubscriptionTimeVars,
 } from '../lib/services/subscription_service.js';
 import { getSubscriptionKeyboard } from '../lib/keyboards/subscription_keyboard.js';
 
@@ -674,10 +675,10 @@ export default async function (message, ctx) {
     await clearUserState(fromUser.id);
     const redeemed = await redeemPromoCode(fromUser.id, text);
     if (redeemed.success) {
-      const expStr = new Date((redeemed.expiresAt || 0) * 1000).toLocaleDateString('uz-UZ');
+      const tv = formatSubscriptionTimeVars(redeemed, lang);
       await api.sendMessage({
         chat_id: chatId,
-        text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, expires: expStr }),
+        text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, ...tv }),
         parse_mode: 'HTML',
         reply_markup: getMainKeyboard(lang, isAdmin),
       });
@@ -1253,24 +1254,10 @@ export default async function (message, ctx) {
     await clearUserState(fromUser.id);
     const st = await getSubscriptionStatus(fromUser.id);
     if (st.isActive) {
-      const fmtTashkent = (unixSec) => {
-        if (!unixSec) return '-';
-        const d = new Date((Number(unixSec) + 5 * 3600) * 1000);
-        const pad = (n) => String(n).padStart(2, '0');
-        return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
-      };
-      const remSec = Math.max(0, Number(st.remainingSeconds || 0));
-      const remDays = Math.floor(remSec / 86400);
-      const remHours = Math.floor((remSec % 86400) / 3600);
-      const remMins = Math.floor((remSec % 3600) / 60);
-      const remParts = [];
-      if (remDays > 0) remParts.push(`${remDays} kun`);
-      if (remHours > 0) remParts.push(`${remHours} soat`);
-      if (remDays === 0 && remMins > 0) remParts.push(`${remMins} daqiqa`);
-      const expDetails = `${fmtTashkent(st.expiresAt)} (⏳ ${remParts.join(' ') || '< 1 daqiqa'})${st.startedAt ? `\n🟢 Olingan: <b>${fmtTashkent(st.startedAt)}</b>` : ''}`;
+      const tv = formatSubscriptionTimeVars(st, lang);
       await api.sendMessage({
         chat_id: chatId,
-        text: getMessage('SUB_ACTIVATED', lang, { expires: expDetails, ai: st.aiQuotaRemaining }),
+        text: getMessage('SUB_ACTIVATED', lang, { ...tv, ai: st.aiQuotaRemaining }),
         parse_mode: 'HTML',
         reply_markup: getSubscriptionKeyboard(lang),
       });
@@ -1299,10 +1286,10 @@ export default async function (message, ctx) {
     }
     const redeemed = await redeemPromoCode(fromUser.id, codeArg);
     if (redeemed.success) {
-      const expStr = new Date((redeemed.expiresAt || 0) * 1000).toLocaleDateString('uz-UZ');
+      const tv = formatSubscriptionTimeVars(redeemed, lang);
       await api.sendMessage({
         chat_id: chatId,
-        text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, expires: expStr }),
+        text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, ...tv }),
         parse_mode: 'HTML',
       });
     } else {
