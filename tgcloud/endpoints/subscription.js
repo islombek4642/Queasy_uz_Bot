@@ -16,6 +16,7 @@ import {
 import {
   createTezCheckBill,
   verifyTezCheckBill,
+  verifyTezCheckMe,
 } from '../lib/services/tezcheck_service.js';
 
 export default async function (input, ctx) {
@@ -117,6 +118,13 @@ export default async function (input, ctx) {
           success: true,
           hasTezCheckKey: Boolean(apiKey || CONFIG.TEZCHECK?.API_KEY),
         };
+      }
+
+      case 'admin_test_tezcheck': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        return await verifyTezCheckMe();
       }
 
       case 'admin_list_promos': {

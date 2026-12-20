@@ -191,6 +191,10 @@ export async function adminSetTezCheckKey(apiKey) {
   return await callEndpoint('subscription', { action: 'admin_set_tezcheck_key', apiKey });
 }
 
+export async function adminTestTezCheck() {
+  return await callEndpoint('subscription', { action: 'admin_test_tezcheck' });
+}
+
 export async function adminListPromos() {
   return await callEndpoint('subscription', { action: 'admin_list_promos' });
 }

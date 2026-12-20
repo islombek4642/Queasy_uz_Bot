@@ -12,6 +12,7 @@ import {
   adminFetchSubConfig,
   adminSetSubRollout,
   adminSetTezCheckKey,
+  adminTestTezCheck,
   adminListPromos,
   adminCreatePromo,
   adminDeactivatePromo,
@@ -129,6 +130,8 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   const [tezKeyInput, setTezKeyInput] = useState('');
   const [savingKey, setSavingKey] = useState(false);
   const [keySavedMsg, setKeySavedMsg] = useState(false);
+  const [testingTez, setTestingTez] = useState(false);
+  const [tezTestResult, setTezTestResult] = useState(null);
   const [promos, setPromos] = useState([]);
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [promoDaysInput, setPromoDaysInput] = useState('1');
@@ -1057,6 +1060,51 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 {keySavedMsg && (
                   <div style={{ fontSize: '0.74rem', color: 'var(--color-success)', fontWeight: '600' }}>
                     {t('ADMIN_SUB_KEY_SAVED')}
+                  </div>
+                )}
+                {hasTezCheckKey && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      disabled={testingTez}
+                      onClick={async () => {
+                        setTestingTez(true);
+                        setTezTestResult(null);
+                        try {
+                          const res = await adminTestTezCheck();
+                          setTezTestResult(res);
+                        } catch (err) {
+                          setTezTestResult({ success: false, error: err?.message || 'Error' });
+                        } finally {
+                          setTestingTez(false);
+                        }
+                      }}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--surface-border)',
+                        backgroundColor: 'var(--bg-secondary)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.74rem',
+                        fontWeight: '700',
+                        cursor: testingTez ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {testingTez ? '...' : 'GET /me (HMAC)'}
+                    </button>
+                    {tezTestResult && (
+                      <span
+                        style={{
+                          fontSize: '0.74rem',
+                          fontWeight: '700',
+                          color: tezTestResult.requestSigned ? 'var(--color-success)' : '#ef4444',
+                        }}
+                      >
+                        {tezTestResult.success
+                          ? `HTTP ${tezTestResult.status} • request_signed: ${String(tezTestResult.requestSigned)}`
+                          : (tezTestResult.error || `HTTP ${tezTestResult.status || 401}`)}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>

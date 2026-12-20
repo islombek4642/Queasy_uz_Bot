@@ -170,6 +170,31 @@ export async function createTezCheckBill({ userId, tierDays, returnUrl = '' } = 
   };
 }
 
+export async function verifyTezCheckMe(fetchImpl = sdkFetch) {
+  const { apiKey, cashDeskCode } = await getTezCheckCredentials();
+  if (!apiKey || !cashDeskCode) {
+    return { success: false, error: 'TEZCHECK_NOT_CONFIGURED' };
+  }
+  const meUrl = `${CONFIG.TEZCHECK.BASE_URL}/me`;
+  const headers = await buildTezCheckSignedHeaders({
+    apiKey,
+    cashDeskCode,
+    method: 'GET',
+    url: meUrl,
+    bodyText: '',
+    extraHeaders: { Accept: 'application/json' },
+  });
+  const res = await fetchImpl(meUrl, { method: 'GET', headers });
+  const json = await res.json().catch(() => ({}));
+  const data = json?.data || json;
+  return {
+    success: res.ok,
+    status: res.status,
+    requestSigned: Boolean(data?.request_signed),
+    error: res.ok ? null : (json?.message || json?.error || `HTTP_${res.status}`),
+  };
+}
+
 export async function verifyTezCheckBill(billIdOrRowId, fetchImpl = sdkFetch) {
   await ensureSubscriptionSchema();
   const billRow = await turso.get(
