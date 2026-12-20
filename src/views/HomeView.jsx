@@ -141,7 +141,7 @@ export function HomeView({
   onOpenKiut,
   onOpenMistakes,
   onOpenFlashcards,
-  onOpenAiBatch,
+  onOpenMyAiBatches,
 }) {
   const { t } = useTranslation();
   const { user, haptic } = useTelegram();
@@ -307,6 +307,54 @@ export function HomeView({
         <Icon icon="solar:alt-arrow-right-bold" width="18" height="18" style={{ color: '#10b981', flexShrink: 0 }} />
       </Card>
 
+      {/* Quick Action: AI Answer Resolver (visible for Pro, Admin, or users with AI jobs) */}
+      {(myAiJobs.length > 0 || initialData?.subscription?.isActive || initialData?.isAdmin || initialData?.user?.isAdmin) && (
+        <Card
+          interactive
+          onClick={() => {
+            haptic.selection();
+            onOpenMyAiBatches?.();
+          }}
+          style={{
+            padding: '14px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            background: 'linear-gradient(135deg, rgba(37, 137, 255, 0.08) 0%, var(--surface-dock) 75%)',
+            border: '1px solid var(--accent-border)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent-primary)',
+                border: '1px solid var(--accent-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Icon icon="solar:cpu-bolt-bold-duotone" width="20" height="20" />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: '800', fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                {t('AI_BATCH_TITLE')}
+              </div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {t('AI_BATCH_MODEL_LABEL')}{myAiJobs.length > 0 ? ` • ${myAiJobs.length}` : ''}
+              </div>
+            </div>
+          </div>
+          <Icon icon="solar:alt-arrow-right-bold" width="18" height="18" style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
+        </Card>
+      )}
+
       {/* Quick Action: Mistakes Practice (if mistakes exist) */}
       {mistakesData.count > 0 && (
         <Card
@@ -348,61 +396,6 @@ export function HomeView({
           </div>
           <Icon icon="solar:alt-arrow-right-bold" width="20" height="20" style={{ color: 'var(--color-warning)' }} />
         </Card>
-      )}
-
-      {/* Section: User's AI Jobs (Queasy AI) */}
-      {myAiJobs.length > 0 && (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Icon icon="solar:cpu-bolt-bold-duotone" width="18" height="18" style={{ color: 'var(--accent-primary)' }} />
-              <h3 style={{ fontSize: '1.02rem', fontWeight: '700', color: 'var(--text-primary)', margin: 0 }}>
-                {t('AI_BATCH_TITLE')}
-              </h3>
-            </div>
-            <span style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: '600' }}>
-              {myAiJobs.length}
-            </span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {myAiJobs.slice(0, 3).map((job) => {
-              const st = job.status;
-              const statusLabel =
-                st === 'ended'
-                  ? t('AI_BATCH_STATUS_ENDED')
-                  : st === 'in_progress' || st === 'finalizing'
-                  ? t('AI_BATCH_STATUS_RUNNING')
-                  : st === 'failed'
-                  ? t('AI_BATCH_STATUS_FAILED')
-                  : t('AI_BATCH_STATUS_DRAFT');
-              const badgeVariant =
-                st === 'ended' ? 'success' : st === 'failed' ? 'error' : st === 'in_progress' || st === 'finalizing' ? 'primary' : 'warning';
-              return (
-                <Card
-                  key={job.id}
-                  padding="12px 14px"
-                  interactive
-                  onClick={() => {
-                    haptic.selection();
-                    onOpenAiBatch?.(job.id);
-                  }}
-                  style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}
-                >
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {job.title}
-                    </div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>{job.totalQuestions} {t('QUESTIONS_COUNT')}</span>
-                      <Badge variant={badgeVariant} size="sm">{statusLabel}</Badge>
-                    </div>
-                  </div>
-                  <Icon icon="solar:alt-arrow-right-linear" width="18" height="18" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                </Card>
-              );
-            })}
-          </div>
-        </div>
       )}
 
       {/* Section: My Quizzes */}

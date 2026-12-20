@@ -46,6 +46,7 @@ const AdminView = lazyWithRetry(() => import('./views/AdminView.jsx').then(m => 
 const AiBatchView = lazyWithRetry(() => import('./views/AiBatchView.jsx').then(m => ({ default: m.AiBatchView })));
 const FlashcardsView = lazyWithRetry(() => import('./views/FlashcardsView.jsx').then(m => ({ default: m.FlashcardsView })));
 const SubscriptionView = lazyWithRetry(() => import('./views/SubscriptionView.jsx').then(m => ({ default: m.SubscriptionView })));
+const MyAiBatchesView = lazyWithRetry(() => import('./views/MyAiBatchesView.jsx').then(m => ({ default: m.MyAiBatchesView })));
 import {
   NAV_HOME,
   NAV_MY_QUIZZES,
@@ -68,6 +69,7 @@ export default function App() {
   const [showAdminView, setShowAdminView] = useState(false);
   const [showSubView, setShowSubView] = useState(false);
   const [subViewReasonLimit, setSubViewReasonLimit] = useState(false);
+  const [showMyAiBatchesView, setShowMyAiBatchesView] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState('stats');
   const [activeAiBatchId, setActiveAiBatchId] = useState(null);
   const [aiBatchFromAdmin, setAiBatchFromAdmin] = useState(false);
@@ -505,6 +507,18 @@ export default function App() {
       );
     }
 
+    if (showMyAiBatchesView && !activeAiBatchId) {
+      return (
+        <MyAiBatchesView
+          onBack={() => setShowMyAiBatchesView(false)}
+          onOpenAiBatch={(jobId) => {
+            setAiBatchFromAdmin(false);
+            setActiveAiBatchId(jobId);
+          }}
+        />
+      );
+    }
+
     if (showSubView) {
       return (
         <SubscriptionView
@@ -655,10 +669,7 @@ export default function App() {
             onOpenKiut={() => setShowKiutView(true)}
             onOpenMistakes={() => setShowMistakesView(true)}
             onOpenFlashcards={() => setShowFlashcardsView(true)}
-            onOpenAiBatch={(jobId) => {
-              setAiBatchFromAdmin(false);
-              setActiveAiBatchId(jobId);
-            }}
+            onOpenMyAiBatches={() => setShowMyAiBatchesView(true)}
           />
         );
     }
@@ -690,7 +701,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <BottomNav
-        activeTab={showKiutView || showMistakesView || showFlashcardsView || showCreator || inspectQuizId || showAdminView || showSubView || activeAiBatchId ? null : activeTab}
+        activeTab={showKiutView || showMistakesView || showFlashcardsView || showCreator || inspectQuizId || showAdminView || showSubView || showMyAiBatchesView || activeAiBatchId ? null : activeTab}
         isAdminMode={Boolean(showAdminView && (initialData?.isAdmin || initialData?.user?.isAdmin))}
         adminTab={adminInitialTab}
         onSelectAdminTab={(tab) => {
@@ -708,6 +719,7 @@ export default function App() {
           setShowFlashcardsView(false);
           setShowAdminView(false);
           setShowSubView(false);
+          setShowMyAiBatchesView(false);
           setAdminInitialTab('stats');
           setActiveAiBatchId(null);
           setShowCreator(false);
