@@ -165,7 +165,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
 
   const handleCopyPromo = async (code) => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(`/promo ${code}`);
       setCopiedCode(code);
       setTimeout(() => setCopiedCode(''), 1600);
     } catch {}
