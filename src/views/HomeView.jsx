@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 import { useTranslation } from '../hooks/useTranslation.js';
 import { useTelegram } from '../hooks/useTelegram.js';
 import { fetchUserMistakes } from '../services/quizService.js';
+import { listMyAiBatches } from '../services/aiBatchService.js';
 import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Button } from '../components/common/Button.jsx';
@@ -140,9 +141,11 @@ export function HomeView({
   onOpenKiut,
   onOpenMistakes,
   onOpenFlashcards,
+  onOpenAiBatch,
 }) {
   const { t } = useTranslation();
   const { user, haptic } = useTelegram();
+  const [myAiJobs, setMyAiJobs] = useState([]);
   const [mistakesData, setMistakesData] = useState(() => {
     return getCachedData(CACHE_KEYS.MISTAKES) || { mistakes: [], count: 0 };
   });
@@ -160,6 +163,17 @@ export function HomeView({
         // Keep cached if network failed
       });
   }, [initialData]);
+
+  useEffect(() => {
+    if (!initialData?.user?.id) return;
+    listMyAiBatches(6)
+      .then((res) => {
+        if (Array.isArray(res?.jobs)) {
+          setMyAiJobs(res.jobs);
+        }
+      })
+      .catch(() => {});
+  }, [initialData?.user?.id]);
 
   const myQuizzes = initialData?.myQuizzes || [];
   const stats = initialData?.stats || { totalSolved: 0, accuracy: 0, globalRank: '-' };
@@ -334,6 +348,61 @@ export function HomeView({
           </div>
           <Icon icon="solar:alt-arrow-right-bold" width="20" height="20" style={{ color: 'var(--color-warning)' }} />
         </Card>
+      )}
+
+      {/* Section: User's AI Jobs (Queasy AI) */}
+      {myAiJobs.length > 0 && (
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Icon icon="solar:cpu-bolt-bold-duotone" width="18" height="18" style={{ color: 'var(--accent-primary)' }} />
+              <h3 style={{ fontSize: '1.02rem', fontWeight: '700', color: 'var(--text-primary)', margin: 0 }}>
+                {t('AI_BATCH_TITLE')}
+              </h3>
+            </div>
+            <span style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: '600' }}>
+              {myAiJobs.length}
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {myAiJobs.slice(0, 3).map((job) => {
+              const st = job.status;
+              const statusLabel =
+                st === 'ended'
+                  ? t('AI_BATCH_STATUS_ENDED')
+                  : st === 'in_progress' || st === 'finalizing'
+                  ? t('AI_BATCH_STATUS_RUNNING')
+                  : st === 'failed'
+                  ? t('AI_BATCH_STATUS_FAILED')
+                  : t('AI_BATCH_STATUS_DRAFT');
+              const badgeVariant =
+                st === 'ended' ? 'success' : st === 'failed' ? 'error' : st === 'in_progress' || st === 'finalizing' ? 'primary' : 'warning';
+              return (
+                <Card
+                  key={job.id}
+                  padding="12px 14px"
+                  interactive
+                  onClick={() => {
+                    haptic.selection();
+                    onOpenAiBatch?.(job.id);
+                  }}
+                  style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {job.title}
+                    </div>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>{job.totalQuestions} {t('QUESTIONS_COUNT')}</span>
+                      <Badge variant={badgeVariant} size="sm">{statusLabel}</Badge>
+                    </div>
+                  </div>
+                  <Icon icon="solar:alt-arrow-right-linear" width="18" height="18" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                </Card>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {/* Section: My Quizzes */}

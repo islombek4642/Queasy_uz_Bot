@@ -586,28 +586,41 @@ export async function createBatchDraft(
 /**
  * Lists recent AI batch jobs across the shared Admin Panel (without heavy `questions` payload).
  */
-export async function listBatchJobs(ownerId = null, limit = 20) {
+export async function listBatchJobs(ownerId = null, limit = 20, { onlyOwner = false } = {}) {
   const requestedLimit =
     ownerId && typeof ownerId === 'object' && ownerId.limit !== undefined
       ? ownerId.limit
       : limit;
   const safeLimit = Math.max(1, Math.min(100, Number(requestedLimit) || 20));
+  const filterUid = onlyOwner && Number(ownerId) > 0 ? Number(ownerId) : 0;
 
   if (CONFIG.TURSO?.ENABLED) {
     let lastErr = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         await ensureTursoAiBatchTable();
-        const rows = await turso.all(
-          `SELECT
-            id, owner_id, batch_id, title, model, status,
-            total_questions, total_chunks, succeeded_chunks,
-            result_meta_json, quiz_id, error_message, created_at, updated_at
-          FROM ai_batch_jobs
-          ORDER BY id DESC
-          LIMIT ?`,
-          [safeLimit]
-        );
+        const rows = filterUid
+          ? await turso.all(
+              `SELECT
+                id, owner_id, batch_id, title, model, status,
+                total_questions, total_chunks, succeeded_chunks,
+                result_meta_json, quiz_id, error_message, created_at, updated_at
+              FROM ai_batch_jobs
+              WHERE owner_id = ?
+              ORDER BY id DESC
+              LIMIT ?`,
+              [filterUid, safeLimit]
+            )
+          : await turso.all(
+              `SELECT
+                id, owner_id, batch_id, title, model, status,
+                total_questions, total_chunks, succeeded_chunks,
+                result_meta_json, quiz_id, error_message, created_at, updated_at
+              FROM ai_batch_jobs
+              ORDER BY id DESC
+              LIMIT ?`,
+              [safeLimit]
+            );
         return rows.map((row) => {
           const summary = mapJobSummary(row);
           if (summary?.resultMeta?.flaggedMap) {
@@ -625,7 +638,7 @@ export async function listBatchJobs(ownerId = null, limit = 20) {
   }
 
   await ensureLocalAiBatchTable();
-  const rows = await db
+  const baseQuery = db
     .select({
       id: aiBatchJobs.id,
       ownerId: aiBatchJobs.ownerId,
@@ -642,7 +655,8 @@ export async function listBatchJobs(ownerId = null, limit = 20) {
       createdAt: aiBatchJobs.createdAt,
       updatedAt: aiBatchJobs.updatedAt,
     })
-    .from(aiBatchJobs)
+    .from(aiBatchJobs);
+  const rows = await (filterUid ? baseQuery.where(eq(aiBatchJobs.ownerId, filterUid)) : baseQuery)
     .orderBy(desc(aiBatchJobs.id))
     .limit(safeLimit)
     .all();

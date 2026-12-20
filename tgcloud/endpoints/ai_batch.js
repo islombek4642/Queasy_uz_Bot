@@ -76,17 +76,18 @@ export default async function (input, ctx) {
   const callerId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : 0;
   const callerIsAdmin = isUserAdmin(callerId);
   const enforced = callerId ? await isSubscriptionEnforcedForUser(callerId) : false;
-  if (!callerIsAdmin && !enforced) {
+  const action = input?.action;
+  const isUserOwnList = action === 'list' && Boolean(input?.mineOnly) && callerId > 0;
+  if (!callerIsAdmin && !enforced && !isUserOwnList) {
     throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
   }
-
-  const action = input?.action;
 
   switch (action) {
     case 'list': {
       try {
+        const onlyOwner = !callerIsAdmin || Boolean(input?.mineOnly);
         return {
-          jobs: await listBatchJobs(callerId, input?.limit || 20),
+          jobs: await listBatchJobs(callerId, input?.limit || 20, { onlyOwner }),
         };
       } catch (err) {
         throw wrapServiceError(err, 'Failed to list batch jobs');

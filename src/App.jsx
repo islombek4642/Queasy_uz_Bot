@@ -70,6 +70,7 @@ export default function App() {
   const [subViewReasonLimit, setSubViewReasonLimit] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState('stats');
   const [activeAiBatchId, setActiveAiBatchId] = useState(null);
+  const [aiBatchFromAdmin, setAiBatchFromAdmin] = useState(false);
   const [inspectAiFlaggedMap, setInspectAiFlaggedMap] = useState(null);
   const [inspectAiTierFilter, setInspectAiTierFilter] = useState('ALL');
   const [activeQuizId, setActiveQuizId] = useState(null);
@@ -483,11 +484,11 @@ export default function App() {
           jobId={activeAiBatchId}
           onBack={() => {
             setActiveAiBatchId(null);
-            if (isUserAdminFlag) {
+            if (isUserAdminFlag && aiBatchFromAdmin) {
               setAdminInitialTab('ai_batch');
               setShowAdminView(true);
             } else {
-              setActiveTab(NAV_MY_QUIZZES);
+              setAiBatchFromAdmin(false);
             }
           }}
           onInspectQuiz={(qid, flaggedMap, tierFilter = 'ALL') => {
@@ -536,6 +537,7 @@ export default function App() {
           onOpenAiBatch={(jobId) => {
             setShowAdminView(false);
             setAdminInitialTab('ai_batch');
+            setAiBatchFromAdmin(true);
             setActiveAiBatchId(jobId);
           }}
           onInspectQuiz={(qid) => {
@@ -653,6 +655,10 @@ export default function App() {
             onOpenKiut={() => setShowKiutView(true)}
             onOpenMistakes={() => setShowMistakesView(true)}
             onOpenFlashcards={() => setShowFlashcardsView(true)}
+            onOpenAiBatch={(jobId) => {
+              setAiBatchFromAdmin(false);
+              setActiveAiBatchId(jobId);
+            }}
           />
         );
     }

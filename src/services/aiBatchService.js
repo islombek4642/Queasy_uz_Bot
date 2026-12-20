@@ -6,6 +6,10 @@ export async function listAiBatches(limit = 20) {
   return callEndpoint('ai_batch', { action: 'list', limit });
 }
 
+export async function listMyAiBatches(limit = 10) {
+  return callEndpoint('ai_batch', { action: 'list', mineOnly: true, limit });
+}
+
 export async function getAiBatch(jobId) {
   return callEndpoint('ai_batch', { action: 'get', jobId });
 }
