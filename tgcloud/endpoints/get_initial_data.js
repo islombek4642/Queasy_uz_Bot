@@ -56,9 +56,15 @@ export default async function (input, ctx) {
           ORDER BY q.id DESC
           LIMIT 200
         `, [userId]),
-        getUserXpSummary(userId),
-        subPromise,
-        getSubscriptionStatus(userId).catch(() => null),
+        getUserXpSummary(userId).catch((xpErr) => {
+          console.warn('[get_initial_data] getUserXpSummary fallback:', xpErr?.message || xpErr);
+          return { xp: 0, reputation: 0, level: 1, accuracy: 0, totalSolved: 0, globalRank: '-', weeklyActivity: [], streak: null };
+        }),
+        subPromise.catch(() => ({ isSubscribed: true, missingChannels: [] })),
+        getSubscriptionStatus(userId).catch((subErr) => {
+          console.warn('[get_initial_data] getSubscriptionStatus fallback:', subErr?.message || subErr);
+          return null;
+        }),
       ]);
 
       const myQuizzes = (rawQuizzes || []).map(q => ({

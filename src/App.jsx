@@ -97,6 +97,7 @@ export default function App() {
   const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(null);
   const [skipLiveAutoStart, setSkipLiveAutoStart] = useState(false);
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA, 60 * 60 * 1000));
+  const [initError, setInitError] = useState('');
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
   const [showXpDrawer, setShowXpDrawer] = useState(false);
 
@@ -138,6 +139,7 @@ export default function App() {
   const lastFetchedAtRef = React.useRef(0);
 
   const refreshData = () => {
+    setInitError('');
     fetchInitialData()
       .then((data) => {
         if (data && data.success !== false && Number(data.user?.id) > 0) {
@@ -147,10 +149,13 @@ export default function App() {
           if (!data.isAdmin && !data.user?.isAdmin) {
             setShowAdminView(false);
           }
+        } else if (data?.error) {
+          setInitError(String(data.error));
         }
       })
       .catch((err) => {
         console.error('Failed to load initial data:', err);
+        setInitError(String(err?.message || 'Xatolik'));
       });
   };
 
@@ -196,12 +201,14 @@ export default function App() {
 
     // 2. Fetch initial app data with automatic retry on transient failures
     let active = true;
-    const loadWithRetry = async (attempt = 0) => {
+    const loadWithRetry = async (attempt = 0, lastErr = '') => {
+      let errText = lastErr;
       try {
         const data = await fetchInitialData();
         if (!active) return;
         if (data && data.success !== false && Number(data.user?.id) > 0) {
           lastFetchedAtRef.current = Date.now();
+          setInitError('');
           setInitialData(data);
           setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(data));
           if (!data.isAdmin && !data.user?.isAdmin) {
@@ -210,15 +217,18 @@ export default function App() {
           setLoading(false);
           return;
         }
+        errText = data?.error || (Number(data?.user?.id) === 0 ? 'Telegram user ID = 0' : errText);
       } catch (err) {
         console.error('Failed to load initial data:', err);
+        errText = err?.message || errText;
       }
       if (!active) return;
       if (attempt < 2) {
         setTimeout(() => {
-          if (active) loadWithRetry(attempt + 1);
+          if (active) loadWithRetry(attempt + 1, errText);
         }, attempt === 0 ? 1000 : 2200);
       } else {
+        if (errText) setInitError(String(errText));
         setLoading(false);
       }
     };
@@ -694,7 +704,22 @@ export default function App() {
           return <HomeSkeleton />;
         }
         return (
-          <HomeView
+          <>
+            {!initialData && initError && (
+              <div style={{ margin: '12px 16px 0', padding: '12px 14px', borderRadius: '14px', backgroundColor: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--color-danger)', fontWeight: '600', wordBreak: 'break-word' }}>
+                  {initError}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => { setLoading(true); refreshData(); }}
+                  style={{ padding: '6px 12px', borderRadius: '10px', border: 'none', backgroundColor: 'var(--accent-primary)', color: '#fff', fontSize: '0.76rem', fontWeight: '700', cursor: 'pointer', flexShrink: 0 }}
+                >
+                  {t('BTN_REFRESH') || 'Yangilash'}
+                </button>
+              </div>
+            )}
+            <HomeView
             initialData={initialData}
             onStartQuiz={handleStartQuiz}
             onNavigateToTab={(tab) => {
@@ -714,6 +739,7 @@ export default function App() {
             onOpenFlashcards={() => setShowFlashcardsView(true)}
             onOpenMyAiBatches={() => setShowMyAiBatchesView(true)}
           />
+          </>
         );
     }
   };
