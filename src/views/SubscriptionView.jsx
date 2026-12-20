@@ -1,5 +1,5 @@
 // src/views/SubscriptionView.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Icon } from '@iconify/react';
 import { useTranslation } from '../hooks/useTranslation.js';
 import { useTelegram } from '../hooks/useTelegram.js';
@@ -26,6 +26,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
   const [promoCode, setPromoCode] = useState('');
   const [redeeming, setRedeeming] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
+  const autoCheckingRef = useRef(false);
 
   useEffect(() => {
     const handleTgBack = () => {
@@ -113,29 +114,63 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
     }
   };
 
-  const handleCheckBill = async () => {
-    if (!pendingBill?.billId) return;
-    haptic.selection();
-    setCheckingBill(true);
-    setFeedback({ type: '', text: '' });
-    try {
-      const res = await checkSubscriptionBill(pendingBill.billId);
-      if (res?.status) {
-        setStatus(res.status);
-        onStatusUpdated?.(res.status);
+  const checkBillNow = useCallback(
+    async ({ silent = false } = {}) => {
+      const billId = pendingBill?.billId;
+      if (!billId || autoCheckingRef.current) return;
+      autoCheckingRef.current = true;
+      if (!silent) {
+        haptic.selection();
+        setCheckingBill(true);
+        setFeedback({ type: '', text: '' });
       }
-      if (res?.paid) {
-        setPendingBill(null);
-        setFeedback({ type: 'success', text: t('SUB_PAYMENT_SUCCESS') });
-      } else {
-        setFeedback({ type: 'info', text: t('SUB_PAYMENT_PENDING') });
+      try {
+        const res = await checkSubscriptionBill(billId);
+        if (res?.status) {
+          setStatus(res.status);
+          onStatusUpdated?.(res.status);
+        }
+        if (res?.paid) {
+          setPendingBill(null);
+          haptic.notification('success');
+          setFeedback({ type: 'success', text: t('SUB_PAYMENT_SUCCESS') });
+        } else if (!silent) {
+          setFeedback({ type: 'info', text: t('SUB_PAYMENT_PENDING') });
+        }
+      } catch (err) {
+        if (!silent) {
+          setFeedback({ type: 'error', text: err?.message || t('SUB_ERR_GENERIC') });
+        }
+      } finally {
+        autoCheckingRef.current = false;
+        if (!silent) setCheckingBill(false);
       }
-    } catch (err) {
-      setFeedback({ type: 'error', text: err?.message || t('SUB_ERR_GENERIC') });
-    } finally {
-      setCheckingBill(false);
-    }
-  };
+    },
+    [pendingBill?.billId, haptic, onStatusUpdated, t]
+  );
+
+  const handleCheckBill = () => checkBillNow({ silent: false });
+
+  useEffect(() => {
+    if (!pendingBill?.billId) return undefined;
+    const onVisibleOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        checkBillNow({ silent: true });
+      }
+    };
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        checkBillNow({ silent: true });
+      }
+    }, 5000);
+    window.addEventListener('focus', onVisibleOrFocus);
+    document.addEventListener('visibilitychange', onVisibleOrFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onVisibleOrFocus);
+      document.removeEventListener('visibilitychange', onVisibleOrFocus);
+    };
+  }, [pendingBill?.billId, checkBillNow]);
 
   const handleRedeemPromo = async (e) => {
     e.preventDefault();
