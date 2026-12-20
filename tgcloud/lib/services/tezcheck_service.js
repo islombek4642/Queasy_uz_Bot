@@ -263,6 +263,18 @@ export async function createTezCheckBill({ userId, tierDays, returnUrl = '' } = 
   };
 }
 
+function extractRequestSigned(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  if (typeof obj.request_signed === 'boolean') return obj.request_signed;
+  for (const val of Object.values(obj)) {
+    if (val && typeof val === 'object') {
+      const found = extractRequestSigned(val);
+      if (found) return true;
+    }
+  }
+  return false;
+}
+
 export async function verifyTezCheckMe(fetchImpl = sdkFetch) {
   const { apiKey, cashDeskCode } = await getTezCheckCredentials();
   if (!apiKey || !cashDeskCode) {
@@ -283,7 +295,7 @@ export async function verifyTezCheckMe(fetchImpl = sdkFetch) {
   return {
     success: res.ok,
     status: res.status,
-    requestSigned: Boolean(data?.request_signed),
+    requestSigned: extractRequestSigned(data),
     error: res.ok ? null : (json?.message || json?.error || `HTTP_${res.status}`),
   };
 }
