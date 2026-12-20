@@ -502,6 +502,25 @@ export default function App() {
       );
     }
 
+    if (showSubView) {
+      return (
+        <SubscriptionView
+          onBack={() => setShowSubView(false)}
+          initialStatus={initialData?.subscription || null}
+          reasonLimit={subViewReasonLimit}
+          onStatusUpdated={(sub) => {
+            if (sub) {
+              setInitialData((prev) => {
+                const next = prev ? { ...prev, subscription: sub } : prev;
+                if (next) setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(next));
+                return next;
+              });
+            }
+          }}
+        />
+      );
+    }
+
     if (activeAiBatchId) {
       const isUserAdminFlag = Boolean(initialData?.isAdmin || initialData?.user?.isAdmin);
       return (
@@ -527,6 +546,10 @@ export default function App() {
             setActiveAiBatchId(null);
             handleStartQuiz(qid);
           }}
+          onOpenSubscription={() => {
+            setSubViewReasonLimit(true);
+            setShowSubView(true);
+          }}
         />
       );
     }
@@ -538,25 +561,6 @@ export default function App() {
           onOpenAiBatch={(jobId) => {
             setAiBatchFromAdmin(false);
             setActiveAiBatchId(jobId);
-          }}
-        />
-      );
-    }
-
-    if (showSubView) {
-      return (
-        <SubscriptionView
-          onBack={() => setShowSubView(false)}
-          initialStatus={initialData?.subscription || null}
-          reasonLimit={subViewReasonLimit}
-          onStatusUpdated={(sub) => {
-            if (sub) {
-              setInitialData((prev) => {
-                const next = prev ? { ...prev, subscription: sub } : prev;
-                if (next) setCachedData(CACHE_KEYS.INITIAL_DATA, next);
-                return next;
-              });
-            }
           }}
         />
       );

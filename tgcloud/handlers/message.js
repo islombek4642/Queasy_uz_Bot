@@ -47,7 +47,6 @@ import { upsertGroup, deactivateGroup } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, setMediaChannel } from '../lib/services/admin_service.js';
 import { createBatchDraft, setBatchSourceMessageId } from '../lib/services/ai_batch_service.js';
 import {
-  checkAiQuota,
   checkQuizAccess,
   getSubscriptionStatus,
   redeemPromoCode,
@@ -118,8 +117,7 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
   let createdDraftId = null;
   let truncatedCount = 0;
   let effectiveReplyMarkup = replyMarkup;
-  const aiAccess = adminCtx?.ownerId ? await checkAiQuota(adminCtx.ownerId) : { allowed: false };
-  if (adminCtx?.ownerId && (adminCtx.isAdmin || aiAccess.allowed)) {
+  if (adminCtx?.ownerId) {
     let draftTitle = String(baseName || '')
       .replace(/\.[^/.]+$/, '')
       .trim();
@@ -178,32 +176,11 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
   if (createdDraftId && sentDoc?.message_id) {
     await setBatchSourceMessageId(createdDraftId, sentDoc.message_id).catch(() => {});
   }
-  if (!aiAccess.allowed && aiAccess.status?.enforced) {
-    await api.sendMessage({
-      chat_id: chatId,
-      text: getMessage('SUB_AI_PAYWALL', lang),
-      parse_mode: 'HTML',
-      reply_markup: getSubscriptionKeyboard(lang),
-    }).catch(() => {});
-  }
   return true;
 }
 
 async function sendQuestionOnlyAiDraft(chatId, baseName, result, lang, adminCtx = null) {
   if (!adminCtx?.ownerId) return false;
-  const aiAccess = await checkAiQuota(adminCtx.ownerId);
-  if (!adminCtx.isAdmin && !aiAccess.allowed) {
-    if (aiAccess.status?.enforced) {
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage('SUB_AI_PAYWALL', lang),
-        parse_mode: 'HTML',
-        reply_markup: getSubscriptionKeyboard(lang),
-      });
-      return true;
-    }
-    return false;
-  }
   const items = result?.questionOnlyQuestions;
   if (!Array.isArray(items) || items.length === 0) return false;
 

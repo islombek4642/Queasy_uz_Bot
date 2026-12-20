@@ -44,7 +44,7 @@ function formatDuration(startSec, endSec) {
   return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
 }
 
-export function AiBatchView({ jobId, isAdmin = false, onBack, onInspectQuiz, onStartQuiz }) {
+export function AiBatchView({ jobId, isAdmin = false, onBack, onInspectQuiz, onStartQuiz, onOpenSubscription }) {
   const { t, lang } = useTranslation();
   const { haptic, backButton } = useTelegram();
 
@@ -144,8 +144,12 @@ export function AiBatchView({ jobId, isAdmin = false, onBack, onInspectQuiz, onS
       const res = await startAiBatch(job.id);
       if (res?.job) setJob(res.job);
     } catch (err) {
-      setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
-      await loadJob();
+      if (err?.code === 'SUBSCRIPTION_REQUIRED' || String(err?.message || '').includes('Subscription')) {
+        onOpenSubscription?.();
+      } else {
+        setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
+        await loadJob();
+      }
     } finally {
       setSubmitting(false);
     }
