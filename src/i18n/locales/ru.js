@@ -569,6 +569,9 @@ export default {
   SUB_DAY_SHORT: 'д',
   SUB_BILL_ERR: 'Ошибка создания счёта',
   SUB_ERR_GENERIC: 'Произошла ошибка',
+  DEFAULT_USER_NAME: 'Пользователь',
+  AI_BATCH_LIST_EMPTY: 'Пока нет ИИ-тестов',
+  AI_BATCH_STATUS_RUNNING: 'В процессе',
 };
 
 

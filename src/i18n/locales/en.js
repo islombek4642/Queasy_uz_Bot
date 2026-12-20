@@ -565,6 +565,9 @@ export default {
   SUB_DAY_SHORT: 'd',
   SUB_BILL_ERR: 'Failed to create payment invoice',
   SUB_ERR_GENERIC: 'An error occurred',
+  DEFAULT_USER_NAME: 'User',
+  AI_BATCH_LIST_EMPTY: 'No AI tests yet',
+  AI_BATCH_STATUS_RUNNING: 'In progress',
 };
 
 

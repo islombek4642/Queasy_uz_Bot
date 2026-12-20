@@ -310,4 +310,6 @@ export default {
   AI_CAP_TRUNCATED_NOTICE: 'ℹ️ Максимум для ИИ — 500 вопросов: взяты первые 500 ({dropped} лишних отброшено).',
   SUB_ADMIN_AI_PART: ' и <b>+{ai} ИИ тестов</b>',
   SUB_ADMIN_GRANTED: '👑 <b>Queasy Pro активирован!</b>\n\n🎁 Администратор выдал <b>+{days} дн.</b>{aiPart}.\n\n🟢 Начало: <b>{started}</b>\n📅 Действует до: <b>{expires}</b>\n⏳ Осталось: <b>{remaining}</b>\n🤖 Лимит ИИ: <b>{totalAi}</b>\n\n✅ Теперь вы можете решать тесты без ограничений и пользоваться всеми возможностями Pro!',
+  LIVE_ROOM_INVITE_TEXT: '🔥 Присоединяйтесь к живому баттлу по тесту "{title}"!\n🔑 Код комнаты: {pin}',
+  ERR_NO_PERMISSION: '⛔ У вас нет прав для этого действия.',
 };

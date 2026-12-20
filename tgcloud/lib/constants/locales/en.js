@@ -310,4 +310,6 @@ export default {
   AI_CAP_TRUNCATED_NOTICE: 'ℹ️ AI limit is 500 questions max: kept the first 500 ({dropped} extra dropped).',
   SUB_ADMIN_AI_PART: ' and <b>+{ai} AI quiz(zes)</b>',
   SUB_ADMIN_GRANTED: '👑 <b>Queasy Pro Activated!</b>\n\n🎁 Admin granted <b>+{days} day(s)</b>{aiPart}.\n\n🟢 Started: <b>{started}</b>\n📅 Valid until: <b>{expires}</b>\n⏳ Time left: <b>{remaining}</b>\n🤖 AI quota: <b>{totalAi}</b>\n\n✅ You can now solve unlimited quizzes and use all Pro features!',
+  LIVE_ROOM_INVITE_TEXT: '🔥 Join the live quiz battle for "{title}"!\n🔑 Room PIN: {pin}',
+  ERR_NO_PERMISSION: '⛔ You do not have permission for this action.',
 };

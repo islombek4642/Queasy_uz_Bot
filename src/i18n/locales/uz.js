@@ -569,6 +569,9 @@ export default {
   SUB_DAY_SHORT: 'k',
   SUB_BILL_ERR: 'To\'lov hisobini yaratishda xatolik',
   SUB_ERR_GENERIC: 'Xatolik yuz berdi',
+  DEFAULT_USER_NAME: 'Foydalanuvchi',
+  AI_BATCH_LIST_EMPTY: 'Hozircha AI testlar yo\'q',
+  AI_BATCH_STATUS_RUNNING: 'Jarayonda',
 };
 
 
