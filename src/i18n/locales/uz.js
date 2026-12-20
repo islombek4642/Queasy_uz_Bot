@@ -511,7 +511,7 @@ export default {
   SUB_TIER_7_OLD: '56,000',
   SUB_POPULAR_TAG: 'Ommabop',
   SUB_BEST_VALUE_TAG: 'Eng foydali',
-  SUB_PAY_BTN: 'TezCheck orqali to\'lash',
+  SUB_PAY_BTN: '{price} so\'mga olish',
   SUB_OPEN_PAYMENT: 'To\'lov sahifasini ochish',
   SUB_CHECK_PAYMENT: 'To\'lovni tekshirish',
   SUB_PAYMENT_PENDING: 'To\'lov hali tasdiqlanmadi. To\'lab bo\'lgach qayta tekshiring.',

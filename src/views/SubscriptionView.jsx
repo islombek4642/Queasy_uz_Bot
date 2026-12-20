@@ -94,6 +94,9 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
     },
   ];
 
+  const activeTier = tiers.find((tr) => tr.days === selectedDays) || tiers[1];
+  const activePriceFormatted = Number(activeTier.price || 0).toLocaleString('en-US');
+
   const handleCreateBill = async () => {
     haptic.impact('medium');
     setCreatingBill(true);
@@ -389,7 +392,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
             opacity: creatingBill ? 0.7 : 1,
           }}
         >
-          {creatingBill ? '...' : t('SUB_PAY_BTN')}
+          {creatingBill ? '...' : t('SUB_PAY_BTN', { price: activePriceFormatted })}
         </button>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -501,3 +504,4 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
     </div>
   );
 }
+

@@ -511,7 +511,7 @@ export default {
   SUB_TIER_7_OLD: '56,000',
   SUB_POPULAR_TAG: 'Популярный',
   SUB_BEST_VALUE_TAG: 'Выгоднее',
-  SUB_PAY_BTN: 'Оплатить через TezCheck',
+  SUB_PAY_BTN: 'Купить за {price} сум',
   SUB_OPEN_PAYMENT: 'Открыть страницу оплаты',
   SUB_CHECK_PAYMENT: 'Проверить оплату',
   SUB_PAYMENT_PENDING: 'Оплата ещё не подтверждена. Повторите проверку после оплаты.',

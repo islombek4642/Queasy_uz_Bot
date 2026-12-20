@@ -507,7 +507,7 @@ export default {
   SUB_TIER_7_OLD: '56,000',
   SUB_POPULAR_TAG: 'Popular',
   SUB_BEST_VALUE_TAG: 'Best Value',
-  SUB_PAY_BTN: 'Pay with TezCheck',
+  SUB_PAY_BTN: 'Get for {price} UZS',
   SUB_OPEN_PAYMENT: 'Open payment page',
   SUB_CHECK_PAYMENT: 'Verify payment',
   SUB_PAYMENT_PENDING: 'Payment not confirmed yet. Check again after paying.',
