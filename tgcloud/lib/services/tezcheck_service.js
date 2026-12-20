@@ -236,13 +236,13 @@ export async function createTezCheckBill({ userId, tierDays, returnUrl = '' } = 
 
   const json = await res.json().catch(() => ({}));
   const data = json?.data || json;
-  const billId = data?.id || data?.bill_id || null;
-  const paymentUrl = data?.payment_url || null;
+  const billId = data?.bill || data?.id || data?.bill_id || null;
+  const paymentUrl = data?.payment_url || data?.checkout_url || null;
 
   if (!res.ok || !billId || !paymentUrl) {
     return {
       success: false,
-      error: json?.message || json?.error || `HTTP_${res.status}`,
+      error: json?.message || json?.error || (res.ok ? 'MISSING_BILL_FIELDS' : `HTTP_${res.status}`),
     };
   }
 
