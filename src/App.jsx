@@ -135,10 +135,13 @@ export default function App() {
     user: data.user ? { ...data.user, isAdmin: false } : data.user,
   });
 
+  const lastFetchedAtRef = React.useRef(0);
+
   const refreshData = () => {
     fetchInitialData()
       .then((data) => {
         if (data && data.success !== false && Number(data.user?.id) > 0) {
+          lastFetchedAtRef.current = Date.now();
           setInitialData(data);
           setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(data));
           if (!data.isAdmin && !data.user?.isAdmin) {
@@ -198,6 +201,7 @@ export default function App() {
         const data = await fetchInitialData();
         if (!active) return;
         if (data && data.success !== false && Number(data.user?.id) > 0) {
+          lastFetchedAtRef.current = Date.now();
           setInitialData(data);
           setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(data));
           if (!data.isAdmin && !data.user?.isAdmin) {
@@ -219,8 +223,19 @@ export default function App() {
       }
     };
     loadWithRetry();
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchedAtRef.current > 60000) {
+        loadWithRetry(0);
+      }
+    };
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+
     return () => {
       active = false;
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
     };
   }, []);
 
