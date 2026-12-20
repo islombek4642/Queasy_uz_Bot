@@ -112,7 +112,16 @@ export function KiutView({ onBack, onStartQuiz, myQuizzes = [], onQuizSaved }) {
       if (res && res.success) {
         haptic.notification('success');
         setSavedQuizIds((prev) => new Set([...prev, quiz.id]));
-        if (onQuizSaved) onQuizSaved();
+        if (onQuizSaved) {
+          onQuizSaved({
+            id: res.quizId || quiz.id,
+            title: res.title || quiz.title,
+            description: quiz.description || '',
+            timeLimit: quiz.timeLimit || 30,
+            questionCount: quiz.questionCount || 0,
+            shuffleOptions: true,
+          });
+        }
         setToastMessage({ text: t('TOAST_QUIZ_SAVED'), type: 'success' });
         setTimeout(() => setToastMessage(null), 3000);
       } else {

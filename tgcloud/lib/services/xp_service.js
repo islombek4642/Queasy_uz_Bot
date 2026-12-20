@@ -356,7 +356,7 @@ export async function getUserXpSummary(userId) {
     try {
       const sixtyDaysAgo = nowSec - 60 * 86400;
 
-      const [userSessions, groupAgg, liveAgg, recentGroup, recentLive, allRanked] = await Promise.all([
+      const [userSessions, groupAgg, liveAgg, recentGroup, recentLive] = await Promise.all([
         turso.all(
           'SELECT quiz_id as quizId, mode, correct_count as correctCount, wrong_count as wrongCount, started_at as startedAt FROM quiz_sessions WHERE user_id = ? AND is_active = 0 AND (correct_count + wrong_count) > 0',
           [uid]
@@ -377,7 +377,6 @@ export async function getUserXpSummary(userId) {
           'SELECT is_correct as isCorrect, answered_at as ts FROM live_room_answers WHERE user_id = ? AND answered_at >= ?',
           [uid, sixtyDaysAgo]
         ).catch(() => []),
-        getLeaderboardXpStats({ thresholdSec: 0 }),
       ]);
 
       const userMap = aggregateSessionsWithAntiFarm((userSessions || []).map((s) => ({ ...s, userId: uid })));
@@ -410,8 +409,18 @@ export async function getUserXpSummary(userId) {
         if (dayObj && Number(r.isCorrect) === 1) dayObj.correct += 1;
       }
 
-      const rankIdx = allRanked.findIndex((r) => r.id === uid);
-      const globalRank = rankIdx !== -1 ? rankIdx + 1 : '-';
+      let globalRank = '-';
+      if (totalCorrect > 0) {
+        try {
+          const rankRow = await turso.get(
+            'SELECT COUNT(*) as higher FROM (SELECT user_id, SUM(correct_count) as tc FROM quiz_sessions WHERE is_active = 0 GROUP BY user_id HAVING tc > ?)',
+            [sessStats.totalCorrect]
+          );
+          globalRank = (Number(rankRow?.higher) || 0) + 1;
+        } catch {
+          globalRank = '-';
+        }
+      }
       const streak = computeDailyStreak(activeDates, nowSec);
 
       return {

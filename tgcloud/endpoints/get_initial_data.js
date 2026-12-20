@@ -48,11 +48,10 @@ export default async function (input, ctx) {
 
       const [rawQuizzes, xpSummary, subCheck] = await Promise.all([
         turso.all(`
-          SELECT q.id, q.title, q.description, q.time_limit, q.shuffle_options, count(qst.id) as question_count
+          SELECT q.id, q.title, q.description, q.time_limit, q.shuffle_options,
+                 (SELECT count(*) FROM questions qst WHERE qst.quiz_id = q.id) as question_count
           FROM quizzes q
-          LEFT JOIN questions qst ON qst.quiz_id = q.id
           WHERE q.owner_id = ?
-          GROUP BY q.id
           ORDER BY q.id DESC
           LIMIT 200
         `, [userId]),
@@ -99,7 +98,11 @@ export default async function (input, ctx) {
         },
       };
     } catch (err) {
-      console.warn('[get_initial_data] Turso fallback to local db:', err.message);
+      console.error('[get_initial_data] Turso error (not falling back to empty local db):', err.message);
+      return {
+        success: false,
+        error: err?.message || 'Database temporarily unavailable',
+      };
     }
   }
 

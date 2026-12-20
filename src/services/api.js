@@ -62,7 +62,7 @@ function getCleanDefaults(endpointName) {
 
 const READ_ONLY_RETRY_TIMEOUT_MS = 15000;
 
-async function waitForServerless(maxWaitMs = 600) {
+async function waitForServerless(maxWaitMs = 3500) {
   let serverless = window.Telegram?.WebApp?.Serverless;
   if (serverless && typeof serverless.call === 'function') return serverless;
 

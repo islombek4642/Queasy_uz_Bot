@@ -126,6 +126,22 @@ export default function App() {
   };
 
 
+  const handleQuizSaved = (savedQuiz) => {
+    if (savedQuiz && savedQuiz.id) {
+      setInitialData((prev) => {
+        if (!prev) return prev;
+        const prevList = Array.isArray(prev.myQuizzes) ? prev.myQuizzes : [];
+        if (prevList.some((q) => q.id === savedQuiz.id || q.title === savedQuiz.title)) {
+          return prev;
+        }
+        const next = { ...prev, myQuizzes: [savedQuiz, ...prevList] };
+        setCachedData(CACHE_KEYS.INITIAL_DATA, next);
+        return next;
+      });
+    }
+    refreshData();
+  };
+
   useEffect(() => {
     // 1. Check deep-link start parameter (e.g. gt_12_abc123)
     try {
@@ -149,20 +165,34 @@ export default function App() {
     }
 
 
-    // 2. Fetch initial app data
-    fetchInitialData()
-      .then((data) => {
+    // 2. Fetch initial app data with automatic retry on transient failures
+    let active = true;
+    const loadWithRetry = async (attempt = 0) => {
+      try {
+        const data = await fetchInitialData();
+        if (!active) return;
         if (data && data.success !== false && Number(data.user?.id) > 0) {
           setInitialData(data);
           setCachedData(CACHE_KEYS.INITIAL_DATA, data);
+          setLoading(false);
+          return;
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Failed to load initial data:', err);
-      })
-      .finally(() => {
+      }
+      if (!active) return;
+      if (attempt < 2) {
+        setTimeout(() => {
+          if (active) loadWithRetry(attempt + 1);
+        }, attempt === 0 ? 1000 : 2200);
+      } else {
         setLoading(false);
-      });
+      }
+    };
+    loadWithRetry();
+    return () => {
+      active = false;
+    };
   }, []);
 
 
@@ -408,7 +438,7 @@ export default function App() {
           onBack={() => setShowKiutView(false)}
           onStartQuiz={handleStartQuiz}
           myQuizzes={initialData?.myQuizzes}
-          onQuizSaved={refreshData}
+          onQuizSaved={handleQuizSaved}
         />
       );
     }
