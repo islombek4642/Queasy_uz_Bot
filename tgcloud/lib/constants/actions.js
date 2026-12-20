@@ -52,6 +52,12 @@ export const ACTIONS = {
   // Channel Subscription
   CHECK_SUB: 'check_subscription',
 
+  // Pro Subscription & Payments
+  SUB_OPEN: 'sub_open',
+  SUB_BUY_PREFIX: 'sub_buy:',
+  SUB_CHECK_PREFIX: 'sub_check:',
+  SUB_PROMO: 'sub_promo',
+
   // Admin Actions
   ADMIN_MENU: 'admin_menu',
   ADMIN_STATS: 'admin_stats',
@@ -88,6 +94,7 @@ export const STATES = {
   ADMIN_ADD_CHANNEL: 'ADMIN_ADD_CHANNEL',
   WAITING_FOR_MEDIA_CHANNEL: 'WAITING_FOR_MEDIA_CHANNEL',
   ADMIN_CLONE_TO_USER: 'ADMIN_CLONE_TO_USER',
+  WAITING_PROMO_CODE: 'WAITING_PROMO_CODE',
 };
 
 export default { ACTIONS, STATES };

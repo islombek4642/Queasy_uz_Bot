@@ -11,7 +11,7 @@ import { AchievementGrid } from '../components/profile/AchievementGrid.jsx';
 import { calculateLevelProgress } from '../utils/gamification.js';
 import { THEME_DARK, THEME_LIGHT, THEME_AUTO } from '../constants/theme.js';
 
-export function ProfileView({ initialData, onOpenAdmin }) {
+export function ProfileView({ initialData, onOpenAdmin, onOpenSubscription }) {
   const { t, lang, setLang, supportedLangs } = useTranslation();
   const { user, haptic } = useTelegram();
   const { theme, setTheme } = useTheme();
@@ -118,6 +118,74 @@ export function ProfileView({ initialData, onOpenAdmin }) {
           </div>
         </div>
       </Card>
+
+      {/* Queasy Pro Subscription Card (visible when enforced or admin) */}
+      {(initialData?.subscription?.enforced || isAdmin) && (
+        <Card style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: initialData?.subscription?.isActive ? 'rgba(16, 185, 129, 0.14)' : 'var(--bg-secondary)',
+                  border: '1px solid var(--surface-border)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Icon
+                  icon="solar:crown-bold-duotone"
+                  width="22"
+                  height="22"
+                  style={{ color: initialData?.subscription?.isActive ? 'var(--color-success)' : 'var(--color-warning)' }}
+                />
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: '700', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                  {t('SUB_TITLE')}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  {initialData?.subscription?.isActive
+                    ? `${t('SUB_ACTIVE_BADGE')} • AI: ${initialData?.subscription?.aiQuotaRemaining ?? 0}`
+                    : `${t('SUB_FREE_REMAINING_LABEL')} ${initialData?.subscription?.freeRemaining ?? 0} • ${t('SUB_DAILY_REMAINING_LABEL')} ${initialData?.subscription?.dailyRemaining ?? 0}`}
+                </div>
+              </div>
+            </div>
+            <Badge variant={initialData?.subscription?.isActive ? 'success' : 'warning'} size="sm">
+              {initialData?.subscription?.isActive ? t('SUB_ACTIVE_BADGE') : t('SUB_FREE_BADGE')}
+            </Badge>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              haptic.selection();
+              onOpenSubscription?.();
+            }}
+            style={{
+              width: '100%',
+              padding: '10px 14px',
+              borderRadius: 'var(--radius-sm)',
+              backgroundColor: 'var(--accent-primary)',
+              color: '#fff',
+              fontWeight: '700',
+              fontSize: '0.84rem',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+            }}
+          >
+            <span>{initialData?.subscription?.isActive ? t('SUB_MANAGE_BTN') : t('SUB_UPGRADE_BTN')}</span>
+            <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" />
+          </button>
+        </Card>
+      )}
 
       {/* Admin Panel Entry (visible to bot admins only) */}
       {isAdmin && (

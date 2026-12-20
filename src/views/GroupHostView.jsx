@@ -11,7 +11,7 @@ import { ProgressBar } from '../components/quiz/ProgressBar.jsx';
 import { QuizModeModal } from '../components/quiz/QuizModeModal.jsx';
 import { Modal } from '../components/common/Modal.jsx';
 
-export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
+export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut, onSubscriptionRequired }) {
   const { t } = useTranslation();
   const { tg, haptic } = useTelegram();
   const [data, setData] = useState({ activeSessions: [], userQuizzes: [], launchableQuizzes: [] });
@@ -87,6 +87,8 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut }) {
         if (onOpenLiveRoom) {
           onOpenLiveRoom(res.roomCode);
         }
+      } else if (res?.error === 'SUBSCRIPTION_REQUIRED') {
+        onSubscriptionRequired?.(res.subscription);
       } else {
         showAlert(res?.error || t('ERROR_CREATE_ROOM'));
       }

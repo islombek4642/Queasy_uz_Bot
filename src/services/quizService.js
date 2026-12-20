@@ -163,5 +163,45 @@ export async function deleteFlashcardDeck(deckId) {
   return await callEndpoint('flashcards', { action: 'delete', deckId });
 }
 
+export async function fetchSubscriptionStatus() {
+  return await callEndpoint('subscription', { action: 'status' });
+}
+
+export async function createSubscriptionBill(tierDays, returnUrl = '') {
+  return await callEndpoint('subscription', { action: 'create_bill', tierDays, returnUrl });
+}
+
+export async function checkSubscriptionBill(billId) {
+  return await callEndpoint('subscription', { action: 'check_bill', billId });
+}
+
+export async function redeemSubscriptionPromo(code) {
+  return await callEndpoint('subscription', { action: 'redeem_promo', code });
+}
+
+export async function adminFetchSubConfig() {
+  return await callEndpoint('subscription', { action: 'admin_get_config' });
+}
+
+export async function adminSetSubRollout(mode) {
+  return await callEndpoint('subscription', { action: 'admin_set_rollout', mode });
+}
+
+export async function adminSetTezCheckKey(apiKey) {
+  return await callEndpoint('subscription', { action: 'admin_set_tezcheck_key', apiKey });
+}
+
+export async function adminListPromos() {
+  return await callEndpoint('subscription', { action: 'admin_list_promos' });
+}
+
+export async function adminCreatePromo(payload) {
+  return await callEndpoint('subscription', { action: 'admin_create_promo', ...payload });
+}
+
+export async function adminDeactivatePromo(code) {
+  return await callEndpoint('subscription', { action: 'admin_deactivate_promo', code });
+}
+
 
 

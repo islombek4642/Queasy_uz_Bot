@@ -15,6 +15,7 @@ import { Spinner } from './components/common/Spinner.jsx';
 import { HomeSkeleton } from './components/common/HomeSkeleton.jsx';
 import { WelcomeDrawer } from './components/common/WelcomeDrawer.jsx';
 import { XpDrawer } from './components/common/XpDrawer.jsx';
+import { SubscriptionModal } from './components/subscription/SubscriptionModal.jsx';
 import { Card } from './components/common/Card.jsx';
 import { Button } from './components/common/Button.jsx';
 import { useTranslation } from './hooks/useTranslation.js';
@@ -82,6 +83,8 @@ export default function App() {
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
   const [showXpDrawer, setShowXpDrawer] = useState(false);
+  const [showSubModal, setShowSubModal] = useState(false);
+  const [subModalReasonLimit, setSubModalReasonLimit] = useState(false);
 
   const getTashkentDateStr = () =>
     new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
@@ -377,6 +380,15 @@ export default function App() {
             tournamentShareCode={activeTournamentCode}
             liveRoomCode={activeLiveRoomCode}
             onExit={handleExitArena}
+            onSubscriptionRequired={(sub) => {
+              if (sub) {
+                setInitialData((prev) => (prev ? { ...prev, subscription: sub } : prev));
+              }
+              setActiveQuizId(null);
+              setActiveCustomQuestions(null);
+              setSubModalReasonLimit(true);
+              setShowSubModal(true);
+            }}
           />
         </React.Suspense>
       </ErrorBoundary>
@@ -558,6 +570,13 @@ export default function App() {
             onOpenLiveRoom={(code) => setActiveRoomCode(code)}
             onOpenCreator={() => setShowCreator(true)}
             onOpenKiut={() => setShowKiutView(true)}
+            onSubscriptionRequired={(sub) => {
+              if (sub) {
+                setInitialData((prev) => (prev ? { ...prev, subscription: sub } : prev));
+              }
+              setSubModalReasonLimit(true);
+              setShowSubModal(true);
+            }}
           />
         );
 
@@ -565,7 +584,16 @@ export default function App() {
 
         return <LeaderboardView />;
       case NAV_PROFILE:
-        return <ProfileView initialData={initialData} onOpenAdmin={() => setShowAdminView(true)} />;
+        return (
+          <ProfileView
+            initialData={initialData}
+            onOpenAdmin={() => setShowAdminView(true)}
+            onOpenSubscription={() => {
+              setSubModalReasonLimit(false);
+              setShowSubModal(true);
+            }}
+          />
+        );
       case NAV_HOME:
       default:
         if (loading && !initialData) {
@@ -638,6 +666,21 @@ export default function App() {
       />
       <WelcomeDrawer isOpen={showWelcomeDrawer} onClose={handleCloseWelcome} />
       <XpDrawer isOpen={showXpDrawer} onClose={() => setShowXpDrawer(false)} initialData={initialData} />
+      <SubscriptionModal
+        isOpen={showSubModal}
+        onClose={() => setShowSubModal(false)}
+        initialStatus={initialData?.subscription || null}
+        reasonLimit={subModalReasonLimit}
+        onStatusUpdated={(sub) => {
+          if (sub) {
+            setInitialData((prev) => {
+              const next = prev ? { ...prev, subscription: sub } : prev;
+              if (next) setCachedData(CACHE_KEYS.INITIAL_DATA, next);
+              return next;
+            });
+          }
+        }}
+      />
     </div>
   );
 }

@@ -8,6 +8,10 @@
     "cleanup-stale-rooms": {
       "task": "cleanupStaleRooms",
       "cron": "0 22 * * *"
+    },
+    "poll-pending-bills": {
+      "task": "pollPendingBills",
+      "cron": "*/2 * * * *"
     }
   }
 }

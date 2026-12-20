@@ -2,6 +2,7 @@
 // Registers an active solo test session in Turso Cloud DB for real-time tracking
 import { CONFIG } from '../lib/constants/config.js';
 import turso from '../lib/turso_client.js';
+import { checkQuizAccess } from '../lib/services/subscription_service.js';
 
 export default async function (input, ctx) {
   const userId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : (Number(input?.userId) || 0);
@@ -15,6 +16,11 @@ export default async function (input, ctx) {
 
   if (totalQuestions <= 0) {
     return { success: false, error: 'QUIZ_HAS_NO_QUESTIONS' };
+  }
+
+  const access = await checkQuizAccess(userId, { consume: true });
+  if (!access.allowed) {
+    return { success: false, error: 'SUBSCRIPTION_REQUIRED', subscription: access.status };
   }
 
   let sessionId = null;

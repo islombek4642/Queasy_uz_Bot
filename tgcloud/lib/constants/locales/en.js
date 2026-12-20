@@ -289,4 +289,23 @@ export default {
   PROMPT_BROADCAST_TARGET: '🎯 <b>Step 1:</b> Who should receive this message?',
   PROMPT_BROADCAST_BTN_STEP: '🎯 Target: <b>{target}</b> ({count})\n\n🔗 <b>Step 2:</b> Add a link button under the message?',
   BTN_BROADCAST_SKIP_BTN: '⏭ Skip',
+
+  // Pro Subscription & TezCheck Payments
+  SUB_PAYWALL_TITLE: '🌟 <b>Activate Queasy Pro Subscription!</b>\n\nYour free limit is reached (or AI features require an active subscription).\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• ⚔️ Live Battle (Arena) & Tournaments\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
+  SUB_AI_PAYWALL: '🤖 <b>AI features are included in Queasy Pro!</b>\n\nGet unlimited quiz solving plus AI tools:\n• 1 day (8,000 UZS) — 1 AI quiz\n• 3 days (18,000 UZS) — 2 AI quizzes\n• 7 days (39,000 UZS) — 5 AI quizzes',
+  SUB_FREE_USED_NOTICE: 'ℹ️ Used free quiz allowance ({info}).',
+  SUB_BILL_CREATED: '💳 <b>Payment invoice created!</b>\n\n🌟 Plan: <b>{days} day(s)</b> (+{ai} AI quizzes)\n💰 Amount: <b>{amount} UZS</b>\n\n👇 Pay via Click or Payme below, then tap <b>"✅ Check Payment"</b>:',
+  SUB_BILL_PENDING: '⏳ Payment not confirmed yet. Complete payment and try checking again.',
+  SUB_ACTIVATED: '✅ <b>Queasy Pro Activated!</b>\n\n📅 Valid until: <b>{expires}</b>\n🤖 Remaining AI quizzes: <b>{ai}</b>',
+  SUB_PROMO_PROMPT: '🎟 <b>Enter Promo Code:</b>\n\nSend the promo code as a message:',
+  SUB_PROMO_SUCCESS: '🎉 <b>Promo code redeemed!</b>\n\nAdded +{days} day(s) Pro and +{ai} AI quizzes.\n📅 Valid until: <b>{expires}</b>',
+  SUB_PROMO_INVALID: '❌ Promo code not found, expired, or usage limit reached.',
+  SUB_PROMO_ALREADY_USED: '⚠️ You have already used this promo code.',
+  SUB_BTN_1D: '⚡ 1 day — 8,000 UZS (1 AI)',
+  SUB_BTN_3D: '🔥 3 days — 18,000 UZS · 24k (2 AI)',
+  SUB_BTN_7D: '👑 7 days — 39,000 UZS · 56k (5 AI)',
+  SUB_BTN_PROMO: '🎟 Enter Promo Code',
+  SUB_BTN_PAY: '💳 Pay (Click / Payme)',
+  SUB_BTN_CHECK: '✅ Check Payment',
+  AI_CAP_TRUNCATED_NOTICE: 'ℹ️ AI limit is 500 questions max: kept the first 500 ({dropped} extra dropped).',
 };

@@ -58,6 +58,9 @@ import {
 
 import { listGroups, listUserGroups, getGroupsCount } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, listUsers, getUsersCount, broadcastMessage, getMediaChannel, removeMediaChannel } from '../lib/services/admin_service.js';
+import { checkQuizAccess, getSubscriptionStatus } from '../lib/services/subscription_service.js';
+import { createTezCheckBill, verifyTezCheckBill } from '../lib/services/tezcheck_service.js';
+import { getSubscriptionKeyboard, getBillPaymentKeyboard } from '../lib/keyboards/subscription_keyboard.js';
 import { tasks } from 'sdk';
 
 async function getBcastSetting(key) {
@@ -378,8 +381,85 @@ export default async function (callbackQuery, ctx) {
     return;
   }
 
+  if (data === ACTIONS.SUB_OPEN) {
+    await answer();
+    const text = getMessage('SUB_PAYWALL_TITLE', lang);
+    const kb = getSubscriptionKeyboard(lang);
+    if (messageId) {
+      try {
+        await api.editMessageText({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML', reply_markup: kb });
+        return;
+      } catch {}
+    }
+    await api.sendMessage({ chat_id: chatId, text, parse_mode: 'HTML', reply_markup: kb });
+    return;
+  }
+
+  if (data.startsWith(ACTIONS.SUB_BUY_PREFIX)) {
+    const days = parseInt(data.replace(ACTIONS.SUB_BUY_PREFIX, ''), 10);
+    await answer();
+    const bill = await createTezCheckBill({ userId, tierDays: days });
+    if (!bill.success) {
+      await api.sendMessage({ chat_id: chatId, text: `⚠️ ${bill.error || 'TezCheck error'}`, parse_mode: 'HTML' });
+      return;
+    }
+    const text = getMessage('SUB_BILL_CREATED', lang, {
+      days: bill.tierDays,
+      ai: bill.aiQuota,
+      amount: Number(bill.amountUzs).toLocaleString('uz-UZ'),
+    });
+    const kb = getBillPaymentKeyboard(bill.paymentUrl, bill.billId, lang);
+    if (messageId) {
+      try {
+        await api.editMessageText({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML', reply_markup: kb });
+        return;
+      } catch {}
+    }
+    await api.sendMessage({ chat_id: chatId, text, parse_mode: 'HTML', reply_markup: kb });
+    return;
+  }
+
+  if (data.startsWith(ACTIONS.SUB_CHECK_PREFIX)) {
+    const billId = data.replace(ACTIONS.SUB_CHECK_PREFIX, '');
+    const res = await verifyTezCheckBill(billId);
+    if (res.success && res.status === 'paid') {
+      await answer('✅', false);
+      const st = await getSubscriptionStatus(userId);
+      const expStr = new Date((st.expiresAt || 0) * 1000).toLocaleDateString('uz-UZ');
+      const text = getMessage('SUB_ACTIVATED', lang, { expires: expStr, ai: st.aiQuotaRemaining });
+      if (messageId) {
+        try {
+          await api.editMessageText({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML' });
+          return;
+        } catch {}
+      }
+      await api.sendMessage({ chat_id: chatId, text, parse_mode: 'HTML' });
+      return;
+    }
+    await answer(getMessage('SUB_BILL_PENDING', lang), true);
+    return;
+  }
+
+  if (data === ACTIONS.SUB_PROMO) {
+    await answer();
+    await setUserState(userId, STATES.WAITING_PROMO_CODE);
+    await api.sendMessage({ chat_id: chatId, text: getMessage('SUB_PROMO_PROMPT', lang), parse_mode: 'HTML' });
+    return;
+  }
+
   // 4. Start Quiz -> Show 3 Solo Modes
   if (data.startsWith(ACTIONS.START_QUIZ_PREFIX)) {
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
     const raw = data.replace(ACTIONS.START_QUIZ_PREFIX, '');
     const parts = raw.split(':');
     const quizId = parseInt(parts[0], 10);
@@ -421,6 +501,17 @@ export default async function (callbackQuery, ctx) {
 
   // 4b. Start Group Quiz -> Show group picker / add to group
   if (data.startsWith(ACTIONS.START_GROUP_QUIZ_PREFIX)) {
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
     const quizId = parseInt(data.replace(ACTIONS.START_GROUP_QUIZ_PREFIX, ''), 10);
     const quiz = await getQuizById(quizId);
     if (!quiz) {
@@ -986,6 +1077,17 @@ export default async function (callbackQuery, ctx) {
 
   // 8. Solo Mode: Mistakes Test
   if (data.startsWith(ACTIONS.REVIEW_MISTAKES_PREFIX)) {
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
     const quizId = parseInt(data.replace(ACTIONS.REVIEW_MISTAKES_PREFIX, ''), 10) || 0;
     const mistakesCount = await getUserMistakesCount(userId, quizId);
     if (mistakesCount === 0) {

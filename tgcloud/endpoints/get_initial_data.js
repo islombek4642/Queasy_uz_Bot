@@ -9,6 +9,7 @@ import turso from '../lib/turso_client.js';
 import { isUserAdmin } from '../lib/services/admin_service.js';
 import { getUserXpSummary } from '../lib/services/xp_service.js';
 import { checkUserSubscribed } from '../lib/services/channel_service.js';
+import { getSubscriptionStatus } from '../lib/services/subscription_service.js';
 
 export default async function (input, ctx) {
   const tgUser = ctx?.initData?.user;
@@ -46,7 +47,7 @@ export default async function (input, ctx) {
           ])
         : Promise.resolve({ isSubscribed: true, missingChannels: [] });
 
-      const [rawQuizzes, xpSummary, subCheck] = await Promise.all([
+      const [rawQuizzes, xpSummary, subCheck, proSub] = await Promise.all([
         turso.all(`
           SELECT q.id, q.title, q.description, q.time_limit, q.shuffle_options,
                  (SELECT count(*) FROM questions qst WHERE qst.quiz_id = q.id) as question_count
@@ -57,6 +58,7 @@ export default async function (input, ctx) {
         `, [userId]),
         getUserXpSummary(userId),
         subPromise,
+        getSubscriptionStatus(userId).catch(() => null),
       ]);
 
       const myQuizzes = (rawQuizzes || []).map(q => ({
@@ -76,6 +78,7 @@ export default async function (input, ctx) {
       return {
         isAdmin,
         subscriptionRequired,
+        subscription: proSub,
         user: {
           id: userId,
           name: fullName,
@@ -198,9 +201,12 @@ export default async function (input, ctx) {
     }
   }
 
+  const proSub = await getSubscriptionStatus(userId).catch(() => null);
+
   return {
     isAdmin,
     subscriptionRequired,
+    subscription: proSub,
     user: {
       id: userId,
       name: fullName,

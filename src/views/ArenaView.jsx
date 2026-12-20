@@ -35,6 +35,7 @@ export function ArenaView({
   tournamentShareCode = null,
   liveRoomCode = null,
   onExit,
+  onSubscriptionRequired,
 }) {
 
   const { t } = useTranslation();
@@ -218,6 +219,10 @@ export function ArenaView({
             mode: Boolean(customQuestions) ? 'mistakes' : mode,
             totalQuestions: preparedQuestions.length,
           }).then((res) => {
+            if (res?.error === 'SUBSCRIPTION_REQUIRED') {
+              onSubscriptionRequired?.(res.subscription);
+              return;
+            }
             if (res?.sessionId) {
               sessionIdRef.current = res.sessionId;
             }

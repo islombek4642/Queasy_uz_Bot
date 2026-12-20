@@ -1,0 +1,169 @@
+// tgcloud/endpoints/subscription.js
+import { CONFIG } from '../lib/constants/config.js';
+import { isUserAdmin } from '../lib/services/admin_service.js';
+import {
+  getSubscriptionStatus,
+  getSubscriptionTiers,
+  getRolloutMode,
+  setRolloutMode,
+  getSettingValue,
+  setSettingValue,
+  createPromoCode,
+  listPromoCodes,
+  deactivatePromoCode,
+  redeemPromoCode,
+} from '../lib/services/subscription_service.js';
+import {
+  createTezCheckBill,
+  verifyTezCheckBill,
+} from '../lib/services/tezcheck_service.js';
+
+export default async function (input, ctx) {
+  const userId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : 0;
+  if (!userId) {
+    return { success: false, error: 'UNAUTHORIZED' };
+  }
+
+  const action = String(input?.action || 'status').trim();
+
+  try {
+    switch (action) {
+      case 'status': {
+        const status = await getSubscriptionStatus(userId);
+        return {
+          success: true,
+          status,
+          tiers: getSubscriptionTiers(),
+        };
+      }
+
+      case 'create_bill': {
+        const tierDays = Number(input?.tierDays || 0);
+        const returnUrl = input?.returnUrl ? String(input.returnUrl) : '';
+        const bill = await createTezCheckBill({ userId, tierDays, returnUrl });
+        if (!bill.success) {
+          return { success: false, error: bill.error || 'BILL_CREATE_FAILED' };
+        }
+        return {
+          success: true,
+          billId: bill.billId,
+          paymentUrl: bill.paymentUrl,
+          amountUzs: bill.amountUzs,
+          tierDays: bill.tierDays,
+          reused: Boolean(bill.reused),
+        };
+      }
+
+      case 'check_bill': {
+        const billId = String(input?.billId || '').trim();
+        if (!billId) {
+          return { success: false, error: 'BILL_ID_REQUIRED' };
+        }
+        const check = await verifyTezCheckBill(billId);
+        const status = await getSubscriptionStatus(userId);
+        return {
+          success: Boolean(check?.success),
+          paid: Boolean(check?.paid),
+          alreadyProcessed: Boolean(check?.alreadyProcessed),
+          billStatus: check?.status || 'pending',
+          error: check?.error || null,
+          status,
+        };
+      }
+
+      case 'redeem_promo': {
+        const code = String(input?.code || '').trim();
+        const res = await redeemPromoCode(userId, code);
+        const status = await getSubscriptionStatus(userId);
+        return {
+          ...res,
+          status,
+        };
+      }
+
+      case 'admin_get_config': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const rolloutMode = await getRolloutMode();
+        const dbKey = await getSettingValue('tezcheck_api_key', '');
+        const hasTezCheckKey = Boolean((dbKey && dbKey.trim()) || CONFIG.TEZCHECK?.API_KEY);
+        return {
+          success: true,
+          rolloutMode,
+          hasTezCheckKey,
+        };
+      }
+
+      case 'admin_set_rollout': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const mode = String(input?.mode || '').trim();
+        const updated = await setRolloutMode(mode);
+        return {
+          success: true,
+          rolloutMode: updated,
+        };
+      }
+
+      case 'admin_set_tezcheck_key': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const apiKey = String(input?.apiKey || '').trim();
+        await setSettingValue('tezcheck_api_key', apiKey);
+        return {
+          success: true,
+          hasTezCheckKey: Boolean(apiKey || CONFIG.TEZCHECK?.API_KEY),
+        };
+      }
+
+      case 'admin_list_promos': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const promos = await listPromoCodes();
+        return {
+          success: true,
+          promos,
+        };
+      }
+
+      case 'admin_create_promo': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const promo = await createPromoCode({
+          code: input?.code,
+          days: input?.days,
+          aiQuota: input?.aiQuota,
+          maxUses: input?.maxUses,
+          expiresInDays: input?.expiresInDays,
+        });
+        return {
+          success: true,
+          promo,
+        };
+      }
+
+      case 'admin_deactivate_promo': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const code = String(input?.code || '').trim();
+        await deactivatePromoCode(code);
+        return {
+          success: true,
+        };
+      }
+
+      default:
+        return { success: false, error: 'UNKNOWN_ACTION' };
+    }
+  } catch (err) {
+    console.error('[endpoints/subscription] Error:', err);
+    return { success: false, error: err?.message || 'INTERNAL_ERROR' };
+  }
+}
+

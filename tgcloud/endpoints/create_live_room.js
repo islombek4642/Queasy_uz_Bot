@@ -6,6 +6,7 @@ import { CONFIG } from '../lib/constants/config.js';
 import { ERRORS } from '../lib/constants/errors.js';
 import { getMessage } from '../lib/constants/messages.js';
 import turso from '../lib/turso_client.js';
+import { checkQuizAccess } from '../lib/services/subscription_service.js';
 
 export default async function (input, ctx) {
   const tgUser = ctx?.initData?.user;
@@ -59,6 +60,11 @@ export default async function (input, ctx) {
 
   if (!qCount || qCount === 0) {
     return { success: false, error: ERRORS.QUIZ_HAS_NO_QUESTIONS };
+  }
+
+  const access = await checkQuizAccess(currentUserId, { consume: true });
+  if (!access.allowed) {
+    return { success: false, error: 'SUBSCRIPTION_REQUIRED', subscription: access.status };
   }
 
   // 2. Generate 6-digit room code

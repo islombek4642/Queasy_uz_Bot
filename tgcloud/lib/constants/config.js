@@ -58,11 +58,30 @@ export const CONFIG = {
     ENABLED: Boolean(TURSO_TOKEN),
   },
 
-  // AI Batch Answer Resolver (Admin-only Claude Opus 5.5 Message Batches)
+  // AI Batch Answer Resolver (Claude Opus 5.5 Message Batches)
   AI: {
     ANTHROPIC_API_KEY: ANTHROPIC_API_KEY || '',
     MODEL: 'claude-opus-5-5',
     CHUNK_SIZE: 25,
+    MAX_QUESTIONS_PER_BATCH: 500,
+  },
+
+  // Unified Pro Subscription (Test solving + AI fair-use quota)
+  SUBSCRIPTION: {
+    DEFAULT_ROLLOUT_MODE: 'admin_only', // 'admin_only' | 'public'
+    FREE_INITIAL: 3,
+    FREE_DAILY: 1,
+    TIERS: {
+      1: { days: 1, priceUzs: 8000, originalPriceUzs: 8000, aiQuota: 1 },
+      3: { days: 3, priceUzs: 18000, originalPriceUzs: 24000, aiQuota: 2 },
+      7: { days: 7, priceUzs: 39000, originalPriceUzs: 56000, aiQuota: 5 },
+    },
+  },
+
+  // TezCheck Merchant API v1
+  TEZCHECK: {
+    BASE_URL: 'https://api.tezcheck.uz/api/merchant/v1',
+    CASH_DESK_CODE: 'cdk_Ec34govJtGsZ1dCwjDoIxlqeJYvu',
   },
 };
 

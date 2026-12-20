@@ -9,6 +9,7 @@ import { CONFIG } from '../constants/config.js';
 import { getMessage } from '../constants/messages.js';
 import turso, { TursoClient } from '../turso_client.js';
 import { createQuiz, getQuizById } from './quiz_service.js';
+import { checkAiQuota, consumeAiQuota } from './subscription_service.js';
 import { getUser } from './user_service.js';
 import { getQuizCardKeyboard } from '../keyboards/quiz_keyboard.js';
 import { isUserAdmin } from './admin_service.js';
@@ -453,6 +454,13 @@ export async function createBatchDraft(
     throw new Error('No valid questions after sanitization');
   }
 
+  const maxAiQ = CONFIG.AI?.MAX_QUESTIONS_PER_BATCH || 500;
+  let truncatedCount = 0;
+  if (sanitizedQuestions.length > maxAiQ) {
+    truncatedCount = sanitizedQuestions.length - maxAiQ;
+    sanitizedQuestions.length = maxAiQ;
+  }
+
   let resolvedDominant = dominantOptionCount ?? null;
   let resolvedAnomalous = Array.isArray(anomalousOptionItems) ? anomalousOptionItems : [];
 
@@ -487,6 +495,7 @@ export async function createBatchDraft(
   const questionsJson = JSON.stringify(sanitizedQuestions);
   const resultMeta = {
     mode: resolvedMode,
+    truncatedCount,
     dominantOptionCount: resolvedDominant,
     anomalousOptionItems: resolvedAnomalous,
   };
@@ -929,6 +938,7 @@ export async function syncBatchJob(
     meta = merged.meta;
 
     newQuiz = await createQuiz(job.ownerId, job.title, resolvedQuestions);
+    await consumeAiQuota(job.ownerId);
   } catch (err) {
     // Revert lock back to 'in_progress' (only if still 'finalizing') so the next sync poll can retry
     const errMsg = String(err?.message || err || 'Failed to finalize batch results').slice(0, 1000);

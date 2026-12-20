@@ -1,0 +1,353 @@
+// tgcloud/lib/services/subscription_service.js
+// Unified Pro Subscription, Free Limits (3 initial + 1/day), AI Quota, Promo Codes & Dev/Prod Rollout Flag
+import { CONFIG } from '../constants/config.js';
+import turso from '../turso_client.js';
+import { isUserAdmin } from './admin_service.js';
+
+let _schemaEnsured = false;
+
+export function getTashkentDateKey(nowMs = Date.now()) {
+  return new Date(nowMs + 5 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+export async function ensureSubscriptionSchema() {
+  if (_schemaEnsured || !CONFIG.TURSO?.ENABLED) return;
+
+  const alterColumns = [
+    'ALTER TABLE users ADD COLUMN subscription_expires_at INTEGER DEFAULT 0',
+    'ALTER TABLE users ADD COLUMN ai_quota_remaining INTEGER DEFAULT 0',
+    `ALTER TABLE users ADD COLUMN free_quizzes_remaining INTEGER DEFAULT ${CONFIG.SUBSCRIPTION.FREE_INITIAL}`,
+  ];
+  for (const sql of alterColumns) {
+    try {
+      await turso.run(sql);
+    } catch {
+      // Column already exists
+    }
+  }
+
+  await turso.run(`
+    CREATE TABLE IF NOT EXISTS daily_free_usage (
+      user_id INTEGER NOT NULL,
+      date_key TEXT NOT NULL,
+      used_count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, date_key)
+    )
+  `);
+
+  await turso.run(`
+    CREATE TABLE IF NOT EXISTS payment_bills (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      tier_days INTEGER NOT NULL,
+      ai_quota INTEGER NOT NULL,
+      amount_minor INTEGER NOT NULL,
+      external_reference TEXT NOT NULL UNIQUE,
+      bill_id TEXT,
+      payment_url TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      notified INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+      paid_at INTEGER
+    )
+  `);
+  await turso.run('CREATE INDEX IF NOT EXISTS idx_payment_bills_user ON payment_bills (user_id, created_at DESC)');
+  await turso.run('CREATE INDEX IF NOT EXISTS idx_payment_bills_status ON payment_bills (status, created_at DESC)');
+
+  await turso.run(`
+    CREATE TABLE IF NOT EXISTS promo_codes (
+      code TEXT PRIMARY KEY,
+      days INTEGER NOT NULL,
+      ai_quota INTEGER NOT NULL DEFAULT 1,
+      max_uses INTEGER NOT NULL DEFAULT 1,
+      used_count INTEGER NOT NULL DEFAULT 0,
+      expires_at INTEGER,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL DEFAULT (unixepoch())
+    )
+  `);
+
+  await turso.run(`
+    CREATE TABLE IF NOT EXISTS promo_redemptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT NOT NULL,
+      user_id INTEGER NOT NULL,
+      redeemed_at INTEGER NOT NULL DEFAULT (unixepoch()),
+      UNIQUE (code, user_id)
+    )
+  `);
+
+  _schemaEnsured = true;
+}
+
+export async function getSettingValue(key, fallback = null) {
+  if (!CONFIG.TURSO?.ENABLED) return fallback;
+  try {
+    const row = await turso.get('SELECT value FROM bot_settings WHERE key = ?', [key]);
+    return row?.value !== undefined && row?.value !== null ? row.value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function setSettingValue(key, value) {
+  if (!CONFIG.TURSO?.ENABLED) return;
+  await turso.run(
+    'INSERT INTO bot_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    [key, String(value)]
+  );
+}
+
+export async function getRolloutMode() {
+  const mode = await getSettingValue('subscription_rollout_mode', CONFIG.SUBSCRIPTION.DEFAULT_ROLLOUT_MODE);
+  return mode === 'public' ? 'public' : 'admin_only';
+}
+
+export async function setRolloutMode(mode) {
+  const clean = mode === 'public' ? 'public' : 'admin_only';
+  await setSettingValue('subscription_rollout_mode', clean);
+  return clean;
+}
+
+export async function isSubscriptionEnforcedForUser(userId) {
+  const uid = Number(userId || 0);
+  if (!uid) return false;
+  const mode = await getRolloutMode();
+  if (mode === 'admin_only') {
+    return isUserAdmin(uid);
+  }
+  return !isUserAdmin(uid);
+}
+
+export async function getSubscriptionTiers() {
+  const tiers = { ...CONFIG.SUBSCRIPTION.TIERS };
+  for (const days of [1, 3, 7]) {
+    const p = await getSettingValue(`sub_${days}d_price_uzs`, null);
+    const q = await getSettingValue(`sub_${days}d_ai_quota`, null);
+    tiers[days] = {
+      ...tiers[days],
+      priceUzs: p !== null && Number(p) >= 1000 ? Number(p) : tiers[days].priceUzs,
+      aiQuota: q !== null && Number(q) >= 0 ? Number(q) : tiers[days].aiQuota,
+    };
+  }
+  return tiers;
+}
+
+export async function getSubscriptionStatus(userId) {
+  const uid = Number(userId || 0);
+  const rolloutMode = await getRolloutMode();
+  const enforced = uid ? (rolloutMode === 'admin_only' ? isUserAdmin(uid) : !isUserAdmin(uid)) : false;
+
+  if (!uid || !CONFIG.TURSO?.ENABLED) {
+    return {
+      enforced,
+      rolloutMode,
+      isActive: false,
+      expiresAt: 0,
+      aiQuotaRemaining: 0,
+      freeRemaining: CONFIG.SUBSCRIPTION.FREE_INITIAL,
+      dailyRemaining: CONFIG.SUBSCRIPTION.FREE_DAILY,
+      dailyUsed: 0,
+      dailyLimit: CONFIG.SUBSCRIPTION.FREE_DAILY,
+    };
+  }
+
+  await ensureSubscriptionSchema();
+  const nowSec = Math.floor(Date.now() / 1000);
+  const row = await turso.get(
+    'SELECT subscription_expires_at as exp, ai_quota_remaining as aiq, free_quizzes_remaining as freeRem FROM users WHERE telegram_id = ?',
+    [uid]
+  );
+
+  const expiresAt = Number(row?.exp || 0);
+  const isActive = expiresAt > nowSec;
+  const aiQuotaRemaining = isActive ? Math.max(0, Number(row?.aiq || 0)) : 0;
+  const freeRemaining = row?.freeRem !== null && row?.freeRem !== undefined
+    ? Math.max(0, Number(row.freeRem))
+    : CONFIG.SUBSCRIPTION.FREE_INITIAL;
+
+  const dateKey = getTashkentDateKey();
+  const dailyRow = await turso.get(
+    'SELECT used_count as cnt FROM daily_free_usage WHERE user_id = ? AND date_key = ?',
+    [uid, dateKey]
+  );
+  const dailyUsed = Math.max(0, Number(dailyRow?.cnt || 0));
+  const dailyLimit = CONFIG.SUBSCRIPTION.FREE_DAILY;
+  const dailyRemaining = Math.max(0, dailyLimit - dailyUsed);
+
+  return {
+    enforced,
+    rolloutMode,
+    isActive,
+    expiresAt,
+    aiQuotaRemaining,
+    freeRemaining,
+    dailyRemaining,
+    dailyUsed,
+    dailyLimit,
+  };
+}
+
+/**
+ * Checks whether user can start/solve a quiz. Does NOT consume free quota yet unless consume=true.
+ */
+export async function checkQuizAccess(userId, { consume = false } = {}) {
+  const status = await getSubscriptionStatus(userId);
+  if (!status.enforced) {
+    return { allowed: true, reason: 'not_enforced', status };
+  }
+  if (status.isActive) {
+    return { allowed: true, reason: 'subscription', status };
+  }
+  if (status.freeRemaining > 0) {
+    if (consume && CONFIG.TURSO?.ENABLED) {
+      await turso.run(
+        'UPDATE users SET free_quizzes_remaining = MAX(0, COALESCE(free_quizzes_remaining, ?) - 1) WHERE telegram_id = ?',
+        [CONFIG.SUBSCRIPTION.FREE_INITIAL, Number(userId)]
+      );
+      status.freeRemaining = Math.max(0, status.freeRemaining - 1);
+    }
+    return { allowed: true, reason: 'free_initial', status };
+  }
+  if (status.dailyRemaining > 0) {
+    if (consume && CONFIG.TURSO?.ENABLED) {
+      const dateKey = getTashkentDateKey();
+      await turso.run(
+        `INSERT INTO daily_free_usage (user_id, date_key, used_count) VALUES (?, ?, 1)
+         ON CONFLICT(user_id, date_key) DO UPDATE SET used_count = used_count + 1`,
+        [Number(userId), dateKey]
+      );
+      status.dailyUsed += 1;
+      status.dailyRemaining = Math.max(0, status.dailyLimit - status.dailyUsed);
+    }
+    return { allowed: true, reason: 'free_daily', status };
+  }
+  return { allowed: false, reason: 'need_sub', status };
+}
+
+export async function grantSubscription(userId, days, aiQuota = 0) {
+  const uid = Number(userId);
+  if (!uid || !CONFIG.TURSO?.ENABLED) return null;
+  await ensureSubscriptionSchema();
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const row = await turso.get(
+    'SELECT subscription_expires_at as exp, ai_quota_remaining as aiq FROM users WHERE telegram_id = ?',
+    [uid]
+  );
+
+  const prevExp = Number(row?.exp || 0);
+  const isCurrentlyActive = prevExp > nowSec;
+  const newExp = (isCurrentlyActive ? prevExp : nowSec) + Number(days) * 86400;
+  const newAiQuota = (isCurrentlyActive ? Math.max(0, Number(row?.aiq || 0)) : 0) + Math.max(0, Number(aiQuota || 0));
+
+  await turso.run(
+    'UPDATE users SET subscription_expires_at = ?, ai_quota_remaining = ? WHERE telegram_id = ?',
+    [newExp, newAiQuota, uid]
+  );
+
+  return { expiresAt: newExp, aiQuotaRemaining: newAiQuota };
+}
+
+export async function checkAiQuota(userId) {
+  const status = await getSubscriptionStatus(userId);
+  if (!status.enforced) {
+    return { allowed: true, reason: 'not_enforced', remaining: 999, status };
+  }
+  if (!status.isActive) {
+    return { allowed: false, reason: 'need_sub', remaining: 0, status };
+  }
+  if (status.aiQuotaRemaining <= 0) {
+    return { allowed: false, reason: 'ai_quota_exhausted', remaining: 0, status };
+  }
+  return { allowed: true, reason: 'subscription', remaining: status.aiQuotaRemaining, status };
+}
+
+export async function consumeAiQuota(userId) {
+  const uid = Number(userId || 0);
+  if (!uid || !CONFIG.TURSO?.ENABLED) return false;
+  const enforced = await isSubscriptionEnforcedForUser(uid);
+  if (!enforced) return true;
+  await ensureSubscriptionSchema();
+  const res = await turso.run(
+    'UPDATE users SET ai_quota_remaining = MAX(0, ai_quota_remaining - 1) WHERE telegram_id = ? AND ai_quota_remaining > 0',
+    [uid]
+  );
+  return Number(res?.rowsAffected || 0) > 0;
+}
+
+export async function createPromoCode({ code, days, aiQuota = 1, maxUses = 1, expiresInDays = 30 }) {
+  await ensureSubscriptionSchema();
+  const cleanCode = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!cleanCode) throw new Error('Invalid promo code');
+  const expiresAt = expiresInDays > 0 ? Math.floor(Date.now() / 1000) + Number(expiresInDays) * 86400 : null;
+  await turso.run(
+    `INSERT INTO promo_codes (code, days, ai_quota, max_uses, used_count, expires_at, is_active, created_at)
+     VALUES (?, ?, ?, ?, 0, ?, 1, unixepoch())
+     ON CONFLICT(code) DO UPDATE SET days = excluded.days, ai_quota = excluded.ai_quota, max_uses = excluded.max_uses, expires_at = excluded.expires_at, is_active = 1`,
+    [cleanCode, Number(days), Number(aiQuota), Number(maxUses), expiresAt]
+  );
+  return { code: cleanCode, days: Number(days), aiQuota: Number(aiQuota), maxUses: Number(maxUses), expiresAt };
+}
+
+export async function listPromoCodes() {
+  await ensureSubscriptionSchema();
+  return (await turso.all(
+    'SELECT code, days, ai_quota as aiQuota, max_uses as maxUses, used_count as usedCount, expires_at as expiresAt, is_active as isActive, created_at as createdAt FROM promo_codes ORDER BY created_at DESC LIMIT 50'
+  )) || [];
+}
+
+export async function deactivatePromoCode(code) {
+  await ensureSubscriptionSchema();
+  const cleanCode = String(code || '').trim().toUpperCase();
+  await turso.run('UPDATE promo_codes SET is_active = 0 WHERE code = ?', [cleanCode]);
+  return true;
+}
+
+export async function redeemPromoCode(userId, rawCode) {
+  const uid = Number(userId || 0);
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!uid || !code || !CONFIG.TURSO?.ENABLED) {
+    return { success: false, reason: 'invalid' };
+  }
+  await ensureSubscriptionSchema();
+
+  const promo = await turso.get('SELECT * FROM promo_codes WHERE code = ?', [code]);
+  if (!promo || !Number(promo.is_active)) {
+    return { success: false, reason: 'not_found' };
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (promo.expires_at && Number(promo.expires_at) < nowSec) {
+    return { success: false, reason: 'expired' };
+  }
+  if (Number(promo.used_count) >= Number(promo.max_uses)) {
+    return { success: false, reason: 'limit_reached' };
+  }
+
+  const already = await turso.get(
+    'SELECT id FROM promo_redemptions WHERE code = ? AND user_id = ?',
+    [code, uid]
+  );
+  if (already) {
+    return { success: false, reason: 'already_used' };
+  }
+
+  const upd = await turso.run(
+    'UPDATE promo_codes SET used_count = used_count + 1 WHERE code = ? AND used_count < max_uses AND is_active = 1',
+    [code]
+  );
+  if (!upd || Number(upd.rowsAffected || 0) === 0) {
+    return { success: false, reason: 'limit_reached' };
+  }
+
+  await turso.run('INSERT INTO promo_redemptions (code, user_id, redeemed_at) VALUES (?, ?, unixepoch())', [code, uid]);
+  const granted = await grantSubscription(uid, Number(promo.days), Number(promo.ai_quota || 0));
+  return {
+    success: true,
+    days: Number(promo.days),
+    aiQuota: Number(promo.ai_quota || 0),
+    expiresAt: granted?.expiresAt || 0,
+    aiQuotaRemaining: granted?.aiQuotaRemaining || 0,
+  };
+}
+

@@ -6,6 +6,7 @@ import { EndpointError } from 'sdk';
 const api = sdkModule.api || sdkModule.default?.api;
 const InputFile = sdkModule.InputFile || sdkModule.default?.InputFile;
 import { isUserAdmin } from '../lib/services/admin_service.js';
+import { checkAiQuota, isSubscriptionEnforcedForUser } from '../lib/services/subscription_service.js';
 import {
   listBatchJobs,
   getBatchJob,
@@ -73,7 +74,9 @@ function sanitizeJobResponse(job) {
 
 export default async function (input, ctx) {
   const callerId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : 0;
-  if (!isUserAdmin(callerId)) {
+  const callerIsAdmin = isUserAdmin(callerId);
+  const enforced = callerId ? await isSubscriptionEnforcedForUser(callerId) : false;
+  if (!callerIsAdmin && !enforced) {
     throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
   }
 
@@ -97,6 +100,9 @@ export default async function (input, ctx) {
         if (!job) {
           throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
         }
+        if (!callerIsAdmin && Number(job.ownerId) !== callerId) {
+          throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
+        }
         return { job: sanitizeJobResponse(job) };
       } catch (err) {
         throw wrapServiceError(err, 'Failed to load batch job');
@@ -106,6 +112,17 @@ export default async function (input, ctx) {
     case 'start': {
       const jobId = parseValidJobId(input?.jobId ?? input?.id);
       try {
+        const existing = await getBatchJob(jobId, { lightweight: true });
+        if (!existing) {
+          throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
+        }
+        if (!callerIsAdmin && Number(existing.ownerId) !== callerId) {
+          throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
+        }
+        const aiCheck = await checkAiQuota(callerId);
+        if (!aiCheck.allowed) {
+          throw new EndpointError('Subscription or AI quota required', { code: 'SUBSCRIPTION_REQUIRED' });
+        }
         const job = await startBatchJob(jobId);
         return { job: sanitizeJobResponse(job) };
       } catch (err) {
@@ -120,6 +137,13 @@ export default async function (input, ctx) {
           ? input.lang.trim()
           : undefined;
       try {
+        const existing = await getBatchJob(jobId, { lightweight: true });
+        if (!existing) {
+          throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
+        }
+        if (!callerIsAdmin && Number(existing.ownerId) !== callerId) {
+          throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
+        }
         const job = await syncBatchJob(jobId, lang);
         return { job: sanitizeJobResponse(job) };
       } catch (err) {

@@ -46,6 +46,12 @@ import {
 import { upsertGroup, deactivateGroup } from '../lib/services/group_service.js';
 import { isUserAdmin, getBotStatistics, setMediaChannel } from '../lib/services/admin_service.js';
 import { createBatchDraft, setBatchSourceMessageId } from '../lib/services/ai_batch_service.js';
+import {
+  checkAiQuota,
+  getSubscriptionStatus,
+  redeemPromoCode,
+} from '../lib/services/subscription_service.js';
+import { getSubscriptionKeyboard } from '../lib/keyboards/subscription_keyboard.js';
 
 import { getMainKeyboard, getCancelKeyboard, getLanguageReplyKeyboard } from '../lib/keyboards/main_keyboard.js';
 import { getKiutRootKeyboard } from '../lib/services/kiut_catalog_service.js';
@@ -108,8 +114,10 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
   if (!txtContent) return false;
 
   let createdDraftId = null;
+  let truncatedCount = 0;
   let effectiveReplyMarkup = replyMarkup;
-  if (adminCtx?.isAdmin && adminCtx?.ownerId) {
+  const aiAccess = adminCtx?.ownerId ? await checkAiQuota(adminCtx.ownerId) : { allowed: false };
+  if (adminCtx?.ownerId && (adminCtx.isAdmin || aiAccess.allowed)) {
     let draftTitle = String(baseName || '')
       .replace(/\.[^/.]+$/, '')
       .trim();
@@ -129,6 +137,7 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
       });
       if (draft?.id) {
         createdDraftId = draft.id;
+        truncatedCount = Number(draft.resultMeta?.truncatedCount || 0);
         effectiveReplyMarkup = {
           inline_keyboard: [
             [
@@ -152,7 +161,10 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
     .replace(/\s+/g, '_')
     .slice(0, 40) || 'test';
 
-  const caption = getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length });
+  let caption = getMessage('PARSER_CLEAN_TXT_CAPTION', lang, { count: answerlessQuestions.length });
+  if (truncatedCount > 0) {
+    caption += `\n\n${getMessage('AI_CAP_TRUNCATED_NOTICE', lang, { dropped: truncatedCount })}`;
+  }
   const bytes = new TextEncoder().encode(txtContent);
   const sentDoc = await api.sendDocument({
     chat_id: chatId,
@@ -164,11 +176,32 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
   if (createdDraftId && sentDoc?.message_id) {
     await setBatchSourceMessageId(createdDraftId, sentDoc.message_id).catch(() => {});
   }
+  if (!aiAccess.allowed && aiAccess.status?.enforced) {
+    await api.sendMessage({
+      chat_id: chatId,
+      text: getMessage('SUB_AI_PAYWALL', lang),
+      parse_mode: 'HTML',
+      reply_markup: getSubscriptionKeyboard(lang),
+    }).catch(() => {});
+  }
   return true;
 }
 
 async function sendQuestionOnlyAiDraft(chatId, baseName, result, lang, adminCtx = null) {
-  if (!adminCtx?.isAdmin || !adminCtx?.ownerId) return false;
+  if (!adminCtx?.ownerId) return false;
+  const aiAccess = await checkAiQuota(adminCtx.ownerId);
+  if (!adminCtx.isAdmin && !aiAccess.allowed) {
+    if (aiAccess.status?.enforced) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_AI_PAYWALL', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return true;
+    }
+    return false;
+  }
   const items = result?.questionOnlyQuestions;
   if (!Array.isArray(items) || items.length === 0) return false;
 
@@ -637,6 +670,29 @@ export default async function (message, ctx) {
     return;
   }
 
+  if (state === STATES.WAITING_PROMO_CODE && text && !text.startsWith('/')) {
+    await clearUserState(fromUser.id);
+    const redeemed = await redeemPromoCode(fromUser.id, text);
+    if (redeemed.success) {
+      const expStr = new Date((redeemed.expiresAt || 0) * 1000).toLocaleDateString('uz-UZ');
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, expires: expStr }),
+        parse_mode: 'HTML',
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+    } else {
+      const errKey = redeemed.reason === 'already_used' ? 'SUB_PROMO_ALREADY_USED' : 'SUB_PROMO_INVALID';
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage(errKey, lang),
+        parse_mode: 'HTML',
+        reply_markup: getMainKeyboard(lang, isAdmin),
+      });
+    }
+    return;
+  }
+
   // Handle Active FSM States
   if (state === STATES.SELECTING_MODE || isButtonMatch(text, 'BTN_MODE_FULL') || isButtonMatch(text, 'BTN_MODE_RANGE') || isButtonMatch(text, 'BTN_MODE_RANDOM')) {
     const quizId = data?.quizId;
@@ -1077,7 +1133,7 @@ export default async function (message, ctx) {
               console.warn('Failed to send clean txt:', e?.message || e);
               return false;
             });
-          } else if (isAdmin && result.noOptions && result.questionOnlyQuestions?.length > 0) {
+          } else if (result.noOptions && result.questionOnlyQuestions?.length > 0) {
             sentCombined = await sendQuestionOnlyAiDraft(chatId, fileName, result, lang, {
               isAdmin,
               ownerId: fromUser.id,
@@ -1193,6 +1249,59 @@ export default async function (message, ctx) {
   }
 
   // Handle Commands
+  if (text.startsWith('/pro')) {
+    await clearUserState(fromUser.id);
+    const st = await getSubscriptionStatus(fromUser.id);
+    if (st.isActive) {
+      const expStr = new Date((st.expiresAt || 0) * 1000).toLocaleDateString('uz-UZ');
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_ACTIVATED', lang, { expires: expStr, ai: st.aiQuotaRemaining }),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+    } else {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+    }
+    return;
+  }
+
+  if (text.startsWith('/promo')) {
+    await clearUserState(fromUser.id);
+    const codeArg = text.split(/\s+/)[1];
+    if (!codeArg) {
+      await setUserState(fromUser.id, STATES.WAITING_PROMO_CODE);
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PROMO_PROMPT', lang),
+        parse_mode: 'HTML',
+      });
+      return;
+    }
+    const redeemed = await redeemPromoCode(fromUser.id, codeArg);
+    if (redeemed.success) {
+      const expStr = new Date((redeemed.expiresAt || 0) * 1000).toLocaleDateString('uz-UZ');
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, expires: expStr }),
+        parse_mode: 'HTML',
+      });
+    } else {
+      const errKey = redeemed.reason === 'already_used' ? 'SUB_PROMO_ALREADY_USED' : 'SUB_PROMO_INVALID';
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage(errKey, lang),
+        parse_mode: 'HTML',
+      });
+    }
+    return;
+  }
+
   if (text.startsWith('/start')) {
     await clearUserState(fromUser.id);
     const param = text.split(/\s+/)[1];
