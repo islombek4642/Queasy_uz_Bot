@@ -568,6 +568,12 @@ export default {
   DEFAULT_USER_NAME: 'User',
   AI_BATCH_LIST_EMPTY: 'No AI tests yet',
   AI_BATCH_STATUS_RUNNING: 'In progress',
+  ADMIN_USER_BLOCKED: 'Blocked',
+  ADMIN_LOG_DETAIL: 'Quiz / Detail',
+  ADMIN_LOG_STARTED: 'Started',
+  ADMIN_TG_PROFILE: 'Telegram profile',
+  LEADERBOARD_EMPTY: 'No leaderboard results yet',
+  ERR_SERVER_CONNECTION: 'Server connection error',
 };
 
 

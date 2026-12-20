@@ -169,12 +169,12 @@ export function QuizCreatorModal({ isOpen, onClose, onCreated, quizIdToEdit = nu
         if (onCreated) onCreated(res.quizId || quizIdToEdit);
         onClose();
       } else {
-        setErrorMessage(res?.error || 'Xatolik yuz berdi');
+        setErrorMessage(res?.error || t('SUB_ERR_GENERIC'));
         haptic.notification('error');
       }
     } catch (err) {
       console.error('Failed to save quiz:', err);
-      setErrorMessage('Server bilan bog\'lanishda xatolik');
+      setErrorMessage(t('ERR_SERVER_CONNECTION'));
       haptic.notification('error');
     } finally {
       setSaving(false);

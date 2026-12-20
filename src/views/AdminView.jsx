@@ -488,7 +488,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 }}
               >
                 <Icon icon="solar:alt-arrow-left-bold" width="16" height="16" />
-                <span>Orqaga</span>
+                <span>{t('BTN_BACK')}</span>
               </button>
               <div style={{ fontSize: '0.9rem', fontWeight: '800', color: 'var(--text-primary)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {detailName}
@@ -562,7 +562,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                     </button>
                     <Badge variant="default" size="sm">{langLabel}</Badge>
                     {selectedUserDetail.isBlocked && (
-                      <Badge variant="error" size="sm">Bloklangan</Badge>
+                      <Badge variant="error" size="sm">{t('ADMIN_USER_BLOCKED')}</Badge>
                     )}
                     {selectedUserDetail.subscription?.isActive && (
                       <Badge variant="warning" size="sm" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
@@ -813,13 +813,13 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                       {isExpanded && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '8px', borderTop: '1px solid var(--surface-border)', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                           <div style={{ wordBreak: 'break-word', lineHeight: 1.4 }}>
-                            <strong style={{ color: 'var(--text-primary)' }}>Test / Tafsilot: </strong>
+                            <strong style={{ color: 'var(--text-primary)' }}>{t('ADMIN_LOG_DETAIL')}: </strong>
                             {item.subtitle}
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                             {startedTime && (
                               <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                                Boshlangan: <strong>{startedTime}</strong> ({agoLabel})
+                                {t('ADMIN_LOG_STARTED')}: <strong>{startedTime}</strong> ({agoLabel})
                               </span>
                             )}
                             {(item.username || item.userId) && (
@@ -1167,7 +1167,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
                               }}
-                              title="Telegram profili"
+                              title={t('ADMIN_TG_PROFILE')}
                             >
                               <Icon icon="solar:plain-bold-duotone" width="12" height="12" />
                               <span>{usernameLabel}</span>
@@ -1203,8 +1203,8 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                           <button
                             type="button"
                             onClick={(e) => openTelegramProfile(e, item.username, id)}
-                            title="Telegram profili"
-                            aria-label="Telegram profili"
+                            title={t('ADMIN_TG_PROFILE')}
+                            aria-label={t('ADMIN_TG_PROFILE')}
                             style={{
                               width: '30px',
                               height: '30px',

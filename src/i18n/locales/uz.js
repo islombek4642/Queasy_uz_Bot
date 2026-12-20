@@ -572,6 +572,12 @@ export default {
   DEFAULT_USER_NAME: 'Foydalanuvchi',
   AI_BATCH_LIST_EMPTY: 'Hozircha AI testlar yo\'q',
   AI_BATCH_STATUS_RUNNING: 'Jarayonda',
+  ADMIN_USER_BLOCKED: 'Bloklangan',
+  ADMIN_LOG_DETAIL: 'Test / Tafsilot',
+  ADMIN_LOG_STARTED: 'Boshlangan',
+  ADMIN_TG_PROFILE: 'Telegram profili',
+  LEADERBOARD_EMPTY: 'Hozircha reytingda natijalar mavjud emas',
+  ERR_SERVER_CONNECTION: 'Server bilan bog\'lanishda xatolik',
 };
 
 

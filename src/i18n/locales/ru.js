@@ -572,6 +572,12 @@ export default {
   DEFAULT_USER_NAME: 'Пользователь',
   AI_BATCH_LIST_EMPTY: 'Пока нет ИИ-тестов',
   AI_BATCH_STATUS_RUNNING: 'В процессе',
+  ADMIN_USER_BLOCKED: 'Заблокирован',
+  ADMIN_LOG_DETAIL: 'Тест / Детали',
+  ADMIN_LOG_STARTED: 'Начато',
+  ADMIN_TG_PROFILE: 'Профиль Telegram',
+  LEADERBOARD_EMPTY: 'Пока нет результатов в рейтинге',
+  ERR_SERVER_CONNECTION: 'Ошибка подключения к серверу',
 };
 
 

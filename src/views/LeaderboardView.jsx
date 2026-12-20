@@ -138,7 +138,7 @@ export function LeaderboardView() {
       ) : topUsers.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '48px 16px', color: 'var(--text-muted)' }}>
           <Icon icon="solar:cup-star-bold-duotone" width="48" height="48" style={{ marginBottom: '12px' }} />
-          <p style={{ fontSize: '0.9rem' }}>Hozircha reytingda natijalar mavjud emas</p>
+          <p style={{ fontSize: '0.9rem' }}>{t('LEADERBOARD_EMPTY')}</p>
         </div>
       ) : (
         <>
