@@ -59,7 +59,17 @@ import { getCachedData, setCachedData, CACHE_KEYS } from './utils/cacheManager.j
 
 export default function App() {
   const { t } = useTranslation();
-  const [initialData, setInitialData] = useState(() => getCachedData(CACHE_KEYS.INITIAL_DATA));
+  const [initialData, setInitialData] = useState(() => {
+    const cached = getCachedData(CACHE_KEYS.INITIAL_DATA);
+    if (!cached) return null;
+    const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    if (tgId && Number(cached.user?.id) !== Number(tgId)) return null;
+    return {
+      ...cached,
+      isAdmin: false,
+      user: cached.user ? { ...cached.user, isAdmin: false } : cached.user,
+    };
+  });
   const [checkingSub, setCheckingSub] = useState(false);
   const [subFailedMsg, setSubFailedMsg] = useState('');
   const [activeTab, setActiveTab] = useState(NAV_HOME);
@@ -118,12 +128,21 @@ export default function App() {
   const [activeQuizRandomCount, setActiveQuizRandomCount] = useState(null);
   const [activeQuizTimeLimit, setActiveQuizTimeLimit] = useState(null);
 
+  const sanitizeCacheData = (data) => ({
+    ...data,
+    isAdmin: false,
+    user: data.user ? { ...data.user, isAdmin: false } : data.user,
+  });
+
   const refreshData = () => {
     fetchInitialData()
       .then((data) => {
         if (data && data.success !== false && Number(data.user?.id) > 0) {
           setInitialData(data);
-          setCachedData(CACHE_KEYS.INITIAL_DATA, data);
+          setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(data));
+          if (!data.isAdmin && !data.user?.isAdmin) {
+            setShowAdminView(false);
+          }
         }
       })
       .catch((err) => {
@@ -179,7 +198,10 @@ export default function App() {
         if (!active) return;
         if (data && data.success !== false && Number(data.user?.id) > 0) {
           setInitialData(data);
-          setCachedData(CACHE_KEYS.INITIAL_DATA, data);
+          setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(data));
+          if (!data.isAdmin && !data.user?.isAdmin) {
+            setShowAdminView(false);
+          }
           setLoading(false);
           return;
         }
