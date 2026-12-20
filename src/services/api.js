@@ -75,6 +75,20 @@ async function waitForServerless(maxWaitMs = 3500) {
   return null;
 }
 
+function extractErrorText(val, fallback = 'Server bilan bog\'lanishda xatolik') {
+  if (!val) return fallback;
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object') {
+    if (typeof val.message === 'string') return val.message;
+    if (typeof val.description === 'string') return val.description;
+    if (typeof val.error === 'string') return val.error;
+    if (val.error && typeof val.error === 'object' && typeof val.error.message === 'string') {
+      return val.error.message;
+    }
+  }
+  return fallback;
+}
+
 function invokeServerlessOnce(serverless, endpointName, params, timeoutMs = READ_ONLY_RETRY_TIMEOUT_MS) {
   return new Promise((resolve) => {
     let resolved = false;
@@ -100,12 +114,21 @@ function invokeServerlessOnce(serverless, endpointName, params, timeoutMs = READ
 
         if (err) {
           console.error(`[API Error] ${endpointName}:`, err);
-          const errMsg = err?.description || err?.message || 'Server bilan bog\'lanishda xatolik';
+          const errMsg = extractErrorText(err);
+          const errCode = err?.code || err?.error?.code || null;
           resolve({
             ...getCleanDefaults(endpointName),
             success: false,
+            ...(errCode ? { code: errCode } : {}),
             _transient: true,
             error: errMsg,
+          });
+        } else if (res && typeof res === 'object' && res.error && typeof res.error !== 'string') {
+          const errCode = res.code || res.error?.code || null;
+          resolve({
+            ...res,
+            ...(errCode ? { code: errCode } : {}),
+            error: extractErrorText(res.error),
           });
         } else {
           resolve(res);

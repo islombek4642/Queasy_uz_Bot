@@ -534,7 +534,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
                 : 'var(--text-primary)',
           }}
         >
-          {feedback.text}
+          {typeof feedback.text === 'string' ? feedback.text : String(feedback.text?.message || t('SUB_ERR_GENERIC'))}
         </div>
       )}
     </div>

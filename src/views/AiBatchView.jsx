@@ -267,7 +267,7 @@ export function AiBatchView({ jobId, isAdmin = false, onBack, onInspectQuiz, onS
           </p>
           {errorMsg && errorMsg !== t('AI_BATCH_ERR_LOAD') && (
             <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', margin: 0 }}>
-              {errorMsg}
+              {typeof errorMsg === 'string' ? errorMsg : String(errorMsg?.message || t('AI_BATCH_ERR_LOAD'))}
             </p>
           )}
         </Card>
@@ -411,7 +411,9 @@ export function AiBatchView({ jobId, isAdmin = false, onBack, onInspectQuiz, onS
               fontWeight: '600',
             }}
           >
-            {errorMsg || job.errorMessage}
+            {typeof (errorMsg || job.errorMessage) === 'string'
+              ? (errorMsg || job.errorMessage)
+              : String((errorMsg || job.errorMessage)?.message || t('AI_BATCH_ERR_LOAD'))}
           </div>
         )}
 
