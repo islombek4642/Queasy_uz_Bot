@@ -574,6 +574,8 @@ export default {
   ADMIN_TG_PROFILE: 'Telegram profile',
   LEADERBOARD_EMPTY: 'No leaderboard results yet',
   ERR_SERVER_CONNECTION: 'Server connection error',
+  BTN_REFRESH: 'Refresh',
+  ERR_TG_USER_MISSING: 'Telegram user data not found',
 };
 
 

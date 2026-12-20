@@ -155,7 +155,7 @@ export default function App() {
       })
       .catch((err) => {
         console.error('Failed to load initial data:', err);
-        setInitError(String(err?.message || 'Xatolik'));
+        setInitError(String(err?.message || t('SUB_ERR_GENERIC')));
       });
   };
 
@@ -217,7 +217,7 @@ export default function App() {
           setLoading(false);
           return;
         }
-        errText = data?.error || (Number(data?.user?.id) === 0 ? 'Telegram user ID = 0' : errText);
+        errText = data?.error || (Number(data?.user?.id) === 0 ? t('ERR_TG_USER_MISSING') : errText);
       } catch (err) {
         console.error('Failed to load initial data:', err);
         errText = err?.message || errText;
@@ -715,7 +715,7 @@ export default function App() {
                   onClick={() => { setLoading(true); refreshData(); }}
                   style={{ padding: '6px 12px', borderRadius: '10px', border: 'none', backgroundColor: 'var(--accent-primary)', color: '#fff', fontSize: '0.76rem', fontWeight: '700', cursor: 'pointer', flexShrink: 0 }}
                 >
-                  {t('BTN_REFRESH') || 'Yangilash'}
+                  {t('BTN_REFRESH')}
                 </button>
               </div>
             )}

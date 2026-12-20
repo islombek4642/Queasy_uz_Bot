@@ -578,6 +578,8 @@ export default {
   ADMIN_TG_PROFILE: 'Профиль Telegram',
   LEADERBOARD_EMPTY: 'Пока нет результатов в рейтинге',
   ERR_SERVER_CONNECTION: 'Ошибка подключения к серверу',
+  BTN_REFRESH: 'Обновить',
+  ERR_TG_USER_MISSING: 'Данные пользователя Telegram не найдены',
 };
 
 

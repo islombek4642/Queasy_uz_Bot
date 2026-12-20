@@ -578,6 +578,8 @@ export default {
   ADMIN_TG_PROFILE: 'Telegram profili',
   LEADERBOARD_EMPTY: 'Hozircha reytingda natijalar mavjud emas',
   ERR_SERVER_CONNECTION: 'Server bilan bog\'lanishda xatolik',
+  BTN_REFRESH: 'Yangilash',
+  ERR_TG_USER_MISSING: 'Telegram foydalanuvchi ma\'lumoti topilmadi',
 };
 
 
