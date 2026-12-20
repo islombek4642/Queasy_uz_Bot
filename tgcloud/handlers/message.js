@@ -673,26 +673,46 @@ export default async function (message, ctx) {
   }
 
   if (state === STATES.WAITING_PROMO_CODE && text && !text.startsWith('/')) {
-    await clearUserState(fromUser.id);
-    const redeemed = await redeemPromoCode(fromUser.id, text);
-    if (redeemed.success) {
-      const tv = formatSubscriptionTimeVars(redeemed, lang);
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, ...tv }),
-        parse_mode: 'HTML',
-        reply_markup: getMainKeyboard(lang, isAdmin),
-      });
+    const promoInterruptKeys = [
+      'BTN_KIUT_TEST',
+      'BTN_UPLOAD_TEST',
+      'BTN_MY_QUIZZES',
+      'BTN_MY_MISTAKES',
+      'BTN_ADD_TO_GROUP',
+      'BTN_SHARE_BOT',
+      'BTN_LANGUAGE',
+      'BTN_PRO',
+      'BTN_HELP',
+      'BTN_ADMIN',
+      'BTN_STOP_QUIZ',
+      'BTN_CANCEL',
+      'BTN_BACK',
+    ];
+    const isMenuButton = promoInterruptKeys.some((k) => isButtonMatch(text, k));
+    if (isMenuButton) {
+      await clearUserState(fromUser.id);
     } else {
-      const errKey = redeemed.reason === 'already_used' ? 'SUB_PROMO_ALREADY_USED' : 'SUB_PROMO_INVALID';
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage(errKey, lang),
-        parse_mode: 'HTML',
-        reply_markup: getMainKeyboard(lang, isAdmin),
-      });
+      await clearUserState(fromUser.id);
+      const redeemed = await redeemPromoCode(fromUser.id, text);
+      if (redeemed.success) {
+        const tv = formatSubscriptionTimeVars(redeemed, lang);
+        await api.sendMessage({
+          chat_id: chatId,
+          text: getMessage('SUB_PROMO_SUCCESS', lang, { days: redeemed.days, ai: redeemed.aiQuota, ...tv }),
+          parse_mode: 'HTML',
+          reply_markup: getMainKeyboard(lang, isAdmin),
+        });
+      } else {
+        const errKey = redeemed.reason === 'already_used' ? 'SUB_PROMO_ALREADY_USED' : 'SUB_PROMO_INVALID';
+        await api.sendMessage({
+          chat_id: chatId,
+          text: getMessage(errKey, lang),
+          parse_mode: 'HTML',
+          reply_markup: getMainKeyboard(lang, isAdmin),
+        });
+      }
+      return;
     }
-    return;
   }
 
   // Handle Active FSM States
@@ -1282,28 +1302,6 @@ export default async function (message, ctx) {
   }
 
   // Handle Commands
-  if (text.startsWith('/pro')) {
-    await clearUserState(fromUser.id);
-    const st = await getSubscriptionStatus(fromUser.id);
-    if (st.isActive) {
-      const tv = formatSubscriptionTimeVars(st, lang);
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage('SUB_ACTIVATED', lang, { ...tv, ai: st.aiQuotaRemaining }),
-        parse_mode: 'HTML',
-        reply_markup: getSubscriptionKeyboard(lang),
-      });
-    } else {
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage('SUB_PAYWALL_TITLE', lang),
-        parse_mode: 'HTML',
-        reply_markup: getSubscriptionKeyboard(lang),
-      });
-    }
-    return;
-  }
-
   if (text.startsWith('/promo')) {
     await clearUserState(fromUser.id);
     const codeArg = text.split(/\s+/)[1];
@@ -1386,7 +1384,7 @@ export default async function (message, ctx) {
     return;
   }
 
-  if (text === '/pro' || isButtonMatch(text, 'BTN_PRO')) {
+  if (isButtonMatch(text, 'BTN_PRO')) {
     const st = await getSubscriptionStatus(fromUser.id);
     const msgText = st.isActive
       ? getMessage('SUB_MENU_ACTIVE', lang, {
