@@ -48,6 +48,7 @@ import { isUserAdmin, getBotStatistics, setMediaChannel } from '../lib/services/
 import { createBatchDraft, setBatchSourceMessageId } from '../lib/services/ai_batch_service.js';
 import {
   checkAiQuota,
+  checkQuizAccess,
   getSubscriptionStatus,
   redeemPromoCode,
   formatSubscriptionTimeVars,
@@ -710,6 +711,16 @@ export default async function (message, ctx) {
           return;
         }
         await clearUserState(fromUser.id);
+        const access = await checkQuizAccess(fromUser.id, { consume: true });
+        if (!access.allowed) {
+          await api.sendMessage({
+            chat_id: chatId,
+            text: getMessage('SUB_PAYWALL_TITLE', lang),
+            parse_mode: 'HTML',
+            reply_markup: getSubscriptionKeyboard(lang),
+          });
+          return;
+        }
         await startQuizSession(api, {
           chatId,
           userId: fromUser.id,
@@ -790,6 +801,16 @@ export default async function (message, ctx) {
     }
 
     await clearUserState(fromUser.id);
+    const access = await checkQuizAccess(fromUser.id, { consume: true });
+    if (!access.allowed) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
     await startQuizSession(api, {
       chatId,
       userId: fromUser.id,
@@ -816,6 +837,16 @@ export default async function (message, ctx) {
     }
 
     await clearUserState(fromUser.id);
+    const access = await checkQuizAccess(fromUser.id, { consume: true });
+    if (!access.allowed) {
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
     await startQuizSession(api, {
       chatId,
       userId: fromUser.id,
@@ -846,6 +877,7 @@ export default async function (message, ctx) {
       'BTN_ADD_TO_GROUP',
       'BTN_SHARE_BOT',
       'BTN_LANGUAGE',
+      'BTN_PRO',
       'BTN_HELP',
       'BTN_ADMIN',
       'BTN_STOP_QUIZ',
@@ -1350,6 +1382,26 @@ export default async function (message, ctx) {
       text: getMessage('START_WELCOME', lang, { name: userName }),
       parse_mode: 'HTML',
       reply_markup: getMainKeyboard(lang, isAdmin),
+    });
+    return;
+  }
+
+  if (text === '/pro' || isButtonMatch(text, 'BTN_PRO')) {
+    const st = await getSubscriptionStatus(fromUser.id);
+    const msgText = st.isActive
+      ? getMessage('SUB_MENU_ACTIVE', lang, {
+          ...formatSubscriptionTimeVars(st, lang),
+          ai: st.aiQuotaRemaining ?? 0,
+        })
+      : getMessage('SUB_MENU_FREE', lang, {
+          free: st.freeRemaining ?? 0,
+          daily: st.dailyRemaining ?? 0,
+        });
+    await api.sendMessage({
+      chat_id: chatId,
+      text: msgText,
+      parse_mode: 'HTML',
+      reply_markup: getSubscriptionKeyboard(lang),
     });
     return;
   }

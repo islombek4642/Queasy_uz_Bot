@@ -11,6 +11,7 @@ export default {
   BTN_SHARE_BOT: '↗️ Botni ulashish',
   BTN_LANGUAGE: '🌐 Tilni tanlash',
   BTN_HELP: 'ℹ️ Yordam',
+  BTN_PRO: '💎 Queasy Pro',
   BTN_ADMIN: '👑 Admin Panel',
   KIUT_MENU_HEADER: '🏛 <b>KIUT Testlar Markazi</b>\n\nQuyidagi ta\'lim shakllaridan birini tanlang yoki Mini App orqali barcha testlar katalogini ko\'ring:',
 
@@ -310,6 +311,8 @@ export default {
   AI_CAP_TRUNCATED_NOTICE: 'ℹ️ AI uchun maksimal limit 500 ta savol — dastlabki 500 ta savol olindi ({dropped} ta ortiqcha savol qisqartirildi).',
   SUB_ADMIN_AI_PART: ' va <b>+{ai} ta AI test</b>',
   SUB_ADMIN_GRANTED: '👑 <b>Queasy Pro faollashtirildi!</b>\n\n🎁 Admin tomonidan <b>+{days} kun</b>{aiPart} berildi.\n\n🟢 Boshlanish vaqti: <b>{started}</b>\n📅 Tugash vaqti: <b>{expires}</b>\n⏳ Qolgan vaqt: <b>{remaining}</b>\n🤖 Jami AI limit: <b>{totalAi} ta</b>\n\n✅ Endi cheksiz test yechishingiz va barcha Pro imkoniyatlaridan foydalanishingiz mumkin!',
+  SUB_MENU_ACTIVE: '💎 <b>Queasy Pro faol!</b>\n\n🟢 Boshlanish vaqti: <b>{started}</b>\n📅 Tugash vaqti: <b>{expires}</b>\n⏳ Qolgan vaqt: <b>{remaining}</b>\n🤖 Qolgan AI limit: <b>{ai} ta</b>\n\n<i>Muddatni uzaytirish yoki promokod kiritish uchun quyidan tanlang:</i>',
+  SUB_MENU_FREE: '💎 <b>Queasy Pro</b>\n\n🎁 Bepul urinishlar: <b>{free} ta</b> · Bugungi bepul: <b>{daily} ta</b>\n\n<b>Pro imkoniyatlari:</b>\n• ♾ Shaxsiy va guruhlarda cheksiz test yechish\n• 🤖 AI orqali to\'g\'ri javob topish va 4 variant tuzish\n• ⚔️ Live Battle (Arena) va Turnirlar\n• 🔄 Xatolar ustida ishlash va Bo\'lib yechish\n• 📐 Matematik (LaTeX) va rasmli testlar\n• 📥 Oflayn HTML eksport va KIUT katalogi\n\n📌 <i>Tarifni tanlang:</i>',
   LIVE_ROOM_INVITE_TEXT: '🔥 "{title}" testi bo\'yicha jonli bellashuvga qo\'shiling!\n🔑 Xona kodi: {pin}',
   ERR_NO_PERMISSION: '⛔ Sizda bu amal uchun ruxsat yo\'q.',
 };

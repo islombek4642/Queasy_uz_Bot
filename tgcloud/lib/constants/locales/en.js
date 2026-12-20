@@ -11,6 +11,7 @@ export default {
   BTN_SHARE_BOT: '↗️ Share Bot',
   BTN_LANGUAGE: '🌐 Language',
   BTN_HELP: 'ℹ️ Help',
+  BTN_PRO: '💎 Queasy Pro',
   BTN_ADMIN: '👑 Admin Panel',
   KIUT_MENU_HEADER: '🏛 <b>KIUT Test Center</b>\n\nChoose your study mode or open the full catalog in Mini App:',
 
@@ -310,6 +311,8 @@ export default {
   AI_CAP_TRUNCATED_NOTICE: 'ℹ️ AI limit is 500 questions max: kept the first 500 ({dropped} extra dropped).',
   SUB_ADMIN_AI_PART: ' and <b>+{ai} AI quiz(zes)</b>',
   SUB_ADMIN_GRANTED: '👑 <b>Queasy Pro Activated!</b>\n\n🎁 Admin granted <b>+{days} day(s)</b>{aiPart}.\n\n🟢 Started: <b>{started}</b>\n📅 Valid until: <b>{expires}</b>\n⏳ Time left: <b>{remaining}</b>\n🤖 AI quota: <b>{totalAi}</b>\n\n✅ You can now solve unlimited quizzes and use all Pro features!',
+  SUB_MENU_ACTIVE: '💎 <b>Queasy Pro is Active!</b>\n\n🟢 Started: <b>{started}</b>\n📅 Valid until: <b>{expires}</b>\n⏳ Time left: <b>{remaining}</b>\n🤖 Remaining AI quota: <b>{ai}</b>\n\n<i>Choose a plan below to extend or enter a promo code:</i>',
+  SUB_MENU_FREE: '💎 <b>Queasy Pro</b>\n\n🎁 Free attempts: <b>{free}</b> · Today free: <b>{daily}</b>\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• ⚔️ Live Battle (Arena) & Tournaments\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
   LIVE_ROOM_INVITE_TEXT: '🔥 Join the live quiz battle for "{title}"!\n🔑 Room PIN: {pin}',
   ERR_NO_PERMISSION: '⛔ You do not have permission for this action.',
 };

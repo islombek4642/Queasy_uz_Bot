@@ -449,7 +449,7 @@ export default async function (callbackQuery, ctx) {
 
   // 4. Start Quiz -> Show 3 Solo Modes
   if (data.startsWith(ACTIONS.START_QUIZ_PREFIX)) {
-    const access = await checkQuizAccess(userId, { consume: true });
+    const access = await checkQuizAccess(userId, { consume: false });
     if (!access.allowed) {
       await answer();
       await api.sendMessage({
@@ -501,7 +501,7 @@ export default async function (callbackQuery, ctx) {
 
   // 4b. Start Group Quiz -> Show group picker / add to group
   if (data.startsWith(ACTIONS.START_GROUP_QUIZ_PREFIX)) {
-    const access = await checkQuizAccess(userId, { consume: true });
+    const access = await checkQuizAccess(userId, { consume: false });
     if (!access.allowed) {
       await answer();
       await api.sendMessage({
@@ -671,6 +671,18 @@ export default async function (callbackQuery, ctx) {
       return;
     }
 
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
+
     const res = await announceGroupLobby(api, {
       chatId: targetGroupId,
       userId,
@@ -743,6 +755,18 @@ export default async function (callbackQuery, ctx) {
     const targetGroupId = parseInt(targetGroupIdStr, 10);
     const start = parseInt(startStr, 10);
     const end = parseInt(endStr, 10);
+
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
 
     const res = await announceGroupLobby(api, {
       chatId: targetGroupId,
@@ -862,6 +886,17 @@ export default async function (callbackQuery, ctx) {
       await answer(getMessage('ERR_QUIZ_EMPTY', lang), true);
       return;
     }
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
     await answer(getMessage('QUIZ_STARTING', lang));
 
     if (messageId) {
@@ -962,6 +997,17 @@ export default async function (callbackQuery, ctx) {
     const quizId = parseInt(quizIdStr, 10);
     const start = parseInt(startStr, 10);
     const end = parseInt(endStr, 10);
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
+      return;
+    }
     await answer(getMessage('QUIZ_STARTING', lang));
     if (messageId) {
       try { await api.deleteMessage({ chat_id: chatId, message_id: messageId }); } catch {}
@@ -1077,17 +1123,6 @@ export default async function (callbackQuery, ctx) {
 
   // 8. Solo Mode: Mistakes Test
   if (data.startsWith(ACTIONS.REVIEW_MISTAKES_PREFIX)) {
-    const access = await checkQuizAccess(userId, { consume: true });
-    if (!access.allowed) {
-      await answer();
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage('SUB_PAYWALL_TITLE', lang),
-        parse_mode: 'HTML',
-        reply_markup: getSubscriptionKeyboard(lang),
-      });
-      return;
-    }
     const quizId = parseInt(data.replace(ACTIONS.REVIEW_MISTAKES_PREFIX, ''), 10) || 0;
     const mistakesCount = await getUserMistakesCount(userId, quizId);
     if (mistakesCount === 0) {
@@ -1110,6 +1145,18 @@ export default async function (callbackQuery, ctx) {
           });
         }
       } catch {}
+      return;
+    }
+
+    const access = await checkQuizAccess(userId, { consume: true });
+    if (!access.allowed) {
+      await answer();
+      await api.sendMessage({
+        chat_id: chatId,
+        text: getMessage('SUB_PAYWALL_TITLE', lang),
+        parse_mode: 'HTML',
+        reply_markup: getSubscriptionKeyboard(lang),
+      });
       return;
     }
 
