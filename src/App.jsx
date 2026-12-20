@@ -476,14 +476,19 @@ export default function App() {
       );
     }
 
-    if (activeAiBatchId && (initialData?.isAdmin || initialData?.user?.isAdmin)) {
+    if (activeAiBatchId) {
+      const isUserAdminFlag = Boolean(initialData?.isAdmin || initialData?.user?.isAdmin);
       return (
         <AiBatchView
           jobId={activeAiBatchId}
           onBack={() => {
             setActiveAiBatchId(null);
-            setAdminInitialTab('ai_batch');
-            setShowAdminView(true);
+            if (isUserAdminFlag) {
+              setAdminInitialTab('ai_batch');
+              setShowAdminView(true);
+            } else {
+              setActiveTab(NAV_MY_QUIZZES);
+            }
           }}
           onInspectQuiz={(qid, flaggedMap, tierFilter = 'ALL') => {
             setActiveAiBatchId(null);
