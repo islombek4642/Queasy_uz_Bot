@@ -15,7 +15,6 @@ import { Spinner } from './components/common/Spinner.jsx';
 import { HomeSkeleton } from './components/common/HomeSkeleton.jsx';
 import { WelcomeDrawer } from './components/common/WelcomeDrawer.jsx';
 import { XpDrawer } from './components/common/XpDrawer.jsx';
-import { SubscriptionModal } from './components/subscription/SubscriptionModal.jsx';
 import { Card } from './components/common/Card.jsx';
 import { Button } from './components/common/Button.jsx';
 import { useTranslation } from './hooks/useTranslation.js';
@@ -46,6 +45,7 @@ const QuizDetailView = lazyWithRetry(() => import('./views/QuizDetailView.jsx').
 const AdminView = lazyWithRetry(() => import('./views/AdminView.jsx').then(m => ({ default: m.AdminView })));
 const AiBatchView = lazyWithRetry(() => import('./views/AiBatchView.jsx').then(m => ({ default: m.AiBatchView })));
 const FlashcardsView = lazyWithRetry(() => import('./views/FlashcardsView.jsx').then(m => ({ default: m.FlashcardsView })));
+const SubscriptionView = lazyWithRetry(() => import('./views/SubscriptionView.jsx').then(m => ({ default: m.SubscriptionView })));
 import {
   NAV_HOME,
   NAV_MY_QUIZZES,
@@ -66,6 +66,8 @@ export default function App() {
   const [showMistakesView, setShowMistakesView] = useState(false);
   const [showFlashcardsView, setShowFlashcardsView] = useState(false);
   const [showAdminView, setShowAdminView] = useState(false);
+  const [showSubView, setShowSubView] = useState(false);
+  const [subViewReasonLimit, setSubViewReasonLimit] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState('stats');
   const [activeAiBatchId, setActiveAiBatchId] = useState(null);
   const [inspectAiFlaggedMap, setInspectAiFlaggedMap] = useState(null);
@@ -83,8 +85,6 @@ export default function App() {
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
   const [showXpDrawer, setShowXpDrawer] = useState(false);
-  const [showSubModal, setShowSubModal] = useState(false);
-  const [subModalReasonLimit, setSubModalReasonLimit] = useState(false);
 
   const getTashkentDateStr = () =>
     new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
@@ -386,8 +386,8 @@ export default function App() {
               }
               setActiveQuizId(null);
               setActiveCustomQuestions(null);
-              setSubModalReasonLimit(true);
-              setShowSubModal(true);
+              setSubViewReasonLimit(true);
+              setShowSubView(true);
             }}
           />
         </React.Suspense>
@@ -490,6 +490,25 @@ export default function App() {
       );
     }
 
+    if (showSubView) {
+      return (
+        <SubscriptionView
+          onBack={() => setShowSubView(false)}
+          initialStatus={initialData?.subscription || null}
+          reasonLimit={subViewReasonLimit}
+          onStatusUpdated={(sub) => {
+            if (sub) {
+              setInitialData((prev) => {
+                const next = prev ? { ...prev, subscription: sub } : prev;
+                if (next) setCachedData(CACHE_KEYS.INITIAL_DATA, next);
+                return next;
+              });
+            }
+          }}
+        />
+      );
+    }
+
     if (showAdminView && (initialData?.isAdmin || initialData?.user?.isAdmin)) {
       return (
         <AdminView
@@ -576,8 +595,8 @@ export default function App() {
               if (sub) {
                 setInitialData((prev) => (prev ? { ...prev, subscription: sub } : prev));
               }
-              setSubModalReasonLimit(true);
-              setShowSubModal(true);
+              setSubViewReasonLimit(true);
+              setShowSubView(true);
             }}
           />
         );
@@ -591,8 +610,8 @@ export default function App() {
             initialData={initialData}
             onOpenAdmin={() => setShowAdminView(true)}
             onOpenSubscription={() => {
-              setSubModalReasonLimit(false);
-              setShowSubModal(true);
+              setSubViewReasonLimit(false);
+              setShowSubView(true);
             }}
           />
         );
@@ -642,7 +661,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <BottomNav
-        activeTab={showKiutView || showMistakesView || showFlashcardsView || showCreator || inspectQuizId || showAdminView || activeAiBatchId ? null : activeTab}
+        activeTab={showKiutView || showMistakesView || showFlashcardsView || showCreator || inspectQuizId || showAdminView || showSubView || activeAiBatchId ? null : activeTab}
         isAdminMode={Boolean(showAdminView && (initialData?.isAdmin || initialData?.user?.isAdmin))}
         adminTab={adminInitialTab}
         onSelectAdminTab={(tab) => {
@@ -659,6 +678,7 @@ export default function App() {
           setShowMistakesView(false);
           setShowFlashcardsView(false);
           setShowAdminView(false);
+          setShowSubView(false);
           setAdminInitialTab('stats');
           setActiveAiBatchId(null);
           setShowCreator(false);
@@ -679,21 +699,6 @@ export default function App() {
       />
       <WelcomeDrawer isOpen={showWelcomeDrawer} onClose={handleCloseWelcome} />
       <XpDrawer isOpen={showXpDrawer} onClose={() => setShowXpDrawer(false)} initialData={initialData} />
-      <SubscriptionModal
-        isOpen={showSubModal}
-        onClose={() => setShowSubModal(false)}
-        initialStatus={initialData?.subscription || null}
-        reasonLimit={subModalReasonLimit}
-        onStatusUpdated={(sub) => {
-          if (sub) {
-            setInitialData((prev) => {
-              const next = prev ? { ...prev, subscription: sub } : prev;
-              if (next) setCachedData(CACHE_KEYS.INITIAL_DATA, next);
-              return next;
-            });
-          }
-        }}
-      />
     </div>
   );
 }
