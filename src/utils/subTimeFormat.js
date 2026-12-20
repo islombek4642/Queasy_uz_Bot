@@ -31,3 +31,4 @@ export function formatRemainingTime(expiresAtSec, lang = 'UZ') {
   if (parts.length === 0) return `< 1 ${unitM}`;
   return parts.join(' ');
 }
+

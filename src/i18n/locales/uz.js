@@ -562,6 +562,9 @@ export default {
   SUB_ADM_COPY: 'Nusxalandi',
   SUB_ADM_ENABLE: 'Yoqish',
   SUB_ADM_TECH_TITLE: 'To\'lov tizimi sozlamalari',
+  SUB_ADM_CONFIRM_GRANT: '{name} ga +{days} kun Pro (+{ai} AI) berilsinmi? Foydalanuvchiga Telegram xabar yuboriladi.',
+  SUB_ADM_CONFIRM_REVOKE: '{name} ning Pro obunasi bekor qilinsinmi?',
+  SUB_ADM_CONFIRM_DEL_PROMO: '{code} promokodi bazadan butunlay o\'chirilsinmi?',
 };
 
 

@@ -276,6 +276,15 @@ export async function togglePromoCode(code, isActive) {
   return true;
 }
 
+export async function deletePromoCode(code) {
+  await ensureSubscriptionSchema();
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) return false;
+  await turso.run('DELETE FROM promo_redemptions WHERE code = ?', [cleanCode]);
+  await turso.run('DELETE FROM promo_codes WHERE code = ?', [cleanCode]);
+  return true;
+}
+
 export async function getAdminSubscriptionOverview() {
   if (!CONFIG.TURSO?.ENABLED) {
     return { activeProCount: 0, totalPaidCount: 0, totalRevenueUzs: 0, activeSubscribers: [], recentBills: [] };

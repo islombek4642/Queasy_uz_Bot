@@ -17,6 +17,7 @@ import {
   adminListPromos,
   adminCreatePromo,
   adminTogglePromo,
+  adminDeletePromo,
 } from '../../services/quizService.js';
 import { formatTashkentDateTime, formatRemainingTime } from '../../utils/subTimeFormat.js';
 
@@ -31,7 +32,16 @@ function randomPromoCode() {
 
 export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const { t, lang } = useTranslation();
-  const { haptic } = useTelegram();
+  const { tg, haptic } = useTelegram();
+
+  const askConfirm = (message) =>
+    new Promise((resolve) => {
+      if (tg?.showConfirm) {
+        tg.showConfirm(message, (ok) => resolve(Boolean(ok)));
+      } else {
+        resolve(window.confirm(message));
+      }
+    });
 
   const [subTab, setSubTab] = useState('control'); // 'control' | 'pros' | 'bills' | 'promos'
   const [subRollout, setSubRollout] = useState('admin_only');
@@ -109,28 +119,34 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
     }
   };
 
-  const handleGrant = async (telegramId, days, aiQuota) => {
+  const handleGrant = async (userObj, days, aiQuota) => {
+    const name = [userObj.firstName, userObj.lastName].filter(Boolean).join(' ') || `ID ${userObj.telegramId}`;
+    const ok = await askConfirm(t('SUB_ADM_CONFIRM_GRANT', { name, days, ai: aiQuota }));
+    if (!ok) return;
     haptic.impact('medium');
-    setGrantBusyId(telegramId);
+    setGrantBusyId(userObj.telegramId);
     try {
-      const res = await adminGrantSub({ telegramId, days, aiQuota });
+      const res = await adminGrantSub({ telegramId: userObj.telegramId, days, aiQuota });
       if (res?.overview) setOverview(res.overview);
       if (res?.user && Array.isArray(foundUsers)) {
-        setFoundUsers((prev) => prev.map((u) => (u.telegramId === telegramId ? res.user : u)));
+        setFoundUsers((prev) => prev.map((u) => (u.telegramId === userObj.telegramId ? res.user : u)));
       }
     } finally {
       setGrantBusyId(null);
     }
   };
 
-  const handleRevoke = async (telegramId) => {
+  const handleRevoke = async (userObj) => {
+    const name = [userObj.firstName, userObj.lastName].filter(Boolean).join(' ') || `ID ${userObj.telegramId}`;
+    const ok = await askConfirm(t('SUB_ADM_CONFIRM_REVOKE', { name }));
+    if (!ok) return;
     haptic.impact('medium');
-    setGrantBusyId(telegramId);
+    setGrantBusyId(userObj.telegramId);
     try {
-      const res = await adminRevokeSub(telegramId);
+      const res = await adminRevokeSub(userObj.telegramId);
       if (res?.overview) setOverview(res.overview);
       if (res?.user && Array.isArray(foundUsers)) {
-        setFoundUsers((prev) => prev.map((u) => (u.telegramId === telegramId ? res.user : u)));
+        setFoundUsers((prev) => prev.map((u) => (u.telegramId === userObj.telegramId ? res.user : u)));
       }
     } finally {
       setGrantBusyId(null);
@@ -363,7 +379,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                               key={preset.d}
                               type="button"
                               disabled={busy}
-                              onClick={() => handleGrant(u.telegramId, preset.d, preset.ai)}
+                              onClick={() => handleGrant(u, preset.d, preset.ai)}
                               style={{
                                 padding: '5px 8px',
                                 borderRadius: '6px',
@@ -382,7 +398,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                             <button
                               type="button"
                               disabled={busy}
-                              onClick={() => handleRevoke(u.telegramId)}
+                              onClick={() => handleRevoke(u)}
                               style={{
                                 padding: '5px 8px',
                                 borderRadius: '6px',
@@ -785,26 +801,52 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                           <span style={{ fontSize: '0.7rem', color: 'var(--color-success)' }}>{t('SUB_ADM_COPY')}</span>
                         )}
                       </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await adminTogglePromo(p.code, !isActive).catch(() => null);
-                          const listRes = await adminListPromos().catch(() => null);
-                          if (listRes?.success) setPromos(listRes.promos || []);
-                        }}
-                        style={{
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          border: '1px solid var(--surface-border)',
-                          backgroundColor: 'var(--surface-card)',
-                          color: isActive ? '#ef4444' : 'var(--color-success)',
-                          fontSize: '0.7rem',
-                          fontWeight: '700',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {isActive ? t('ADMIN_PROMO_DEACTIVATE') : t('SUB_ADM_ENABLE')}
-                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await adminTogglePromo(p.code, !isActive).catch(() => null);
+                            const listRes = await adminListPromos().catch(() => null);
+                            if (listRes?.success) setPromos(listRes.promos || []);
+                          }}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: '6px',
+                            border: '1px solid var(--surface-border)',
+                            backgroundColor: 'var(--surface-card)',
+                            color: isActive ? '#f59e0b' : 'var(--color-success)',
+                            fontSize: '0.7rem',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {isActive ? t('ADMIN_PROMO_DEACTIVATE') : t('SUB_ADM_ENABLE')}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={t('FLASHCARDS_DELETE_BTN')}
+                          onClick={async () => {
+                            const ok = await askConfirm(t('SUB_ADM_CONFIRM_DEL_PROMO', { code: p.code }));
+                            if (!ok) return;
+                            await adminDeletePromo(p.code).catch(() => null);
+                            const listRes = await adminListPromos().catch(() => null);
+                            if (listRes?.success) setPromos(listRes.promos || []);
+                          }}
+                          style={{
+                            padding: '4px 6px',
+                            borderRadius: '6px',
+                            border: '1px solid rgba(239, 68, 68, 0.3)',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            color: '#ef4444',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Icon icon="solar:trash-bin-trash-linear" width="14" height="14" />
+                        </button>
+                      </div>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
@@ -831,3 +873,4 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
     </div>
   );
 }
+

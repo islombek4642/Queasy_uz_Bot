@@ -562,6 +562,9 @@ export default {
   SUB_ADM_COPY: 'Скопировано',
   SUB_ADM_ENABLE: 'Включить',
   SUB_ADM_TECH_TITLE: 'Настройки платёжной системы',
+  SUB_ADM_CONFIRM_GRANT: 'Выдать {name} +{days} дн. Pro (+{ai} AI)? Пользователь получит уведомление в Telegram.',
+  SUB_ADM_CONFIRM_REVOKE: 'Снять Pro подписку у {name}?',
+  SUB_ADM_CONFIRM_DEL_PROMO: 'Удалить промокод {code} навсегда?',
 };
 
 

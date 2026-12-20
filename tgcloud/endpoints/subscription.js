@@ -1,4 +1,6 @@
 // tgcloud/endpoints/subscription.js
+import * as sdkModule from 'sdk';
+const api = sdkModule.api || sdkModule.default?.api;
 import { CONFIG } from '../lib/constants/config.js';
 import { isUserAdmin } from '../lib/services/admin_service.js';
 import {
@@ -12,6 +14,7 @@ import {
   listPromoCodes,
   deactivatePromoCode,
   togglePromoCode,
+  deletePromoCode,
   redeemPromoCode,
   grantSubscription,
   revokeSubscription,
@@ -180,6 +183,15 @@ export default async function (input, ctx) {
         return { success: true };
       }
 
+      case 'admin_delete_promo': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const code = String(input?.code || '').trim();
+        await deletePromoCode(code);
+        return { success: true };
+      }
+
       case 'admin_overview': {
         if (!isUserAdmin(userId)) {
           return { success: false, error: 'FORBIDDEN' };
@@ -205,11 +217,35 @@ export default async function (input, ctx) {
         const aiQuota = Math.max(0, Number(input?.aiQuota || 0));
         if (!targetId) return { success: false, error: 'INVALID_USER_ID' };
         const granted = await grantSubscription(targetId, days, aiQuota);
+        let notified = false;
+        if (api && typeof api.sendMessage === 'function' && granted?.expiresAt) {
+          const fmtTashkent = (unixSec) => {
+            if (!unixSec) return '-';
+            const d = new Date((Number(unixSec) + 5 * 3600) * 1000);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+          };
+          try {
+            await api.sendMessage({
+              chat_id: targetId,
+              text:
+                `👑 <b>Queasy Pro faollashtirildi!</b>\n\n` +
+                `🎁 Admin tomonidan <b>+${days} kun</b>` +
+                (aiQuota > 0 ? ` va <b>+${aiQuota} ta AI test</b>` : '') +
+                ` berildi.\n` +
+                `🟢 Olingan: <b>${fmtTashkent(granted.startedAt)}</b>\n` +
+                `📅 Tugash vaqti: <b>${fmtTashkent(granted.expiresAt)}</b>\n` +
+                `🤖 Jami AI limit: <b>${granted.aiQuotaRemaining} ta</b>`,
+              parse_mode: 'HTML',
+            });
+            notified = true;
+          } catch {}
+        }
         const [users, overview] = await Promise.all([
           findUsersForSubscriptionAdmin(String(targetId)),
           getAdminSubscriptionOverview(),
         ]);
-        return { success: true, granted, user: users[0] || null, overview };
+        return { success: true, granted, notified, user: users[0] || null, overview };
       }
 
       case 'admin_revoke_sub': {

@@ -558,6 +558,9 @@ export default {
   SUB_ADM_COPY: 'Copied',
   SUB_ADM_ENABLE: 'Enable',
   SUB_ADM_TECH_TITLE: 'Payment Gateway Settings',
+  SUB_ADM_CONFIRM_GRANT: 'Grant {name} +{days}d Pro (+{ai} AI)? User will be notified via Telegram.',
+  SUB_ADM_CONFIRM_REVOKE: 'Revoke Pro subscription for {name}?',
+  SUB_ADM_CONFIRM_DEL_PROMO: 'Permanently delete promo code {code}?',
 };
 
 

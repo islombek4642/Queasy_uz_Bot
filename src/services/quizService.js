@@ -211,6 +211,10 @@ export async function adminTogglePromo(code, isActive) {
   return await callEndpoint('subscription', { action: 'admin_toggle_promo', code, isActive });
 }
 
+export async function adminDeletePromo(code) {
+  return await callEndpoint('subscription', { action: 'admin_delete_promo', code });
+}
+
 export async function adminFetchSubOverview() {
   return await callEndpoint('subscription', { action: 'admin_overview' });
 }
