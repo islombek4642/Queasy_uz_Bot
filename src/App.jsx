@@ -484,6 +484,7 @@ export default function App() {
       return (
         <AiBatchView
           jobId={activeAiBatchId}
+          isAdmin={isUserAdminFlag}
           onBack={() => {
             setActiveAiBatchId(null);
             if (isUserAdminFlag && aiBatchFromAdmin) {
@@ -495,8 +496,8 @@ export default function App() {
           }}
           onInspectQuiz={(qid, flaggedMap, tierFilter = 'ALL') => {
             setActiveAiBatchId(null);
-            setInspectAiFlaggedMap(flaggedMap || null);
-            setInspectAiTierFilter(tierFilter || 'ALL');
+            setInspectAiFlaggedMap(isUserAdminFlag ? (flaggedMap || null) : null);
+            setInspectAiTierFilter(isUserAdminFlag ? (tierFilter || 'ALL') : 'ALL');
             setInspectQuizId(qid);
           }}
           onStartQuiz={(qid) => {

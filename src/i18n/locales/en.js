@@ -405,7 +405,7 @@ export default {
   AI_BATCH_BTN_CHECK: 'Check Status',
   AI_BATCH_BTN_RETRY: 'Retry Submission',
   AI_BATCH_BTN_PREVIEW: 'Preview Questions',
-  AI_BATCH_BTN_EXPORT_TXT: 'TXT file',
+  AI_BATCH_BTN_EXPORT_TXT: 'Word (DOCX)',
   AI_BATCH_BTN_START_QUIZ: 'Start Quiz',
   AI_BATCH_PROGRESS_CHUNKS: '{done} / {total} chunks completed',
   AI_BATCH_PROGRESS_HINT: 'Processing continues on AI servers. You can close the Mini App — the bot will automatically create and send the quiz to Telegram once ready.',

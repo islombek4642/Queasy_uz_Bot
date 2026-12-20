@@ -409,7 +409,7 @@ export default {
   AI_BATCH_BTN_CHECK: 'Проверить статус',
   AI_BATCH_BTN_RETRY: 'Отправить повторно',
   AI_BATCH_BTN_PREVIEW: 'Просмотр вопросов (Preview)',
-  AI_BATCH_BTN_EXPORT_TXT: 'TXT файл',
+  AI_BATCH_BTN_EXPORT_TXT: 'Word (DOCX)',
   AI_BATCH_BTN_START_QUIZ: 'Начать',
   AI_BATCH_PROGRESS_CHUNKS: 'Выполнено {done} / {total} частей',
   AI_BATCH_PROGRESS_HINT: 'Обработка идёт на сервере AI. Можете закрыть Mini App — по завершении бот автоматически создаст тест и отправит его в Telegram.',

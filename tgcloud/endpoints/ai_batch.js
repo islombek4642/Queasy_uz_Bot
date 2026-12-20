@@ -13,6 +13,7 @@ import {
   startBatchJob,
   syncBatchJob,
   exportBatchMarkedTxt,
+  exportBatchMarkedDocx,
   deleteBatchJob,
 } from '../lib/services/ai_batch_service.js';
 
@@ -155,30 +156,45 @@ export default async function (input, ctx) {
     case 'export_txt': {
       const jobId = parseValidJobId(input?.jobId ?? input?.id);
       try {
-        const { filename, content } = await exportBatchMarkedTxt(jobId);
+        const existing = await getBatchJob(jobId, { lightweight: true });
+        if (!existing) {
+          throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
+        }
+        if (!callerIsAdmin && Number(existing.ownerId) !== callerId) {
+          throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
+        }
+        const { filename, bytes } = await exportBatchMarkedDocx(jobId);
         if (input?.sendToChat) {
           if (!api || typeof api.sendDocument !== 'function' || typeof InputFile !== 'function') {
             throw new EndpointError('Bot file delivery unavailable', { code: 'UNAVAILABLE' });
           }
           await api.sendDocument({
             chat_id: callerId,
-            document: new InputFile(new TextEncoder().encode(content), filename, {
-              type: 'text/plain; charset=utf-8',
+            document: new InputFile(bytes, filename, {
+              type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             }),
             caption: `📄 <b>${filename}</b>`,
             parse_mode: 'HTML',
           });
           return { sent: true, filename };
         }
-        return { filename, content };
+        const txt = await exportBatchMarkedTxt(jobId);
+        return { filename: txt.filename, content: txt.content };
       } catch (err) {
-        throw wrapServiceError(err, 'Failed to export marked txt');
+        throw wrapServiceError(err, 'Failed to export docx');
       }
     }
 
     case 'delete': {
       const jobId = parseValidJobId(input?.jobId ?? input?.id);
       try {
+        const existing = await getBatchJob(jobId, { lightweight: true });
+        if (!existing) {
+          throw new EndpointError('Batch job not found', { code: 'NOT_FOUND' });
+        }
+        if (!callerIsAdmin && Number(existing.ownerId) !== callerId) {
+          throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
+        }
         return await deleteBatchJob(jobId);
       } catch (err) {
         throw wrapServiceError(err, 'Failed to delete batch job');

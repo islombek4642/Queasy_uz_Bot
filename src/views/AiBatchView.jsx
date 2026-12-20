@@ -44,7 +44,7 @@ function formatDuration(startSec, endSec) {
   return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
 }
 
-export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
+export function AiBatchView({ jobId, isAdmin = false, onBack, onInspectQuiz, onStartQuiz }) {
   const { t, lang } = useTranslation();
   const { haptic, backButton } = useTelegram();
 
@@ -526,37 +526,39 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            {[
-              { tier: 'TRUSTED', variant: 'success', label: t('AI_BATCH_TIER_TRUSTED'), count: meta.trusted || 0 },
-              { tier: 'WARNING', variant: 'warning', label: t('AI_BATCH_TIER_WARNING'), count: meta.warning || 0 },
-              { tier: 'MANUAL_REVIEW', variant: 'danger', label: t('AI_BATCH_TIER_MANUAL'), count: meta.manualReview || 0 },
-            ].map((item) => {
-              const clickable = Boolean(job.quizId && onInspectQuiz);
-              return (
-                <button
-                  key={item.tier}
-                  type="button"
-                  disabled={!clickable}
-                  onClick={() => {
-                    if (!clickable) return;
-                    haptic.selection();
-                    onInspectQuiz(job.quizId, meta.flaggedMap || null, item.tier);
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    cursor: clickable ? 'pointer' : 'default',
-                  }}
-                >
-                  <Badge variant={item.variant} size="sm">
-                    {item.label}: {item.count}
-                  </Badge>
-                </button>
-              );
-            })}
-          </div>
+          {isAdmin && (
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {[
+                { tier: 'TRUSTED', variant: 'success', label: t('AI_BATCH_TIER_TRUSTED'), count: meta.trusted || 0 },
+                { tier: 'WARNING', variant: 'warning', label: t('AI_BATCH_TIER_WARNING'), count: meta.warning || 0 },
+                { tier: 'MANUAL_REVIEW', variant: 'danger', label: t('AI_BATCH_TIER_MANUAL'), count: meta.manualReview || 0 },
+              ].map((item) => {
+                const clickable = Boolean(job.quizId && onInspectQuiz);
+                return (
+                  <button
+                    key={item.tier}
+                    type="button"
+                    disabled={!clickable}
+                    onClick={() => {
+                      if (!clickable) return;
+                      haptic.selection();
+                      onInspectQuiz(job.quizId, meta.flaggedMap || null, item.tier);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: 0,
+                      cursor: clickable ? 'pointer' : 'default',
+                    }}
+                  >
+                    <Badge variant={item.variant} size="sm">
+                      {item.label}: {item.count}
+                    </Badge>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
             {job.quizId && onInspectQuiz && (
@@ -566,7 +568,7 @@ export function AiBatchView({ jobId, onBack, onInspectQuiz, onStartQuiz }) {
                 icon="solar:eye-bold-duotone"
                 onClick={() => {
                   haptic.selection();
-                  onInspectQuiz(job.quizId, meta.flaggedMap || null);
+                  onInspectQuiz(job.quizId, isAdmin ? (meta.flaggedMap || null) : null);
                 }}
                 style={{ width: '100%' }}
               >

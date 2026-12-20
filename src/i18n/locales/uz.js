@@ -409,7 +409,7 @@ export default {
   AI_BATCH_BTN_CHECK: 'Holatni tekshirish',
   AI_BATCH_BTN_RETRY: 'Qayta yuborish',
   AI_BATCH_BTN_PREVIEW: 'Savollarni ko\'rish (Preview)',
-  AI_BATCH_BTN_EXPORT_TXT: 'TXT fayl',
+  AI_BATCH_BTN_EXPORT_TXT: 'Word (DOCX)',
   AI_BATCH_BTN_START_QUIZ: 'Boshlash',
   AI_BATCH_PROGRESS_CHUNKS: '{done} / {total} qism bajarildi',
   AI_BATCH_PROGRESS_HINT: 'Jarayon AI serverida davom etmoqda. Mini Appni yopib ketishingiz mumkin — tugagach bot testni avtomatik yaratib, Telegramga yuboradi.',

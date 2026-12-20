@@ -9,6 +9,7 @@ import { CONFIG } from '../constants/config.js';
 import { getMessage } from '../constants/messages.js';
 import turso, { TursoClient } from '../turso_client.js';
 import { createQuiz, getQuizById } from './quiz_service.js';
+import { buildDocxFromLines } from '../utils/docx_builder.js';
 import { checkAiQuota, consumeAiQuota } from './subscription_service.js';
 import { getUser } from './user_service.js';
 import { getQuizCardKeyboard } from '../keyboards/quiz_keyboard.js';
@@ -1084,6 +1085,17 @@ export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
   };
 }
 
+export async function exportBatchMarkedDocx(jobId, _ownerId = null) {
+  const txt = await exportBatchMarkedTxt(jobId, _ownerId);
+  const baseName = txt.filename.replace(/_marked\.txt$/i, '');
+  const lines = String(txt.content || '').split(/\r?\n/);
+  const bytes = buildDocxFromLines(lines);
+  return {
+    filename: `${baseName}.docx`,
+    bytes,
+  };
+}
+
 const ACTIVE_JOB_STATUSES = new Set(['submitting', 'in_progress', 'finalizing']);
 const DELETABLE_JOB_STATUSES = ['draft', 'failed', 'ended'];
 
@@ -1247,6 +1259,7 @@ export default {
   startBatchJob,
   syncBatchJob,
   exportBatchMarkedTxt,
+  exportBatchMarkedDocx,
   deleteBatchJob,
 };
 
