@@ -494,6 +494,8 @@ export default function App() {
       return (
         <AdminView
           initialTab={adminInitialTab}
+          activeTab={adminInitialTab}
+          onTabChange={(tab) => setAdminInitialTab(tab)}
           onBack={() => {
             setShowAdminView(false);
             setAdminInitialTab('stats');
@@ -641,6 +643,17 @@ export default function App() {
       </main>
       <BottomNav
         activeTab={showKiutView || showMistakesView || showFlashcardsView || showCreator || inspectQuizId || showAdminView || activeAiBatchId ? null : activeTab}
+        isAdminMode={Boolean(showAdminView && (initialData?.isAdmin || initialData?.user?.isAdmin))}
+        adminTab={adminInitialTab}
+        onSelectAdminTab={(tab) => {
+          setAdminInitialTab(tab);
+          try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch {}
+        }}
+        onExitAdmin={() => {
+          setShowAdminView(false);
+          setAdminInitialTab('stats');
+          try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch {}
+        }}
         onSelectTab={(tab) => {
           setShowKiutView(false);
           setShowMistakesView(false);

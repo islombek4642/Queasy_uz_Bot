@@ -12,19 +12,36 @@ import {
   NAV_PROFILE,
 } from '../../constants/routes.js';
 
-export function BottomNav({ activeTab, onSelectTab }) {
+export function BottomNav({
+  activeTab,
+  onSelectTab,
+  isAdminMode = false,
+  adminTab = 'stats',
+  onSelectAdminTab,
+  onExitAdmin,
+}) {
   const { user, haptic } = useTelegram();
   const { t } = useTranslation();
   const [isHidden, setIsHidden] = useState(false);
   const [pressedId, setPressedId] = useState(null);
   const lastScrollYRef = useRef(0);
 
-  const tabs = [
+  const mainTabs = [
     { id: NAV_HOME, label: t('NAV_HOME'), icon: 'solar:home-2-bold-duotone' },
     { id: NAV_MY_QUIZZES, label: t('NAV_MY_QUIZZES'), icon: 'solar:folder-with-files-bold-duotone' },
     { id: NAV_GROUP_HOST, label: t('NAV_GROUP_HOST'), icon: 'solar:users-group-rounded-bold-duotone' },
     { id: NAV_LEADERBOARD, label: t('NAV_LEADERBOARD'), icon: 'solar:cup-star-bold-duotone' },
   ];
+
+  const adminTabs = [
+    { id: 'stats', label: t('ADMIN_TAB_STATS'), icon: 'solar:chart-square-bold-duotone' },
+    { id: 'users', label: t('ADMIN_TAB_USERS'), icon: 'solar:users-group-two-rounded-bold-duotone' },
+    { id: 'groups', label: t('ADMIN_TAB_GROUPS'), icon: 'solar:chat-round-dots-bold-duotone' },
+    { id: 'ai_batch', label: t('ADMIN_TAB_AI_BATCH'), icon: 'solar:cpu-bolt-bold-duotone' },
+  ];
+
+  const tabs = isAdminMode ? adminTabs : mainTabs;
+  const currentTab = isAdminMode ? adminTab : activeTab;
 
   const getPageScrollY = () =>
     Math.max(
@@ -36,11 +53,11 @@ export function BottomNav({ activeTab, onSelectTab }) {
         0
     );
 
-  // Always reveal dock when switching tabs
+  // Always reveal dock when switching tabs or toggling admin mode
   useEffect(() => {
     setIsHidden(false);
     lastScrollYRef.current = getPageScrollY();
-  }, [activeTab]);
+  }, [activeTab, isAdminMode, adminTab]);
 
   // Auto-hide dock on scroll down, reveal immediately on scroll up or near top
   useEffect(() => {
@@ -84,13 +101,18 @@ export function BottomNav({ activeTab, onSelectTab }) {
   }, []);
 
   const handleTabClick = (tabId) => {
+    if (isAdminMode) {
+      haptic.selection();
+      onSelectAdminTab?.(tabId);
+      return;
+    }
     if (tabId === activeTab) return;
     haptic.selection();
     onSelectTab(tabId);
   };
 
-  const activeIndex = tabs.findIndex((tab) => tab.id === activeTab);
-  const isProfileActive = activeTab === NAV_PROFILE;
+  const activeIndex = tabs.findIndex((tab) => tab.id === currentTab);
+  const isProfileActive = !isAdminMode && activeTab === NAV_PROFILE;
 
   return (
     <div
@@ -144,7 +166,7 @@ export function BottomNav({ activeTab, onSelectTab }) {
             borderRadius: 'var(--radius-full)',
             backgroundColor: 'var(--dock-active-bg)',
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
-            transform: `translateX(${Math.max(0, activeIndex) * 100}%) scale(${pressedId === activeTab ? 0.94 : 1})`,
+            transform: `translateX(${Math.max(0, activeIndex) * 100}%) scale(${pressedId === currentTab ? 0.94 : 1})`,
             opacity: activeIndex === -1 ? 0 : 1,
             transition: 'transform 0.38s cubic-bezier(0.32, 1.25, 0.45, 1), opacity 0.2s ease',
             pointerEvents: 'none',
@@ -152,27 +174,29 @@ export function BottomNav({ activeTab, onSelectTab }) {
         />
 
         {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
+          const isActive = currentTab === tab.id;
           const isPressed = pressedId === tab.id;
           return (
             <button
-              key={tab.id}
+              key={`${isAdminMode ? 'adm' : 'main'}-${tab.id}`}
               type="button"
               onClick={() => handleTabClick(tab.id)}
               onPointerDown={() => setPressedId(tab.id)}
               onPointerUp={() => setPressedId(null)}
               onPointerLeave={() => setPressedId(null)}
               onPointerCancel={() => setPressedId(null)}
+              aria-label={tab.label}
               style={{
                 position: 'relative',
                 zIndex: 1,
                 flex: 1,
                 minWidth: 0,
+                minHeight: '46px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '6px 4px',
+                padding: '5px 4px',
                 borderRadius: 'var(--radius-full)',
                 color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
                 cursor: 'pointer',
@@ -189,7 +213,6 @@ export function BottomNav({ activeTab, onSelectTab }) {
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '2px',
                   width: '100%',
                   pointerEvents: 'none',
                   transform: isPressed ? 'scale(0.91)' : 'scale(1)',
@@ -198,22 +221,29 @@ export function BottomNav({ activeTab, onSelectTab }) {
               >
                 <Icon
                   icon={tab.icon}
-                  width="20"
-                  height="20"
+                  width={isActive ? '19' : '22'}
+                  height={isActive ? '19' : '22'}
                   style={{
-                    transform: isActive ? 'scale(1.08)' : 'scale(1)',
-                    transition: 'transform 0.32s cubic-bezier(0.32, 1.25, 0.45, 1)',
+                    transform: isActive ? 'translateY(-1px) scale(1.04)' : 'translateY(0) scale(1)',
+                    transition: 'transform 0.3s cubic-bezier(0.32, 1.25, 0.45, 1)',
                   }}
                 />
                 <span
                   style={{
-                    fontSize: '0.67rem',
-                    fontWeight: isActive ? '700' : '500',
+                    fontSize: '0.66rem',
+                    lineHeight: '13px',
+                    fontWeight: '700',
                     letterSpacing: '-0.15px',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     maxWidth: '100%',
+                    maxHeight: isActive ? '14px' : '0px',
+                    marginTop: isActive ? '2px' : '0px',
+                    opacity: isActive ? 1 : 0,
+                    transform: isActive ? 'translateY(0) scale(1)' : 'translateY(4px) scale(0.9)',
+                    transition:
+                      'max-height 0.28s cubic-bezier(0.32, 1.25, 0.45, 1), opacity 0.2s ease, margin-top 0.28s ease, transform 0.28s cubic-bezier(0.32, 1.25, 0.45, 1)',
                   }}
                 >
                   {tab.label}
@@ -224,16 +254,23 @@ export function BottomNav({ activeTab, onSelectTab }) {
         })}
       </nav>
 
-      {/* Detached Circular Profile Avatar Button */}
+      {/* Detached Circular Profile / Exit-Admin Button */}
       <button
         type="button"
-        onClick={() => handleTabClick(NAV_PROFILE)}
-        onPointerDown={() => setPressedId(NAV_PROFILE)}
+        onClick={() => {
+          if (isAdminMode) {
+            haptic.selection();
+            onExitAdmin?.();
+          } else {
+            handleTabClick(NAV_PROFILE);
+          }
+        }}
+        onPointerDown={() => setPressedId(isAdminMode ? '__exit_admin__' : NAV_PROFILE)}
         onPointerUp={() => setPressedId(null)}
         onPointerLeave={() => setPressedId(null)}
         onPointerCancel={() => setPressedId(null)}
-        aria-label={t('NAV_PROFILE')}
-        title={t('NAV_PROFILE')}
+        aria-label={isAdminMode ? t('BACK') : t('NAV_PROFILE')}
+        title={isAdminMode ? t('BACK') : t('NAV_PROFILE')}
         style={{
           width: '52px',
           height: '52px',
@@ -252,11 +289,12 @@ export function BottomNav({ activeTab, onSelectTab }) {
           boxShadow: isProfileActive
             ? '0 6px 20px var(--accent-glow)'
             : 'var(--shadow-lg)',
+          color: 'var(--text-primary)',
           cursor: 'pointer',
           userSelect: 'none',
           WebkitUserSelect: 'none',
           touchAction: 'manipulation',
-          transition: 'border-color 0.22s ease, box-shadow 0.22s ease',
+          transition: 'border-color 0.22s ease, box-shadow 0.22s ease, transform 0.24s ease',
           pointerEvents: isHidden ? 'none' : 'auto',
           WebkitTapHighlightColor: 'transparent',
         }}
@@ -267,11 +305,15 @@ export function BottomNav({ activeTab, onSelectTab }) {
             alignItems: 'center',
             justifyContent: 'center',
             pointerEvents: 'none',
-            transform: pressedId === NAV_PROFILE ? 'scale(0.91)' : 'scale(1)',
+            transform: pressedId === (isAdminMode ? '__exit_admin__' : NAV_PROFILE) ? 'scale(0.91)' : 'scale(1)',
             transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
           }}
         >
-          <Avatar user={user} size={40} showRing={false} />
+          {isAdminMode ? (
+            <Icon icon="solar:arrow-left-linear" width="22" height="22" />
+          ) : (
+            <Avatar user={user} size={40} showRing={false} />
+          )}
         </div>
       </button>
     </div>
