@@ -292,7 +292,7 @@ export default {
   BTN_BROADCAST_SKIP_BTN: '⏭ Skip',
 
   // Pro Subscription & TezCheck Payments
-  SUB_PAYWALL_TITLE: '🌟 <b>Activate Queasy Pro Subscription!</b>\n\nYour free limit is reached.\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• ⚔️ Live Battle (Arena) & Tournaments\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
+  SUB_PAYWALL_TITLE: '🌟 <b>Activate Queasy Pro Subscription!</b>\n\nYour free limit is reached.\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
   SUB_AI_PAYWALL: '🤖 <b>AI features are included in Queasy Pro!</b>\n\nGet unlimited quiz solving plus AI tools:\n• 1 day (8,000 UZS) — 1 AI quiz\n• 3 days (18,000 UZS) — 2 AI quizzes\n• 7 days (39,000 UZS) — 5 AI quizzes',
   SUB_FREE_USED_NOTICE: 'ℹ️ Used free quiz allowance ({info}).',
   SUB_BILL_CREATED: '💳 <b>Payment invoice created!</b>\n\n🌟 Plan: <b>{days} day(s)</b> (+{ai} AI quizzes)\n💰 Amount: <b>{amount} UZS</b>\n\n👇 Pay via Click or Payme below, then tap <b>"✅ Check Payment"</b>:',
@@ -312,7 +312,7 @@ export default {
   SUB_ADMIN_AI_PART: ' and <b>+{ai} AI quiz(zes)</b>',
   SUB_ADMIN_GRANTED: '👑 <b>Queasy Pro Activated!</b>\n\n🎁 Admin granted <b>+{days} day(s)</b>{aiPart}.\n\n🟢 Started: <b>{started}</b>\n📅 Valid until: <b>{expires}</b>\n⏳ Time left: <b>{remaining}</b>\n🤖 AI quota: <b>{totalAi}</b>\n\n✅ You can now solve unlimited quizzes and use all Pro features!',
   SUB_MENU_ACTIVE: '💎 <b>Queasy Pro is Active!</b>\n\n🟢 Started: <b>{started}</b>\n📅 Valid until: <b>{expires}</b>\n⏳ Time left: <b>{remaining}</b>\n🤖 Remaining AI quota: <b>{ai}</b>\n\n<i>Choose a plan below to extend or enter a promo code:</i>',
-  SUB_MENU_FREE: '💎 <b>Queasy Pro</b>\n\n🎁 Free attempts: <b>{free}</b> · Today free: <b>{daily}</b>\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• ⚔️ Live Battle (Arena) & Tournaments\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
+  SUB_MENU_FREE: '💎 <b>Queasy Pro</b>\n\n🎁 Free attempts: <b>{free}</b> · Today free: <b>{daily}</b>\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
   LIVE_ROOM_INVITE_TEXT: '🔥 Join the live quiz battle for "{title}"!\n🔑 Room PIN: {pin}',
   ERR_NO_PERMISSION: '⛔ You do not have permission for this action.',
 };
