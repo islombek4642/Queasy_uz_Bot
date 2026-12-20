@@ -52,6 +52,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [searchingUser, setSearchingUser] = useState(false);
   const [foundUsers, setFoundUsers] = useState(null);
   const [grantBusyId, setGrantBusyId] = useState(null);
+  const [expandedProId, setExpandedProId] = useState(null);
 
   // Tech settings
   const [tezKeyInput, setTezKeyInput] = useState('');
@@ -378,32 +379,33 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                         )}
 
                         <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-                          {[
-                            { d: 1, ai: 1, label: '+1k (1 AI)' },
-                            { d: 3, ai: 2, label: '+3k (2 AI)' },
-                            { d: 7, ai: 5, label: '+7k (5 AI)' },
-                            { d: 30, ai: 15, label: '+30k' },
-                          ].map((preset) => (
-                            <button
-                              key={preset.d}
-                              type="button"
-                              disabled={busy}
-                              onClick={() => handleGrant(u, preset.d, preset.ai)}
-                              style={{
-                                padding: '5px 8px',
-                                borderRadius: '6px',
-                                border: '1px solid var(--surface-border)',
-                                backgroundColor: 'var(--surface-card)',
-                                color: 'var(--accent-primary)',
-                                fontSize: '0.72rem',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              {preset.label}
-                            </button>
-                          ))}
-                          {u.isActive && (
+                          {!u.isActive ? (
+                            [
+                              { d: 1, ai: 1, label: '+1k (1 AI)' },
+                              { d: 3, ai: 2, label: '+3k (2 AI)' },
+                              { d: 7, ai: 5, label: '+7k (5 AI)' },
+                              { d: 30, ai: 15, label: '+30k' },
+                            ].map((preset) => (
+                              <button
+                                key={preset.d}
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleGrant(u, preset.d, preset.ai)}
+                                style={{
+                                  padding: '5px 8px',
+                                  borderRadius: '6px',
+                                  border: '1px solid var(--surface-border)',
+                                  backgroundColor: 'var(--surface-card)',
+                                  color: 'var(--accent-primary)',
+                                  fontSize: '0.72rem',
+                                  fontWeight: '700',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {preset.label}
+                              </button>
+                            ))
+                          ) : (
                             <button
                               type="button"
                               disabled={busy}
@@ -537,7 +539,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
 
       {/* TAB 2: ACTIVE PRO SUBSCRIBERS */}
       {subTab === 'pros' && (
-        <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <Card style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {overview.activeSubscribers.length === 0 ? (
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', padding: '14px 0' }}>
               {t('SUB_ADM_EMPTY_PROS')}
@@ -545,43 +547,112 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
           ) : (
             overview.activeSubscribers.map((s) => {
               const name = [s.firstName, s.lastName].filter(Boolean).join(' ') || `User ${s.telegramId}`;
+              const isExpanded = expandedProId === s.telegramId;
               return (
                 <div
                   key={s.telegramId}
                   style={{
-                    padding: '10px',
                     borderRadius: 'var(--radius-sm)',
                     backgroundColor: 'var(--bg-secondary)',
                     border: '1px solid var(--surface-border)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
+                    overflow: 'hidden',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: '700', fontSize: '0.84rem', color: 'var(--text-primary)' }}>{name}</div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      haptic.selection();
+                      setExpandedProId(isExpanded ? null : s.telegramId);
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      border: 'none',
+                      background: 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontWeight: '700', fontSize: '0.84rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {name}
+                      </div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                         {s.username ? `@${s.username} • ` : ''}ID: {s.telegramId}
                       </div>
                     </div>
-                    <Badge variant="success" size="sm">AI: {s.aiQuotaRemaining}</Badge>
-                  </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      <Badge variant="warning" size="sm" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                        <Icon icon="solar:crown-bold" width="12" height="12" />
+                        <span>PRO</span>
+                      </Badge>
+                      <Icon
+                        icon="solar:alt-arrow-down-linear"
+                        width="14"
+                        height="14"
+                        style={{
+                          color: 'var(--text-muted)',
+                          transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.2s ease',
+                        }}
+                      />
+                    </div>
+                  </button>
 
-                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>{t('SUB_STARTED_LABEL')}</span>
-                      <strong>{formatTashkentDateTime(s.startedAt)}</strong>
+                  {isExpanded && (
+                    <div
+                      style={{
+                        padding: '0 10px 10px',
+                        borderTop: '1px solid var(--surface-border)',
+                        paddingTop: '8px',
+                        fontSize: '0.75rem',
+                        color: 'var(--text-secondary)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>{t('SUB_STARTED_LABEL')}</span>
+                        <strong>{formatTashkentDateTime(s.startedAt)}</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>{t('SUB_EXPIRES_LABEL')}</span>
+                        <strong>{formatTashkentDateTime(s.expiresAt)}</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>{t('SUB_REMAINING_LABEL')}</span>
+                        <strong style={{ color: 'var(--color-success)' }}>{formatRemainingTime(s.expiresAt, lang)}</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>{t('SUB_AI_QUOTA_LABEL')}</span>
+                        <strong>{s.aiQuotaRemaining}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={grantBusyId === s.telegramId}
+                        onClick={() => handleRevoke(s)}
+                        style={{
+                          marginTop: '4px',
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          border: '1px solid rgba(239, 68, 68, 0.35)',
+                          backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                          color: '#ef4444',
+                          fontSize: '0.72rem',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          alignSelf: 'flex-start',
+                        }}
+                      >
+                        {t('SUB_ADM_REVOKE_BTN')}
+                      </button>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>{t('SUB_EXPIRES_LABEL')}</span>
-                      <strong>{formatTashkentDateTime(s.expiresAt)}</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>{t('SUB_REMAINING_LABEL')}</span>
-                      <strong style={{ color: 'var(--color-success)' }}>{formatRemainingTime(s.expiresAt, lang)}</strong>
-                    </div>
-                  </div>
+                  )}
                 </div>
               );
             })

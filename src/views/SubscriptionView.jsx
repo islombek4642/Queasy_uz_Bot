@@ -303,8 +303,10 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
         ))}
       </Card>
 
-      {/* Tier Plans */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+      {/* Tier Plans & Payment (only shown when user does NOT already have active Pro) */}
+      {!isPro && (
+        <>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
         {tiers.map((tier) => {
           const active = selectedDays === tier.days;
           return (
@@ -431,6 +433,8 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
             {checkingBill ? '...' : t('SUB_CHECK_PAYMENT')}
           </button>
         </div>
+      )}
+        </>
       )}
 
       {/* Promo Code Card */}
