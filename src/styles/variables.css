@@ -64,16 +64,16 @@
 
 /* Light Mode Tokens */
 [data-theme="light"] {
-  --bg-primary: #f4f5f8;
-  --bg-secondary: #eaecef;
-  --bg-tertiary: #dfe3ea;
+  --bg-primary: #f7f8fb;
+  --bg-secondary: #f4f6f9;
+  --bg-tertiary: #edf0f5;
 
-  --surface-card: rgba(255, 255, 255, 0.88);
-  --surface-card-hover: rgba(255, 255, 255, 0.96);
+  --surface-card: rgba(255, 255, 255, 0.95);
+  --surface-card-hover: rgba(255, 255, 255, 0.99);
   --surface-card-active: #ffffff;
-  --surface-dock: rgba(255, 255, 255, 0.84);
-  --dock-active-bg: rgba(15, 23, 42, 0.07);
-  --surface-border: rgba(15, 23, 42, 0.08);
+  --surface-dock: rgba(255, 255, 255, 0.88);
+  --dock-active-bg: rgba(15, 23, 42, 0.06);
+  --surface-border: rgba(15, 23, 42, 0.06);
   --surface-border-glow: rgba(0, 122, 255, 0.35);
 
   --text-primary: #0f172a;
