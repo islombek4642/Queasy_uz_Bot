@@ -400,6 +400,9 @@ export async function findUsersForSubscriptionAdmin(rawQuery) {
 export async function checkAiQuota(userId) {
   const status = await getSubscriptionStatus(userId);
   if (!status.enforced) {
+    if (status.rolloutMode === 'admin_only' && !isUserAdmin(userId)) {
+      return { allowed: false, reason: 'admin_only_dev', remaining: 0, status };
+    }
     return { allowed: true, reason: 'not_enforced', remaining: 999, status };
   }
   if (!status.isActive) {
