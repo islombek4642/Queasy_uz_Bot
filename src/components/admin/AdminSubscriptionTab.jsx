@@ -5,6 +5,7 @@ import { useTranslation } from '../../hooks/useTranslation.js';
 import { useTelegram } from '../../hooks/useTelegram.js';
 import { Card } from '../common/Card.jsx';
 import { Badge } from '../common/Badge.jsx';
+import { Modal } from '../common/Modal.jsx';
 import {
   adminFetchSubConfig,
   adminFetchSubOverview,
@@ -32,16 +33,8 @@ function randomPromoCode() {
 
 export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const { t, lang } = useTranslation();
-  const { tg, haptic } = useTelegram();
-
-  const askConfirm = (message) =>
-    new Promise((resolve) => {
-      if (tg?.showConfirm) {
-        tg.showConfirm(message, (ok) => resolve(Boolean(ok)));
-      } else {
-        resolve(window.confirm(message));
-      }
-    });
+  const { haptic } = useTelegram();
+  const [confirmState, setConfirmState] = useState(null);
 
   const [subTab, setSubTab] = useState('control'); // 'control' | 'pros' | 'bills' | 'promos'
   const [subRollout, setSubRollout] = useState('admin_only');
@@ -119,38 +112,54 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
     }
   };
 
-  const handleGrant = async (userObj, days, aiQuota) => {
+  const handleGrant = (userObj, days, aiQuota) => {
     const name = [userObj.firstName, userObj.lastName].filter(Boolean).join(' ') || `ID ${userObj.telegramId}`;
-    const ok = await askConfirm(t('SUB_ADM_CONFIRM_GRANT', { name, days, ai: aiQuota }));
-    if (!ok) return;
-    haptic.impact('medium');
-    setGrantBusyId(userObj.telegramId);
-    try {
-      const res = await adminGrantSub({ telegramId: userObj.telegramId, days, aiQuota });
-      if (res?.overview) setOverview(res.overview);
-      if (res?.user && Array.isArray(foundUsers)) {
-        setFoundUsers((prev) => prev.map((u) => (u.telegramId === userObj.telegramId ? res.user : u)));
-      }
-    } finally {
-      setGrantBusyId(null);
-    }
+    setConfirmState({
+      title: t('SUB_ADM_USER_SEARCH_TITLE'),
+      message: t('SUB_ADM_CONFIRM_GRANT', { name, days, ai: aiQuota }),
+      confirmText: `+${days}k`,
+      confirmVariant: 'primary',
+      icon: 'solar:crown-bold-duotone',
+      onConfirm: async () => {
+        setConfirmState(null);
+        haptic.impact('medium');
+        setGrantBusyId(userObj.telegramId);
+        try {
+          const res = await adminGrantSub({ telegramId: userObj.telegramId, days, aiQuota });
+          if (res?.overview) setOverview(res.overview);
+          if (res?.user && Array.isArray(foundUsers)) {
+            setFoundUsers((prev) => prev.map((u) => (u.telegramId === userObj.telegramId ? res.user : u)));
+          }
+        } finally {
+          setGrantBusyId(null);
+        }
+      },
+    });
   };
 
-  const handleRevoke = async (userObj) => {
+  const handleRevoke = (userObj) => {
     const name = [userObj.firstName, userObj.lastName].filter(Boolean).join(' ') || `ID ${userObj.telegramId}`;
-    const ok = await askConfirm(t('SUB_ADM_CONFIRM_REVOKE', { name }));
-    if (!ok) return;
-    haptic.impact('medium');
-    setGrantBusyId(userObj.telegramId);
-    try {
-      const res = await adminRevokeSub(userObj.telegramId);
-      if (res?.overview) setOverview(res.overview);
-      if (res?.user && Array.isArray(foundUsers)) {
-        setFoundUsers((prev) => prev.map((u) => (u.telegramId === userObj.telegramId ? res.user : u)));
-      }
-    } finally {
-      setGrantBusyId(null);
-    }
+    setConfirmState({
+      title: t('SUB_ADM_REVOKE_BTN'),
+      message: t('SUB_ADM_CONFIRM_REVOKE', { name }),
+      confirmText: t('SUB_ADM_REVOKE_BTN'),
+      confirmVariant: 'danger',
+      icon: 'solar:shield-warning-bold-duotone',
+      onConfirm: async () => {
+        setConfirmState(null);
+        haptic.impact('medium');
+        setGrantBusyId(userObj.telegramId);
+        try {
+          const res = await adminRevokeSub(userObj.telegramId);
+          if (res?.overview) setOverview(res.overview);
+          if (res?.user && Array.isArray(foundUsers)) {
+            setFoundUsers((prev) => prev.map((u) => (u.telegramId === userObj.telegramId ? res.user : u)));
+          }
+        } finally {
+          setGrantBusyId(null);
+        }
+      },
+    });
   };
 
   const handleCopyPromo = async (code) => {
@@ -825,12 +834,20 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                         <button
                           type="button"
                           aria-label={t('FLASHCARDS_DELETE_BTN')}
-                          onClick={async () => {
-                            const ok = await askConfirm(t('SUB_ADM_CONFIRM_DEL_PROMO', { code: p.code }));
-                            if (!ok) return;
-                            await adminDeletePromo(p.code).catch(() => null);
-                            const listRes = await adminListPromos().catch(() => null);
-                            if (listRes?.success) setPromos(listRes.promos || []);
+                          onClick={() => {
+                            setConfirmState({
+                              title: t('ADMIN_PROMO_TITLE'),
+                              message: t('SUB_ADM_CONFIRM_DEL_PROMO', { code: p.code }),
+                              confirmText: t('FLASHCARDS_DELETE_BTN'),
+                              confirmVariant: 'danger',
+                              icon: 'solar:trash-bin-trash-bold-duotone',
+                              onConfirm: async () => {
+                                setConfirmState(null);
+                                await adminDeletePromo(p.code).catch(() => null);
+                                const listRes = await adminListPromos().catch(() => null);
+                                if (listRes?.success) setPromos(listRes.promos || []);
+                              },
+                            });
                           }}
                           style={{
                             padding: '4px 6px',
@@ -870,6 +887,22 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
           </Card>
         </div>
       )}
+
+      <Modal
+        isOpen={Boolean(confirmState)}
+        onClose={() => setConfirmState(null)}
+        title={confirmState?.title || ''}
+        icon={confirmState?.icon}
+        confirmText={confirmState?.confirmText}
+        cancelText={t('FLASHCARDS_CANCEL_BTN')}
+        confirmVariant={confirmState?.confirmVariant || 'primary'}
+        onConfirm={confirmState?.onConfirm}
+        maxWidth="380px"
+      >
+        <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+          {confirmState?.message}
+        </p>
+      </Modal>
     </div>
   );
 }
