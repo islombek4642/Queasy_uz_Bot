@@ -205,12 +205,16 @@ export async function createTezCheckBill({ userId, tierDays, returnUrl = '' } = 
   const nowTs = Date.now();
   const externalRef = `qz_${uid}_${days}d_${nowTs}`;
   const idempotencyKey = `idemp_${uid}_${days}d_${Math.floor(nowTs / 10000)}`;
+  const safeReturnUrl =
+    returnUrl && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&-]+$/.test(returnUrl) && returnUrl.length <= 200
+      ? returnUrl
+      : `https://t.me/${CONFIG.BOT.USERNAME}`;
   const body = {
     amount_minor: amountMinor,
     title: `Queasy Pro (${days} kun)`,
     description: `Cheksiz test yechish + ${aiQuota} ta AI test`,
     external_reference: externalRef,
-    return_url: returnUrl || `https://t.me/${CONFIG.BOT.USERNAME}`,
+    return_url: safeReturnUrl,
   };
 
   const billsUrl = `${CONFIG.TEZCHECK.BASE_URL}/bills`;

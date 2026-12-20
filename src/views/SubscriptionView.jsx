@@ -90,7 +90,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
     setCreatingBill(true);
     setFeedback({ type: '', text: '' });
     try {
-      const res = await createSubscriptionBill(selectedDays, window.location.href);
+      const res = await createSubscriptionBill(selectedDays);
       if (!res?.success || !res.paymentUrl) {
         setFeedback({ type: 'error', text: res?.error || t('SUB_BILL_ERR') });
         return;
