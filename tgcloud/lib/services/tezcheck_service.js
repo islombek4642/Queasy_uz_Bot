@@ -13,6 +13,48 @@ import {
 const api = sdkModule.api || sdkModule.default?.api;
 const sdkFetch = sdkModule.fetch || sdkModule.default?.fetch || globalThis.fetch;
 
+function toHex(buffer) {
+  return Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(String(text || ''));
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
+  return toHex(digest);
+}
+
+async function hmacSha256Hex(secret, message) {
+  const enc = new TextEncoder();
+  const key = await globalThis.crypto.subtle.importKey(
+    'raw',
+    enc.encode(String(secret)),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await globalThis.crypto.subtle.sign('HMAC', key, enc.encode(String(message)));
+  return toHex(sig);
+}
+
+export async function buildTezCheckSignedHeaders({ apiKey, cashDeskCode, method = 'POST', url, bodyText = '', extraHeaders = {} }) {
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const parsed = new URL(url);
+  const pathWithQuery = `${parsed.pathname}${parsed.search}`;
+  const bodyHash = await sha256Hex(bodyText);
+  const stringToSign = `${timestamp}.${String(method).toUpperCase()}.${pathWithQuery}.${bodyHash}`;
+  const signatureHex = await hmacSha256Hex(apiKey, stringToSign);
+
+  return {
+    Authorization: `Bearer ${apiKey}`,
+    'X-Cash-Desk-Code': cashDeskCode,
+    'X-TezCheck-Timestamp': timestamp,
+    'X-TezCheck-Signature': `v1=${signatureHex}`,
+    ...extraHeaders,
+  };
+}
+
 export async function getTezCheckCredentials() {
   const apiKey = (await getSettingValue('tezcheck_api_key', '')) || CONFIG.TEZCHECK?.API_KEY || '';
   const cashDeskCode = (await getSettingValue('tezcheck_cash_desk_code', '')) || CONFIG.TEZCHECK?.CASH_DESK_CODE || '';
@@ -75,16 +117,25 @@ export async function createTezCheckBill({ userId, tierDays, returnUrl = '' } = 
     return_url: returnUrl || `https://t.me/${CONFIG.BOT.USERNAME}`,
   };
 
-  const res = await fetchImpl(`${CONFIG.TEZCHECK.BASE_URL}/bills`, {
+  const billsUrl = `${CONFIG.TEZCHECK.BASE_URL}/bills`;
+  const bodyText = JSON.stringify(body);
+  const headers = await buildTezCheckSignedHeaders({
+    apiKey,
+    cashDeskCode,
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'X-Cash-Desk-Code': cashDeskCode,
+    url: billsUrl,
+    bodyText,
+    extraHeaders: {
       'Idempotency-Key': idempotencyKey,
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: JSON.stringify(body),
+  });
+
+  const res = await fetchImpl(billsUrl, {
+    method: 'POST',
+    headers,
+    body: bodyText,
   });
 
   const json = await res.json().catch(() => ({}));
@@ -144,13 +195,21 @@ export async function verifyTezCheckBill(billIdOrRowId, fetchImpl = sdkFetch) {
     return { success: false, status: billRow.status, error: 'TEZCHECK_NOT_CONFIGURED' };
   }
 
-  const res = await fetchImpl(`${CONFIG.TEZCHECK.BASE_URL}/bills/${encodeURIComponent(billRow.bill_id)}`, {
+  const checkUrl = `${CONFIG.TEZCHECK.BASE_URL}/bills/${encodeURIComponent(billRow.bill_id)}`;
+  const checkHeaders = await buildTezCheckSignedHeaders({
+    apiKey,
+    cashDeskCode,
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'X-Cash-Desk-Code': cashDeskCode,
+    url: checkUrl,
+    bodyText: '',
+    extraHeaders: {
       Accept: 'application/json',
     },
+  });
+
+  const res = await fetchImpl(checkUrl, {
+    method: 'POST',
+    headers: checkHeaders,
   });
   const json = await res.json().catch(() => ({}));
   const data = json?.data || json;
