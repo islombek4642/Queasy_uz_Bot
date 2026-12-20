@@ -4,6 +4,7 @@ import { CONFIG } from '../tgcloud/lib/constants/config.js';
 import {
   buildTezCheckSignedHeaders,
   createTezCheckBill,
+  hmacSha256HexFallback,
   verifyTezCheckBill,
 } from '../tgcloud/lib/services/tezcheck_service.js';
 
@@ -38,6 +39,10 @@ const expectedSig = crypto
   .update(`${signed['X-TezCheck-Timestamp']}.POST./api/merchant/v1/bills.${expectedBodyHash}`)
   .digest('hex');
 assert.equal(signed['X-TezCheck-Signature'], `v1=${expectedSig}`);
+assert.equal(
+  hmacSha256HexFallback('aps_test_secret', `${signed['X-TezCheck-Timestamp']}.POST./api/merchant/v1/bills.${expectedBodyHash}`),
+  expectedSig
+);
 
 console.log('✅ test_tezcheck_service.mjs PASSED!');
 
