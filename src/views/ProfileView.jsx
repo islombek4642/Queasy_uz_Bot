@@ -10,6 +10,7 @@ import { Avatar } from '../components/common/Avatar.jsx';
 import { AchievementGrid } from '../components/profile/AchievementGrid.jsx';
 import { calculateLevelProgress } from '../utils/gamification.js';
 import { THEME_DARK, THEME_LIGHT, THEME_AUTO } from '../constants/theme.js';
+import { formatTashkentDateTime, formatRemainingTime } from '../utils/subTimeFormat.js';
 
 export function ProfileView({ initialData, onOpenAdmin, onOpenSubscription }) {
   const { t, lang, setLang, supportedLangs } = useTranslation();
@@ -150,7 +151,7 @@ export function ProfileView({ initialData, onOpenAdmin, onOpenSubscription }) {
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                   {initialData?.subscription?.isActive
-                    ? `${t('SUB_ACTIVE_BADGE')} • AI: ${initialData?.subscription?.aiQuotaRemaining ?? 0}`
+                    ? `${formatRemainingTime(initialData?.subscription?.expiresAt, lang)} • ${formatTashkentDateTime(initialData?.subscription?.expiresAt)} • AI: ${initialData?.subscription?.aiQuotaRemaining ?? 0}`
                     : `${t('SUB_FREE_REMAINING_LABEL')} ${initialData?.subscription?.freeRemaining ?? 0} • ${t('SUB_DAILY_REMAINING_LABEL')} ${initialData?.subscription?.dailyRemaining ?? 0}`}
                 </div>
               </div>

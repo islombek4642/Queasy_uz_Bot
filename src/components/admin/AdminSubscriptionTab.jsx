@@ -1,0 +1,833 @@
+// src/components/admin/AdminSubscriptionTab.jsx
+import React, { useState, useEffect, useCallback } from 'react';
+import { Icon } from '@iconify/react';
+import { useTranslation } from '../../hooks/useTranslation.js';
+import { useTelegram } from '../../hooks/useTelegram.js';
+import { Card } from '../common/Card.jsx';
+import { Badge } from '../common/Badge.jsx';
+import {
+  adminFetchSubConfig,
+  adminFetchSubOverview,
+  adminSetSubRollout,
+  adminSetTezCheckKey,
+  adminTestTezCheck,
+  adminLookupSubUser,
+  adminGrantSub,
+  adminRevokeSub,
+  adminListPromos,
+  adminCreatePromo,
+  adminTogglePromo,
+} from '../../services/quizService.js';
+import { formatTashkentDateTime, formatRemainingTime } from '../../utils/subTimeFormat.js';
+
+function randomPromoCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = 'PRO';
+  for (let i = 0; i < 5; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
+export function AdminSubscriptionTab({ refreshSignal = 0 }) {
+  const { t, lang } = useTranslation();
+  const { haptic } = useTelegram();
+
+  const [subTab, setSubTab] = useState('control'); // 'control' | 'pros' | 'bills' | 'promos'
+  const [subRollout, setSubRollout] = useState('admin_only');
+  const [hasTezCheckKey, setHasTezCheckKey] = useState(false);
+  const [overview, setOverview] = useState({
+    activeProCount: 0,
+    totalPaidCount: 0,
+    totalRevenueUzs: 0,
+    activeSubscribers: [],
+    recentBills: [],
+  });
+
+  // User lookup & manual grant
+  const [userQuery, setUserQuery] = useState('');
+  const [searchingUser, setSearchingUser] = useState(false);
+  const [foundUsers, setFoundUsers] = useState(null);
+  const [grantBusyId, setGrantBusyId] = useState(null);
+
+  // Tech settings
+  const [tezKeyInput, setTezKeyInput] = useState('');
+  const [savingKey, setSavingKey] = useState(false);
+  const [keySavedMsg, setKeySavedMsg] = useState(false);
+  const [testingTez, setTestingTez] = useState(false);
+  const [tezTestResult, setTezTestResult] = useState(null);
+
+  // Promos
+  const [promos, setPromos] = useState([]);
+  const [promoCodeInput, setPromoCodeInput] = useState('');
+  const [promoDaysInput, setPromoDaysInput] = useState('3');
+  const [promoAiInput, setPromoAiInput] = useState('2');
+  const [promoMaxInput, setPromoMaxInput] = useState('50');
+  const [promoExpDaysInput, setPromoExpDaysInput] = useState('30');
+  const [creatingPromo, setCreatingPromo] = useState(false);
+  const [copiedCode, setCopiedCode] = useState('');
+
+  const loadAll = useCallback(async () => {
+    const [cfg, ov, pr] = await Promise.all([
+      adminFetchSubConfig().catch(() => null),
+      adminFetchSubOverview().catch(() => null),
+      adminListPromos().catch(() => null),
+    ]);
+    if (cfg?.success) {
+      setSubRollout(cfg.rolloutMode || 'admin_only');
+      setHasTezCheckKey(Boolean(cfg.hasTezCheckKey));
+    }
+    if (ov?.success) {
+      setOverview({
+        activeProCount: Number(ov.activeProCount || 0),
+        totalPaidCount: Number(ov.totalPaidCount || 0),
+        totalRevenueUzs: Number(ov.totalRevenueUzs || 0),
+        activeSubscribers: Array.isArray(ov.activeSubscribers) ? ov.activeSubscribers : [],
+        recentBills: Array.isArray(ov.recentBills) ? ov.recentBills : [],
+      });
+    }
+    if (pr?.success && Array.isArray(pr.promos)) {
+      setPromos(pr.promos);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll, refreshSignal]);
+
+  const handleSearchUser = async (e) => {
+    e?.preventDefault();
+    const q = userQuery.trim();
+    if (!q) return;
+    haptic.selection();
+    setSearchingUser(true);
+    try {
+      const res = await adminLookupSubUser(q);
+      setFoundUsers(res?.success && Array.isArray(res.users) ? res.users : []);
+    } finally {
+      setSearchingUser(false);
+    }
+  };
+
+  const handleGrant = async (telegramId, days, aiQuota) => {
+    haptic.impact('medium');
+    setGrantBusyId(telegramId);
+    try {
+      const res = await adminGrantSub({ telegramId, days, aiQuota });
+      if (res?.overview) setOverview(res.overview);
+      if (res?.user && Array.isArray(foundUsers)) {
+        setFoundUsers((prev) => prev.map((u) => (u.telegramId === telegramId ? res.user : u)));
+      }
+    } finally {
+      setGrantBusyId(null);
+    }
+  };
+
+  const handleRevoke = async (telegramId) => {
+    haptic.impact('medium');
+    setGrantBusyId(telegramId);
+    try {
+      const res = await adminRevokeSub(telegramId);
+      if (res?.overview) setOverview(res.overview);
+      if (res?.user && Array.isArray(foundUsers)) {
+        setFoundUsers((prev) => prev.map((u) => (u.telegramId === telegramId ? res.user : u)));
+      }
+    } finally {
+      setGrantBusyId(null);
+    }
+  };
+
+  const handleCopyPromo = async (code) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      setTimeout(() => setCopiedCode(''), 1600);
+    } catch {}
+  };
+
+  const subTabs = [
+    { id: 'control', label: t('SUB_ADM_TAB_CONTROL') },
+    { id: 'pros', label: `${t('SUB_ADM_TAB_PROS')} (${overview.activeProCount})` },
+    { id: 'bills', label: t('SUB_ADM_TAB_BILLS') },
+    { id: 'promos', label: t('SUB_ADM_TAB_PROMOS') },
+  ];
+
+  return (
+    <div key="tab-subscription" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
+      {/* Top Sub-Navigation */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+          gap: '4px',
+          padding: '4px',
+          borderRadius: 'var(--radius-md)',
+          backgroundColor: 'var(--bg-secondary)',
+          border: '1px solid var(--surface-border)',
+        }}
+      >
+        {subTabs.map((tb) => {
+          const active = subTab === tb.id;
+          return (
+            <button
+              key={tb.id}
+              type="button"
+              onClick={() => {
+                haptic.selection();
+                setSubTab(tb.id);
+              }}
+              style={{
+                padding: '7px 4px',
+                borderRadius: 'var(--radius-sm)',
+                border: 'none',
+                backgroundColor: active ? 'var(--surface-card)' : 'transparent',
+                color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                fontWeight: active ? '700' : '600',
+                fontSize: '0.72rem',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                cursor: 'pointer',
+                boxShadow: active ? 'var(--shadow-sm)' : 'none',
+              }}
+            >
+              {tb.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TAB 1: CONTROL */}
+      {subTab === 'control' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {/* KPI + Rollout Card */}
+          <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <div style={{ fontWeight: '700', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Icon icon="solar:crown-bold-duotone" width="18" height="18" style={{ color: 'var(--color-warning)' }} />
+                <span>{t('ADMIN_SUB_TITLE')}</span>
+              </div>
+              <Badge variant={subRollout === 'public' ? 'success' : 'warning'} size="sm">
+                {subRollout === 'public' ? 'PROD' : 'DEV'}
+              </Badge>
+            </div>
+
+            {/* 3 Mini KPI Tiles */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px' }}>
+              <div style={{ padding: '9px 6px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', textAlign: 'center' }}>
+                <div style={{ fontSize: '1.02rem', fontWeight: '800', color: 'var(--color-success)' }}>{overview.activeProCount}</div>
+                <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t('SUB_ADM_KPI_PROS')}</div>
+              </div>
+              <div style={{ padding: '9px 6px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', textAlign: 'center' }}>
+                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--accent-primary)' }}>{overview.totalRevenueUzs.toLocaleString('en-US')}</div>
+                <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t('SUB_ADM_KPI_REV')}</div>
+              </div>
+              <div style={{ padding: '9px 6px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--surface-border)', textAlign: 'center' }}>
+                <div style={{ fontSize: '1.02rem', fontWeight: '800', color: 'var(--text-primary)' }}>{overview.totalPaidCount}</div>
+                <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t('SUB_ADM_KPI_BILLS')}</div>
+              </div>
+            </div>
+
+            {/* Dev/Prod Toggle */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+              {[
+                { id: 'admin_only', label: t('ADMIN_SUB_MODE_ADMIN') },
+                { id: 'public', label: t('ADMIN_SUB_MODE_PUBLIC') },
+              ].map((opt) => {
+                const active = subRollout === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={async () => {
+                      haptic.selection();
+                      const res = await adminSetSubRollout(opt.id).catch(() => null);
+                      if (res?.success) setSubRollout(res.rolloutMode);
+                    }}
+                    style={{
+                      padding: '8px 10px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: active ? '2px solid var(--accent-primary)' : '1px solid var(--surface-border)',
+                      backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-secondary)',
+                      color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                      fontWeight: '700',
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+
+          {/* Manual Grant / User Lookup Card */}
+          <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ fontWeight: '700', fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+              {t('SUB_ADM_USER_SEARCH_TITLE')}
+            </div>
+            <form onSubmit={handleSearchUser} style={{ display: 'flex', gap: '6px' }}>
+              <input
+                type="text"
+                value={userQuery}
+                onChange={(e) => setUserQuery(e.target.value)}
+                placeholder={t('SUB_ADM_USER_SEARCH_PH')}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  padding: '8px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--surface-border)',
+                  backgroundColor: 'var(--bg-secondary)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.82rem',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={searchingUser || !userQuery.trim()}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: 'none',
+                  backgroundColor: 'var(--accent-primary)',
+                  color: '#fff',
+                  fontWeight: '700',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {searchingUser ? '...' : t('SUB_ADM_SEARCH_BTN')}
+              </button>
+            </form>
+
+            {foundUsers !== null && (
+              foundUsers.length === 0 ? (
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('SUB_ADM_USER_NOT_FOUND')}</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {foundUsers.map((u) => {
+                    const name = [u.firstName, u.lastName].filter(Boolean).join(' ') || `User ${u.telegramId}`;
+                    const busy = grantBusyId === u.telegramId;
+                    return (
+                      <div
+                        key={u.telegramId}
+                        style={{
+                          padding: '10px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--bg-secondary)',
+                          border: '1px solid var(--surface-border)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: '700', fontSize: '0.84rem', color: 'var(--text-primary)' }}>{name}</div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                              {u.username ? `@${u.username} • ` : ''}ID: {u.telegramId}
+                            </div>
+                          </div>
+                          <Badge variant={u.isActive ? 'success' : 'warning'} size="sm">
+                            {u.isActive ? `PRO • AI: ${u.aiQuotaRemaining}` : 'FREE'}
+                          </Badge>
+                        </div>
+
+                        {u.isActive && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.74rem', color: 'var(--text-secondary)', padding: '6px 8px', borderRadius: '6px', backgroundColor: 'var(--surface-card)' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>{t('SUB_STARTED_LABEL')}</span>
+                              <strong>{formatTashkentDateTime(u.startedAt)}</strong>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>{t('SUB_EXPIRES_LABEL')}</span>
+                              <strong>{formatTashkentDateTime(u.expiresAt)}</strong>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>{t('SUB_REMAINING_LABEL')}</span>
+                              <strong style={{ color: 'var(--color-success)' }}>{formatRemainingTime(u.expiresAt, lang)}</strong>
+                            </div>
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                          {[
+                            { d: 1, ai: 1, label: '+1k (1 AI)' },
+                            { d: 3, ai: 2, label: '+3k (2 AI)' },
+                            { d: 7, ai: 5, label: '+7k (5 AI)' },
+                            { d: 30, ai: 15, label: '+30k' },
+                          ].map((preset) => (
+                            <button
+                              key={preset.d}
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleGrant(u.telegramId, preset.d, preset.ai)}
+                              style={{
+                                padding: '5px 8px',
+                                borderRadius: '6px',
+                                border: '1px solid var(--surface-border)',
+                                backgroundColor: 'var(--surface-card)',
+                                color: 'var(--accent-primary)',
+                                fontSize: '0.72rem',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                          {u.isActive && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleRevoke(u.telegramId)}
+                              style={{
+                                padding: '5px 8px',
+                                borderRadius: '6px',
+                                border: '1px solid rgba(239, 68, 68, 0.35)',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                color: '#ef4444',
+                                fontSize: '0.72rem',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {t('SUB_ADM_REVOKE_BTN')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            )}
+          </Card>
+
+          {/* Technical Payment Gateway Settings */}
+          <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+              <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{t('SUB_ADM_TECH_TITLE')}</span>
+              <Badge variant={hasTezCheckKey ? 'success' : 'warning'} size="sm">
+                {hasTezCheckKey ? t('ADMIN_SUB_KEY_SET_BADGE') : t('ADMIN_SUB_KEY_MISSING_BADGE')}
+              </Badge>
+            </div>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <input
+                type="password"
+                value={tezKeyInput}
+                onChange={(e) => setTezKeyInput(e.target.value)}
+                placeholder="aps_..."
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  padding: '8px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--surface-border)',
+                  backgroundColor: 'var(--bg-secondary)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.8rem',
+                }}
+              />
+              <button
+                type="button"
+                disabled={savingKey || !tezKeyInput.trim()}
+                onClick={async () => {
+                  setSavingKey(true);
+                  setKeySavedMsg(false);
+                  try {
+                    const res = await adminSetTezCheckKey(tezKeyInput.trim());
+                    if (res?.success) {
+                      setHasTezCheckKey(Boolean(res.hasTezCheckKey));
+                      setTezKeyInput('');
+                      setKeySavedMsg(true);
+                    }
+                  } finally {
+                    setSavingKey(false);
+                  }
+                }}
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: 'none',
+                  backgroundColor: 'var(--accent-primary)',
+                  color: '#fff',
+                  fontWeight: '700',
+                  fontSize: '0.78rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {t('ADMIN_SUB_SAVE_KEY')}
+              </button>
+            </div>
+            {keySavedMsg && (
+              <div style={{ fontSize: '0.74rem', color: 'var(--color-success)', fontWeight: '600' }}>
+                {t('ADMIN_SUB_KEY_SAVED')}
+              </div>
+            )}
+            {hasTezCheckKey && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  disabled={testingTez}
+                  onClick={async () => {
+                    setTestingTez(true);
+                    setTezTestResult(null);
+                    try {
+                      const res = await adminTestTezCheck();
+                      setTezTestResult(res);
+                    } catch (err) {
+                      setTezTestResult({ success: false, error: err?.message || 'Error' });
+                    } finally {
+                      setTestingTez(false);
+                    }
+                  }}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.74rem',
+                    fontWeight: '700',
+                    cursor: testingTez ? 'wait' : 'pointer',
+                  }}
+                >
+                  {testingTez ? '...' : 'GET /me (HMAC)'}
+                </button>
+                {tezTestResult && (
+                  <span style={{ fontSize: '0.74rem', fontWeight: '700', color: tezTestResult.requestSigned ? 'var(--color-success)' : '#ef4444' }}>
+                    {tezTestResult.success
+                      ? `HTTP ${tezTestResult.status} • request_signed: ${String(tezTestResult.requestSigned)}`
+                      : (tezTestResult.error || `HTTP ${tezTestResult.status || 401}`)}
+                  </span>
+                )}
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 2: ACTIVE PRO SUBSCRIBERS */}
+      {subTab === 'pros' && (
+        <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {overview.activeSubscribers.length === 0 ? (
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', padding: '14px 0' }}>
+              {t('SUB_ADM_EMPTY_PROS')}
+            </div>
+          ) : (
+            overview.activeSubscribers.map((s) => {
+              const name = [s.firstName, s.lastName].filter(Boolean).join(' ') || `User ${s.telegramId}`;
+              return (
+                <div
+                  key={s.telegramId}
+                  style={{
+                    padding: '10px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    border: '1px solid var(--surface-border)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: '700', fontSize: '0.84rem', color: 'var(--text-primary)' }}>{name}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                        {s.username ? `@${s.username} • ` : ''}ID: {s.telegramId}
+                      </div>
+                    </div>
+                    <Badge variant="success" size="sm">AI: {s.aiQuotaRemaining}</Badge>
+                  </div>
+
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{t('SUB_STARTED_LABEL')}</span>
+                      <strong>{formatTashkentDateTime(s.startedAt)}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{t('SUB_EXPIRES_LABEL')}</span>
+                      <strong>{formatTashkentDateTime(s.expiresAt)}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{t('SUB_REMAINING_LABEL')}</span>
+                      <strong style={{ color: 'var(--color-success)' }}>{formatRemainingTime(s.expiresAt, lang)}</strong>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </Card>
+      )}
+
+      {/* TAB 3: PAYMENTS */}
+      {subTab === 'bills' && (
+        <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {overview.recentBills.length === 0 ? (
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', padding: '14px 0' }}>
+              {t('SUB_ADM_EMPTY_BILLS')}
+            </div>
+          ) : (
+            overview.recentBills.map((b) => {
+              const name = [b.firstName, b.lastName].filter(Boolean).join(' ') || `User ${b.userId}`;
+              const isPaid = b.status === 'paid';
+              return (
+                <div
+                  key={b.id}
+                  style={{
+                    padding: '10px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    border: '1px solid var(--surface-border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: '700', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
+                      {name} {b.username ? `(@${b.username})` : ''}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {b.tierDays}d (+{b.aiQuota} AI) • {formatTashkentDateTime(b.paidAt || b.createdAt)}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                    <div style={{ fontWeight: '800', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
+                      {b.amountUzs.toLocaleString('en-US')} UZS
+                    </div>
+                    <Badge variant={isPaid ? 'success' : 'warning'} size="sm">
+                      {b.status}
+                    </Badge>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </Card>
+      )}
+
+      {/* TAB 4: PROMO CODES */}
+      {subTab === 'promos' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ fontWeight: '700', fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+              {t('ADMIN_PROMO_TITLE')}
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: '600', marginBottom: '4px' }}>
+                {t('SUB_ADM_PROMO_CODE_LBL')}
+              </label>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <input
+                  type="text"
+                  value={promoCodeInput}
+                  onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+                  placeholder="IMTIHON24"
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    padding: '8px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.82rem',
+                    fontWeight: '700',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptic.selection();
+                    setPromoCodeInput(randomPromoCode());
+                  }}
+                  title="Generate"
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--accent-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Icon icon="solar:refresh-bold" width="16" height="16" />
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px' }}>
+              {[
+                { lbl: t('SUB_ADM_PROMO_DAYS_LBL'), val: promoDaysInput, set: setPromoDaysInput, min: '1' },
+                { lbl: t('SUB_ADM_PROMO_AI_LBL'), val: promoAiInput, set: setPromoAiInput, min: '0' },
+                { lbl: t('SUB_ADM_PROMO_MAX_LBL'), val: promoMaxInput, set: setPromoMaxInput, min: '1' },
+                { lbl: t('SUB_ADM_PROMO_EXP_LBL'), val: promoExpDaysInput, set: setPromoExpDaysInput, min: '1' },
+              ].map((fld) => (
+                <div key={fld.lbl}>
+                  <label style={{ display: 'block', fontSize: '0.67rem', color: 'var(--text-muted)', fontWeight: '600', marginBottom: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {fld.lbl}
+                  </label>
+                  <input
+                    type="number"
+                    min={fld.min}
+                    value={fld.val}
+                    onChange={(e) => fld.set(e.target.value)}
+                    style={{
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      padding: '7px 8px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--surface-border)',
+                      backgroundColor: 'var(--bg-secondary)',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.8rem',
+                      fontWeight: '700',
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={creatingPromo || !promoCodeInput.trim()}
+              onClick={async () => {
+                setCreatingPromo(true);
+                try {
+                  const res = await adminCreatePromo({
+                    code: promoCodeInput.trim(),
+                    days: Number(promoDaysInput) || 1,
+                    aiQuota: Number(promoAiInput) || 0,
+                    maxUses: Number(promoMaxInput) || 1,
+                    expiresInDays: Number(promoExpDaysInput) || 30,
+                  });
+                  if (res?.success) {
+                    setPromoCodeInput('');
+                    const listRes = await adminListPromos().catch(() => null);
+                    if (listRes?.success) setPromos(listRes.promos || []);
+                  }
+                } finally {
+                  setCreatingPromo(false);
+                }
+              }}
+              style={{
+                width: '100%',
+                padding: '9px',
+                borderRadius: 'var(--radius-sm)',
+                border: 'none',
+                backgroundColor: 'var(--accent-primary)',
+                color: '#fff',
+                fontWeight: '700',
+                fontSize: '0.82rem',
+                cursor: 'pointer',
+              }}
+            >
+              {creatingPromo ? '...' : t('ADMIN_PROMO_CREATE_BTN')}
+            </button>
+          </Card>
+
+          {/* Promo List */}
+          <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {promos.length === 0 ? (
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center', padding: '10px 0' }}>
+                {t('ADMIN_PROMO_EMPTY')}
+              </div>
+            ) : (
+              promos.map((p) => {
+                const used = Number(p.usedCount ?? p.used_count ?? 0);
+                const max = Math.max(1, Number(p.maxUses ?? p.max_uses ?? 1));
+                const pct = Math.min(100, Math.round((used / max) * 100));
+                const isActive = Number(p.isActive ?? p.is_active ?? 1) === 1;
+                return (
+                  <div
+                    key={p.code}
+                    style={{
+                      padding: '10px',
+                      borderRadius: 'var(--radius-sm)',
+                      backgroundColor: 'var(--bg-secondary)',
+                      border: '1px solid var(--surface-border)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                      opacity: isActive ? 1 : 0.65,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyPromo(p.code)}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          padding: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          cursor: 'pointer',
+                          color: 'var(--text-primary)',
+                          fontWeight: '800',
+                          fontSize: '0.86rem',
+                        }}
+                      >
+                        <span>{p.code}</span>
+                        <Icon icon="solar:copy-linear" width="14" height="14" style={{ color: 'var(--accent-primary)' }} />
+                        {copiedCode === p.code && (
+                          <span style={{ fontSize: '0.7rem', color: 'var(--color-success)' }}>{t('SUB_ADM_COPY')}</span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await adminTogglePromo(p.code, !isActive).catch(() => null);
+                          const listRes = await adminListPromos().catch(() => null);
+                          if (listRes?.success) setPromos(listRes.promos || []);
+                        }}
+                        style={{
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          border: '1px solid var(--surface-border)',
+                          backgroundColor: 'var(--surface-card)',
+                          color: isActive ? '#ef4444' : 'var(--color-success)',
+                          fontSize: '0.7rem',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isActive ? t('ADMIN_PROMO_DEACTIVATE') : t('SUB_ADM_ENABLE')}
+                      </button>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                      <span>{p.days}d • AI: {p.aiQuota ?? p.ai_quota ?? 0}</span>
+                      <span>{used} / {max}</span>
+                    </div>
+
+                    <div style={{ height: '5px', borderRadius: '999px', backgroundColor: 'var(--surface-border)', overflow: 'hidden' }}>
+                      <div style={{ width: `${pct}%`, height: '100%', backgroundColor: isActive ? 'var(--accent-primary)' : 'var(--text-muted)' }} />
+                    </div>
+
+                    {p.expiresAt && (
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                        {t('SUB_EXPIRES_LABEL')} {formatTashkentDateTime(p.expiresAt)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

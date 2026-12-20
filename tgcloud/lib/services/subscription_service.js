@@ -14,6 +14,7 @@ export async function ensureSubscriptionSchema() {
   if (_schemaEnsured || !CONFIG.TURSO?.ENABLED) return;
 
   const alterColumns = [
+    'ALTER TABLE users ADD COLUMN subscription_started_at INTEGER DEFAULT 0',
     'ALTER TABLE users ADD COLUMN subscription_expires_at INTEGER DEFAULT 0',
     'ALTER TABLE users ADD COLUMN ai_quota_remaining INTEGER DEFAULT 0',
     `ALTER TABLE users ADD COLUMN free_quizzes_remaining INTEGER DEFAULT ${CONFIG.SUBSCRIPTION.FREE_INITIAL}`,
@@ -143,7 +144,9 @@ export async function getSubscriptionStatus(userId) {
       enforced,
       rolloutMode,
       isActive: false,
+      startedAt: 0,
       expiresAt: 0,
+      remainingSeconds: 0,
       aiQuotaRemaining: 0,
       freeRemaining: CONFIG.SUBSCRIPTION.FREE_INITIAL,
       dailyRemaining: CONFIG.SUBSCRIPTION.FREE_DAILY,
@@ -155,12 +158,14 @@ export async function getSubscriptionStatus(userId) {
   await ensureSubscriptionSchema();
   const nowSec = Math.floor(Date.now() / 1000);
   const row = await turso.get(
-    'SELECT subscription_expires_at as exp, ai_quota_remaining as aiq, free_quizzes_remaining as freeRem FROM users WHERE telegram_id = ?',
+    'SELECT subscription_started_at as startedAt, subscription_expires_at as exp, ai_quota_remaining as aiq, free_quizzes_remaining as freeRem FROM users WHERE telegram_id = ?',
     [uid]
   );
 
+  const startedAt = Number(row?.startedAt || 0);
   const expiresAt = Number(row?.exp || 0);
   const isActive = expiresAt > nowSec;
+  const remainingSeconds = isActive ? Math.max(0, expiresAt - nowSec) : 0;
   const aiQuotaRemaining = isActive ? Math.max(0, Number(row?.aiq || 0)) : 0;
   const freeRemaining = row?.freeRem !== null && row?.freeRem !== undefined
     ? Math.max(0, Number(row.freeRem))
@@ -179,7 +184,9 @@ export async function getSubscriptionStatus(userId) {
     enforced,
     rolloutMode,
     isActive,
+    startedAt: isActive ? startedAt : 0,
     expiresAt,
+    remainingSeconds,
     aiQuotaRemaining,
     freeRemaining,
     dailyRemaining,
@@ -232,21 +239,153 @@ export async function grantSubscription(userId, days, aiQuota = 0) {
 
   const nowSec = Math.floor(Date.now() / 1000);
   const row = await turso.get(
-    'SELECT subscription_expires_at as exp, ai_quota_remaining as aiq FROM users WHERE telegram_id = ?',
+    'SELECT subscription_started_at as startedAt, subscription_expires_at as exp, ai_quota_remaining as aiq FROM users WHERE telegram_id = ?',
     [uid]
   );
 
   const prevExp = Number(row?.exp || 0);
+  const prevStart = Number(row?.startedAt || 0);
   const isCurrentlyActive = prevExp > nowSec;
+  const newStart = isCurrentlyActive && prevStart > 0 ? prevStart : nowSec;
   const newExp = (isCurrentlyActive ? prevExp : nowSec) + Number(days) * 86400;
   const newAiQuota = (isCurrentlyActive ? Math.max(0, Number(row?.aiq || 0)) : 0) + Math.max(0, Number(aiQuota || 0));
 
   await turso.run(
-    'UPDATE users SET subscription_expires_at = ?, ai_quota_remaining = ? WHERE telegram_id = ?',
-    [newExp, newAiQuota, uid]
+    'UPDATE users SET subscription_started_at = ?, subscription_expires_at = ?, ai_quota_remaining = ? WHERE telegram_id = ?',
+    [newStart, newExp, newAiQuota, uid]
   );
 
-  return { expiresAt: newExp, aiQuotaRemaining: newAiQuota };
+  return { startedAt: newStart, expiresAt: newExp, aiQuotaRemaining: newAiQuota };
+}
+
+export async function revokeSubscription(userId) {
+  const uid = Number(userId);
+  if (!uid || !CONFIG.TURSO?.ENABLED) return false;
+  await ensureSubscriptionSchema();
+  await turso.run(
+    'UPDATE users SET subscription_started_at = 0, subscription_expires_at = 0, ai_quota_remaining = 0 WHERE telegram_id = ?',
+    [uid]
+  );
+  return true;
+}
+
+export async function togglePromoCode(code, isActive) {
+  await ensureSubscriptionSchema();
+  const cleanCode = String(code || '').trim().toUpperCase();
+  await turso.run('UPDATE promo_codes SET is_active = ? WHERE code = ?', [isActive ? 1 : 0, cleanCode]);
+  return true;
+}
+
+export async function getAdminSubscriptionOverview() {
+  if (!CONFIG.TURSO?.ENABLED) {
+    return { activeProCount: 0, totalPaidCount: 0, totalRevenueUzs: 0, activeSubscribers: [], recentBills: [] };
+  }
+  await ensureSubscriptionSchema();
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  const [proRow, paidRow, activeSubscribers, recentBills] = await Promise.all([
+    turso.get('SELECT COUNT(*) as c FROM users WHERE subscription_expires_at > ?', [nowSec]),
+    turso.get("SELECT COUNT(*) as c, COALESCE(SUM(amount_minor), 0) as total FROM payment_bills WHERE status = 'paid'"),
+    turso.all(
+      `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username,
+              subscription_started_at as startedAt, subscription_expires_at as expiresAt, ai_quota_remaining as aiQuotaRemaining
+       FROM users
+       WHERE subscription_expires_at > ?
+       ORDER BY subscription_expires_at ASC
+       LIMIT 40`,
+      [nowSec]
+    ),
+    turso.all(
+      `SELECT b.id, b.user_id as userId, b.tier_days as tierDays, b.ai_quota as aiQuota,
+              b.amount_minor as amountMinor, b.status, b.created_at as createdAt, b.paid_at as paidAt,
+              u.first_name as firstName, u.last_name as lastName, u.username
+       FROM payment_bills b
+       LEFT JOIN users u ON u.telegram_id = b.user_id
+       ORDER BY b.created_at DESC
+       LIMIT 40`
+    ),
+  ]);
+
+  return {
+    activeProCount: Number(proRow?.c || 0),
+    totalPaidCount: Number(paidRow?.c || 0),
+    totalRevenueUzs: Math.round(Number(paidRow?.total || 0) / 100),
+    activeSubscribers: (activeSubscribers || []).map((s) => ({
+      telegramId: Number(s.telegramId),
+      firstName: s.firstName || '',
+      lastName: s.lastName || '',
+      username: s.username || '',
+      startedAt: Number(s.startedAt || 0),
+      expiresAt: Number(s.expiresAt || 0),
+      remainingSeconds: Math.max(0, Number(s.expiresAt || 0) - nowSec),
+      aiQuotaRemaining: Number(s.aiQuotaRemaining || 0),
+    })),
+    recentBills: (recentBills || []).map((b) => ({
+      id: Number(b.id),
+      userId: Number(b.userId),
+      firstName: b.firstName || '',
+      lastName: b.lastName || '',
+      username: b.username || '',
+      tierDays: Number(b.tierDays || 0),
+      aiQuota: Number(b.aiQuota || 0),
+      amountUzs: Math.round(Number(b.amountMinor || 0) / 100),
+      status: String(b.status || 'pending'),
+      createdAt: Number(b.createdAt || 0),
+      paidAt: Number(b.paidAt || 0),
+    })),
+  };
+}
+
+export async function findUsersForSubscriptionAdmin(rawQuery) {
+  const q = String(rawQuery || '').trim();
+  if (!q || !CONFIG.TURSO?.ENABLED) return [];
+  await ensureSubscriptionSchema();
+  const nowSec = Math.floor(Date.now() / 1000);
+  const cleanUser = q.replace(/^@/, '');
+  const numericId = /^\d+$/.test(q) ? Number(q) : 0;
+
+  let rows = [];
+  if (numericId > 0) {
+    rows = await turso.all(
+      `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username,
+              subscription_started_at as startedAt, subscription_expires_at as expiresAt,
+              ai_quota_remaining as aiQuotaRemaining, free_quizzes_remaining as freeRem
+       FROM users
+       WHERE telegram_id = ?
+       LIMIT 5`,
+      [numericId]
+    );
+  } else {
+    rows = await turso.all(
+      `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username,
+              subscription_started_at as startedAt, subscription_expires_at as expiresAt,
+              ai_quota_remaining as aiQuotaRemaining, free_quizzes_remaining as freeRem
+       FROM users
+       WHERE LOWER(COALESCE(username, '')) = LOWER(?)
+          OR LOWER(COALESCE(username, '')) LIKE LOWER(?)
+          OR LOWER(COALESCE(first_name, '')) LIKE LOWER(?)
+       ORDER BY last_active_at DESC
+       LIMIT 8`,
+      [cleanUser, `%${cleanUser}%`, `%${cleanUser}%`]
+    );
+  }
+
+  return (rows || []).map((r) => {
+    const exp = Number(r.expiresAt || 0);
+    const isActive = exp > nowSec;
+    return {
+      telegramId: Number(r.telegramId),
+      firstName: r.firstName || '',
+      lastName: r.lastName || '',
+      username: r.username || '',
+      isActive,
+      startedAt: isActive ? Number(r.startedAt || 0) : 0,
+      expiresAt: exp,
+      remainingSeconds: isActive ? Math.max(0, exp - nowSec) : 0,
+      aiQuotaRemaining: isActive ? Math.max(0, Number(r.aiQuotaRemaining || 0)) : 0,
+      freeRemaining: r.freeRem !== null && r.freeRem !== undefined ? Number(r.freeRem) : CONFIG.SUBSCRIPTION.FREE_INITIAL,
+    };
+  });
 }
 
 export async function checkAiQuota(userId) {

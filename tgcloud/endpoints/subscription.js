@@ -11,7 +11,12 @@ import {
   createPromoCode,
   listPromoCodes,
   deactivatePromoCode,
+  togglePromoCode,
   redeemPromoCode,
+  grantSubscription,
+  revokeSubscription,
+  getAdminSubscriptionOverview,
+  findUsersForSubscriptionAdmin,
 } from '../lib/services/subscription_service.js';
 import {
   createTezCheckBill,
@@ -164,6 +169,61 @@ export default async function (input, ctx) {
         return {
           success: true,
         };
+      }
+
+      case 'admin_toggle_promo': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const code = String(input?.code || '').trim();
+        await togglePromoCode(code, Boolean(input?.isActive));
+        return { success: true };
+      }
+
+      case 'admin_overview': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const overview = await getAdminSubscriptionOverview();
+        return { success: true, ...overview };
+      }
+
+      case 'admin_lookup_user': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const users = await findUsersForSubscriptionAdmin(input?.query);
+        return { success: true, users };
+      }
+
+      case 'admin_grant_sub': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const targetId = Number(input?.telegramId || 0);
+        const days = Math.max(1, Number(input?.days || 1));
+        const aiQuota = Math.max(0, Number(input?.aiQuota || 0));
+        if (!targetId) return { success: false, error: 'INVALID_USER_ID' };
+        const granted = await grantSubscription(targetId, days, aiQuota);
+        const [users, overview] = await Promise.all([
+          findUsersForSubscriptionAdmin(String(targetId)),
+          getAdminSubscriptionOverview(),
+        ]);
+        return { success: true, granted, user: users[0] || null, overview };
+      }
+
+      case 'admin_revoke_sub': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const targetId = Number(input?.telegramId || 0);
+        if (!targetId) return { success: false, error: 'INVALID_USER_ID' };
+        await revokeSubscription(targetId);
+        const [users, overview] = await Promise.all([
+          findUsersForSubscriptionAdmin(String(targetId)),
+          getAdminSubscriptionOverview(),
+        ]);
+        return { success: true, user: users[0] || null, overview };
       }
 
       default:

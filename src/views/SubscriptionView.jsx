@@ -11,27 +11,14 @@ import {
   checkSubscriptionBill,
   redeemSubscriptionPromo,
 } from '../services/quizService.js';
+import { formatTashkentDateTime, formatRemainingTime } from '../utils/subTimeFormat.js';
 
 function formatUzs(amount) {
   return Number(amount || 0).toLocaleString('en-US') + ' UZS';
 }
 
-function formatExpiry(unixSec) {
-  if (!unixSec) return '-';
-  try {
-    return new Date(Number(unixSec) * 1000).toLocaleString([], {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return '-';
-  }
-}
-
 export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = false, onStatusUpdated }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { tg, haptic, backButton } = useTelegram();
 
   const [status, setStatus] = useState(initialStatus);
@@ -249,10 +236,20 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
         </div>
 
         {isPro ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.82rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.82rem' }}>
+            {Boolean(status?.startedAt) && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <span style={{ color: 'var(--text-muted)' }}>{t('SUB_STARTED_LABEL')}</span>
+                <strong style={{ color: 'var(--text-primary)' }}>{formatTashkentDateTime(status?.startedAt)}</strong>
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
               <span style={{ color: 'var(--text-muted)' }}>{t('SUB_EXPIRES_LABEL')}</span>
-              <strong style={{ color: 'var(--text-primary)' }}>{formatExpiry(status?.expiresAt)}</strong>
+              <strong style={{ color: 'var(--text-primary)' }}>{formatTashkentDateTime(status?.expiresAt)}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+              <span style={{ color: 'var(--text-muted)' }}>{t('SUB_REMAINING_LABEL')}</span>
+              <strong style={{ color: 'var(--color-success)' }}>{formatRemainingTime(status?.expiresAt, lang)}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
               <span style={{ color: 'var(--text-muted)' }}>{t('SUB_AI_QUOTA_LABEL')}</span>

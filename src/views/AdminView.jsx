@@ -6,17 +6,8 @@ import { useTelegram } from '../hooks/useTelegram.js';
 import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { WeeklyTrendChart, ActiveDistributionBar } from '../components/admin/AdminCharts.jsx';
-import {
-  fetchAdminDashboard,
-  fetchAdminEntities,
-  adminFetchSubConfig,
-  adminSetSubRollout,
-  adminSetTezCheckKey,
-  adminTestTezCheck,
-  adminListPromos,
-  adminCreatePromo,
-  adminDeactivatePromo,
-} from '../services/quizService.js';
+import { AdminSubscriptionTab } from '../components/admin/AdminSubscriptionTab.jsx';
+import { fetchAdminDashboard, fetchAdminEntities } from '../services/quizService.js';
 import { listAiBatches, deleteAiBatch } from '../services/aiBatchService.js';
 
 const PAGE_SIZE = 20;
@@ -123,21 +114,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   const [dashboard, setDashboard] = useState(null);
   const [dashLoading, setDashLoading] = useState(true);
   const [dashError, setDashError] = useState(false);
-
-  // Subscription & Promo admin state
-  const [subRollout, setSubRollout] = useState('admin_only');
-  const [hasTezCheckKey, setHasTezCheckKey] = useState(false);
-  const [tezKeyInput, setTezKeyInput] = useState('');
-  const [savingKey, setSavingKey] = useState(false);
-  const [keySavedMsg, setKeySavedMsg] = useState(false);
-  const [testingTez, setTestingTez] = useState(false);
-  const [tezTestResult, setTezTestResult] = useState(null);
-  const [promos, setPromos] = useState([]);
-  const [promoCodeInput, setPromoCodeInput] = useState('');
-  const [promoDaysInput, setPromoDaysInput] = useState('1');
-  const [promoAiInput, setPromoAiInput] = useState('1');
-  const [promoMaxInput, setPromoMaxInput] = useState('50');
-  const [creatingPromo, setCreatingPromo] = useState(false);
+  const [subRefreshTick, setSubRefreshTick] = useState(0);
 
   // Directory (users/groups) state
   const [searchInput, setSearchInput] = useState('');
@@ -155,19 +132,8 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     setDashLoading(true);
     setDashError(false);
     try {
-      const [data, subCfg, promoRes] = await Promise.all([
-        fetchAdminDashboard(),
-        adminFetchSubConfig().catch(() => null),
-        adminListPromos().catch(() => null),
-      ]);
+      const data = await fetchAdminDashboard();
       setDashboard(data);
-      if (subCfg?.success) {
-        setSubRollout(subCfg.rolloutMode || 'admin_only');
-        setHasTezCheckKey(Boolean(subCfg.hasTezCheckKey));
-      }
-      if (promoRes?.success && Array.isArray(promoRes.promos)) {
-        setPromos(promoRes.promos);
-      }
     } catch {
       setDashError(true);
     } finally {
@@ -337,30 +303,14 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     }
   };
 
-  const loadSubAdmin = useCallback(async () => {
-    const [subCfg, promoRes] = await Promise.all([
-      adminFetchSubConfig().catch(() => null),
-      adminListPromos().catch(() => null),
-    ]);
-    if (subCfg?.success) {
-      setSubRollout(subCfg.rolloutMode || 'admin_only');
-      setHasTezCheckKey(Boolean(subCfg.hasTezCheckKey));
-    }
-    if (promoRes?.success && Array.isArray(promoRes.promos)) {
-      setPromos(promoRes.promos);
-    }
-  }, []);
-
-  // Fetch directory, AI batches, or subscription settings whenever tab changes
+  // Fetch directory or AI batches whenever tab changes
   useEffect(() => {
     if (activeTab === 'users' || activeTab === 'groups') {
       loadEntities(activeTab, page, debouncedSearch, userSortBy);
     } else if (activeTab === 'ai_batch') {
       loadAiBatches();
-    } else if (activeTab === 'subscription') {
-      loadSubAdmin();
     }
-  }, [activeTab, page, debouncedSearch, userSortBy, loadEntities, loadAiBatches, loadSubAdmin]);
+  }, [activeTab, page, debouncedSearch, userSortBy, loadEntities, loadAiBatches]);
 
   const handleTabChange = (tab) => {
     if (tab === activeTab && !selectedUserDetail) return;
@@ -393,7 +343,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     } else if (activeTab === 'ai_batch') {
       loadAiBatches();
     } else if (activeTab === 'subscription') {
-      loadSubAdmin();
+      setSubRefreshTick((n) => n + 1);
     } else {
       loadEntities(activeTab, page, debouncedSearch, userSortBy);
     }
@@ -954,323 +904,8 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
         )
       )}
 
-      {/* Tab Content: Subscription Settings (Dev/Prod, TezCheck Key, Promo Codes) */}
-      {activeTab === 'subscription' && (
-        <div key="tab-subscription" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
-          <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-              <div style={{ fontWeight: '700', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Icon icon="solar:crown-bold-duotone" width="18" height="18" style={{ color: 'var(--color-warning)' }} />
-                <span>{t('ADMIN_SUB_TITLE')}</span>
-              </div>
-              <Badge variant={subRollout === 'public' ? 'success' : 'warning'} size="sm">
-                  {subRollout === 'public' ? 'PROD' : 'DEV'}
-                </Badge>
-              </div>
-
-              {/* Rollout Toggle */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                {[
-                  { id: 'admin_only', label: t('ADMIN_SUB_MODE_ADMIN') },
-                  { id: 'public', label: t('ADMIN_SUB_MODE_PUBLIC') },
-                ].map((opt) => {
-                  const active = subRollout === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={async () => {
-                        haptic.selection();
-                        const res = await adminSetSubRollout(opt.id).catch(() => null);
-                        if (res?.success) setSubRollout(res.rolloutMode);
-                      }}
-                      style={{
-                        padding: '8px 10px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: active ? '2px solid var(--accent-primary)' : '1px solid var(--surface-border)',
-                        backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-secondary)',
-                        color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                        fontWeight: '700',
-                        fontSize: '0.76rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* TezCheck API Key */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                  <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{t('ADMIN_SUB_KEY_LABEL')}</span>
-                  <Badge variant={hasTezCheckKey ? 'success' : 'warning'} size="sm">
-                    {hasTezCheckKey ? t('ADMIN_SUB_KEY_SET_BADGE') : t('ADMIN_SUB_KEY_MISSING_BADGE')}
-                  </Badge>
-                </div>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <input
-                    type="password"
-                    value={tezKeyInput}
-                    onChange={(e) => setTezKeyInput(e.target.value)}
-                    placeholder="aps_..."
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      padding: '8px 10px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--surface-border)',
-                      backgroundColor: 'var(--bg-secondary)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.8rem',
-                    }}
-                  />
-                  <button
-                    type="button"
-                    disabled={savingKey || !tezKeyInput.trim()}
-                    onClick={async () => {
-                      setSavingKey(true);
-                      setKeySavedMsg(false);
-                      try {
-                        const res = await adminSetTezCheckKey(tezKeyInput.trim());
-                        if (res?.success) {
-                          setHasTezCheckKey(Boolean(res.hasTezCheckKey));
-                          setTezKeyInput('');
-                          setKeySavedMsg(true);
-                        }
-                      } finally {
-                        setSavingKey(false);
-                      }
-                    }}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: 'none',
-                      backgroundColor: 'var(--accent-primary)',
-                      color: '#fff',
-                      fontWeight: '700',
-                      fontSize: '0.78rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {t('ADMIN_SUB_SAVE_KEY')}
-                  </button>
-                </div>
-                {keySavedMsg && (
-                  <div style={{ fontSize: '0.74rem', color: 'var(--color-success)', fontWeight: '600' }}>
-                    {t('ADMIN_SUB_KEY_SAVED')}
-                  </div>
-                )}
-                {hasTezCheckKey && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      disabled={testingTez}
-                      onClick={async () => {
-                        setTestingTez(true);
-                        setTezTestResult(null);
-                        try {
-                          const res = await adminTestTezCheck();
-                          setTezTestResult(res);
-                        } catch (err) {
-                          setTezTestResult({ success: false, error: err?.message || 'Error' });
-                        } finally {
-                          setTestingTez(false);
-                        }
-                      }}
-                      style={{
-                        padding: '6px 10px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--surface-border)',
-                        backgroundColor: 'var(--bg-secondary)',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.74rem',
-                        fontWeight: '700',
-                        cursor: testingTez ? 'wait' : 'pointer',
-                      }}
-                    >
-                      {testingTez ? '...' : 'GET /me (HMAC)'}
-                    </button>
-                    {tezTestResult && (
-                      <span
-                        style={{
-                          fontSize: '0.74rem',
-                          fontWeight: '700',
-                          color: tezTestResult.requestSigned ? 'var(--color-success)' : '#ef4444',
-                        }}
-                      >
-                        {tezTestResult.success
-                          ? `HTTP ${tezTestResult.status} • request_signed: ${String(tezTestResult.requestSigned)}`
-                          : (tezTestResult.error || `HTTP ${tezTestResult.status || 401}`)}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Promo Code Manager */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--surface-border)', paddingTop: '10px' }}>
-                <div style={{ fontWeight: '700', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                  {t('ADMIN_PROMO_TITLE')}
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '6px' }}>
-                  <input
-                    type="text"
-                    value={promoCodeInput}
-                    onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
-                    placeholder={t('ADMIN_PROMO_CODE_PH')}
-                    style={{
-                      minWidth: 0,
-                      padding: '7px 8px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--surface-border)',
-                      backgroundColor: 'var(--bg-secondary)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.76rem',
-                    }}
-                  />
-                  <input
-                    type="number"
-                    min="1"
-                    value={promoDaysInput}
-                    onChange={(e) => setPromoDaysInput(e.target.value)}
-                    placeholder={t('ADMIN_PROMO_DAYS_PH')}
-                    style={{
-                      minWidth: 0,
-                      padding: '7px 8px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--surface-border)',
-                      backgroundColor: 'var(--bg-secondary)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.76rem',
-                    }}
-                  />
-                  <input
-                    type="number"
-                    min="0"
-                    value={promoAiInput}
-                    onChange={(e) => setPromoAiInput(e.target.value)}
-                    placeholder={t('ADMIN_PROMO_AI_PH')}
-                    style={{
-                      minWidth: 0,
-                      padding: '7px 8px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--surface-border)',
-                      backgroundColor: 'var(--bg-secondary)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.76rem',
-                    }}
-                  />
-                  <input
-                    type="number"
-                    min="1"
-                    value={promoMaxInput}
-                    onChange={(e) => setPromoMaxInput(e.target.value)}
-                    placeholder={t('ADMIN_PROMO_MAX_PH')}
-                    style={{
-                      minWidth: 0,
-                      padding: '7px 8px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--surface-border)',
-                      backgroundColor: 'var(--bg-secondary)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.76rem',
-                    }}
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={creatingPromo || !promoCodeInput.trim()}
-                  onClick={async () => {
-                    setCreatingPromo(true);
-                    try {
-                      const res = await adminCreatePromo({
-                        code: promoCodeInput.trim(),
-                        days: Number(promoDaysInput) || 1,
-                        aiQuota: Number(promoAiInput) || 0,
-                        maxUses: Number(promoMaxInput) || 1,
-                        expiresInDays: 30,
-                      });
-                      if (res?.success) {
-                        setPromoCodeInput('');
-                        const listRes = await adminListPromos().catch(() => null);
-                        if (listRes?.success) setPromos(listRes.promos || []);
-                      }
-                    } finally {
-                      setCreatingPromo(false);
-                    }
-                  }}
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: 'none',
-                    backgroundColor: 'var(--accent-primary)',
-                    color: '#fff',
-                    fontWeight: '700',
-                    fontSize: '0.78rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {t('ADMIN_PROMO_CREATE_BTN')}
-                </button>
-
-                {promos.length === 0 ? (
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('ADMIN_PROMO_EMPTY')}</div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {promos.slice(0, 10).map((p) => (
-                      <div
-                        key={p.code}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '8px',
-                          padding: '7px 10px',
-                          borderRadius: 'var(--radius-sm)',
-                          backgroundColor: 'var(--bg-secondary)',
-                          border: '1px solid var(--surface-border)',
-                          fontSize: '0.76rem',
-                        }}
-                      >
-                        <div style={{ minWidth: 0 }}>
-                          <strong style={{ color: 'var(--text-primary)' }}>{p.code}</strong>
-                          <span style={{ color: 'var(--text-muted)', marginLeft: '6px' }}>
-                            {p.days}d • AI:{p.ai_quota ?? p.aiQuota ?? 0} • {p.used_count ?? p.usedCount ?? 0}/{p.max_uses ?? p.maxUses ?? 0}
-                          </span>
-                        </div>
-                        {Number(p.is_active ?? p.isActive ?? 1) === 1 && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await adminDeactivatePromo(p.code).catch(() => null);
-                              const listRes = await adminListPromos().catch(() => null);
-                              if (listRes?.success) setPromos(listRes.promos || []);
-                            }}
-                            style={{
-                              padding: '4px 8px',
-                              borderRadius: '6px',
-                              border: '1px solid var(--surface-border)',
-                              backgroundColor: 'transparent',
-                              color: '#ef4444',
-                              fontSize: '0.7rem',
-                              fontWeight: '700',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {t('ADMIN_PROMO_DEACTIVATE')}
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </Card>
-        </div>
-      )}
+      {/* Tab Content: Subscription Console */}
+      {activeTab === 'subscription' && <AdminSubscriptionTab refreshSignal={subRefreshTick} />}
 
       {/* Tab Content: Users & Groups Directory */}
       {(activeTab === 'users' || activeTab === 'groups') && (

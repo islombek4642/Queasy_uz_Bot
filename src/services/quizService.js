@@ -207,5 +207,25 @@ export async function adminDeactivatePromo(code) {
   return await callEndpoint('subscription', { action: 'admin_deactivate_promo', code });
 }
 
+export async function adminTogglePromo(code, isActive) {
+  return await callEndpoint('subscription', { action: 'admin_toggle_promo', code, isActive });
+}
+
+export async function adminFetchSubOverview() {
+  return await callEndpoint('subscription', { action: 'admin_overview' });
+}
+
+export async function adminLookupSubUser(query) {
+  return await callEndpoint('subscription', { action: 'admin_lookup_user', query });
+}
+
+export async function adminGrantSub({ telegramId, days, aiQuota }) {
+  return await callEndpoint('subscription', { action: 'admin_grant_sub', telegramId, days, aiQuota });
+}
+
+export async function adminRevokeSub(telegramId) {
+  return await callEndpoint('subscription', { action: 'admin_revoke_sub', telegramId });
+}
+
 
 
