@@ -307,8 +307,8 @@ export function HomeView({
         <Icon icon="solar:alt-arrow-right-bold" width="18" height="18" style={{ color: '#10b981', flexShrink: 0 }} />
       </Card>
 
-      {/* Quick Action: AI Answer Resolver (visible for Pro, Admin, or users with AI jobs) */}
-      {(myAiJobs.length > 0 || initialData?.subscription?.isActive || initialData?.isAdmin || initialData?.user?.isAdmin) && (
+      {/* Quick Action: AI Answer Resolver (visible when Pro is enforced, active, admin, or user has AI jobs) */}
+      {(myAiJobs.length > 0 || initialData?.subscription?.isActive || initialData?.subscription?.enforced || initialData?.isAdmin || initialData?.user?.isAdmin) && (
         <Card
           interactive
           onClick={() => {

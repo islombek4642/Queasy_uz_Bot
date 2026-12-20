@@ -122,9 +122,20 @@ export async function isSubscriptionEnforcedForUser(userId) {
 
 export async function getSubscriptionTiers() {
   const tiers = { ...CONFIG.SUBSCRIPTION.TIERS };
+  const map = {};
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      const rows = await turso.all(
+        "SELECT key, value FROM bot_settings WHERE key IN ('sub_1d_price_uzs','sub_1d_ai_quota','sub_3d_price_uzs','sub_3d_ai_quota','sub_7d_price_uzs','sub_7d_ai_quota')"
+      );
+      for (const r of rows || []) {
+        if (r?.key) map[r.key] = r.value;
+      }
+    } catch {}
+  }
   for (const days of [1, 3, 7]) {
-    const p = await getSettingValue(`sub_${days}d_price_uzs`, null);
-    const q = await getSettingValue(`sub_${days}d_ai_quota`, null);
+    const p = map[`sub_${days}d_price_uzs`] ?? null;
+    const q = map[`sub_${days}d_ai_quota`] ?? null;
     tiers[days] = {
       ...tiers[days],
       priceUzs: p !== null && Number(p) >= 1000 ? Number(p) : tiers[days].priceUzs,
@@ -136,10 +147,10 @@ export async function getSubscriptionTiers() {
 
 export async function getSubscriptionStatus(userId) {
   const uid = Number(userId || 0);
-  const rolloutMode = await getRolloutMode();
-  const enforced = uid ? (rolloutMode === 'admin_only' ? isUserAdmin(uid) : !isUserAdmin(uid)) : false;
 
   if (!uid || !CONFIG.TURSO?.ENABLED) {
+    const rolloutMode = await getRolloutMode();
+    const enforced = uid ? (rolloutMode === 'admin_only' ? isUserAdmin(uid) : !isUserAdmin(uid)) : false;
     return {
       enforced,
       rolloutMode,
@@ -155,13 +166,35 @@ export async function getSubscriptionStatus(userId) {
     };
   }
 
-  await ensureSubscriptionSchema();
   const nowSec = Math.floor(Date.now() / 1000);
-  const row = await turso.get(
-    'SELECT subscription_started_at as startedAt, subscription_expires_at as exp, ai_quota_remaining as aiq, free_quizzes_remaining as freeRem FROM users WHERE telegram_id = ?',
-    [uid]
-  );
+  const dateKey = getTashkentDateKey();
 
+  const fetchUserAndDaily = () =>
+    Promise.all([
+      getRolloutMode(),
+      turso.get(
+        'SELECT subscription_started_at as startedAt, subscription_expires_at as exp, ai_quota_remaining as aiq, free_quizzes_remaining as freeRem FROM users WHERE telegram_id = ?',
+        [uid]
+      ),
+      turso.get(
+        'SELECT used_count as cnt FROM daily_free_usage WHERE user_id = ? AND date_key = ?',
+        [uid, dateKey]
+      ),
+    ]);
+
+  let rolloutMode, row, dailyRow;
+  try {
+    [rolloutMode, row, dailyRow] = await fetchUserAndDaily();
+  } catch (err) {
+    if (/no such (column|table)/i.test(String(err?.message || ''))) {
+      await ensureSubscriptionSchema();
+      [rolloutMode, row, dailyRow] = await fetchUserAndDaily();
+    } else {
+      throw err;
+    }
+  }
+
+  const enforced = rolloutMode === 'admin_only' ? isUserAdmin(uid) : !isUserAdmin(uid);
   const startedAt = Number(row?.startedAt || 0);
   const expiresAt = Number(row?.exp || 0);
   const isActive = expiresAt > nowSec;
@@ -171,11 +204,6 @@ export async function getSubscriptionStatus(userId) {
     ? Math.max(0, Number(row.freeRem))
     : CONFIG.SUBSCRIPTION.FREE_INITIAL;
 
-  const dateKey = getTashkentDateKey();
-  const dailyRow = await turso.get(
-    'SELECT used_count as cnt FROM daily_free_usage WHERE user_id = ? AND date_key = ?',
-    [uid, dateKey]
-  );
   const dailyUsed = Math.max(0, Number(dailyRow?.cnt || 0));
   const dailyLimit = CONFIG.SUBSCRIPTION.FREE_DAILY;
   const dailyRemaining = Math.max(0, dailyLimit - dailyUsed);
