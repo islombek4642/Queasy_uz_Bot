@@ -288,7 +288,16 @@ export default function App() {
   if (missingSubChannels.length > 0) {
     return (
       <div className="app-shell" style={{ padding: '16px 14px 32px' }}>
-        <Header userStats={initialData?.user} onOpenXpDrawer={() => setShowXpDrawer(true)} />
+        <Header
+        userStats={initialData?.user}
+        subscription={initialData?.subscription}
+        isAdmin={Boolean(initialData?.isAdmin || initialData?.user?.isAdmin)}
+        onOpenXpDrawer={() => setShowXpDrawer(true)}
+        onOpenSubscription={() => {
+          setSubViewReasonLimit(false);
+          setShowSubView(true);
+        }}
+      />
         <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Card style={{ width: '100%', padding: '22px 16px', display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'center' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
@@ -646,7 +655,16 @@ export default function App() {
 
   return (
     <div className="app-shell" style={{ paddingBottom: '108px' }}>
-      <Header userStats={initialData?.user} onOpenXpDrawer={() => setShowXpDrawer(true)} />
+      <Header
+        userStats={initialData?.user}
+        subscription={initialData?.subscription}
+        isAdmin={Boolean(initialData?.isAdmin || initialData?.user?.isAdmin)}
+        onOpenXpDrawer={() => setShowXpDrawer(true)}
+        onOpenSubscription={() => {
+          setSubViewReasonLimit(false);
+          setShowSubView(true);
+        }}
+      />
       <main style={{ flex: 1 }}>
         <ErrorBoundary>
           <React.Suspense

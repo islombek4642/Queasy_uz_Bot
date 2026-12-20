@@ -12,6 +12,7 @@ import {
   listGroups,
   getGroupsCount,
 } from '../lib/services/group_service.js';
+import { getSubscriptionStatus } from '../lib/services/subscription_service.js';
 
 /**
  * Returns paginated, searchable users/groups or a specific user's quizzes for the admin panel.
@@ -36,12 +37,14 @@ export default async function (input, ctx) {
 
   if (input?.type === 'user_quizzes') {
     const targetUserId = Number(input?.userId);
-    const [profile, items] = await Promise.all([
+    const [profile, items, subscription] = await Promise.all([
       getUserDetailForAdmin(targetUserId),
       getUserQuizzesForAdmin(targetUserId, 50),
+      getSubscriptionStatus(targetUserId).catch(() => null),
     ]);
     return {
-      profile,
+      profile: profile ? { ...profile, subscription } : profile,
+      subscription,
       items,
       total: items.length,
       page: 0,

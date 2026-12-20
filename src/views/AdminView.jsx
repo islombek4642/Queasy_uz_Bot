@@ -8,6 +8,7 @@ import { Badge } from '../components/common/Badge.jsx';
 import { WeeklyTrendChart, ActiveDistributionBar } from '../components/admin/AdminCharts.jsx';
 import { AdminSubscriptionTab } from '../components/admin/AdminSubscriptionTab.jsx';
 import { fetchAdminDashboard, fetchAdminEntities } from '../services/quizService.js';
+import { formatTashkentDateTime, formatRemainingTime } from '../utils/subTimeFormat.js';
 import { listAiBatches, deleteAiBatch } from '../services/aiBatchService.js';
 
 const PAGE_SIZE = 20;
@@ -97,7 +98,7 @@ function ErrorRetryCard({ message, retryLabel, onRetry }) {
 }
 
 export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = 'stats', activeTab: controlledTab, onTabChange }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { haptic, backButton } = useTelegram();
 
   const [internalTab, setInternalTab] = useState(controlledTab || initialTab); // 'stats' | 'users' | 'groups' | 'ai_batch'
@@ -230,7 +231,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     try {
       const res = await fetchAdminEntities({ type: 'user_quizzes', userId: uid });
       if (res?.profile) {
-        setSelectedUserDetail(res.profile);
+        setSelectedUserDetail({ ...res.profile, subscription: res.subscription || res.profile.subscription || null });
       }
       setUserDetailQuizzes(Array.isArray(res?.items) ? res.items : []);
     } catch {
@@ -247,7 +248,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     try {
       const res = await fetchAdminEntities({ type: 'user_quizzes', userId: selectedUserDetail.telegramId });
       if (res?.profile) {
-        setSelectedUserDetail(res.profile);
+        setSelectedUserDetail({ ...res.profile, subscription: res.subscription || res.profile.subscription || null });
       }
       setUserDetailQuizzes(Array.isArray(res?.items) ? res.items : []);
     } catch {
@@ -563,6 +564,12 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                     {selectedUserDetail.isBlocked && (
                       <Badge variant="error" size="sm">Bloklangan</Badge>
                     )}
+                    {selectedUserDetail.subscription?.isActive && (
+                      <Badge variant="warning" size="sm" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                        <Icon icon="solar:crown-bold" width="11" height="11" />
+                        <span>PRO</span>
+                      </Badge>
+                    )}
                     {selectedUserDetail.createdAt && (
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: '600' }}>
                         {formatShortDate(selectedUserDetail.createdAt)}
@@ -599,6 +606,40 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                   </div>
                 </div>
               </div>
+
+              {selectedUserDetail.subscription?.isActive && (
+                <div
+                  style={{
+                    marginTop: '10px',
+                    padding: '9px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    border: '1px solid rgba(16, 185, 129, 0.35)',
+                    fontSize: '0.75rem',
+                    color: 'var(--text-secondary)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '3px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{t('SUB_STARTED_LABEL')}</span>
+                    <strong style={{ color: 'var(--text-primary)' }}>{formatTashkentDateTime(selectedUserDetail.subscription.startedAt)}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{t('SUB_EXPIRES_LABEL')}</span>
+                    <strong style={{ color: 'var(--text-primary)' }}>{formatTashkentDateTime(selectedUserDetail.subscription.expiresAt)}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{t('SUB_REMAINING_LABEL')}</span>
+                    <strong style={{ color: 'var(--color-success)' }}>{formatRemainingTime(selectedUserDetail.subscription.expiresAt, lang)}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{t('SUB_AI_QUOTA_LABEL')}</span>
+                    <strong style={{ color: 'var(--text-primary)' }}>{selectedUserDetail.subscription.aiQuotaRemaining ?? 0}</strong>
+                  </div>
+                </div>
+              )}
             </Card>
 
             {/* Bottom Quizzes List */}
@@ -838,6 +879,33 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 </Card>
               ))}
             </div>
+
+            {dashboard?.subscriptionStats && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                <Card style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: '600', color: 'var(--text-secondary)' }}>
+                      {t('SUB_ADM_KPI_PROS')}
+                    </span>
+                    <Icon icon="solar:crown-bold-duotone" width="17" height="17" style={{ color: 'var(--color-warning)' }} />
+                  </div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-success)' }}>
+                    {Number(dashboard.subscriptionStats.activeProCount || 0).toLocaleString()}
+                  </div>
+                </Card>
+                <Card style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: '600', color: 'var(--text-secondary)' }}>
+                      {t('SUB_ADM_KPI_REV')}
+                    </span>
+                    <Icon icon="solar:wallet-money-bold-duotone" width="17" height="17" style={{ color: 'var(--accent-primary)' }} />
+                  </div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--accent-primary)' }}>
+                    {Number(dashboard.subscriptionStats.totalRevenueUzs || 0).toLocaleString('en-US')} UZS
+                  </div>
+                </Card>
+              </div>
+            )}
 
             <WeeklyTrendChart data={dashboard?.weeklyTrends || []} t={t} />
             <ActiveDistributionBar

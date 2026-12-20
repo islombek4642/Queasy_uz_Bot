@@ -6,6 +6,7 @@ import {
   getAdminWeeklyTrends,
   getTopQuizCreators,
 } from '../lib/services/admin_service.js';
+import { getAdminSubscriptionOverview } from '../lib/services/subscription_service.js';
 
 /**
  * Returns admin dashboard statistics, 7-day weekly trends, and top quiz creators.
@@ -17,11 +18,21 @@ export default async function (input, ctx) {
     throw new EndpointError('Access denied', { code: 'FORBIDDEN' });
   }
 
-  const [stats, weeklyTrends, topCreators] = await Promise.all([
+  const [stats, weeklyTrends, topCreators, subOverview] = await Promise.all([
     getBotStatistics(),
     getAdminWeeklyTrends(7),
     getTopQuizCreators(5),
+    getAdminSubscriptionOverview().catch(() => ({ activeProCount: 0, totalPaidCount: 0, totalRevenueUzs: 0 })),
   ]);
 
-  return { stats, weeklyTrends, topCreators };
+  return {
+    stats,
+    weeklyTrends,
+    topCreators,
+    subscriptionStats: {
+      activeProCount: Number(subOverview?.activeProCount || 0),
+      totalPaidCount: Number(subOverview?.totalPaidCount || 0),
+      totalRevenueUzs: Number(subOverview?.totalRevenueUzs || 0),
+    },
+  };
 }
