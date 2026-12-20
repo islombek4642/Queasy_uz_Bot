@@ -291,7 +291,7 @@ export default {
   BTN_BROADCAST_SKIP_BTN: '⏭ O\'tkazib yuborish',
 
   // Pro Subscription & TezCheck Payments
-  SUB_PAYWALL_TITLE: '🌟 <b>Queasy Pro obunasini faollashtiring!</b>\n\nSizning bepul test limitingiz tugadi (yoki AI funksiyasi uchun obuna kerak).\n\n<b>Pro imkoniyatlari:</b>\n• ♾ Shaxsiy va guruhlarda cheksiz test yechish\n• 🤖 AI orqali to\'g\'ri javob topish va 4 variant tuzish\n• ⚔️ Live Battle (Arena) va Turnirlar\n• 🔄 Xatolar ustida ishlash va Bo\'lib yechish\n• 📐 Matematik (LaTeX) va rasmli testlar\n• 📥 Oflayn HTML eksport va KIUT katalogi\n\n📌 <i>Tarifni tanlang:</i>',
+  SUB_PAYWALL_TITLE: '🌟 <b>Queasy Pro obunasini faollashtiring!</b>\n\nSizning bepul test limitingiz tugadi.\n\n<b>Pro imkoniyatlari:</b>\n• ♾ Shaxsiy va guruhlarda cheksiz test yechish\n• 🤖 AI orqali to\'g\'ri javob topish va 4 variant tuzish\n• ⚔️ Live Battle (Arena) va Turnirlar\n• 🔄 Xatolar ustida ishlash va Bo\'lib yechish\n• 📐 Matematik (LaTeX) va rasmli testlar\n• 📥 Oflayn HTML eksport va KIUT katalogi\n\n📌 <i>Tarifni tanlang:</i>',
   SUB_AI_PAYWALL: '🤖 <b>AI funksiyasi Queasy Pro obunasi ichida!</b>\n\nObuna orqali ham cheksiz test yeching, ham AI yordamchidan foydalaning:\n• 1 kun (8 000 so\'m) — 1 ta AI test\n• 3 kun (18 000 so\'m) — 2 ta AI test\n• 7 kun (39 000 so\'m) — 5 ta AI test',
   SUB_FREE_USED_NOTICE: 'ℹ️ Bepul test limitingizdan foydalandingiz ({info}).',
   SUB_BILL_CREATED: '💳 <b>To\'lov hisobi yaratildi!</b>\n\n🌟 Tarif: <b>{days} kun</b> (+{ai} ta AI test)\n💰 Summa: <b>{amount} so\'m</b>\n\n👇 Quyidagi tugma orqali Click yoki Payme bilan to\'lang, so\'ng <b>"✅ To\'lovni tekshirish"</b> tugmasini bosing:',

@@ -291,7 +291,7 @@ export default {
   BTN_BROADCAST_SKIP_BTN: '⏭ Skip',
 
   // Pro Subscription & TezCheck Payments
-  SUB_PAYWALL_TITLE: '🌟 <b>Activate Queasy Pro Subscription!</b>\n\nYour free limit is reached (or AI features require an active subscription).\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• ⚔️ Live Battle (Arena) & Tournaments\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
+  SUB_PAYWALL_TITLE: '🌟 <b>Activate Queasy Pro Subscription!</b>\n\nYour free limit is reached.\n\n<b>Pro Benefits:</b>\n• ♾ Unlimited solo and group quiz solving\n• 🤖 AI answer resolver & 4-option generator\n• ⚔️ Live Battle (Arena) & Tournaments\n• 🔄 Mistake review & Range split mode\n• 📐 Math (LaTeX) & image-based quizzes\n• 📥 Offline HTML export & KIUT catalog\n\n📌 <i>Choose a plan:</i>',
   SUB_AI_PAYWALL: '🤖 <b>AI features are included in Queasy Pro!</b>\n\nGet unlimited quiz solving plus AI tools:\n• 1 day (8,000 UZS) — 1 AI quiz\n• 3 days (18,000 UZS) — 2 AI quizzes\n• 7 days (39,000 UZS) — 5 AI quizzes',
   SUB_FREE_USED_NOTICE: 'ℹ️ Used free quiz allowance ({info}).',
   SUB_BILL_CREATED: '💳 <b>Payment invoice created!</b>\n\n🌟 Plan: <b>{days} day(s)</b> (+{ai} AI quizzes)\n💰 Amount: <b>{amount} UZS</b>\n\n👇 Pay via Click or Payme below, then tap <b>"✅ Check Payment"</b>:',
