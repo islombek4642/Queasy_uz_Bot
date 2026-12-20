@@ -319,14 +319,30 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     }
   };
 
-  // Fetch directory or AI batches whenever tab changes
+  const loadSubAdmin = useCallback(async () => {
+    const [subCfg, promoRes] = await Promise.all([
+      adminFetchSubConfig().catch(() => null),
+      adminListPromos().catch(() => null),
+    ]);
+    if (subCfg?.success) {
+      setSubRollout(subCfg.rolloutMode || 'admin_only');
+      setHasTezCheckKey(Boolean(subCfg.hasTezCheckKey));
+    }
+    if (promoRes?.success && Array.isArray(promoRes.promos)) {
+      setPromos(promoRes.promos);
+    }
+  }, []);
+
+  // Fetch directory, AI batches, or subscription settings whenever tab changes
   useEffect(() => {
     if (activeTab === 'users' || activeTab === 'groups') {
       loadEntities(activeTab, page, debouncedSearch, userSortBy);
     } else if (activeTab === 'ai_batch') {
       loadAiBatches();
+    } else if (activeTab === 'subscription') {
+      loadSubAdmin();
     }
-  }, [activeTab, page, debouncedSearch, userSortBy, loadEntities, loadAiBatches]);
+  }, [activeTab, page, debouncedSearch, userSortBy, loadEntities, loadAiBatches, loadSubAdmin]);
 
   const handleTabChange = (tab) => {
     if (tab === activeTab && !selectedUserDetail) return;
@@ -358,6 +374,8 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
       loadDashboard();
     } else if (activeTab === 'ai_batch') {
       loadAiBatches();
+    } else if (activeTab === 'subscription') {
+      loadSubAdmin();
     } else {
       loadEntities(activeTab, page, debouncedSearch, userSortBy);
     }
@@ -914,15 +932,20 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 </div>
               )}
             </Card>
+          </div>
+        )
+      )}
 
-            {/* Subscription Rollout (Dev/Prod), TezCheck Key & Promo Codes */}
-            <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                <div style={{ fontWeight: '700', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Icon icon="solar:crown-bold-duotone" width="18" height="18" style={{ color: 'var(--color-warning)' }} />
-                  <span>{t('ADMIN_SUB_TITLE')}</span>
-                </div>
-                <Badge variant={subRollout === 'public' ? 'success' : 'warning'} size="sm">
+      {/* Tab Content: Subscription Settings (Dev/Prod, TezCheck Key, Promo Codes) */}
+      {activeTab === 'subscription' && (
+        <div key="tab-subscription" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
+          <Card style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <div style={{ fontWeight: '700', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Icon icon="solar:crown-bold-duotone" width="18" height="18" style={{ color: 'var(--color-warning)' }} />
+                <span>{t('ADMIN_SUB_TITLE')}</span>
+              </div>
+              <Badge variant={subRollout === 'public' ? 'success' : 'warning'} size="sm">
                   {subRollout === 'public' ? 'PROD' : 'DEV'}
                 </Badge>
               </div>
@@ -1183,8 +1206,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 )}
               </div>
             </Card>
-          </div>
-        )
+        </div>
       )}
 
       {/* Tab Content: Users & Groups Directory */}

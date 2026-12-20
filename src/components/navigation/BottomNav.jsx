@@ -112,7 +112,7 @@ export function BottomNav({
   };
 
   const activeIndex = tabs.findIndex((tab) => tab.id === currentTab);
-  const isProfileActive = !isAdminMode && activeTab === NAV_PROFILE;
+  const isProfileActive = isAdminMode ? adminTab === 'subscription' : activeTab === NAV_PROFILE;
 
   return (
     <div
@@ -254,23 +254,23 @@ export function BottomNav({
         })}
       </nav>
 
-      {/* Detached Circular Profile / Exit-Admin Button */}
+      {/* Detached Circular Profile / Admin-Subscription Button */}
       <button
         type="button"
         onClick={() => {
           if (isAdminMode) {
             haptic.selection();
-            onExitAdmin?.();
+            onSelectAdminTab?.('subscription');
           } else {
             handleTabClick(NAV_PROFILE);
           }
         }}
-        onPointerDown={() => setPressedId(isAdminMode ? '__exit_admin__' : NAV_PROFILE)}
+        onPointerDown={() => setPressedId(isAdminMode ? '__admin_sub__' : NAV_PROFILE)}
         onPointerUp={() => setPressedId(null)}
         onPointerLeave={() => setPressedId(null)}
         onPointerCancel={() => setPressedId(null)}
-        aria-label={isAdminMode ? t('BACK') : t('NAV_PROFILE')}
-        title={isAdminMode ? t('BACK') : t('NAV_PROFILE')}
+        aria-label={isAdminMode ? t('ADMIN_SUB_TITLE') : t('NAV_PROFILE')}
+        title={isAdminMode ? t('ADMIN_SUB_TITLE') : t('NAV_PROFILE')}
         style={{
           width: '52px',
           height: '52px',
@@ -289,12 +289,14 @@ export function BottomNav({
           boxShadow: isProfileActive
             ? '0 6px 20px var(--accent-glow)'
             : 'var(--shadow-lg)',
-          color: 'var(--text-primary)',
+          color: isAdminMode
+            ? (isProfileActive ? 'var(--accent-primary)' : 'var(--color-warning)')
+            : 'var(--text-primary)',
           cursor: 'pointer',
           userSelect: 'none',
           WebkitUserSelect: 'none',
           touchAction: 'manipulation',
-          transition: 'border-color 0.22s ease, box-shadow 0.22s ease, transform 0.24s ease',
+          transition: 'border-color 0.22s ease, box-shadow 0.22s ease, transform 0.24s ease, color 0.22s ease',
           pointerEvents: isHidden ? 'none' : 'auto',
           WebkitTapHighlightColor: 'transparent',
         }}
@@ -305,12 +307,12 @@ export function BottomNav({
             alignItems: 'center',
             justifyContent: 'center',
             pointerEvents: 'none',
-            transform: pressedId === (isAdminMode ? '__exit_admin__' : NAV_PROFILE) ? 'scale(0.91)' : 'scale(1)',
+            transform: pressedId === (isAdminMode ? '__admin_sub__' : NAV_PROFILE) ? 'scale(0.91)' : 'scale(1)',
             transition: 'transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1)',
           }}
         >
           {isAdminMode ? (
-            <Icon icon="solar:arrow-left-linear" width="22" height="22" />
+            <Icon icon="solar:crown-bold-duotone" width="24" height="24" />
           ) : (
             <Avatar user={user} size={40} showRing={false} />
           )}
