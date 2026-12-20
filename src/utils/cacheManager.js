@@ -2,7 +2,7 @@
 // Ultra-fast LocalStorage caching with Stale-While-Revalidate (SWR) support
 
 export const CACHE_KEYS = {
-  INITIAL_DATA: 'queasy_cache_initial_data',
+  INITIAL_DATA: 'queasy_cache_initial_data_v2',
   KIUT_ROOT: 'queasy_cache_kiut_root',
   LEADERBOARD_PREFIX: 'queasy_cache_leaderboard_',
   MISTAKES: 'queasy_cache_mistakes',

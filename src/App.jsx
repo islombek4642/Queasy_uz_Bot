@@ -60,7 +60,8 @@ import { getCachedData, setCachedData, CACHE_KEYS } from './utils/cacheManager.j
 export default function App() {
   const { t } = useTranslation();
   const [initialData, setInitialData] = useState(() => {
-    const cached = getCachedData(CACHE_KEYS.INITIAL_DATA);
+    try { localStorage.removeItem('queasy_cache_initial_data'); } catch {}
+    const cached = getCachedData(CACHE_KEYS.INITIAL_DATA, 60 * 60 * 1000);
     if (!cached) return null;
     const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
     if (tgId && Number(cached.user?.id) !== Number(tgId)) return null;
@@ -95,7 +96,7 @@ export default function App() {
   const [activeRoomCode, setActiveRoomCode] = useState(null);
   const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(null);
   const [skipLiveAutoStart, setSkipLiveAutoStart] = useState(false);
-  const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
+  const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA, 60 * 60 * 1000));
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
   const [showXpDrawer, setShowXpDrawer] = useState(false);
 
