@@ -142,12 +142,23 @@ export function AiBatchView({ jobId, isAdmin = false, onBack, onInspectQuiz, onS
     setErrorMsg('');
     try {
       const res = await startAiBatch(job.id);
-      if (res?.job) setJob(res.job);
+      if (res?.job) {
+        setJob(res.job);
+      } else if (res?.success === false) {
+        const msg = String(res?.error || '');
+        if (res?.code === 'SUBSCRIPTION_REQUIRED' || msg.includes('Subscription') || msg.includes('quota')) {
+          onOpenSubscription?.();
+        } else {
+          setErrorMsg(msg || t('AI_BATCH_ERR_LOAD'));
+          await loadJob();
+        }
+      }
     } catch (err) {
-      if (err?.code === 'SUBSCRIPTION_REQUIRED' || String(err?.message || '').includes('Subscription')) {
+      const msg = String(err?.message || '');
+      if (err?.code === 'SUBSCRIPTION_REQUIRED' || msg.includes('Subscription') || msg.includes('quota')) {
         onOpenSubscription?.();
       } else {
-        setErrorMsg(err?.message || t('AI_BATCH_ERR_LOAD'));
+        setErrorMsg(msg || t('AI_BATCH_ERR_LOAD'));
         await loadJob();
       }
     } finally {

@@ -123,7 +123,11 @@ export default async function (input, ctx) {
         }
         const aiCheck = await checkAiQuota(callerId);
         if (!aiCheck.allowed) {
-          throw new EndpointError('Subscription or AI quota required', { code: 'SUBSCRIPTION_REQUIRED' });
+          return {
+            success: false,
+            code: 'SUBSCRIPTION_REQUIRED',
+            error: 'Subscription or AI quota required',
+          };
         }
         const job = await startBatchJob(jobId);
         return { job: sanitizeJobResponse(job) };
