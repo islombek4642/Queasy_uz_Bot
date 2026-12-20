@@ -565,6 +565,10 @@ export default {
   SUB_ADM_CONFIRM_GRANT: 'Выдать {name} +{days} дн. Pro (+{ai} AI)? Пользователь получит уведомление в Telegram.',
   SUB_ADM_CONFIRM_REVOKE: 'Снять Pro подписку у {name}?',
   SUB_ADM_CONFIRM_DEL_PROMO: 'Удалить промокод {code} навсегда?',
+  SUB_CURRENCY: 'сум',
+  SUB_DAY_SHORT: 'д',
+  SUB_BILL_ERR: 'Ошибка создания счёта',
+  SUB_ERR_GENERIC: 'Произошла ошибка',
 };
 
 

@@ -308,4 +308,6 @@ export default {
   SUB_BTN_PAY: '💳 Оплатить (Click / Payme)',
   SUB_BTN_CHECK: '✅ Проверить оплату',
   AI_CAP_TRUNCATED_NOTICE: 'ℹ️ Максимум для ИИ — 500 вопросов: взяты первые 500 ({dropped} лишних отброшено).',
+  SUB_ADMIN_AI_PART: ' и <b>+{ai} ИИ тестов</b>',
+  SUB_ADMIN_GRANTED: '👑 <b>Queasy Pro активирован!</b>\n\n🎁 Администратор выдал <b>+{days} дн.</b>{aiPart}.\n\n🟢 Начало: <b>{started}</b>\n📅 Действует до: <b>{expires}</b>\n⏳ Осталось: <b>{remaining}</b>\n🤖 Лимит ИИ: <b>{totalAi}</b>\n\n✅ Теперь вы можете решать тесты без ограничений и пользоваться всеми возможностями Pro!',
 };

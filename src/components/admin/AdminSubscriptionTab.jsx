@@ -118,7 +118,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
     setConfirmState({
       title: t('SUB_ADM_USER_SEARCH_TITLE'),
       message: t('SUB_ADM_CONFIRM_GRANT', { name, days, ai: aiQuota }),
-      confirmText: `+${days}k`,
+      confirmText: `+${days}${t('SUB_DAY_SHORT')}`,
       confirmVariant: 'primary',
       icon: 'solar:crown-bold-duotone',
       onConfirm: async () => {
@@ -381,10 +381,10 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                         <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
                           {!u.isActive ? (
                             [
-                              { d: 1, ai: 1, label: '+1k (1 AI)' },
-                              { d: 3, ai: 2, label: '+3k (2 AI)' },
-                              { d: 7, ai: 5, label: '+7k (5 AI)' },
-                              { d: 30, ai: 15, label: '+30k' },
+                              { d: 1, ai: 1, label: `+1${t('SUB_DAY_SHORT')} (1 AI)` },
+                              { d: 3, ai: 2, label: `+3${t('SUB_DAY_SHORT')} (2 AI)` },
+                              { d: 7, ai: 5, label: `+7${t('SUB_DAY_SHORT')} (5 AI)` },
+                              { d: 30, ai: 15, label: `+30${t('SUB_DAY_SHORT')}` },
                             ].map((preset) => (
                               <button
                                 key={preset.d}
@@ -506,7 +506,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                       const res = await adminTestTezCheck();
                       setTezTestResult(res);
                     } catch (err) {
-                      setTezTestResult({ success: false, error: err?.message || 'Error' });
+                      setTezTestResult({ success: false, error: err?.message || t('SUB_ERR_GENERIC') });
                     } finally {
                       setTestingTez(false);
                     }
@@ -690,12 +690,12 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                       {name} {b.username ? `(@${b.username})` : ''}
                     </div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      {b.tierDays}d (+{b.aiQuota} AI) • {formatTashkentDateTime(b.paidAt || b.createdAt)}
+                      {b.tierDays}{t('SUB_DAY_SHORT')} (+{b.aiQuota} AI) • {formatTashkentDateTime(b.paidAt || b.createdAt)}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
                     <div style={{ fontWeight: '800', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                      {b.amountUzs.toLocaleString('en-US')} UZS
+                      {b.amountUzs.toLocaleString('en-US')} {t('SUB_CURRENCY')}
                     </div>
                     <Badge variant={isPaid ? 'success' : 'warning'} size="sm">
                       {b.status}
@@ -725,7 +725,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                   type="text"
                   value={promoCodeInput}
                   onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
-                  placeholder="IMTIHON24"
+                  placeholder={t('ADMIN_PROMO_CODE_PH')}
                   style={{
                     flex: 1,
                     minWidth: 0,
@@ -938,7 +938,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      <span>{p.days}d • AI: {p.aiQuota ?? p.ai_quota ?? 0}</span>
+                      <span>{p.days}{t('SUB_DAY_SHORT')} • AI: {p.aiQuota ?? p.ai_quota ?? 0}</span>
                       <span>{used} / {max}</span>
                     </div>
 

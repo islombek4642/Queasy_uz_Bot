@@ -308,4 +308,6 @@ export default {
   SUB_BTN_PAY: '💳 To\'lash (Click / Payme)',
   SUB_BTN_CHECK: '✅ To\'lovni tekshirish',
   AI_CAP_TRUNCATED_NOTICE: 'ℹ️ AI uchun maksimal limit 500 ta savol — dastlabki 500 ta savol olindi ({dropped} ta ortiqcha savol qisqartirildi).',
+  SUB_ADMIN_AI_PART: ' va <b>+{ai} ta AI test</b>',
+  SUB_ADMIN_GRANTED: '👑 <b>Queasy Pro faollashtirildi!</b>\n\n🎁 Admin tomonidan <b>+{days} kun</b>{aiPart} berildi.\n\n🟢 Boshlanish vaqti: <b>{started}</b>\n📅 Tugash vaqti: <b>{expires}</b>\n⏳ Qolgan vaqt: <b>{remaining}</b>\n🤖 Jami AI limit: <b>{totalAi} ta</b>\n\n✅ Endi cheksiz test yechishingiz va barcha Pro imkoniyatlaridan foydalanishingiz mumkin!',
 };

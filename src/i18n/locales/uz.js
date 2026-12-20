@@ -565,6 +565,10 @@ export default {
   SUB_ADM_CONFIRM_GRANT: '{name} ga +{days} kun Pro (+{ai} AI) berilsinmi? Foydalanuvchiga Telegram xabar yuboriladi.',
   SUB_ADM_CONFIRM_REVOKE: '{name} ning Pro obunasi bekor qilinsinmi?',
   SUB_ADM_CONFIRM_DEL_PROMO: '{code} promokodi bazadan butunlay o\'chirilsinmi?',
+  SUB_CURRENCY: 'so\'m',
+  SUB_DAY_SHORT: 'k',
+  SUB_BILL_ERR: 'To\'lov hisobini yaratishda xatolik',
+  SUB_ERR_GENERIC: 'Xatolik yuz berdi',
 };
 
 

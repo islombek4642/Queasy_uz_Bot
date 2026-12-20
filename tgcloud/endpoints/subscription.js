@@ -2,6 +2,8 @@
 import * as sdkModule from 'sdk';
 const api = sdkModule.api || sdkModule.default?.api;
 import { CONFIG } from '../lib/constants/config.js';
+import { getMessage } from '../lib/constants/messages.js';
+import turso from '../lib/turso_client.js';
 import { isUserAdmin } from '../lib/services/admin_service.js';
 import {
   getSubscriptionStatus,
@@ -220,20 +222,14 @@ export default async function (input, ctx) {
         const granted = await grantSubscription(targetId, days, aiQuota);
         let notified = false;
         if (api && typeof api.sendMessage === 'function' && granted?.expiresAt) {
-          const tv = formatSubscriptionTimeVars(granted, 'UZ');
           try {
+            const uRow = await turso.get('SELECT lang FROM users WHERE telegram_id = ?', [targetId]);
+            const uLang = String(uRow?.lang || 'UZ').toUpperCase();
+            const tv = formatSubscriptionTimeVars(granted, uLang);
+            const aiPart = aiQuota > 0 ? getMessage('SUB_ADMIN_AI_PART', uLang, { ai: aiQuota }) : '';
             await api.sendMessage({
               chat_id: targetId,
-              text:
-                `👑 <b>Queasy Pro faollashtirildi!</b>\n\n` +
-                `🎁 Admin tomonidan <b>+${days} kun</b>` +
-                (aiQuota > 0 ? ` va <b>+${aiQuota} ta AI test</b>` : '') +
-                ` berildi.\n\n` +
-                `🟢 Boshlanish vaqti: <b>${tv.started}</b>\n` +
-                `📅 Tugash vaqti: <b>${tv.expires}</b>\n` +
-                `⏳ Qolgan vaqt: <b>${tv.remaining}</b>\n` +
-                `🤖 Jami AI limit: <b>${granted.aiQuotaRemaining} ta</b>\n\n` +
-                `✅ Endi cheksiz test yechishingiz va barcha Pro imkoniyatlaridan foydalanishingiz mumkin!`,
+              text: getMessage('SUB_ADMIN_GRANTED', uLang, { days, aiPart, ...tv }),
               parse_mode: 'HTML',
             });
             notified = true;

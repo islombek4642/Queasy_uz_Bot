@@ -561,6 +561,10 @@ export default {
   SUB_ADM_CONFIRM_GRANT: 'Grant {name} +{days}d Pro (+{ai} AI)? User will be notified via Telegram.',
   SUB_ADM_CONFIRM_REVOKE: 'Revoke Pro subscription for {name}?',
   SUB_ADM_CONFIRM_DEL_PROMO: 'Permanently delete promo code {code}?',
+  SUB_CURRENCY: 'UZS',
+  SUB_DAY_SHORT: 'd',
+  SUB_BILL_ERR: 'Failed to create payment invoice',
+  SUB_ERR_GENERIC: 'An error occurred',
 };
 
 

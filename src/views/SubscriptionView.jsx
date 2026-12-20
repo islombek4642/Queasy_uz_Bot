@@ -13,15 +13,12 @@ import {
 } from '../services/quizService.js';
 import { formatTashkentDateTime, formatRemainingTime } from '../utils/subTimeFormat.js';
 
-function formatUzs(amount) {
-  return Number(amount || 0).toLocaleString('en-US') + ' UZS';
-}
-
 export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = false, onStatusUpdated }) {
   const { t, lang } = useTranslation();
   const { tg, haptic, backButton } = useTelegram();
 
   const [status, setStatus] = useState(initialStatus);
+  const [serverTiers, setServerTiers] = useState(null);
   const [selectedDays, setSelectedDays] = useState(3);
   const [creatingBill, setCreatingBill] = useState(false);
   const [pendingBill, setPendingBill] = useState(null);
@@ -48,16 +45,19 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
       .then((res) => {
         if (res?.success && res.status) {
           setStatus(res.status);
+          if (res.tiers) setServerTiers(res.tiers);
           onStatusUpdated?.(res.status);
         }
       })
       .catch(() => {});
   }, [initialStatus]);
 
+  const formatPrice = (amount) => `${Number(amount || 0).toLocaleString('en-US')} ${t('SUB_CURRENCY')}`;
+
   const tiers = [
     {
       days: 1,
-      price: 8000,
+      price: Number(serverTiers?.[1]?.priceUzs ?? 8000),
       oldPrice: null,
       titleKey: 'SUB_TIER_1_TITLE',
       descKey: 'SUB_TIER_1_DESC',
@@ -65,7 +65,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
     },
     {
       days: 3,
-      price: 18000,
+      price: Number(serverTiers?.[3]?.priceUzs ?? 18000),
       oldPrice: '24,000',
       titleKey: 'SUB_TIER_3_TITLE',
       descKey: 'SUB_TIER_3_DESC',
@@ -73,7 +73,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
     },
     {
       days: 7,
-      price: 39000,
+      price: Number(serverTiers?.[7]?.priceUzs ?? 39000),
       oldPrice: '56,000',
       titleKey: 'SUB_TIER_7_TITLE',
       descKey: 'SUB_TIER_7_DESC',
@@ -91,7 +91,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
     try {
       const res = await createSubscriptionBill(selectedDays, window.location.href);
       if (!res?.success || !res.paymentUrl) {
-        setFeedback({ type: 'error', text: res?.error || 'Bill creation failed' });
+        setFeedback({ type: 'error', text: res?.error || t('SUB_BILL_ERR') });
         return;
       }
       setPendingBill({
@@ -107,7 +107,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
         window.open(res.paymentUrl, '_blank', 'noopener');
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: err?.message || 'Error' });
+      setFeedback({ type: 'error', text: err?.message || t('SUB_ERR_GENERIC') });
     } finally {
       setCreatingBill(false);
     }
@@ -131,7 +131,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
         setFeedback({ type: 'info', text: t('SUB_PAYMENT_PENDING') });
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: err?.message || 'Error' });
+      setFeedback({ type: 'error', text: err?.message || t('SUB_ERR_GENERIC') });
     } finally {
       setCheckingBill(false);
     }
@@ -364,7 +364,7 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
                   </div>
                 )}
                 <div style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--accent-primary)', whiteSpace: 'nowrap' }}>
-                  {formatUzs(tier.price)}
+                  {formatPrice(tier.price)}
                 </div>
               </div>
             </button>

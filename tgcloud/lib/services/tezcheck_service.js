@@ -5,10 +5,13 @@ import { CONFIG } from '../constants/config.js';
 import turso from '../turso_client.js';
 import {
   ensureSubscriptionSchema,
+  formatSubscriptionTimeVars,
   getSettingValue,
+  getSubscriptionStatus,
   getSubscriptionTiers,
   grantSubscription,
 } from './subscription_service.js';
+import { getMessage } from '../constants/messages.js';
 
 const api = sdkModule.api || sdkModule.default?.api;
 const sdkFetch = sdkModule.fetch || sdkModule.default?.fetch || globalThis.fetch;
@@ -392,9 +395,13 @@ export async function pollPendingTezCheckBills(fetchImpl = sdkFetch) {
         paid++;
         if (api && typeof api.sendMessage === 'function') {
           try {
+            const uRow = await turso.get('SELECT lang FROM users WHERE telegram_id = ?', [Number(r.userId)]);
+            const uLang = String(uRow?.lang || 'UZ').toUpperCase();
+            const st = await getSubscriptionStatus(Number(r.userId));
+            const tv = formatSubscriptionTimeVars(st, uLang);
             await api.sendMessage({
               chat_id: Number(r.userId),
-              text: `✅ <b>To'lov tasdiqlandi!</b>\n\n🌟 <b>Queasy Pro</b> (${r.tierDays} kun + ${r.aiQuota} ta AI test) faollashtirildi.`,
+              text: getMessage('SUB_ACTIVATED', uLang, { ...tv, ai: st.aiQuotaRemaining }),
               parse_mode: 'HTML',
             });
           } catch {}
