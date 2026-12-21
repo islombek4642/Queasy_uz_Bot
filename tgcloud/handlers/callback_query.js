@@ -905,18 +905,27 @@ export default async function (callbackQuery, ctx) {
       } catch {}
     }
 
-    const sessionRes = await startQuizSession(api, {
-      chatId,
-      userId,
-      quizId,
-      isGroup: false,
-      mode: ACTIONS.MODE_FULL,
-    });
-    if (sessionRes && sessionRes.success === false) {
+    try {
+      const sessionRes = await startQuizSession(api, {
+        chatId,
+        userId,
+        quizId,
+        isGroup: false,
+        mode: ACTIONS.MODE_FULL,
+      });
+      if (sessionRes && sessionRes.success === false) {
+        await api.sendMessage({
+          chat_id: chatId,
+          text: sessionRes.error || getMessage('ERR_QUIZ_EMPTY', lang),
+          parse_mode: 'HTML',
+        });
+      }
+    } catch (err) {
+      console.error('[mode_full] startQuizSession error:', err);
       await api.sendMessage({
         chat_id: chatId,
-        text: sessionRes.error || getMessage('ERR_QUIZ_EMPTY', lang),
-        parse_mode: 'HTML',
+        text: `⚠️ ${err?.message || getMessage('ERR_UNKNOWN', lang)}`,
+        reply_markup: getMainKeyboard(lang, isUserAdmin(userId)),
       });
     }
     return;
@@ -1012,18 +1021,27 @@ export default async function (callbackQuery, ctx) {
     if (messageId) {
       try { await api.deleteMessage({ chat_id: chatId, message_id: messageId }); } catch {}
     }
-    const sessionRes = await startQuizSession(api, {
-      chatId,
-      userId,
-      quizId,
-      isGroup: false,
-      mode: ACTIONS.MODE_RANGE,
-      range: [start, end],
-    });
-    if (sessionRes && sessionRes.success === false) {
+    try {
+      const sessionRes = await startQuizSession(api, {
+        chatId,
+        userId,
+        quizId,
+        isGroup: false,
+        mode: ACTIONS.MODE_RANGE,
+        range: [start, end],
+      });
+      if (sessionRes && sessionRes.success === false) {
+        await api.sendMessage({
+          chat_id: chatId,
+          text: sessionRes.error || getMessage('ERR_QUIZ_EMPTY', lang),
+          reply_markup: getMainKeyboard(lang, isUserAdmin(userId)),
+        });
+      }
+    } catch (err) {
+      console.error('[range_pick] startQuizSession error:', err);
       await api.sendMessage({
         chat_id: chatId,
-        text: sessionRes.error || getMessage('ERR_QUIZ_EMPTY', lang),
+        text: `⚠️ ${err?.message || getMessage('ERR_UNKNOWN', lang)}`,
         reply_markup: getMainKeyboard(lang, isUserAdmin(userId)),
       });
     }
