@@ -673,16 +673,18 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
     }
 
     if (pollMsg && pollMsg.poll) {
-      await updateSessionFields(
-        sessionId,
-        {
-          ...(pendingUpdates || {}),
-          lastPollId: pollMsg.poll.id,
-          lastPollMessageId: pollMsg.message_id,
-          lastPollSentAt: Math.floor(Date.now() / 1000),
-        },
-        session
-      );
+      const pollUpdates = {
+        ...(pendingUpdates || {}),
+        lastPollId: pollMsg.poll.id,
+        lastPollMessageId: pollMsg.message_id,
+        lastPollSentAt: Math.floor(Date.now() / 1000),
+      };
+      try {
+        await updateSessionFields(sessionId, pollUpdates, session);
+      } catch (dbErr) {
+        console.warn('[_trySendQuestionPoll] updateSessionFields retry:', dbErr?.message);
+        await updateSessionFields(sessionId, pollUpdates, session).catch(() => {});
+      }
       tasks.enqueue(
         'advanceGroupPollFallback',
         { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
@@ -783,7 +785,16 @@ export async function handlePollAnswer(api, pollAnswer) {
     } catch {}
   }
 
-  const session = await getActiveSessionByPollId(pollId);
+  let session = await getActiveSessionByPollId(pollId);
+  if (!session && tgUser?.id && CONFIG.TURSO?.ENABLED) {
+    const fallbackRow = await turso.get(
+      'SELECT * FROM quiz_sessions WHERE user_id = ? AND is_group = 0 AND is_active = 1 AND last_poll_id IS NULL ORDER BY id DESC LIMIT 1',
+      [Number(tgUser.id)]
+    ).catch(() => null);
+    if (fallbackRow) {
+      session = mapSessionRow(fallbackRow);
+    }
+  }
 
   if (!session) return;
 
