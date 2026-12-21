@@ -16,6 +16,7 @@ import {
   listPromoCodes,
   deactivatePromoCode,
   togglePromoCode,
+  updatePromoCode,
   deletePromoCode,
   redeemPromoCode,
   grantSubscription,
@@ -193,6 +194,23 @@ export default async function (input, ctx) {
         const code = String(input?.code || '').trim();
         await deletePromoCode(code);
         return { success: true };
+      }
+
+      case 'admin_update_promo': {
+        if (!isUserAdmin(userId)) {
+          return { success: false, error: 'FORBIDDEN' };
+        }
+        const promo = await updatePromoCode(input?.code, {
+          newCode: input?.newCode,
+          days: input?.days,
+          aiQuota: input?.aiQuota,
+          maxUses: input?.maxUses,
+          expiresInDays: input?.expiresInDays,
+        });
+        if (!promo) {
+          return { success: false, error: 'PROMO_UPDATE_FAILED' };
+        }
+        return { success: true, promo };
       }
 
       case 'admin_overview': {

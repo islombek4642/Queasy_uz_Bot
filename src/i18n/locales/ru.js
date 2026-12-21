@@ -580,6 +580,8 @@ export default {
   ERR_SERVER_CONNECTION: 'Ошибка подключения к серверу',
   BTN_REFRESH: 'Обновить',
   ERR_TG_USER_MISSING: 'Данные пользователя Telegram не найдены',
+  SUB_ADM_EDIT_PROMO: 'Редактировать промокод',
+  SUB_ADM_SAVE_BTN: 'Сохранить',
 };
 
 

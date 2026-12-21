@@ -18,6 +18,7 @@ import {
   adminListPromos,
   adminCreatePromo,
   adminTogglePromo,
+  adminUpdatePromo,
   adminDeletePromo,
 } from '../../services/quizService.js';
 import { formatTashkentDateTime, formatRemainingTime } from '../../utils/subTimeFormat.js';
@@ -35,6 +36,8 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const { t, lang } = useTranslation();
   const { haptic } = useTelegram();
   const [confirmState, setConfirmState] = useState(null);
+  const [editingPromo, setEditingPromo] = useState(null);
+  const [savingPromoEdit, setSavingPromoEdit] = useState(false);
 
   const [subTab, setSubTab] = useState('control'); // 'control' | 'pros' | 'bills' | 'promos'
   const [subRollout, setSubRollout] = useState('admin_only');
@@ -884,6 +887,37 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <button
                           type="button"
+                          aria-label={t('SUB_ADM_EDIT_PROMO')}
+                          onClick={() => {
+                            const nowSec = Math.floor(Date.now() / 1000);
+                            const remDays = p.expiresAt && Number(p.expiresAt) > nowSec
+                              ? String(Math.max(1, Math.ceil((Number(p.expiresAt) - nowSec) / 86400)))
+                              : '';
+                            setEditingPromo({
+                              origCode: p.code,
+                              newCode: p.code,
+                              days: String(p.days ?? 1),
+                              aiQuota: String(p.aiQuota ?? p.ai_quota ?? 0),
+                              maxUses: String(p.maxUses ?? p.max_uses ?? 1),
+                              expiresInDays: remDays,
+                            });
+                          }}
+                          style={{
+                            padding: '4px 6px',
+                            borderRadius: '6px',
+                            border: '1px solid var(--surface-border)',
+                            backgroundColor: 'var(--surface-card)',
+                            color: 'var(--accent-primary)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Icon icon="solar:pen-new-square-linear" width="14" height="14" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={async () => {
                             await adminTogglePromo(p.code, !isActive).catch(() => null);
                             const listRes = await adminListPromos().catch(() => null);
@@ -958,6 +992,150 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
           </Card>
         </div>
       )}
+
+      <Modal
+        isOpen={Boolean(editingPromo)}
+        onClose={() => setEditingPromo(null)}
+        title={t('SUB_ADM_EDIT_PROMO')}
+        icon="solar:pen-new-square-bold-duotone"
+        confirmText={savingPromoEdit ? '...' : t('SUB_ADM_SAVE_BTN')}
+        cancelText={t('FLASHCARDS_CANCEL_BTN')}
+        confirmVariant="primary"
+        onConfirm={async () => {
+          if (!editingPromo || savingPromoEdit) return;
+          setSavingPromoEdit(true);
+          try {
+            const res = await adminUpdatePromo({
+              code: editingPromo.origCode,
+              newCode: editingPromo.newCode.trim().toUpperCase(),
+              days: Number(editingPromo.days) || 1,
+              aiQuota: Math.max(0, Number(editingPromo.aiQuota) || 0),
+              maxUses: Math.max(1, Number(editingPromo.maxUses) || 1),
+              expiresInDays: editingPromo.expiresInDays === '' ? null : Number(editingPromo.expiresInDays),
+            });
+            if (res?.success) {
+              const listRes = await adminListPromos().catch(() => null);
+              if (listRes?.success) setPromos(listRes.promos || []);
+              setEditingPromo(null);
+            }
+          } finally {
+            setSavingPromoEdit(false);
+          }
+        }}
+        maxWidth="390px"
+      >
+        {editingPromo && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', textAlign: 'left' }}>
+            <div>
+              <div style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                {t('SUB_ADM_PROMO_CODE_LBL')}
+              </div>
+              <input
+                type="text"
+                value={editingPromo.newCode}
+                onChange={(e) => setEditingPromo((prev) => ({ ...prev, newCode: e.target.value.toUpperCase() }))}
+                style={{
+                  width: '100%',
+                  padding: '8px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--surface-border)',
+                  backgroundColor: 'var(--bg-secondary)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.84rem',
+                  fontWeight: '700',
+                  boxSizing: 'border-box',
+                }}
+              />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <div>
+                <div style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {t('SUB_ADM_PROMO_DAYS_LBL')}
+                </div>
+                <input
+                  type="number"
+                  min="1"
+                  value={editingPromo.days}
+                  onChange={(e) => setEditingPromo((prev) => ({ ...prev, days: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.84rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {t('SUB_ADM_PROMO_AI_LBL')}
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  value={editingPromo.aiQuota}
+                  onChange={(e) => setEditingPromo((prev) => ({ ...prev, aiQuota: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.84rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {t('SUB_ADM_PROMO_MAX_LBL')}
+                </div>
+                <input
+                  type="number"
+                  min="1"
+                  value={editingPromo.maxUses}
+                  onChange={(e) => setEditingPromo((prev) => ({ ...prev, maxUses: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.84rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {t('SUB_ADM_PROMO_EXP_LBL')}
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  value={editingPromo.expiresInDays}
+                  onChange={(e) => setEditingPromo((prev) => ({ ...prev, expiresInDays: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--surface-border)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.84rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         isOpen={Boolean(confirmState)}

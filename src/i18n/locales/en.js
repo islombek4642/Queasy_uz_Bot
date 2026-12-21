@@ -576,6 +576,8 @@ export default {
   ERR_SERVER_CONNECTION: 'Server connection error',
   BTN_REFRESH: 'Refresh',
   ERR_TG_USER_MISSING: 'Telegram user data not found',
+  SUB_ADM_EDIT_PROMO: 'Edit Promo Code',
+  SUB_ADM_SAVE_BTN: 'Save',
 };
 
 

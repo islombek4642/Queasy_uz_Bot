@@ -580,6 +580,8 @@ export default {
   ERR_SERVER_CONNECTION: 'Server bilan bog\'lanishda xatolik',
   BTN_REFRESH: 'Yangilash',
   ERR_TG_USER_MISSING: 'Telegram foydalanuvchi ma\'lumoti topilmadi',
+  SUB_ADM_EDIT_PROMO: 'Promokodni tahrirlash',
+  SUB_ADM_SAVE_BTN: 'Saqlash',
 };
 
 

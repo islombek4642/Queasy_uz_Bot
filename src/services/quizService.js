@@ -215,6 +215,10 @@ export async function adminDeletePromo(code) {
   return await callEndpoint('subscription', { action: 'admin_delete_promo', code });
 }
 
+export async function adminUpdatePromo(payload) {
+  return await callEndpoint('subscription', { action: 'admin_update_promo', ...payload });
+}
+
 export async function adminFetchSubOverview() {
   return await callEndpoint('subscription', { action: 'admin_overview' });
 }

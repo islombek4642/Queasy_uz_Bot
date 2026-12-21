@@ -313,6 +313,53 @@ export async function deletePromoCode(code) {
   return true;
 }
 
+export async function updatePromoCode(code, { newCode, days, aiQuota, maxUses, expiresInDays } = {}) {
+  await ensureSubscriptionSchema();
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) return null;
+
+  const existing = await turso.get('SELECT * FROM promo_codes WHERE code = ?', [cleanCode]);
+  if (!existing) return null;
+
+  const targetCode = newCode ? String(newCode).trim().toUpperCase() : cleanCode;
+  if (!targetCode) return null;
+  if (targetCode !== cleanCode) {
+    const clash = await turso.get('SELECT code FROM promo_codes WHERE code = ?', [targetCode]);
+    if (clash) return null;
+  }
+
+  const nextDays = Math.max(1, Number(days ?? existing.days) || 1);
+  const nextAi = Math.max(0, Number(aiQuota ?? existing.ai_quota) || 0);
+  const nextMax = Math.max(1, Number(maxUses ?? existing.max_uses) || 1);
+
+  let nextExpiresAt = existing.expires_at ?? null;
+  if (expiresInDays !== undefined && expiresInDays !== null && expiresInDays !== '') {
+    const expDaysNum = Number(expiresInDays);
+    if (Number.isFinite(expDaysNum)) {
+      nextExpiresAt = expDaysNum > 0 ? Math.floor(Date.now() / 1000) + Math.round(expDaysNum * 86400) : null;
+    }
+  }
+
+  if (targetCode !== cleanCode) {
+    await turso.run(
+      'INSERT INTO promo_codes (code, days, ai_quota, max_uses, used_count, expires_at, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [targetCode, nextDays, nextAi, nextMax, Number(existing.used_count || 0), nextExpiresAt, Number(existing.is_active ?? 1), Number(existing.created_at || Math.floor(Date.now() / 1000))]
+    );
+    await turso.run('UPDATE promo_redemptions SET code = ? WHERE code = ?', [targetCode, cleanCode]);
+    await turso.run('DELETE FROM promo_codes WHERE code = ?', [cleanCode]);
+  } else {
+    await turso.run(
+      'UPDATE promo_codes SET days = ?, ai_quota = ?, max_uses = ?, expires_at = ? WHERE code = ?',
+      [nextDays, nextAi, nextMax, nextExpiresAt, cleanCode]
+    );
+  }
+
+  return await turso.get(
+    'SELECT code, days, ai_quota as aiQuota, max_uses as maxUses, used_count as usedCount, expires_at as expiresAt, is_active as isActive, created_at as createdAt FROM promo_codes WHERE code = ?',
+    [targetCode]
+  );
+}
+
 export async function getAdminSubscriptionOverview() {
   if (!CONFIG.TURSO?.ENABLED) {
     return { activeProCount: 0, totalPaidCount: 0, totalRevenueUzs: 0, activeSubscribers: [], recentBills: [] };
