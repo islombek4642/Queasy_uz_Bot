@@ -68,12 +68,35 @@ function mapLobbyRow(r) {
   };
 }
 
+async function cacheSession(session) {
+  if (!session || !session.id) return;
+  try {
+    if (!session.isActive) {
+      await cache.delete(`sess:${session.id}`);
+      return;
+    }
+    await cache.set(`sess:${session.id}`, JSON.stringify(session), { ttl: 3600 });
+    if (session.lastPollId) {
+      await cache.set(`poll_sess:${session.lastPollId}`, String(session.id), { ttl: 900 });
+    }
+  } catch {}
+}
+
 export async function getSessionById(sessionId) {
   const id = Number(sessionId);
   if (!id) return null;
+  try {
+    const cached = await cache.get(`sess:${id}`);
+    if (cached) {
+      const parsed = typeof cached === 'string' ? JSON.parse(cached) : cached;
+      if (parsed && parsed.id) return parsed;
+    }
+  } catch {}
   if (CONFIG.TURSO?.ENABLED) {
     const row = await turso.get('SELECT * FROM quiz_sessions WHERE id = ?', [id]);
-    return mapSessionRow(row);
+    const mapped = mapSessionRow(row);
+    if (mapped) await cacheSession(mapped);
+    return mapped;
   }
   return await db.select().from(quizSessions).where(eq(quizSessions.id, id)).get();
 }
@@ -82,16 +105,27 @@ export async function getActiveSessionByChatId(chatId) {
   const cid = Number(chatId);
   if (CONFIG.TURSO?.ENABLED) {
     const row = await turso.get('SELECT * FROM quiz_sessions WHERE chat_id = ? AND is_active = 1 ORDER BY id DESC LIMIT 1', [cid]);
-    return mapSessionRow(row);
+    const mapped = mapSessionRow(row);
+    if (mapped) await cacheSession(mapped);
+    return mapped;
   }
   return await db.select().from(quizSessions).where(and(eq(quizSessions.chatId, cid), eq(quizSessions.isActive, true))).get();
 }
 
 async function getActiveSessionByPollId(pollId) {
   const pId = String(pollId);
+  try {
+    const cachedSid = await cache.get(`poll_sess:${pId}`);
+    if (cachedSid) {
+      const s = await getSessionById(Number(cachedSid));
+      if (s && s.isActive && String(s.lastPollId || '') === pId) return s;
+    }
+  } catch {}
   if (CONFIG.TURSO?.ENABLED) {
     const row = await turso.get('SELECT * FROM quiz_sessions WHERE last_poll_id = ? AND is_active = 1 LIMIT 1', [pId]);
-    return mapSessionRow(row);
+    const mapped = mapSessionRow(row);
+    if (mapped) await cacheSession(mapped);
+    return mapped;
   }
   return await db.select().from(quizSessions).where(and(eq(quizSessions.lastPollId, pId), eq(quizSessions.isActive, true))).get();
 }
@@ -105,7 +139,7 @@ export async function getGroupAnswersBySessionId(sessionId) {
   return await db.select().from(groupAnswers).where(eq(groupAnswers.sessionId, sid)).all();
 }
 
-async function updateSessionFields(sessionId, fields) {
+async function updateSessionFields(sessionId, fields, baseSession = null) {
   const id = Number(sessionId);
   if (CONFIG.TURSO?.ENABLED) {
     const colMap = {
@@ -129,9 +163,23 @@ async function updateSessionFields(sessionId, fields) {
     if (sets.length === 0) return;
     params.push(id);
     await turso.run(`UPDATE quiz_sessions SET ${sets.join(', ')} WHERE id = ?`, params);
-    return;
+  } else {
+    await db.update(quizSessions).set(fields).where(eq(quizSessions.id, id)).run();
   }
-  await db.update(quizSessions).set(fields).where(eq(quizSessions.id, id)).run();
+
+  try {
+    if (fields.isActive === false) {
+      await cache.delete(`sess:${id}`);
+    } else if (baseSession) {
+      await cacheSession({ ...baseSession, ...fields });
+    } else {
+      const cached = await cache.get(`sess:${id}`);
+      if (cached) {
+        const parsed = typeof cached === 'string' ? JSON.parse(cached) : cached;
+        await cacheSession({ ...parsed, ...fields });
+      }
+    }
+  } catch {}
 }
 
 export async function logAppError(source, msg, details = null) {
@@ -173,7 +221,7 @@ function shuffleQuestionOptions(options, correctOptionId) {
   };
 }
 
-export async function startQuizSession(api, { chatId, userId, quizId, isGroup = false, mode = ACTIONS.MODE_FULL, range = null, randomCount = null, lang = 'UZ' }) {
+export async function startQuizSession(api, { chatId, userId, quizId, isGroup = false, mode = ACTIONS.MODE_FULL, range = null, randomCount = null, lang = 'UZ', preloadedQuiz = null }) {
   let selectedQuestions = [];
   let timeLimit = CONFIG.POLL.DEFAULT_TIME_LIMIT;
 
@@ -256,7 +304,7 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
       };
     });
   } else {
-    const quiz = await getQuizById(quizId);
+    const quiz = preloadedQuiz || await getQuizById(quizId);
     if (!quiz || !quiz.questions || quiz.questions.length === 0) {
       return { success: false, error: getMessage('ERR_QUIZ_EMPTY', lang) };
     }
@@ -314,9 +362,26 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
     );
     const newId = ins?.lastInsertRowid ? Number(ins.lastInsertRowid) : 0;
     if (newId) {
-      session = await getSessionById(newId);
-    }
-    if (!session) {
+      session = {
+        id: newId,
+        quizId: Number(quizId || 0),
+        chatId: Number(chatId),
+        userId: Number(userId),
+        isGroup: Boolean(isGroup),
+        mode: mode || 'full',
+        currentIndex: 0,
+        totalQuestions: selectedQuestions.length,
+        correctCount: 0,
+        wrongCount: 0,
+        isActive: true,
+        lastPollId: null,
+        lastPollMessageId: null,
+        lastPollSentAt: Math.floor(Date.now() / 1000),
+        selectedQuestionsJson: selectedJson,
+        startedAt: Math.floor(Date.now() / 1000),
+      };
+      await cacheSession(session);
+    } else {
       session = await getActiveSessionByChatId(chatId);
     }
   } else {
@@ -368,14 +433,14 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
     });
   }
 
-  // Dispatch the 1st question poll
-  await sendNextQuestionPoll(api, session.id, timeLimit);
+  // Dispatch the 1st question poll (pass in-memory session to avoid extra DB round-trip)
+  await sendNextQuestionPoll(api, session.id, timeLimit, session);
 
   return { success: true, session };
 }
 
-export async function sendNextQuestionPoll(api, sessionId, customTimeLimit = null) {
-  const session = await getSessionById(sessionId);
+export async function sendNextQuestionPoll(api, sessionId, customTimeLimit = null, preloadedSession = null, pendingUpdates = null) {
+  const session = preloadedSession || await getSessionById(sessionId);
 
   if (!session || !session.isActive) return;
 
@@ -391,33 +456,40 @@ export async function sendNextQuestionPoll(api, sessionId, customTimeLimit = nul
     }
 
     if (attemptIndex >= questions.length) {
+      if (pendingUpdates) {
+        await updateSessionFields(sessionId, pendingUpdates, session);
+      }
       await finishSession(api, sessionId);
       return;
     }
 
-    if (skipAttempt > 0) {
-      // Advance index in DB before retrying
-      console.warn(`[sendNextQuestionPoll] Skipping question index ${attemptIndex - 1} (attempt ${skipAttempt}), trying index ${attemptIndex}`);
-      await updateSessionFields(sessionId, { currentIndex: attemptIndex });
-      // Refresh session from DB
-      const refreshed = await getSessionById(sessionId);
-      if (!refreshed || !refreshed.isActive) return;
+    const attemptUpdates = skipAttempt > 0
+      ? { ...(pendingUpdates || {}), currentIndex: attemptIndex }
+      : pendingUpdates;
+    const attemptSession = skipAttempt === 0
+      ? session
+      : { ...session, currentIndex: attemptIndex };
+    const attemptQ = questions[attemptIndex];
+    if (!attemptQ) {
+      if (attemptUpdates) await updateSessionFields(sessionId, attemptUpdates, session);
+      await finishSession(api, sessionId);
+      return;
     }
 
-    const attemptSession = skipAttempt === 0 ? session : await getSessionById(sessionId);
-    const attemptQ = questions[attemptIndex];
-    if (!attemptQ) { await finishSession(api, sessionId); return; }
-
     // Try sending this question
-    const sent = await _trySendQuestionPoll(api, sessionId, attemptSession, attemptQ, customTimeLimit);
+    const sent = await _trySendQuestionPoll(api, sessionId, attemptSession, attemptQ, customTimeLimit, attemptUpdates);
     if (sent === true) return; // success
     if (sent === 'RATE_LIMITED') {
+      if (attemptUpdates) await updateSessionFields(sessionId, attemptUpdates, attemptSession);
       console.warn(`[sendNextQuestionPoll] Session ${sessionId} hit rate limit, keeping session active without killing`);
       return;
     }
   }
 
   // All attempts failed
+  if (pendingUpdates) {
+    await updateSessionFields(sessionId, pendingUpdates, session);
+  }
   console.error(`[sendNextQuestionPoll] All ${MAX_SKIP} attempts failed for session ${sessionId}, finishing session`);
   await logAppError('sendNextQuestionPoll:ALL_FAILED', `All ${MAX_SKIP} attempts failed for session ${sessionId}`, {
     sessionId,
@@ -427,7 +499,7 @@ export async function sendNextQuestionPoll(api, sessionId, customTimeLimit = nul
 }
 
 // Internal: attempts to send one question poll. Returns true on success, false on failure.
-async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit = null) {
+async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit = null, pendingUpdates = null) {
 
   let timeLimit = customTimeLimit;
   let quiz = null;
@@ -601,20 +673,21 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
     }
 
     if (pollMsg && pollMsg.poll) {
-      await updateSessionFields(sessionId, {
-        lastPollId: pollMsg.poll.id,
-        lastPollMessageId: pollMsg.message_id,
-        lastPollSentAt: Math.floor(Date.now() / 1000),
-      });
-      try {
-        await tasks.enqueue(
-          'advanceGroupPollFallback',
-          { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
-          { delay: openPeriod + 3 }
-        );
-      } catch (enqueueErr) {
-        console.warn('[_trySendQuestionPoll] Fallback task enqueue skipped:', enqueueErr?.message || enqueueErr);
-      }
+      await updateSessionFields(
+        sessionId,
+        {
+          ...(pendingUpdates || {}),
+          lastPollId: pollMsg.poll.id,
+          lastPollMessageId: pollMsg.message_id,
+          lastPollSentAt: Math.floor(Date.now() / 1000),
+        },
+        session
+      );
+      tasks.enqueue(
+        'advanceGroupPollFallback',
+        { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
+        { delay: openPeriod + 3 }
+      ).catch(() => {});
       return true; // success
     }
   } catch (err) {
@@ -651,18 +724,21 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
             reply_markup: nextBtnMarkup,
           });
           if (retryPollMsg && retryPollMsg.poll) {
-            await updateSessionFields(sessionId, {
-              lastPollId: retryPollMsg.poll.id,
-              lastPollMessageId: retryPollMsg.message_id,
-              lastPollSentAt: Math.floor(Date.now() / 1000),
-            });
-            try {
-              await tasks.enqueue(
-                'advanceGroupPollFallback',
-                { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
-                { delay: openPeriod + 3 }
-              );
-            } catch {}
+            await updateSessionFields(
+              sessionId,
+              {
+                ...(pendingUpdates || {}),
+                lastPollId: retryPollMsg.poll.id,
+                lastPollMessageId: retryPollMsg.message_id,
+                lastPollSentAt: Math.floor(Date.now() / 1000),
+              },
+              session
+            );
+            tasks.enqueue(
+              'advanceGroupPollFallback',
+              { sessionId, expectedIndex: session.currentIndex, timeLimit: openPeriod },
+              { delay: openPeriod + 3 }
+            ).catch(() => {});
             return true; // success on retry
           }
         } catch (retryErr) {
@@ -794,8 +870,8 @@ export async function handlePollAnswer(api, pollAnswer) {
     const nextWrong = !isCorrect ? session.wrongCount + 1 : session.wrongCount;
 
     if (!isCorrect) {
-      // Save to user mistakes
-      await saveUserMistake(tgUser.id, currentQ, session.quizId);
+      // Save mistake without blocking the next question poll
+      saveUserMistake(tgUser.id, currentQ, session.quizId).catch(() => {});
     } else if (session.mode === ACTIONS.MODE_MISTAKES && (currentQ.mistakeId || currentQ.questionText)) {
       // If solved correctly in mistakes mode, remove this mistake from Turso Cloud & local DB
       const mId = Number(currentQ.mistakeId) || 0;
@@ -830,17 +906,20 @@ export async function handlePollAnswer(api, pollAnswer) {
       } catch {}
     }
 
-    // Atomic update to advance session index & clear lastPollId
-    await updateSessionFields(session.id, {
+    // Pass updated session + pending DB updates directly into sendNextQuestionPoll so we do 1 single DB write after sendPoll!
+    const updatedSession = {
+      ...session,
       lastPollId: null,
       correctCount: nextCorrect,
       wrongCount: nextWrong,
       currentIndex: nextIndex,
       lastPollSentAt: Math.floor(Date.now() / 1000),
+    };
+    await sendNextQuestionPoll(api, session.id, null, updatedSession, {
+      correctCount: nextCorrect,
+      wrongCount: nextWrong,
+      currentIndex: nextIndex,
     });
-
-    // Advance to next question immediately
-    await sendNextQuestionPoll(api, session.id);
   }
 }
 

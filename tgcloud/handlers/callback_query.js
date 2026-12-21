@@ -908,6 +908,7 @@ export default async function (callbackQuery, ctx) {
         quizId,
         isGroup: false,
         mode: ACTIONS.MODE_FULL,
+        preloadedQuiz: quiz,
       });
       if (sessionRes && sessionRes.success === false) {
         await api.sendMessage({
