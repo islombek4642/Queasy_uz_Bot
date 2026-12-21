@@ -136,6 +136,37 @@ export function parseLegacyFormat(lines) {
 
     if (/^\?+/.test(trimmed)) {
       const qText = trimmed.replace(/^\?+/, '').trim();
+      // Inline single-line legacy format: ?Question=Opt1#=CorrectOpt=Opt3=Opt4 (or =+ / =#)
+      const hasExplicitInlineMarker = /#=|=#|=\+/.test(qText);
+      if (qText.length > 0 && (!hasMathFormula(qText) || hasExplicitInlineMarker)) {
+        const inlineMatches = [...qText.matchAll(/(?:#=|=\+|=#|=)/g)];
+        if (inlineMatches.length >= 2 && inlineMatches.length <= 12) {
+          const inlineQ = qText.slice(0, inlineMatches[0].index).trim();
+          const inlineOpts = [];
+          let inlineCorrect = -1;
+          for (let i = 0; i < inlineMatches.length; i++) {
+            const delim = inlineMatches[i][0];
+            const start = inlineMatches[i].index + delim.length;
+            const end = i + 1 < inlineMatches.length ? inlineMatches[i + 1].index : qText.length;
+            const { text: cleanOpt, isCorrect: hasTrailing } = stripTrailingCorrectMarker(qText.slice(start, end));
+            if (delim === '#=' || delim === '=+' || delim === '=#' || hasTrailing) {
+              inlineCorrect = inlineOpts.length;
+            }
+            inlineOpts.push(cleanOpt);
+          }
+          if (inlineQ && inlineOpts.every(Boolean) && !inlineOpts.some(isMathEquationOption)) {
+            if (currentOptions.length > 0) commit();
+            currentQuestion = (pendingImage ? `${pendingImage} ` : '') + inlineQ;
+            pendingImage = '';
+            currentOptions = inlineOpts;
+            currentCorrect = inlineCorrect;
+            if (inlineCorrect >= 0 || inlineOpts.length >= 4) {
+              commit();
+            }
+            continue;
+          }
+        }
+      }
       if (currentOptions.length > 0) {
         commit();
         currentQuestion = (pendingImage ? `${pendingImage} ` : '') + qText;
