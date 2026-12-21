@@ -27,15 +27,6 @@ export default async function (input, ctx) {
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
-      let userRow = await turso.get('SELECT * FROM users WHERE telegram_id = ?', [userId]);
-      if (!userRow) {
-        await turso.run(
-          'INSERT INTO users (telegram_id, first_name, last_name, username, lang, is_blocked, created_at, last_active_at) VALUES (?, ?, ?, ?, ?, 0, unixepoch(), unixepoch())',
-          [userId, tgUser.first_name || 'Foydalanuvchi', tgUser.last_name || null, tgUser.username || null, tgUser.language_code?.toUpperCase()?.includes('RU') ? 'RU' : 'UZ']
-        );
-        userRow = await turso.get('SELECT * FROM users WHERE telegram_id = ?', [userId]);
-      }
-
       const isAdmin = isUserAdmin(userId);
       const subPromise = (!isAdmin && api && typeof api.getChatMember === 'function')
         ? Promise.race([
@@ -47,7 +38,8 @@ export default async function (input, ctx) {
           ])
         : Promise.resolve({ isSubscribed: true, missingChannels: [] });
 
-      const [rawQuizzes, xpSummary, subCheck, proSub] = await Promise.all([
+      const [initialUserRow, rawQuizzes, xpSummary, subCheck, proSub] = await Promise.all([
+        turso.get('SELECT * FROM users WHERE telegram_id = ?', [userId]),
         turso.all(`
           SELECT q.id, q.title, q.description, q.time_limit, q.shuffle_options,
                  (SELECT count(*) FROM questions qst WHERE qst.quiz_id = q.id) as question_count
@@ -66,6 +58,15 @@ export default async function (input, ctx) {
           return null;
         }),
       ]);
+
+      let userRow = initialUserRow;
+      if (!userRow) {
+        await turso.run(
+          'INSERT INTO users (telegram_id, first_name, last_name, username, lang, is_blocked, created_at, last_active_at) VALUES (?, ?, ?, ?, ?, 0, unixepoch(), unixepoch())',
+          [userId, tgUser.first_name || 'Foydalanuvchi', tgUser.last_name || null, tgUser.username || null, tgUser.language_code?.toUpperCase()?.includes('RU') ? 'RU' : 'UZ']
+        );
+        userRow = await turso.get('SELECT * FROM users WHERE telegram_id = ?', [userId]);
+      }
 
       const myQuizzes = (rawQuizzes || []).map(q => ({
         id: q.id,

@@ -488,30 +488,32 @@ export default async function (message, ctx) {
   // 2. Private chat handling
   if (!fromUser) return;
 
-  // Upsert user
-  const user = await getOrCreateUser(fromUser);
-  if (!user || user.isBlocked) return;
-
-  const lang = user.lang || CONFIG.I18N.DEFAULT_LANG;
   const isAdmin = isUserAdmin(fromUser.id);
   const text = message.text?.trim() || '';
 
+  // Run initial user upsert, forced-sub check, and FSM state lookup in parallel
+  const [user, subCheck, userState] = await Promise.all([
+    getOrCreateUser(fromUser),
+    !isAdmin ? checkUserSubscribed(api, fromUser.id) : Promise.resolve({ isSubscribed: true, missingChannels: [] }),
+    getUserState(fromUser.id),
+  ]);
+
+  if (!user || user.isBlocked) return;
+
+  const lang = user.lang || CONFIG.I18N.DEFAULT_LANG;
+
   // Forced Subscription Check (Skip for admins)
-  if (!isAdmin) {
-    const subCheck = await checkUserSubscribed(api, fromUser.id);
-    if (!subCheck.isSubscribed) {
-      await api.sendMessage({
-        chat_id: chatId,
-        text: getMessage('FORCE_SUB_PROMPT', lang),
-        parse_mode: 'HTML',
-        reply_markup: getSubscribeKeyboard(subCheck.missingChannels, lang),
-      });
-      return;
-    }
+  if (!isAdmin && !subCheck.isSubscribed) {
+    await api.sendMessage({
+      chat_id: chatId,
+      text: getMessage('FORCE_SUB_PROMPT', lang),
+      parse_mode: 'HTML',
+      reply_markup: getSubscribeKeyboard(subCheck.missingChannels, lang),
+    });
+    return;
   }
 
-  // Get current user FSM state
-  const { state, data } = await getUserState(fromUser.id);
+  const { state, data } = userState;
 
   // Admin-only: handle user selection from personal chats for cloning a quiz
   if (state === STATES.ADMIN_CLONE_TO_USER && isAdmin && (message.users_shared || message.user_shared)) {

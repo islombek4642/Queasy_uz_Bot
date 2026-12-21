@@ -91,22 +91,36 @@ export async function getSettingValue(key, fallback = null) {
   }
 }
 
+let _rolloutCache = null; // { value, expiresAt }
+let _tiersCache = null; // { value, expiresAt }
+const SUB_SETTINGS_CACHE_TTL_MS = 15000;
+
 export async function setSettingValue(key, value) {
   if (!CONFIG.TURSO?.ENABLED) return;
   await turso.run(
     'INSERT INTO bot_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
     [key, String(value)]
   );
+  if (key === 'subscription_rollout_mode') _rolloutCache = null;
+  if (key.startsWith('sub_')) _tiersCache = null;
 }
 
 export async function getRolloutMode() {
+  const now = Date.now();
+  if (_rolloutCache && _rolloutCache.expiresAt > now) {
+    return _rolloutCache.value;
+  }
   const mode = await getSettingValue('subscription_rollout_mode', CONFIG.SUBSCRIPTION.DEFAULT_ROLLOUT_MODE);
-  return mode === 'public' ? 'public' : 'admin_only';
+  const clean = mode === 'public' ? 'public' : 'admin_only';
+  _rolloutCache = { value: clean, expiresAt: now + SUB_SETTINGS_CACHE_TTL_MS };
+  return clean;
 }
 
 export async function setRolloutMode(mode) {
   const clean = mode === 'public' ? 'public' : 'admin_only';
+  _rolloutCache = { value: clean, expiresAt: Date.now() + SUB_SETTINGS_CACHE_TTL_MS };
   await setSettingValue('subscription_rollout_mode', clean);
+  _rolloutCache = { value: clean, expiresAt: Date.now() + SUB_SETTINGS_CACHE_TTL_MS };
   return clean;
 }
 
@@ -121,6 +135,10 @@ export async function isSubscriptionEnforcedForUser(userId) {
 }
 
 export async function getSubscriptionTiers() {
+  const now = Date.now();
+  if (_tiersCache && _tiersCache.expiresAt > now) {
+    return _tiersCache.value;
+  }
   const tiers = { ...CONFIG.SUBSCRIPTION.TIERS };
   const map = {};
   if (CONFIG.TURSO?.ENABLED) {
@@ -142,6 +160,7 @@ export async function getSubscriptionTiers() {
       aiQuota: q !== null && Number(q) >= 0 ? Number(q) : tiers[days].aiQuota,
     };
   }
+  _tiersCache = { value: tiers, expiresAt: now + SUB_SETTINGS_CACHE_TTL_MS };
   return tiers;
 }
 
@@ -169,18 +188,26 @@ export async function getSubscriptionStatus(userId) {
   const nowSec = Math.floor(Date.now() / 1000);
   const dateKey = getTashkentDateKey();
 
-  const fetchUserAndDaily = () =>
-    Promise.all([
+  const fetchUserAndDaily = async () => {
+    const [mode, batchRes] = await Promise.all([
       getRolloutMode(),
-      turso.get(
-        'SELECT subscription_started_at as startedAt, subscription_expires_at as exp, ai_quota_remaining as aiq, free_quizzes_remaining as freeRem FROM users WHERE telegram_id = ?',
-        [uid]
-      ),
-      turso.get(
-        'SELECT used_count as cnt FROM daily_free_usage WHERE user_id = ? AND date_key = ?',
-        [uid, dateKey]
-      ),
+      turso.batch([
+        {
+          sql: 'SELECT subscription_started_at as startedAt, subscription_expires_at as exp, ai_quota_remaining as aiq, free_quizzes_remaining as freeRem FROM users WHERE telegram_id = ?',
+          params: [uid],
+        },
+        {
+          sql: 'SELECT used_count as cnt FROM daily_free_usage WHERE user_id = ? AND date_key = ?',
+          params: [uid, dateKey],
+        },
+      ]),
     ]);
+    return [
+      mode,
+      batchRes?.[0]?.rows?.[0] || null,
+      batchRes?.[1]?.rows?.[0] || null,
+    ];
+  };
 
   let rolloutMode, row, dailyRow;
   try {
