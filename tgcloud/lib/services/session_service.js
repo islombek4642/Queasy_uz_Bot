@@ -13,9 +13,126 @@ import { getStopKeyboard } from '../keyboards/mode_keyboard.js';
 import { truncateQuestion, truncateOption, truncateExplanation, escapeHtml, formatParticipantName } from '../utils/poll_helpers.js';
 import { sanitizeQuestionText, sanitizeOptionsList } from '../parsers/sanitizer.js';
 import { getMediaChannel } from './admin_service.js';
-import { getOrCreateUser } from './user_service.js';
+import { getOrCreateUser, getUser } from './user_service.js';
 import { hasMathFormula, renderAndUploadFormula, generateLatexImageUrl, latexToReadableText } from '../parsers/math_engine.js';
 import turso from '../turso_client.js';
+
+function mapSessionRow(r) {
+  if (!r) return null;
+  return {
+    id: Number(r.id),
+    quizId: Number(r.quiz_id !== undefined ? r.quiz_id : (r.quizId || 0)),
+    chatId: Number(r.chat_id !== undefined ? r.chat_id : (r.chatId || 0)),
+    userId: Number(r.user_id !== undefined ? r.user_id : (r.userId || 0)),
+    isGroup: Boolean(r.is_group !== undefined ? r.is_group : r.isGroup),
+    mode: r.mode || 'full',
+    currentIndex: Number(r.current_index !== undefined ? r.current_index : (r.currentIndex || 0)),
+    totalQuestions: Number(r.total_questions !== undefined ? r.total_questions : (r.totalQuestions || 0)),
+    correctCount: Number(r.correct_count !== undefined ? r.correct_count : (r.correctCount || 0)),
+    wrongCount: Number(r.wrong_count !== undefined ? r.wrong_count : (r.wrongCount || 0)),
+    isActive: Boolean(r.is_active !== undefined ? r.is_active : r.isActive),
+    lastPollId: r.last_poll_id !== undefined ? r.last_poll_id : (r.lastPollId ?? null),
+    lastPollMessageId: r.last_poll_msg_id !== undefined ? r.last_poll_msg_id : (r.lastPollMessageId ?? null),
+    lastPollSentAt: r.last_poll_sent_at !== undefined ? r.last_poll_sent_at : (r.lastPollSentAt ?? null),
+    selectedQuestionsJson: r.selected_questions_json !== undefined ? r.selected_questions_json : (r.selectedQuestionsJson ?? '[]'),
+    startedAt: r.started_at !== undefined ? r.started_at : (r.startedAt ?? null),
+  };
+}
+
+function mapGroupAnswerRow(r) {
+  if (!r) return null;
+  return {
+    id: Number(r.id),
+    sessionId: Number(r.session_id !== undefined ? r.session_id : r.sessionId),
+    pollId: r.poll_id !== undefined ? r.poll_id : r.pollId,
+    userId: Number(r.user_id !== undefined ? r.user_id : r.userId),
+    userName: r.user_name !== undefined ? r.user_name : r.userName,
+    questionIndex: Number(r.question_index !== undefined ? r.question_index : r.questionIndex),
+    isCorrect: Boolean(r.is_correct !== undefined ? r.is_correct : r.isCorrect),
+    timeTaken: Number(r.time_taken !== undefined ? r.time_taken : (r.timeTaken || 0)),
+    answeredAt: r.answered_at !== undefined ? r.answered_at : r.answeredAt,
+  };
+}
+
+function mapLobbyRow(r) {
+  if (!r) return null;
+  return {
+    id: Number(r.id),
+    chatId: Number(r.chat_id !== undefined ? r.chat_id : r.chatId),
+    messageId: r.message_id !== undefined ? r.message_id : (r.messageId ?? null),
+    quizId: Number(r.quiz_id !== undefined ? r.quiz_id : r.quizId),
+    ownerId: Number(r.owner_id !== undefined ? r.owner_id : r.ownerId),
+    status: r.status || 'waiting',
+    readyUsersJson: r.ready_users_json !== undefined ? r.ready_users_json : (r.readyUsersJson || '[]'),
+    createdAt: r.created_at !== undefined ? r.created_at : r.createdAt,
+  };
+}
+
+export async function getSessionById(sessionId) {
+  const id = Number(sessionId);
+  if (!id) return null;
+  if (CONFIG.TURSO?.ENABLED) {
+    const row = await turso.get('SELECT * FROM quiz_sessions WHERE id = ?', [id]);
+    return mapSessionRow(row);
+  }
+  return await db.select().from(quizSessions).where(eq(quizSessions.id, id)).get();
+}
+
+export async function getActiveSessionByChatId(chatId) {
+  const cid = Number(chatId);
+  if (CONFIG.TURSO?.ENABLED) {
+    const row = await turso.get('SELECT * FROM quiz_sessions WHERE chat_id = ? AND is_active = 1 ORDER BY id DESC LIMIT 1', [cid]);
+    return mapSessionRow(row);
+  }
+  return await db.select().from(quizSessions).where(and(eq(quizSessions.chatId, cid), eq(quizSessions.isActive, true))).get();
+}
+
+async function getActiveSessionByPollId(pollId) {
+  const pId = String(pollId);
+  if (CONFIG.TURSO?.ENABLED) {
+    const row = await turso.get('SELECT * FROM quiz_sessions WHERE last_poll_id = ? AND is_active = 1 LIMIT 1', [pId]);
+    return mapSessionRow(row);
+  }
+  return await db.select().from(quizSessions).where(and(eq(quizSessions.lastPollId, pId), eq(quizSessions.isActive, true))).get();
+}
+
+export async function getGroupAnswersBySessionId(sessionId) {
+  const sid = Number(sessionId);
+  if (CONFIG.TURSO?.ENABLED) {
+    const rows = await turso.all('SELECT * FROM group_answers WHERE session_id = ?', [sid]);
+    return (rows || []).map(mapGroupAnswerRow);
+  }
+  return await db.select().from(groupAnswers).where(eq(groupAnswers.sessionId, sid)).all();
+}
+
+async function updateSessionFields(sessionId, fields) {
+  const id = Number(sessionId);
+  if (CONFIG.TURSO?.ENABLED) {
+    const colMap = {
+      currentIndex: 'current_index',
+      correctCount: 'correct_count',
+      wrongCount: 'wrong_count',
+      isActive: 'is_active',
+      lastPollId: 'last_poll_id',
+      lastPollMessageId: 'last_poll_msg_id',
+      lastPollSentAt: 'last_poll_sent_at',
+      selectedQuestionsJson: 'selected_questions_json',
+    };
+    const sets = [];
+    const params = [];
+    for (const [k, v] of Object.entries(fields)) {
+      const col = colMap[k];
+      if (!col) continue;
+      sets.push(`${col} = ?`);
+      params.push(k === 'isActive' ? (v ? 1 : 0) : v);
+    }
+    if (sets.length === 0) return;
+    params.push(id);
+    await turso.run(`UPDATE quiz_sessions SET ${sets.join(', ')} WHERE id = ?`, params);
+    return;
+  }
+  await db.update(quizSessions).set(fields).where(eq(quizSessions.id, id)).run();
+}
 
 export async function logAppError(source, msg, details = null) {
   try {
@@ -183,118 +300,71 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
     return { success: false, error: getMessage('ERR_QUIZ_EMPTY', lang) };
   }
 
-  // Clean up previous inactive sessions globally & deactivate any active sessions in this chat to prevent SQLite disk bloat
-  const reclaimLocalDbSpace = async (aggressive = false) => {
-    const staleCutoff = Math.floor(Date.now() / 1000) - 7200;
-    const stmts = [
-      sql`DELETE FROM quiz_sessions WHERE is_active = 0`,
-      sql`DELETE FROM quiz_sessions WHERE is_active = 1 AND ((last_poll_sent_at IS NOT NULL AND last_poll_sent_at < ${staleCutoff}) OR (last_poll_sent_at IS NULL AND started_at < ${staleCutoff}))`,
-      sql`DELETE FROM group_answers WHERE session_id NOT IN (SELECT id FROM quiz_sessions)`,
-      sql`DELETE FROM app_errors`,
-    ];
-    if (aggressive && CONFIG.TURSO?.ENABLED) {
-      stmts.push(
-        sql`DELETE FROM questions`,
-        sql`DELETE FROM quizzes`,
-        sql`DELETE FROM user_mistakes`
-      );
-    }
-    for (const stmt of stmts) {
-      try {
-        await db.run(stmt);
-      } catch {}
-    }
-  };
+  let session = null;
+  const selectedJson = JSON.stringify(selectedQuestions);
 
-  await reclaimLocalDbSpace(false);
-  try {
+  if (CONFIG.TURSO?.ENABLED) {
+    await turso.run(
+      'UPDATE quiz_sessions SET is_active = 0 WHERE chat_id = ? AND is_active = 1',
+      [chatId]
+    );
+    const ins = await turso.run(
+      'INSERT INTO quiz_sessions (quiz_id, chat_id, user_id, is_group, mode, current_index, total_questions, correct_count, wrong_count, is_active, last_poll_sent_at, selected_questions_json, started_at) VALUES (?, ?, ?, ?, ?, 0, ?, 0, 0, 1, unixepoch(), ?, unixepoch())',
+      [quizId || 0, chatId, userId, isGroup ? 1 : 0, mode || 'full', selectedQuestions.length, selectedJson]
+    );
+    const newId = ins?.lastInsertRowid ? Number(ins.lastInsertRowid) : 0;
+    if (newId) {
+      session = await getSessionById(newId);
+    }
+    if (!session) {
+      session = await getActiveSessionByChatId(chatId);
+    }
+  } else {
+    try {
+      await db.run(sql`DELETE FROM group_answers WHERE session_id IN (SELECT id FROM quiz_sessions WHERE chat_id = ${chatId} AND is_active = 0)`);
+      await db.delete(quizSessions).where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, false))).run();
+    } catch {}
     await db
       .update(quizSessions)
       .set({ isActive: false })
       .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
       .run();
-  } catch (updErr) {
-    if (/full|disk/i.test(String(updErr?.message || ''))) {
-      await reclaimLocalDbSpace(true);
-      await db
-        .update(quizSessions)
-        .set({ isActive: false })
-        .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
-        .run();
-    } else {
-      throw updErr;
-    }
-  }
 
-  if (CONFIG.TURSO?.ENABLED) {
-    try {
-      await turso.run(
-        'UPDATE quiz_sessions SET is_active = 0 WHERE chat_id = ? AND is_active = 1',
-        [chatId]
-      );
-    } catch (err) {
-      console.warn('[session_service] Turso deactivate error:', err.message);
-    }
-  }
+    await db
+      .insert(quizSessions)
+      .values({
+        quizId: quizId || 0,
+        chatId,
+        userId,
+        isGroup,
+        mode,
+        currentIndex: 0,
+        totalQuestions: selectedQuestions.length,
+        correctCount: 0,
+        wrongCount: 0,
+        isActive: true,
+        selectedQuestionsJson: selectedJson,
+      })
+      .run();
 
-  // Insert new session (with automatic local SQLite space reclaim if disk is full)
-  const sessionRowValues = {
-    quizId: quizId || 0,
-    chatId,
-    userId,
-    isGroup,
-    mode,
-    currentIndex: 0,
-    totalQuestions: selectedQuestions.length,
-    correctCount: 0,
-    wrongCount: 0,
-    isActive: true,
-    selectedQuestionsJson: JSON.stringify(selectedQuestions),
-  };
-  try {
-    await db.insert(quizSessions).values(sessionRowValues).run();
-  } catch (insErr) {
-    if (/full|disk/i.test(String(insErr?.message || ''))) {
-      console.warn('[session_service] Local SQLite full, reclaiming space and retrying...');
-      await reclaimLocalDbSpace(true);
-      await db.insert(quizSessions).values(sessionRowValues).run();
-    } else {
-      throw insErr;
-    }
+    session = await db
+      .select()
+      .from(quizSessions)
+      .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
+      .orderBy(desc(quizSessions.id))
+      .limit(1)
+      .get();
   }
-
-  if (CONFIG.TURSO?.ENABLED) {
-    try {
-      await turso.run(
-        'INSERT INTO quiz_sessions (quiz_id, chat_id, user_id, is_group, mode, current_index, total_questions, correct_count, wrong_count, is_active, last_poll_sent_at, started_at) VALUES (?, ?, ?, ?, ?, 0, ?, 0, 0, 1, unixepoch(), unixepoch())',
-        [quizId || 0, chatId, userId, isGroup ? 1 : 0, mode || 'full', selectedQuestions.length]
-      );
-    } catch (err) {
-      console.warn('[session_service] Turso startQuizSession insert error:', err.message);
-    }
-  }
-
-  const session = await db
-    .select()
-    .from(quizSessions)
-    .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
-    .orderBy(desc(quizSessions.id))
-    .limit(1)
-    .get();
 
   // Send Stop Keyboard immediately in solo mode
   if (!isGroup) {
-    const user = await db
-      .select()
-      .from(users)
-      .where(eq(users.telegramId, userId))
-      .get();
-    const lang = user?.lang || 'UZ';
+    const user = await getUser(userId);
+    const userLang = user?.lang || lang || 'UZ';
 
     await api.sendMessage({
       chat_id: chatId,
-      text: getMessage('QUIZ_STARTING', lang),
-      reply_markup: getStopKeyboard(lang),
+      text: getMessage('QUIZ_STARTING', userLang),
+      reply_markup: getStopKeyboard(userLang),
     });
   }
 
@@ -305,11 +375,7 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
 }
 
 export async function sendNextQuestionPoll(api, sessionId, customTimeLimit = null) {
-  const session = await db
-    .select()
-    .from(quizSessions)
-    .where(eq(quizSessions.id, sessionId))
-    .get();
+  const session = await getSessionById(sessionId);
 
   if (!session || !session.isActive) return;
 
@@ -332,13 +398,13 @@ export async function sendNextQuestionPoll(api, sessionId, customTimeLimit = nul
     if (skipAttempt > 0) {
       // Advance index in DB before retrying
       console.warn(`[sendNextQuestionPoll] Skipping question index ${attemptIndex - 1} (attempt ${skipAttempt}), trying index ${attemptIndex}`);
-      await db.update(quizSessions).set({ currentIndex: attemptIndex }).where(eq(quizSessions.id, sessionId)).run();
+      await updateSessionFields(sessionId, { currentIndex: attemptIndex });
       // Refresh session from DB
-      const refreshed = await db.select().from(quizSessions).where(eq(quizSessions.id, sessionId)).get();
+      const refreshed = await getSessionById(sessionId);
       if (!refreshed || !refreshed.isActive) return;
     }
 
-    const attemptSession = skipAttempt === 0 ? session : await db.select().from(quizSessions).where(eq(quizSessions.id, sessionId)).get();
+    const attemptSession = skipAttempt === 0 ? session : await getSessionById(sessionId);
     const attemptQ = questions[attemptIndex];
     if (!attemptQ) { await finishSession(api, sessionId); return; }
 
@@ -535,21 +601,11 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
     }
 
     if (pollMsg && pollMsg.poll) {
-      await db
-        .update(quizSessions)
-        .set({
-          lastPollId: pollMsg.poll.id,
-          lastPollMessageId: pollMsg.message_id,
-          lastPollSentAt: Math.floor(Date.now() / 1000),
-        })
-        .where(eq(quizSessions.id, sessionId))
-        .run();
-      if (CONFIG.TURSO?.ENABLED) {
-        turso.run(
-          'UPDATE quiz_sessions SET last_poll_sent_at = unixepoch(), current_index = ? WHERE chat_id = ? AND is_active = 1',
-          [session.currentIndex, session.chatId]
-        ).catch(() => {});
-      }
+      await updateSessionFields(sessionId, {
+        lastPollId: pollMsg.poll.id,
+        lastPollMessageId: pollMsg.message_id,
+        lastPollSentAt: Math.floor(Date.now() / 1000),
+      });
       try {
         await tasks.enqueue(
           'advanceGroupPollFallback',
@@ -595,21 +651,11 @@ async function _trySendQuestionPoll(api, sessionId, session, q, customTimeLimit 
             reply_markup: nextBtnMarkup,
           });
           if (retryPollMsg && retryPollMsg.poll) {
-            await db
-              .update(quizSessions)
-              .set({
-                lastPollId: retryPollMsg.poll.id,
-                lastPollMessageId: retryPollMsg.message_id,
-                lastPollSentAt: Math.floor(Date.now() / 1000),
-              })
-              .where(eq(quizSessions.id, sessionId))
-              .run();
-            if (CONFIG.TURSO?.ENABLED) {
-              turso.run(
-                'UPDATE quiz_sessions SET last_poll_sent_at = unixepoch(), current_index = ? WHERE chat_id = ? AND is_active = 1',
-                [session.currentIndex, session.chatId]
-              ).catch(() => {});
-            }
+            await updateSessionFields(sessionId, {
+              lastPollId: retryPollMsg.poll.id,
+              lastPollMessageId: retryPollMsg.message_id,
+              lastPollSentAt: Math.floor(Date.now() / 1000),
+            });
             try {
               await tasks.enqueue(
                 'advanceGroupPollFallback',
@@ -661,11 +707,7 @@ export async function handlePollAnswer(api, pollAnswer) {
     } catch {}
   }
 
-  const session = await db
-    .select()
-    .from(quizSessions)
-    .where(and(eq(quizSessions.lastPollId, pollId), eq(quizSessions.isActive, true)))
-    .get();
+  const session = await getActiveSessionByPollId(pollId);
 
   if (!session) return;
 
@@ -693,32 +735,47 @@ export async function handlePollAnswer(api, pollAnswer) {
     const ansCacheKey = `ga:${session.id}:${session.currentIndex}:${tgUser.id}`;
     const alreadyCached = await cache.get(ansCacheKey).catch(() => null);
     if (!alreadyCached) {
-      const existingAnswer = await db
-        .select({ id: groupAnswers.id })
-        .from(groupAnswers)
-        .where(
-          and(
-            eq(groupAnswers.sessionId, session.id),
-            eq(groupAnswers.questionIndex, session.currentIndex),
-            eq(groupAnswers.userId, tgUser.id)
+      let existingAnswer = null;
+      if (CONFIG.TURSO?.ENABLED) {
+        existingAnswer = await turso.get(
+          'SELECT id FROM group_answers WHERE session_id = ? AND question_index = ? AND user_id = ? LIMIT 1',
+          [session.id, session.currentIndex, Number(tgUser.id)]
+        );
+      } else {
+        existingAnswer = await db
+          .select({ id: groupAnswers.id })
+          .from(groupAnswers)
+          .where(
+            and(
+              eq(groupAnswers.sessionId, session.id),
+              eq(groupAnswers.questionIndex, session.currentIndex),
+              eq(groupAnswers.userId, tgUser.id)
+            )
           )
-        )
-        .get();
+          .get();
+      }
 
       if (!existingAnswer) {
         await cache.set(ansCacheKey, 1, { ttl: 300 }).catch(() => {});
-        await db
-          .insert(groupAnswers)
-          .values({
-            sessionId: session.id,
-            pollId,
-            userId: tgUser.id,
-            userName,
-            questionIndex: session.currentIndex,
-            isCorrect,
-            timeTaken,
-          })
-          .run();
+        if (CONFIG.TURSO?.ENABLED) {
+          await turso.run(
+            'INSERT INTO group_answers (session_id, poll_id, user_id, user_name, question_index, is_correct, time_taken, answered_at) VALUES (?, ?, ?, ?, ?, ?, ?, unixepoch())',
+            [session.id, pollId, Number(tgUser.id), userName, session.currentIndex, isCorrect ? 1 : 0, timeTaken]
+          );
+        } else {
+          await db
+            .insert(groupAnswers)
+            .values({
+              sessionId: session.id,
+              pollId,
+              userId: tgUser.id,
+              userName,
+              questionIndex: session.currentIndex,
+              isCorrect,
+              timeTaken,
+            })
+            .run();
+        }
 
         // If answer was incorrect, record in userMistakes so they can review in private chat
         if (!isCorrect) {
@@ -774,23 +831,13 @@ export async function handlePollAnswer(api, pollAnswer) {
     }
 
     // Atomic update to advance session index & clear lastPollId
-    await db
-      .update(quizSessions)
-      .set({
-        lastPollId: null,
-        correctCount: nextCorrect,
-        wrongCount: nextWrong,
-        currentIndex: nextIndex,
-      })
-      .where(eq(quizSessions.id, session.id))
-      .run();
-
-    if (CONFIG.TURSO?.ENABLED && session.chatId) {
-      turso.run(
-        'UPDATE quiz_sessions SET correct_count = ?, wrong_count = ?, current_index = ?, last_poll_sent_at = unixepoch() WHERE chat_id = ? AND is_active = 1',
-        [nextCorrect, nextWrong, nextIndex, session.chatId]
-      ).catch(() => {});
-    }
+    await updateSessionFields(session.id, {
+      lastPollId: null,
+      correctCount: nextCorrect,
+      wrongCount: nextWrong,
+      currentIndex: nextIndex,
+      lastPollSentAt: Math.floor(Date.now() / 1000),
+    });
 
     // Advance to next question immediately
     await sendNextQuestionPoll(api, session.id);
@@ -857,12 +904,20 @@ async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
       const justFinishedIndex = Number(nextIndex) - 1;
       if (justFinishedIndex >= 2) {
         const recentWindow = [justFinishedIndex, justFinishedIndex - 1, justFinishedIndex - 2];
-        const anyAnswer = await db
-          .select({ id: groupAnswers.id })
-          .from(groupAnswers)
-          .where(and(eq(groupAnswers.sessionId, session.id), inArray(groupAnswers.questionIndex, recentWindow)))
-          .limit(1)
-          .get();
+        let anyAnswer = null;
+        if (CONFIG.TURSO?.ENABLED) {
+          anyAnswer = await turso.get(
+            'SELECT id FROM group_answers WHERE session_id = ? AND question_index IN (?, ?, ?) LIMIT 1',
+            [session.id, ...recentWindow]
+          );
+        } else {
+          anyAnswer = await db
+            .select({ id: groupAnswers.id })
+            .from(groupAnswers)
+            .where(and(eq(groupAnswers.sessionId, session.id), inArray(groupAnswers.questionIndex, recentWindow)))
+            .limit(1)
+            .get();
+        }
         shouldStop = !anyAnswer;
       }
     } else {
@@ -873,17 +928,7 @@ async function _shouldAutoStopOnTimeout(api, session, nextIndex) {
     if (shouldStop) {
       try { await cache.delete(`session_misses:${session.id}`); } catch {}
       const resumeIndex = Math.max(0, Number(nextIndex) - 3);
-      await db
-        .update(quizSessions)
-        .set({ currentIndex: resumeIndex })
-        .where(eq(quizSessions.id, session.id))
-        .run();
-      if (CONFIG.TURSO?.ENABLED && session.chatId) {
-        await turso.run(
-          'UPDATE quiz_sessions SET current_index = ? WHERE chat_id = ? AND is_active = 1',
-          [resumeIndex, session.chatId]
-        ).catch(() => {});
-      }
+      await updateSessionFields(session.id, { currentIndex: resumeIndex });
       const lang = session.lang || 'UZ';
       try {
         await _sendMessageWithRetry(api, {
@@ -927,18 +972,24 @@ async function _stopPreviousGroupPoll(api, session, alreadyClosedByTelegram = fa
 }
 
 export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, fromIndex = null, isAutoTimeout = false) {
-  let session = await db
-    .select()
-    .from(quizSessions)
-    .where(and(eq(quizSessions.id, sessionIdOrChatId), eq(quizSessions.isActive, true)))
-    .get();
-
-  if (!session) {
+  let session = null;
+  if (CONFIG.TURSO?.ENABLED) {
+    const s = await getSessionById(sessionIdOrChatId);
+    session = s && s.isActive ? s : await getActiveSessionByChatId(sessionIdOrChatId);
+  } else {
     session = await db
       .select()
       .from(quizSessions)
-      .where(and(eq(quizSessions.chatId, sessionIdOrChatId), eq(quizSessions.isActive, true)))
+      .where(and(eq(quizSessions.id, sessionIdOrChatId), eq(quizSessions.isActive, true)))
       .get();
+
+    if (!session) {
+      session = await db
+        .select()
+        .from(quizSessions)
+        .where(and(eq(quizSessions.chatId, sessionIdOrChatId), eq(quizSessions.isActive, true)))
+        .get();
+    }
   }
 
   if (!session) return;
@@ -958,17 +1009,23 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
     const roundTimeLimit = quiz?.timeLimit || timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
 
     // Atomik CAS: Faqat currentIndex kutilgan holatda bo'lsagina yangilaymiz (orqama-ketin 2 marta bosilsa savol tashlab ketmaydi)
-    const whereCond = fromIndex !== null
-      ? and(eq(quizSessions.id, session.id), eq(quizSessions.currentIndex, fromIndex))
-      : and(eq(quizSessions.id, session.id), eq(quizSessions.currentIndex, session.currentIndex));
+    const expectedIdx = fromIndex !== null ? fromIndex : session.currentIndex;
+    let affected = -1;
+    if (CONFIG.TURSO?.ENABLED) {
+      const res = await turso.run(
+        'UPDATE quiz_sessions SET current_index = ?, last_poll_id = NULL WHERE id = ? AND current_index = ?',
+        [nextIndex, session.id, expectedIdx]
+      );
+      affected = res?.rowsAffected ?? -1;
+    } else {
+      const res = await db
+        .update(quizSessions)
+        .set({ currentIndex: nextIndex, lastPollId: null })
+        .where(and(eq(quizSessions.id, session.id), eq(quizSessions.currentIndex, expectedIdx)))
+        .run();
+      affected = res?.rowsAffected ?? res?.changes ?? -1;
+    }
 
-    const res = await db
-      .update(quizSessions)
-      .set({ currentIndex: nextIndex, lastPollId: null })
-      .where(whereCond)
-      .run();
-
-    const affected = res?.rowsAffected ?? res?.changes ?? -1;
     if (affected === 0) {
       console.log(`[advanceGroupRound] Concurrent advance detected (affected=0), aborting`);
       return;
@@ -983,27 +1040,30 @@ export async function advanceGroupRound(api, sessionIdOrChatId, timeLimit = 30, 
 
 export async function advanceGroupRoundByPollId(api, pollId) {
   const pId = String(pollId);
-  const session = await db
-    .select()
-    .from(quizSessions)
-    .where(and(eq(quizSessions.lastPollId, pId), eq(quizSessions.isActive, true)))
-    .get();
+  const session = await getActiveSessionByPollId(pId);
 
   if (!session) return;
 
   const nextIndex = session.currentIndex + 1;
   // Clear lastPollId atomically so duplicate poll updates don't trigger twice
-  const res = await db
-    .update(quizSessions)
-    .set({
-      currentIndex: nextIndex,
-      lastPollId: null,
-    })
-    .where(and(eq(quizSessions.id, session.id), eq(quizSessions.lastPollId, pId)))
-    .run();
-
-  // Use nullish coalescing: prefer rowsAffected, fall back to changes
-  const affected = res?.rowsAffected ?? res?.changes ?? -1;
+  let affected = -1;
+  if (CONFIG.TURSO?.ENABLED) {
+    const res = await turso.run(
+      'UPDATE quiz_sessions SET current_index = ?, last_poll_id = NULL WHERE id = ? AND last_poll_id = ?',
+      [nextIndex, session.id, pId]
+    );
+    affected = res?.rowsAffected ?? -1;
+  } else {
+    const res = await db
+      .update(quizSessions)
+      .set({
+        currentIndex: nextIndex,
+        lastPollId: null,
+      })
+      .where(and(eq(quizSessions.id, session.id), eq(quizSessions.lastPollId, pId)))
+      .run();
+    affected = res?.rowsAffected ?? res?.changes ?? -1;
+  }
   console.log(`[advanceGroupRoundByPollId] CAS UPDATE result: affected=${affected}, session=${session.id}, pollId=${pId}`);
 
   // If another concurrent request already updated lastPollId, abort to avoid duplicate question!
@@ -1026,29 +1086,29 @@ export async function advanceGroupRoundByPollId(api, pollId) {
 }
 
 export async function finishSession(api, sessionId, isStopped = false) {
-  const session = await db
-    .select()
-    .from(quizSessions)
-    .where(eq(quizSessions.id, sessionId))
-    .get();
+  const session = await getSessionById(sessionId);
 
   if (!session || !session.isActive) return;
 
   const shouldClearPayload = !isStopped || (session.currentIndex >= session.totalQuestions);
-  const res = await db
-    .update(quizSessions)
-    .set(shouldClearPayload ? { isActive: false, selectedQuestionsJson: '[]' } : { isActive: false })
-    .where(and(eq(quizSessions.id, sessionId), eq(quizSessions.isActive, true)))
-    .run();
-
-  if (CONFIG.TURSO?.ENABLED && session?.chatId) {
-    await turso.run(
-      'UPDATE quiz_sessions SET is_active = 0, correct_count = ?, wrong_count = ?, current_index = ? WHERE chat_id = ? AND is_active = 1',
-      [session.correctCount || 0, session.wrongCount || 0, session.currentIndex || 0, session.chatId]
-    ).catch(() => {});
+  let affected = -1;
+  if (CONFIG.TURSO?.ENABLED) {
+    const res = await turso.run(
+      shouldClearPayload
+        ? "UPDATE quiz_sessions SET is_active = 0, selected_questions_json = '[]', correct_count = ?, wrong_count = ?, current_index = ? WHERE id = ? AND is_active = 1"
+        : 'UPDATE quiz_sessions SET is_active = 0, correct_count = ?, wrong_count = ?, current_index = ? WHERE id = ? AND is_active = 1',
+      [session.correctCount || 0, session.wrongCount || 0, session.currentIndex || 0, sessionId]
+    );
+    affected = res?.rowsAffected ?? -1;
+  } else {
+    const res = await db
+      .update(quizSessions)
+      .set(shouldClearPayload ? { isActive: false, selectedQuestionsJson: '[]' } : { isActive: false })
+      .where(and(eq(quizSessions.id, sessionId), eq(quizSessions.isActive, true)))
+      .run();
+    affected = res?.rowsAffected ?? res?.changes ?? -1;
   }
 
-  const affected = res?.rowsAffected ?? res?.changes ?? -1;
   if (affected === 0) {
     console.log(`[finishSession] Session ${sessionId} already finished concurrently`);
     return;
@@ -1073,20 +1133,12 @@ export async function finishSession(api, sessionId, isStopped = false) {
     }
   }
 
-  const user = await db
-    .select()
-    .from(users)
-    .where(eq(users.telegramId, session.userId))
-    .get();
+  const user = await getUser(session.userId);
   const lang = user?.lang || 'UZ';
 
   if (session.isGroup) {
     // Generate Leaderboard
-    const answers = await db
-      .select()
-      .from(groupAnswers)
-      .where(eq(groupAnswers.sessionId, sessionId))
-      .all();
+    const answers = await getGroupAnswersBySessionId(sessionId);
 
     const userStats = {};
     for (const a of answers) {
@@ -1270,7 +1322,13 @@ export async function stopSession(api, chatId) {
     const isGroupChat = idNum < 0;
 
     let session;
-    if (isGroupChat) {
+    if (CONFIG.TURSO?.ENABLED) {
+      const row = await turso.get(
+        'SELECT * FROM quiz_sessions WHERE chat_id = ? AND is_group = ? AND is_active = 1 ORDER BY id DESC LIMIT 1',
+        [idNum, isGroupChat ? 1 : 0]
+      );
+      session = mapSessionRow(row);
+    } else if (isGroupChat) {
       session = await db
         .select()
         .from(quizSessions)
@@ -1312,11 +1370,7 @@ export async function stopSession(api, chatId) {
 
 export async function resumeQuizSession(api, sessionId, userId = null) {
   try {
-    const session = await db
-      .select()
-      .from(quizSessions)
-      .where(eq(quizSessions.id, Number(sessionId)))
-      .get();
+    const session = await getSessionById(sessionId);
 
     if (!session) {
       return false;
@@ -1328,55 +1382,46 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
 
     try { await cache.delete(`session_misses:${session.id}`); } catch {}
 
-    // Deactivate any currently active sessions for this chat (group) or user (solo) to avoid conflicts
-    if (session.isGroup) {
-      await db
-        .update(quizSessions)
-        .set({ isActive: false })
-        .where(and(eq(quizSessions.chatId, session.chatId), eq(quizSessions.isActive, true)))
-        .run();
-    } else {
-      await db
-        .update(quizSessions)
-        .set({ isActive: false })
-        .where(and(eq(quizSessions.userId, session.userId), eq(quizSessions.isActive, true)))
-        .run();
-    }
-
-    // Reactivate this session
-    await db
-      .update(quizSessions)
-      .set({ isActive: true, lastPollId: null })
-      .where(eq(quizSessions.id, session.id))
-      .run();
-
+    // Deactivate any currently active sessions for this chat (group) or user (solo) to avoid conflicts and reactivate this one
     if (CONFIG.TURSO?.ENABLED) {
-      try {
-        if (session.isGroup) {
-          await turso.run(
-            'UPDATE quiz_sessions SET is_active = 0 WHERE chat_id = ? AND is_active = 1',
-            [session.chatId]
-          );
-        } else {
-          await turso.run(
-            'UPDATE quiz_sessions SET is_active = 0 WHERE user_id = ? AND is_active = 1',
-            [session.userId]
-          );
-        }
+      if (session.isGroup) {
         await turso.run(
-          'UPDATE quiz_sessions SET is_active = 1, last_poll_sent_at = unixepoch(), current_index = ? WHERE id = (SELECT id FROM quiz_sessions WHERE chat_id = ? AND quiz_id = ? ORDER BY id DESC LIMIT 1)',
-          [session.currentIndex || 0, session.chatId, session.quizId || 0]
+          'UPDATE quiz_sessions SET is_active = 0 WHERE chat_id = ? AND is_active = 1',
+          [session.chatId]
         );
-      } catch (err) {
-        console.warn('[session_service] Turso resumeQuizSession sync error:', err.message);
+      } else {
+        await turso.run(
+          'UPDATE quiz_sessions SET is_active = 0 WHERE user_id = ? AND is_active = 1',
+          [session.userId]
+        );
       }
+      await turso.run(
+        'UPDATE quiz_sessions SET is_active = 1, last_poll_id = NULL, last_poll_sent_at = unixepoch() WHERE id = ?',
+        [session.id]
+      );
+    } else {
+      if (session.isGroup) {
+        await db
+          .update(quizSessions)
+          .set({ isActive: false })
+          .where(and(eq(quizSessions.chatId, session.chatId), eq(quizSessions.isActive, true)))
+          .run();
+      } else {
+        await db
+          .update(quizSessions)
+          .set({ isActive: false })
+          .where(and(eq(quizSessions.userId, session.userId), eq(quizSessions.isActive, true)))
+          .run();
+      }
+
+      await db
+        .update(quizSessions)
+        .set({ isActive: true, lastPollId: null })
+        .where(eq(quizSessions.id, session.id))
+        .run();
     }
 
-    const user = await db
-      .select()
-      .from(users)
-      .where(eq(users.telegramId, session.userId))
-      .get();
+    const user = await getUser(session.userId);
     const lang = user?.lang || 'UZ';
 
     // Restore bottom reply keyboard with "Testni to'xtatish" button for solo mode
@@ -1594,11 +1639,7 @@ export async function isChatAdmin(api, chatId, userId, senderChatId = null, bypa
 }
 
 export async function announceGroupLobby(api, { chatId, userId, quizId, range = null }) {
-  const user = await db
-    .select()
-    .from(users)
-    .where(eq(users.telegramId, userId))
-    .get();
+  const user = await getUser(userId);
   const lang = user?.lang || 'UZ';
 
   const quiz = await getQuizById(quizId);
@@ -1606,46 +1647,75 @@ export async function announceGroupLobby(api, { chatId, userId, quizId, range = 
     return { success: false, error: getMessage('ERR_QUIZ_EMPTY', lang) };
   }
 
-  // Prevent launching a new lobby if an active quiz session or waiting lobby already exists in this group
-  const activeSession = await db
-    .select({ id: quizSessions.id })
-    .from(quizSessions)
-    .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
-    .limit(1)
-    .get();
-  if (activeSession) {
-    return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
+  let activeSession = null;
+  let waitingLobby = null;
+  let lobby = null;
+
+  if (CONFIG.TURSO?.ENABLED) {
+    activeSession = await turso.get(
+      'SELECT id FROM quiz_sessions WHERE chat_id = ? AND is_active = 1 LIMIT 1',
+      [chatId]
+    );
+    if (activeSession) {
+      return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
+    }
+    waitingLobby = await turso.get(
+      "SELECT id FROM group_lobbies WHERE chat_id = ? AND status = 'waiting' LIMIT 1",
+      [chatId]
+    );
+    if (waitingLobby) {
+      return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
+    }
+
+    const ins = await turso.run(
+      "INSERT INTO group_lobbies (chat_id, quiz_id, owner_id, status, ready_users_json, created_at) VALUES (?, ?, ?, 'waiting', '[]', unixepoch())",
+      [chatId, quizId, userId]
+    );
+    const newLobbyId = ins?.lastInsertRowid ? Number(ins.lastInsertRowid) : 0;
+    const lobbyRow = newLobbyId
+      ? await turso.get('SELECT * FROM group_lobbies WHERE id = ?', [newLobbyId])
+      : await turso.get("SELECT * FROM group_lobbies WHERE chat_id = ? AND status = 'waiting' ORDER BY id DESC LIMIT 1", [chatId]);
+    lobby = mapLobbyRow(lobbyRow);
+  } else {
+    activeSession = await db
+      .select({ id: quizSessions.id })
+      .from(quizSessions)
+      .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
+      .limit(1)
+      .get();
+    if (activeSession) {
+      return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
+    }
+
+    waitingLobby = await db
+      .select({ id: groupLobbies.id })
+      .from(groupLobbies)
+      .where(and(eq(groupLobbies.chatId, chatId), eq(groupLobbies.status, 'waiting')))
+      .limit(1)
+      .get();
+    if (waitingLobby) {
+      return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
+    }
+
+    await db
+      .insert(groupLobbies)
+      .values({
+        chatId,
+        quizId,
+        ownerId: userId,
+        status: 'waiting',
+        readyUsersJson: '[]',
+      })
+      .run();
+
+    lobby = await db
+      .select()
+      .from(groupLobbies)
+      .where(and(eq(groupLobbies.chatId, chatId), eq(groupLobbies.status, 'waiting')))
+      .orderBy(desc(groupLobbies.id))
+      .limit(1)
+      .get();
   }
-
-  const waitingLobby = await db
-    .select({ id: groupLobbies.id })
-    .from(groupLobbies)
-    .where(and(eq(groupLobbies.chatId, chatId), eq(groupLobbies.status, 'waiting')))
-    .limit(1)
-    .get();
-  if (waitingLobby) {
-    return { success: false, error: getMessage('ERR_GROUP_ACTIVE_QUIZ', lang) };
-  }
-
-  // Insert new lobby record
-  await db
-    .insert(groupLobbies)
-    .values({
-      chatId,
-      quizId,
-      ownerId: userId,
-      status: 'waiting',
-      readyUsersJson: '[]',
-    })
-    .run();
-
-  const lobby = await db
-    .select()
-    .from(groupLobbies)
-    .where(and(eq(groupLobbies.chatId, chatId), eq(groupLobbies.status, 'waiting')))
-    .orderBy(desc(groupLobbies.id))
-    .limit(1)
-    .get();
 
   const validRange =
     Array.isArray(range) &&
@@ -1705,22 +1775,24 @@ export async function announceGroupLobby(api, { chatId, userId, quizId, range = 
   });
 
   if (msg && msg.message_id) {
-    await db
-      .update(groupLobbies)
-      .set({ messageId: msg.message_id })
-      .where(eq(groupLobbies.id, lobby.id))
-      .run();
+    if (CONFIG.TURSO?.ENABLED) {
+      await turso.run('UPDATE group_lobbies SET message_id = ? WHERE id = ?', [msg.message_id, lobby.id]);
+    } else {
+      await db
+        .update(groupLobbies)
+        .set({ messageId: msg.message_id })
+        .where(eq(groupLobbies.id, lobby.id))
+        .run();
+    }
   }
 
   return { success: true, lobbyId: lobby.id };
 }
 
 export async function handleLobbyJoin(api, lobbyId, tgUser) {
-  const lobby = await db
-    .select()
-    .from(groupLobbies)
-    .where(eq(groupLobbies.id, lobbyId))
-    .get();
+  const lobby = CONFIG.TURSO?.ENABLED
+    ? mapLobbyRow(await turso.get('SELECT * FROM group_lobbies WHERE id = ?', [lobbyId]))
+    : await db.select().from(groupLobbies).where(eq(groupLobbies.id, lobbyId)).get();
 
   if (!lobby || lobby.status !== 'waiting') {
     return { success: false, error: 'LOBBY_NOT_ACTIVE' };
@@ -1743,11 +1815,15 @@ export async function handleLobbyJoin(api, lobbyId, tgUser) {
   const userName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || getMessage('DEFAULT_USER_NAME', lang);
   readyUsers.push({ id: tgUser.id, name: userName });
 
-  await db
-    .update(groupLobbies)
-    .set({ readyUsersJson: JSON.stringify(readyUsers) })
-    .where(eq(groupLobbies.id, lobbyId))
-    .run();
+  if (CONFIG.TURSO?.ENABLED) {
+    await turso.run('UPDATE group_lobbies SET ready_users_json = ? WHERE id = ?', [JSON.stringify(readyUsers), lobbyId]);
+  } else {
+    await db
+      .update(groupLobbies)
+      .set({ readyUsersJson: JSON.stringify(readyUsers) })
+      .where(eq(groupLobbies.id, lobbyId))
+      .run();
+  }
 
   let lobbyMeta = null;
   try {
@@ -1807,11 +1883,9 @@ export async function handleLobbyJoin(api, lobbyId, tgUser) {
 }
 
 export async function handleLobbyStart(api, lobbyId, callerId) {
-  const lobby = await db
-    .select()
-    .from(groupLobbies)
-    .where(eq(groupLobbies.id, lobbyId))
-    .get();
+  const lobby = CONFIG.TURSO?.ENABLED
+    ? mapLobbyRow(await turso.get('SELECT * FROM group_lobbies WHERE id = ?', [lobbyId]))
+    : await db.select().from(groupLobbies).where(eq(groupLobbies.id, lobbyId)).get();
 
   if (!lobby || lobby.status !== 'waiting') {
     return { success: false, error: 'LOBBY_NOT_ACTIVE' };
@@ -1835,11 +1909,15 @@ export async function handleLobbyStart(api, lobbyId, callerId) {
     return { success: false, error: 'NO_PLAYERS' };
   }
 
-  await db
-    .update(groupLobbies)
-    .set({ status: 'starting' })
-    .where(eq(groupLobbies.id, lobbyId))
-    .run();
+  if (CONFIG.TURSO?.ENABLED) {
+    await turso.run("UPDATE group_lobbies SET status = 'starting' WHERE id = ?", [lobbyId]);
+  } else {
+    await db
+      .update(groupLobbies)
+      .set({ status: 'starting' })
+      .where(eq(groupLobbies.id, lobbyId))
+      .run();
+  }
 
   const quiz = await getQuizMetaById(lobby.quizId);
   const quizTitle = quiz ? quiz.title : getMessage('DEFAULT_QUIZ_TITLE', 'UZ');
@@ -1875,21 +1953,23 @@ export async function handleLobbyStart(api, lobbyId, callerId) {
     range: lobbyRange,
   });
 
-  await db
-    .update(groupLobbies)
-    .set({ status: 'finished' })
-    .where(eq(groupLobbies.id, lobbyId))
-    .run();
+  if (CONFIG.TURSO?.ENABLED) {
+    await turso.run("UPDATE group_lobbies SET status = 'finished' WHERE id = ?", [lobbyId]);
+  } else {
+    await db
+      .update(groupLobbies)
+      .set({ status: 'finished' })
+      .where(eq(groupLobbies.id, lobbyId))
+      .run();
+  }
 
   return res;
 }
 
 export async function handleLobbyCancel(api, lobbyId, callerId) {
-  const lobby = await db
-    .select()
-    .from(groupLobbies)
-    .where(eq(groupLobbies.id, lobbyId))
-    .get();
+  const lobby = CONFIG.TURSO?.ENABLED
+    ? mapLobbyRow(await turso.get('SELECT * FROM group_lobbies WHERE id = ?', [lobbyId]))
+    : await db.select().from(groupLobbies).where(eq(groupLobbies.id, lobbyId)).get();
 
   if (!lobby || lobby.status !== 'waiting') {
     return { success: false, error: 'LOBBY_NOT_ACTIVE' };
@@ -1902,11 +1982,15 @@ export async function handleLobbyCancel(api, lobbyId, callerId) {
     return { success: false, error: 'NOT_ADMIN' };
   }
 
-  await db
-    .update(groupLobbies)
-    .set({ status: 'cancelled' })
-    .where(eq(groupLobbies.id, lobbyId))
-    .run();
+  if (CONFIG.TURSO?.ENABLED) {
+    await turso.run("UPDATE group_lobbies SET status = 'cancelled' WHERE id = ?", [lobbyId]);
+  } else {
+    await db
+      .update(groupLobbies)
+      .set({ status: 'cancelled' })
+      .where(eq(groupLobbies.id, lobbyId))
+      .run();
+  }
 
   if (lobby.messageId) {
     try {
@@ -1923,6 +2007,9 @@ export async function handleLobbyCancel(api, lobbyId, callerId) {
 }
 
 export default {
+  getSessionById,
+  getActiveSessionByChatId,
+  getGroupAnswersBySessionId,
   startQuizSession,
   sendNextQuestionPoll,
   handlePollAnswer,

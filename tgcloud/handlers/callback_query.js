@@ -44,6 +44,7 @@ import {
 
 import {
   startQuizSession,
+  getSessionById,
   getUserMistakesCount,
   getUserMistakesGrouped,
   clearUserMistakes,
@@ -852,13 +853,8 @@ export default async function (callbackQuery, ctx) {
     const sessionId = parseInt(sIdStr, 10);
     const fromIndex = qIndexStr !== undefined && qIndexStr !== '' ? parseInt(qIndexStr, 10) : null;
 
-    const session = await db
-      .select()
-      .from(quizSessions)
-      .where(and(eq(quizSessions.id, sessionId), eq(quizSessions.isActive, true)))
-      .get();
-
-    if (!session) {
+    const session = await getSessionById(sessionId);
+    if (!session || !session.isActive) {
       await answer(getMessage('ERR_NOT_FOUND', lang), true);
       return;
     }
@@ -1105,11 +1101,7 @@ export default async function (callbackQuery, ctx) {
   if (data.startsWith(ACTIONS.RESUME_QUIZ_PREFIX)) {
     const sessionId = parseInt(data.replace(ACTIONS.RESUME_QUIZ_PREFIX, ''), 10);
     try {
-      const targetSession = await db
-        .select({ id: quizSessions.id, isGroup: quizSessions.isGroup, chatId: quizSessions.chatId, userId: quizSessions.userId })
-        .from(quizSessions)
-        .where(eq(quizSessions.id, sessionId))
-        .get();
+      const targetSession = await getSessionById(sessionId);
 
       if (!targetSession) {
         await answer(getMessage('ERR_NOT_FOUND', lang), true);

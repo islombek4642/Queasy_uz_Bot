@@ -35,6 +35,8 @@ import {
 
 import {
   startQuizSession,
+  getActiveSessionByChatId,
+  getGroupAnswersBySessionId,
   stopSession,
   getUserMistakesCount,
   getUserMistakesGrouped,
@@ -349,11 +351,7 @@ export default async function (message, ctx) {
     if (cmd.command === 'next' || cmd.command === 'skip') {
       if (!(await verifyAdmin())) return;
 
-      const session = await db
-        .select()
-        .from(quizSessions)
-        .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
-        .get();
+      const session = await getActiveSessionByChatId(chatId);
 
       if (!session) {
         await api.sendMessage({
@@ -394,11 +392,7 @@ export default async function (message, ctx) {
     if (cmd.command === 'quiz_stats') {
       if (!(await verifyAdmin())) return;
 
-      const session = await db
-        .select()
-        .from(quizSessions)
-        .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
-        .get();
+      const session = await getActiveSessionByChatId(chatId);
 
       if (!session) {
         await api.sendMessage({
@@ -408,11 +402,7 @@ export default async function (message, ctx) {
         return;
       }
 
-      const answers = await db
-        .select()
-        .from(groupAnswers)
-        .where(eq(groupAnswers.sessionId, session.id))
-        .all();
+      const answers = await getGroupAnswersBySessionId(session.id);
 
       const userStats = {};
       for (const a of answers) {
