@@ -6,6 +6,8 @@ import { CONFIG } from '../lib/constants/config.js';
 import { getLeaderboardXpStats, getTashkentWeekStartSec } from '../lib/services/xp_service.js';
 import turso from '../lib/turso_client.js';
 
+const _lbMemCache = new Map(); // normKey -> { ts, sortedStats, totalUsers, top10Profiles }
+
 export default async function (input, ctx) {
   try {
     const currentUserId = ctx?.initData?.user?.id ? Number(ctx.initData.user.id) : 0;
@@ -37,16 +39,34 @@ export default async function (input, ctx) {
 
       let sortedStats = null;
       let totalUsersCount = null;
+      let cachedTop10Profiles = null;
+
+      // 1a-0. Ultra-fast in-process memory cache (0ms on warm worker)
+      const localHit = _lbMemCache.get(normKey);
+      if (localHit && (nowSec - localHit.ts) < CACHE_TTL_SEC && Array.isArray(localHit.sortedStats)) {
+        sortedStats = localHit.sortedStats;
+        totalUsersCount = localHit.totalUsers;
+        cachedTop10Profiles = localHit.top10Profiles || null;
+      }
 
       // 1a. Fast TgCloud volatile cache (0 Turso reads on hit)
-      try {
-        const memHit = await cache.get(memCacheKey);
-        if (memHit && typeof memHit.ts === 'number' && (nowSec - memHit.ts) < CACHE_TTL_SEC && Array.isArray(memHit.sortedStats)) {
-          sortedStats = memHit.sortedStats;
-          totalUsersCount = typeof memHit.totalUsers === 'number' ? memHit.totalUsers : null;
+      if (!sortedStats) {
+        try {
+          const memHit = await cache.get(memCacheKey);
+          if (memHit && typeof memHit.ts === 'number' && (nowSec - memHit.ts) < CACHE_TTL_SEC && Array.isArray(memHit.sortedStats)) {
+            sortedStats = memHit.sortedStats;
+            totalUsersCount = typeof memHit.totalUsers === 'number' ? memHit.totalUsers : null;
+            cachedTop10Profiles = memHit.top10Profiles || null;
+            _lbMemCache.set(normKey, {
+              ts: memHit.ts,
+              sortedStats,
+              totalUsers: totalUsersCount,
+              top10Profiles: cachedTop10Profiles,
+            });
+          }
+        } catch (memErr) {
+          console.warn('[get_leaderboard] sdk cache read fallback:', memErr?.message || memErr);
         }
-      } catch (memErr) {
-        console.warn('[get_leaderboard] sdk cache read fallback:', memErr?.message || memErr);
       }
 
       // 1b. Persistent Turso bot_settings cache fallback
@@ -58,6 +78,13 @@ export default async function (input, ctx) {
             if (parsed && typeof parsed.ts === 'number' && (nowSec - parsed.ts) < CACHE_TTL_SEC && Array.isArray(parsed.sortedStats)) {
               sortedStats = parsed.sortedStats;
               totalUsersCount = typeof parsed.totalUsers === 'number' ? parsed.totalUsers : null;
+              cachedTop10Profiles = parsed.top10Profiles || null;
+              _lbMemCache.set(normKey, {
+                ts: parsed.ts,
+                sortedStats,
+                totalUsers: totalUsersCount,
+                top10Profiles: cachedTop10Profiles,
+              });
               try {
                 await cache.set(memCacheKey, parsed, { ttl: CACHE_TTL_SEC });
               } catch {}
@@ -69,17 +96,38 @@ export default async function (input, ctx) {
       }
 
       if (!sortedStats) {
-        sortedStats = await getLeaderboardXpStats({ thresholdSec });
+        const [rawStats, totalUsersRow] = await Promise.all([
+          getLeaderboardXpStats({ thresholdSec }),
+          turso.get('SELECT count(*) as count FROM users'),
+        ]);
+        sortedStats = rawStats;
 
         // If weekly/monthly has no data yet, gracefully fallback to all-time so leaderboard is never blank
         if (sortedStats.length === 0 && thresholdSec > 0) {
           sortedStats = await getLeaderboardXpStats({ thresholdSec: 0 });
         }
 
-        const totalUsersRow = await turso.get('SELECT count(*) as count FROM users');
         totalUsersCount = Math.max(Number(totalUsersRow?.count || 0), sortedStats.length);
 
-        const payload = { ts: nowSec, sortedStats, totalUsers: totalUsersCount };
+        const top10Ids = sortedStats.slice(0, 10).map((s) => s.id);
+        cachedTop10Profiles = {};
+        if (top10Ids.length > 0) {
+          try {
+            const placeholders = top10Ids.map(() => '?').join(', ');
+            const userRows = await turso.all(
+              `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username FROM users WHERE telegram_id IN (${placeholders})`,
+              top10Ids
+            );
+            for (const u of userRows || []) {
+              cachedTop10Profiles[Number(u.telegramId)] = u;
+            }
+          } catch (uErr) {
+            console.error('[get_leaderboard] turso top10 profiles error:', uErr);
+          }
+        }
+
+        const payload = { ts: nowSec, sortedStats, totalUsers: totalUsersCount, top10Profiles: cachedTop10Profiles };
+        _lbMemCache.set(normKey, payload);
         try {
           await cache.set(memCacheKey, payload, { ttl: CACHE_TTL_SEC });
         } catch (memWriteErr) {
@@ -96,16 +144,23 @@ export default async function (input, ctx) {
       }
 
       const top10Stats = sortedStats.slice(0, 10);
-      const neededUserIds = new Set(top10Stats.map((s) => s.id));
-      if (currentUserId) neededUserIds.add(currentUserId);
-
       const userProfileMap = new Map();
-      if (neededUserIds.size > 0) {
+      if (cachedTop10Profiles && typeof cachedTop10Profiles === 'object') {
+        for (const [k, v] of Object.entries(cachedTop10Profiles)) {
+          userProfileMap.set(Number(k), v);
+        }
+      }
+      const missingIds = top10Stats.map((s) => s.id).filter((id) => !userProfileMap.has(id));
+      if (currentUserId && !userProfileMap.has(currentUserId) && !missingIds.includes(currentUserId)) {
+        missingIds.push(currentUserId);
+      }
+
+      if (missingIds.length > 0) {
         try {
-          const placeholders = Array.from(neededUserIds).map(() => '?').join(', ');
+          const placeholders = missingIds.map(() => '?').join(', ');
           const userRows = await turso.all(
             `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username FROM users WHERE telegram_id IN (${placeholders})`,
-            Array.from(neededUserIds)
+            missingIds
           );
           for (const u of userRows || []) {
             userProfileMap.set(Number(u.telegramId), u);

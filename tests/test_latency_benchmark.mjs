@@ -40,9 +40,10 @@ async function main() {
   await measure('getUser (cold)', () => getUser(sampleUid));
   await measure('getUser (warm cache)', () => getUser(sampleUid));
 
-  await measure('getUserState', () => getUserState(sampleUid));
+  await measure('getUserState (cold)', () => getUserState(sampleUid));
+  await measure('getUserState (warm cache)', () => getUserState(sampleUid));
 
-  await measure('Parallel [getUser, getSubscriptionStatus, getUserState]', () =>
+  await measure('Parallel warm [getUser, getSubscriptionStatus, getUserState]', () =>
     Promise.all([getUser(sampleUid), getSubscriptionStatus(sampleUid), getUserState(sampleUid)])
   );
 
@@ -53,3 +54,4 @@ main().catch((err) => {
   console.error('❌ Latency benchmark failed:', err);
   process.exit(1);
 });
+

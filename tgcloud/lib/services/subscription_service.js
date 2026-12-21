@@ -93,7 +93,17 @@ export async function getSettingValue(key, fallback = null) {
 
 let _rolloutCache = null; // { value, expiresAt }
 let _tiersCache = null; // { value, expiresAt }
+const _subStatusCache = new Map(); // uid -> { value, expiresAt }
 const SUB_SETTINGS_CACHE_TTL_MS = 15000;
+const SUB_STATUS_CACHE_TTL_MS = 20000;
+
+export function invalidateSubscriptionCache(userId = null) {
+  if (userId) {
+    _subStatusCache.delete(Number(userId));
+  } else {
+    _subStatusCache.clear();
+  }
+}
 
 export async function setSettingValue(key, value) {
   if (!CONFIG.TURSO?.ENABLED) return;
@@ -101,7 +111,10 @@ export async function setSettingValue(key, value) {
     'INSERT INTO bot_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
     [key, String(value)]
   );
-  if (key === 'subscription_rollout_mode') _rolloutCache = null;
+  if (key === 'subscription_rollout_mode') {
+    _rolloutCache = null;
+    _subStatusCache.clear();
+  }
   if (key.startsWith('sub_')) _tiersCache = null;
 }
 
@@ -119,6 +132,7 @@ export async function getRolloutMode() {
 export async function setRolloutMode(mode) {
   const clean = mode === 'public' ? 'public' : 'admin_only';
   _rolloutCache = { value: clean, expiresAt: Date.now() + SUB_SETTINGS_CACHE_TTL_MS };
+  _subStatusCache.clear();
   await setSettingValue('subscription_rollout_mode', clean);
   _rolloutCache = { value: clean, expiresAt: Date.now() + SUB_SETTINGS_CACHE_TTL_MS };
   return clean;
@@ -185,7 +199,22 @@ export async function getSubscriptionStatus(userId) {
     };
   }
 
-  const nowSec = Math.floor(Date.now() / 1000);
+  const nowMs = Date.now();
+  const cachedSub = _subStatusCache.get(uid);
+  if (cachedSub && cachedSub.expiresAt > nowMs) {
+    const base = cachedSub.value;
+    const nowSec = Math.floor(nowMs / 1000);
+    const isActive = base.expiresAt > nowSec;
+    return {
+      ...base,
+      isActive,
+      startedAt: isActive ? base.startedAt : 0,
+      remainingSeconds: isActive ? Math.max(0, base.expiresAt - nowSec) : 0,
+      aiQuotaRemaining: isActive ? base.aiQuotaRemaining : 0,
+    };
+  }
+
+  const nowSec = Math.floor(nowMs / 1000);
   const dateKey = getTashkentDateKey();
 
   const fetchUserAndDaily = async () => {
@@ -235,7 +264,7 @@ export async function getSubscriptionStatus(userId) {
   const dailyLimit = CONFIG.SUBSCRIPTION.FREE_DAILY;
   const dailyRemaining = Math.max(0, dailyLimit - dailyUsed);
 
-  return {
+  const result = {
     enforced,
     rolloutMode,
     isActive,
@@ -248,6 +277,8 @@ export async function getSubscriptionStatus(userId) {
     dailyUsed,
     dailyLimit,
   };
+  _subStatusCache.set(uid, { value: result, expiresAt: Date.now() + SUB_STATUS_CACHE_TTL_MS });
+  return result;
 }
 
 /**
@@ -267,6 +298,7 @@ export async function checkQuizAccess(userId, { consume = false } = {}) {
         'UPDATE users SET free_quizzes_remaining = MAX(0, COALESCE(free_quizzes_remaining, ?) - 1) WHERE telegram_id = ?',
         [CONFIG.SUBSCRIPTION.FREE_INITIAL, Number(userId)]
       );
+      _subStatusCache.delete(Number(userId));
       status.freeRemaining = Math.max(0, status.freeRemaining - 1);
     }
     return { allowed: true, reason: 'free_initial', status };
@@ -279,6 +311,7 @@ export async function checkQuizAccess(userId, { consume = false } = {}) {
          ON CONFLICT(user_id, date_key) DO UPDATE SET used_count = used_count + 1`,
         [Number(userId), dateKey]
       );
+      _subStatusCache.delete(Number(userId));
       status.dailyUsed += 1;
       status.dailyRemaining = Math.max(0, status.dailyLimit - status.dailyUsed);
     }
@@ -309,6 +342,7 @@ export async function grantSubscription(userId, days, aiQuota = 0) {
     'UPDATE users SET subscription_started_at = ?, subscription_expires_at = ?, ai_quota_remaining = ? WHERE telegram_id = ?',
     [newStart, newExp, newAiQuota, uid]
   );
+  _subStatusCache.delete(uid);
 
   return { startedAt: newStart, expiresAt: newExp, aiQuotaRemaining: newAiQuota };
 }
@@ -321,6 +355,7 @@ export async function revokeSubscription(userId) {
     'UPDATE users SET subscription_started_at = 0, subscription_expires_at = 0, ai_quota_remaining = 0 WHERE telegram_id = ?',
     [uid]
   );
+  _subStatusCache.delete(uid);
   return true;
 }
 
@@ -526,6 +561,7 @@ export async function consumeAiQuota(userId) {
     'UPDATE users SET ai_quota_remaining = MAX(0, ai_quota_remaining - 1) WHERE telegram_id = ? AND ai_quota_remaining > 0',
     [uid]
   );
+  _subStatusCache.delete(uid);
   return Number(res?.rowsAffected || 0) > 0;
 }
 
