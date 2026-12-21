@@ -61,10 +61,13 @@ export default function App() {
   const { t } = useTranslation();
   const [initialData, setInitialData] = useState(() => {
     try { localStorage.removeItem('queasy_cache_initial_data'); } catch {}
-    const cached = getCachedData(CACHE_KEYS.INITIAL_DATA, 60 * 60 * 1000);
+    const cached = getCachedData(CACHE_KEYS.INITIAL_DATA);
     if (!cached) return null;
     const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
-    if (tgId && Number(cached.user?.id) !== Number(tgId)) return null;
+    if (tgId && Number(cached.user?.id) !== Number(tgId)) {
+      try { localStorage.removeItem(CACHE_KEYS.MY_AI_JOBS); } catch {}
+      return null;
+    }
     return {
       ...cached,
       isAdmin: false,
@@ -96,7 +99,7 @@ export default function App() {
   const [activeRoomCode, setActiveRoomCode] = useState(null);
   const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(null);
   const [skipLiveAutoStart, setSkipLiveAutoStart] = useState(false);
-  const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA, 60 * 60 * 1000));
+  const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.INITIAL_DATA));
   const [initError, setInitError] = useState('');
   const [showWelcomeDrawer, setShowWelcomeDrawer] = useState(false);
   const [showXpDrawer, setShowXpDrawer] = useState(false);

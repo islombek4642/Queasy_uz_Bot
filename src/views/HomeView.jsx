@@ -145,7 +145,7 @@ export function HomeView({
 }) {
   const { t } = useTranslation();
   const { user, haptic } = useTelegram();
-  const [myAiJobs, setMyAiJobs] = useState([]);
+  const [myAiJobs, setMyAiJobs] = useState(() => getCachedData(CACHE_KEYS.MY_AI_JOBS) || []);
   const [mistakesData, setMistakesData] = useState(() => {
     return getCachedData(CACHE_KEYS.MISTAKES) || { mistakes: [], count: 0 };
   });
@@ -170,6 +170,7 @@ export function HomeView({
       .then((res) => {
         if (Array.isArray(res?.jobs)) {
           setMyAiJobs(res.jobs);
+          setCachedData(CACHE_KEYS.MY_AI_JOBS, res.jobs);
         }
       })
       .catch(() => {});

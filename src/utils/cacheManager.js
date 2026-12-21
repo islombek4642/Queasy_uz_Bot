@@ -7,6 +7,8 @@ export const CACHE_KEYS = {
   LEADERBOARD_PREFIX: 'queasy_cache_leaderboard_',
   MISTAKES: 'queasy_cache_mistakes',
   MY_QUIZZES: 'queasy_cache_my_quizzes',
+  MY_AI_JOBS: 'queasy_cache_my_ai_jobs',
+  ADMIN_SUB_STATE: 'queasy_cache_admin_sub_state',
 };
 
 /**

@@ -22,6 +22,7 @@ import {
   adminDeletePromo,
 } from '../../services/quizService.js';
 import { formatTashkentDateTime, formatRemainingTime } from '../../utils/subTimeFormat.js';
+import { getCachedData, setCachedData, CACHE_KEYS } from '../../utils/cacheManager.js';
 
 function randomPromoCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -40,9 +41,10 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [savingPromoEdit, setSavingPromoEdit] = useState(false);
 
   const [subTab, setSubTab] = useState('control'); // 'control' | 'pros' | 'bills' | 'promos'
-  const [subRollout, setSubRollout] = useState('admin_only');
-  const [hasTezCheckKey, setHasTezCheckKey] = useState(false);
-  const [overview, setOverview] = useState({
+  const cachedSubState = React.useMemo(() => getCachedData(CACHE_KEYS.ADMIN_SUB_STATE), []);
+  const [subRollout, setSubRollout] = useState(cachedSubState?.rolloutMode ?? null);
+  const [hasTezCheckKey, setHasTezCheckKey] = useState(Boolean(cachedSubState?.hasTezCheckKey));
+  const [overview, setOverview] = useState(() => cachedSubState?.overview || {
     activeProCount: 0,
     totalPaidCount: 0,
     totalRevenueUzs: 0,
@@ -65,7 +67,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [tezTestResult, setTezTestResult] = useState(null);
 
   // Promos
-  const [promos, setPromos] = useState([]);
+  const [promos, setPromos] = useState(() => (Array.isArray(cachedSubState?.promos) ? cachedSubState.promos : []));
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [promoDaysInput, setPromoDaysInput] = useState('3');
   const [promoAiInput, setPromoAiInput] = useState('2');
@@ -84,17 +86,27 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
       setSubRollout(cfg.rolloutMode || 'admin_only');
       setHasTezCheckKey(Boolean(cfg.hasTezCheckKey));
     }
-    if (ov?.success) {
-      setOverview({
-        activeProCount: Number(ov.activeProCount || 0),
-        totalPaidCount: Number(ov.totalPaidCount || 0),
-        totalRevenueUzs: Number(ov.totalRevenueUzs || 0),
-        activeSubscribers: Array.isArray(ov.activeSubscribers) ? ov.activeSubscribers : [],
-        recentBills: Array.isArray(ov.recentBills) ? ov.recentBills : [],
-      });
+    const nextOverview = ov?.success ? {
+      activeProCount: Number(ov.activeProCount || 0),
+      totalPaidCount: Number(ov.totalPaidCount || 0),
+      totalRevenueUzs: Number(ov.totalRevenueUzs || 0),
+      activeSubscribers: Array.isArray(ov.activeSubscribers) ? ov.activeSubscribers : [],
+      recentBills: Array.isArray(ov.recentBills) ? ov.recentBills : [],
+    } : null;
+    if (nextOverview) {
+      setOverview(nextOverview);
     }
     if (pr?.success && Array.isArray(pr.promos)) {
       setPromos(pr.promos);
+    }
+    if (cfg?.success || nextOverview || pr?.success) {
+      const prev = getCachedData(CACHE_KEYS.ADMIN_SUB_STATE) || {};
+      setCachedData(CACHE_KEYS.ADMIN_SUB_STATE, {
+        rolloutMode: cfg?.success ? (cfg.rolloutMode || 'admin_only') : prev.rolloutMode,
+        hasTezCheckKey: cfg?.success ? Boolean(cfg.hasTezCheckKey) : prev.hasTezCheckKey,
+        overview: nextOverview || prev.overview,
+        promos: pr?.success && Array.isArray(pr.promos) ? pr.promos : prev.promos,
+      });
     }
   }, []);
 
@@ -236,8 +248,8 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                 <Icon icon="solar:crown-bold-duotone" width="18" height="18" style={{ color: 'var(--color-warning)' }} />
                 <span>{t('ADMIN_SUB_TITLE')}</span>
               </div>
-              <Badge variant={subRollout === 'public' ? 'success' : 'warning'} size="sm">
-                {subRollout === 'public' ? 'PROD' : 'DEV'}
+              <Badge variant={subRollout === 'public' ? 'success' : subRollout === 'admin_only' ? 'warning' : 'default'} size="sm">
+                {subRollout === 'public' ? 'PROD' : subRollout === 'admin_only' ? 'DEV' : '...'}
               </Badge>
             </div>
 
@@ -271,7 +283,11 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                     onClick={async () => {
                       haptic.selection();
                       const res = await adminSetSubRollout(opt.id).catch(() => null);
-                      if (res?.success) setSubRollout(res.rolloutMode);
+                      if (res?.success) {
+                        setSubRollout(res.rolloutMode);
+                        const prev = getCachedData(CACHE_KEYS.ADMIN_SUB_STATE) || {};
+                        setCachedData(CACHE_KEYS.ADMIN_SUB_STATE, { ...prev, rolloutMode: res.rolloutMode });
+                      }
                     }}
                     style={{
                       padding: '8px 10px',

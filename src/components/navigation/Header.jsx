@@ -102,60 +102,69 @@ export function Header({ userStats, subscription, isAdmin = false, onOpenXpDrawe
 
       {/* Right: Floating PRO + XP Capsules */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        {(subscription?.enforced || isAdmin) && (
-          <button
-            type="button"
-            onClick={() => {
-              haptic.selection();
-              onOpenSubscription?.();
-            }}
-            className="glass-panel-interactive"
-            style={{
-              ...glassPillStyle,
-              height: '38px',
-              padding: '0 12px',
-              borderRadius: 'var(--radius-full)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              fontSize: '0.8rem',
-              fontWeight: '800',
-              color: subscription?.isActive ? 'var(--color-success)' : 'var(--color-warning)',
-              border: subscription?.isActive ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid var(--surface-border)',
-            }}
-            title={t('SUB_TITLE')}
-            aria-label={t('SUB_TITLE')}
-          >
-            <Icon icon="solar:crown-bold-duotone" width="16" height="16" />
-            <span>PRO</span>
-          </button>
-        )}
+        {!userStats ? (
+          <div
+            className="skeleton-box"
+            style={{ width: '132px', height: '38px', borderRadius: 'var(--radius-full)' }}
+          />
+        ) : (
+          <>
+            {(subscription?.enforced || isAdmin) && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  onOpenSubscription?.();
+                }}
+                className="glass-panel-interactive"
+                style={{
+                  ...glassPillStyle,
+                  height: '38px',
+                  padding: '0 12px',
+                  borderRadius: 'var(--radius-full)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '0.8rem',
+                  fontWeight: '800',
+                  color: subscription?.isActive ? 'var(--color-success)' : 'var(--color-warning)',
+                  border: subscription?.isActive ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid var(--surface-border)',
+                }}
+                title={t('SUB_TITLE')}
+                aria-label={t('SUB_TITLE')}
+              >
+                <Icon icon="solar:crown-bold-duotone" width="16" height="16" />
+                <span>PRO</span>
+              </button>
+            )}
 
-        <button
-          type="button"
-          onClick={() => {
-            haptic.selection();
-            if (onOpenXpDrawer) onOpenXpDrawer();
-          }}
-          className="glass-panel-interactive"
-          style={{
-            ...glassPillStyle,
-            height: '38px',
-            padding: '0 14px',
-            borderRadius: 'var(--radius-full)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontSize: '0.84rem',
-            fontWeight: '800',
-            color: 'var(--text-primary)',
-          }}
-          title={t('XP')}
-          aria-label={`${userStats?.xp || 0} ${t('XP')}`}
-        >
-          <Icon icon="solar:bolt-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
-          <span>{userStats?.xp || 0} {t('XP')}</span>
-        </button>
+            <button
+              type="button"
+              onClick={() => {
+                haptic.selection();
+                if (onOpenXpDrawer) onOpenXpDrawer();
+              }}
+              className="glass-panel-interactive"
+              style={{
+                ...glassPillStyle,
+                height: '38px',
+                padding: '0 14px',
+                borderRadius: 'var(--radius-full)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '0.84rem',
+                fontWeight: '800',
+                color: 'var(--text-primary)',
+              }}
+              title={t('XP')}
+              aria-label={`${userStats?.xp || 0} ${t('XP')}`}
+            >
+              <Icon icon="solar:bolt-bold-duotone" width="16" height="16" style={{ color: 'var(--accent-primary)' }} />
+              <span>{userStats?.xp || 0} {t('XP')}</span>
+            </button>
+          </>
+        )}
       </div>
     </header>
   );
