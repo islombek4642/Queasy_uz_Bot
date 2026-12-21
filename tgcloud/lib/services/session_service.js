@@ -183,16 +183,48 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
     return { success: false, error: getMessage('ERR_QUIZ_EMPTY', lang) };
   }
 
-  // Clean up previous inactive sessions & deactivate any active sessions in this chat to prevent SQLite disk bloat
+  // Clean up previous inactive sessions globally & deactivate any active sessions in this chat to prevent SQLite disk bloat
+  const reclaimLocalDbSpace = async (aggressive = false) => {
+    const staleCutoff = Math.floor(Date.now() / 1000) - 7200;
+    const stmts = [
+      sql`DELETE FROM quiz_sessions WHERE is_active = 0`,
+      sql`DELETE FROM quiz_sessions WHERE is_active = 1 AND ((last_poll_sent_at IS NOT NULL AND last_poll_sent_at < ${staleCutoff}) OR (last_poll_sent_at IS NULL AND started_at < ${staleCutoff}))`,
+      sql`DELETE FROM group_answers WHERE session_id NOT IN (SELECT id FROM quiz_sessions)`,
+      sql`DELETE FROM app_errors`,
+    ];
+    if (aggressive && CONFIG.TURSO?.ENABLED) {
+      stmts.push(
+        sql`DELETE FROM questions`,
+        sql`DELETE FROM quizzes`,
+        sql`DELETE FROM user_mistakes`
+      );
+    }
+    for (const stmt of stmts) {
+      try {
+        await db.run(stmt);
+      } catch {}
+    }
+  };
+
+  await reclaimLocalDbSpace(false);
   try {
-    await db.run(sql`DELETE FROM group_answers WHERE session_id IN (SELECT id FROM quiz_sessions WHERE chat_id = ${chatId} AND is_active = 0)`);
-    await db.delete(quizSessions).where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, false))).run();
-  } catch {}
-  await db
-    .update(quizSessions)
-    .set({ isActive: false })
-    .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
-    .run();
+    await db
+      .update(quizSessions)
+      .set({ isActive: false })
+      .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
+      .run();
+  } catch (updErr) {
+    if (/full|disk/i.test(String(updErr?.message || ''))) {
+      await reclaimLocalDbSpace(true);
+      await db
+        .update(quizSessions)
+        .set({ isActive: false })
+        .where(and(eq(quizSessions.chatId, chatId), eq(quizSessions.isActive, true)))
+        .run();
+    } else {
+      throw updErr;
+    }
+  }
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
@@ -205,23 +237,31 @@ export async function startQuizSession(api, { chatId, userId, quizId, isGroup = 
     }
   }
 
-  // Insert new session
-  await db
-    .insert(quizSessions)
-    .values({
-      quizId: quizId || 0,
-      chatId,
-      userId,
-      isGroup,
-      mode,
-      currentIndex: 0,
-      totalQuestions: selectedQuestions.length,
-      correctCount: 0,
-      wrongCount: 0,
-      isActive: true,
-      selectedQuestionsJson: JSON.stringify(selectedQuestions),
-    })
-    .run();
+  // Insert new session (with automatic local SQLite space reclaim if disk is full)
+  const sessionRowValues = {
+    quizId: quizId || 0,
+    chatId,
+    userId,
+    isGroup,
+    mode,
+    currentIndex: 0,
+    totalQuestions: selectedQuestions.length,
+    correctCount: 0,
+    wrongCount: 0,
+    isActive: true,
+    selectedQuestionsJson: JSON.stringify(selectedQuestions),
+  };
+  try {
+    await db.insert(quizSessions).values(sessionRowValues).run();
+  } catch (insErr) {
+    if (/full|disk/i.test(String(insErr?.message || ''))) {
+      console.warn('[session_service] Local SQLite full, reclaiming space and retrying...');
+      await reclaimLocalDbSpace(true);
+      await db.insert(quizSessions).values(sessionRowValues).run();
+    } else {
+      throw insErr;
+    }
+  }
 
   if (CONFIG.TURSO?.ENABLED) {
     try {
