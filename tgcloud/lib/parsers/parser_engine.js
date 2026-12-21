@@ -132,7 +132,7 @@ export function detectFormatAndParse(lines) {
 
   // 3. Score Classic (? / + / =) vs ABC (1. / A)) across entire document
   const classicQ = (fullText.match(/^\?\s*\S/gm) || []).length;
-  const classicOpt = (fullText.match(/^[+=]\s*\S/gm) || []).length;
+  const classicOpt = (fullText.match(/^(?:[+=]|#=)\s*\S/gm) || []).length;
   const abcQ = (fullText.match(/^(?:№\s*)?\d{1,4}[.)"']\s*\S/gm) || []).length;
   const abcOpt = (fullText.match(/^[#*+=✔✅☑✓]?\s*[a-lA-Lа-яА-ЯёЁ][.)"'\\]\s*\S/gm) || []).length;
 

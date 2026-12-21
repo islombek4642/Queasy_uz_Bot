@@ -198,7 +198,7 @@ export function parseLegacyFormat(lines) {
       if (currentOptions.length > 0) commit();
       currentQuestion = (pendingImage ? `${pendingImage} ` : '') + trimmed;
       pendingImage = '';
-    } else if (/^[+✔✅☑✓]/.test(trimmed)) {
+    } else if (/^(?:[+✔✅☑✓]|#=)/.test(trimmed)) {
       if (currentQuestion !== null) {
         if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
           const lastOpt = currentOptions[currentOptions.length - 1] || '';
@@ -217,7 +217,8 @@ export function parseLegacyFormat(lines) {
           commit();
           currentQuestion = 'Savol';
         }
-        const optBody = stripTrailingCorrectMarker(trimmed.slice(1)).text;
+        const sliceLen = trimmed.startsWith('#=') ? 2 : 1;
+        const optBody = stripTrailingCorrectMarker(trimmed.slice(sliceLen)).text;
         currentOptions.push(optBody);
         if (currentCorrect < 0) currentCorrect = currentOptions.length - 1;
       }
