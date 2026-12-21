@@ -62,8 +62,8 @@ export async function getBotStatistics() {
         turso.get('SELECT count(*) as count FROM users'),
         turso.get("SELECT count(*) as count FROM users WHERE created_at >= unixepoch('now', '+5 hours', 'start of day', '-5 hours')"),
         getGroupsCount(),
-        turso.get('SELECT count(*) as count FROM quizzes'),
-        turso.get("SELECT count(*) as count FROM quizzes WHERE owner_id > 0 AND created_at >= unixepoch('now', '+5 hours', 'start of day', '-5 hours')"),
+        turso.get("SELECT count(*) as count FROM quizzes WHERE title NOT LIKE '[%/%:%] %'"),
+        turso.get("SELECT count(*) as count FROM quizzes WHERE owner_id > 0 AND title NOT LIKE '[%/%:%] %' AND created_at >= unixepoch('now', '+5 hours', 'start of day', '-5 hours')"),
         turso.get('SELECT count(*) as count FROM quiz_sessions'),
         turso.get('SELECT count(*) as count FROM quiz_sessions WHERE is_active = 1 AND is_group = 0 AND chat_id > 0'),
         turso.get('SELECT count(*) as count FROM quiz_sessions WHERE is_active = 1 AND (is_group = 1 OR chat_id < 0)'),
@@ -111,8 +111,8 @@ export async function getBotStatistics() {
     db.$count(users),
     db.$count(users, sql`${users.createdAt} >= unixepoch('now', '+5 hours', 'start of day', '-5 hours')`),
     getGroupsCount(),
-    db.$count(quizzes),
-    db.$count(quizzes, sql`${quizzes.ownerId} > 0 AND ${quizzes.createdAt} >= unixepoch('now', '+5 hours', 'start of day', '-5 hours')`),
+    db.$count(quizzes, sql`${quizzes.title} NOT LIKE '[%/%:%] %'`),
+    db.$count(quizzes, sql`${quizzes.ownerId} > 0 AND ${quizzes.title} NOT LIKE '[%/%:%] %' AND ${quizzes.createdAt} >= unixepoch('now', '+5 hours', 'start of day', '-5 hours')`),
     db.$count(quizSessions),
     db.$count(quizSessions, and(eq(quizSessions.isActive, true), eq(quizSessions.isGroup, false), sql`${quizSessions.chatId} > 0`)),
     db.$count(quizSessions, and(eq(quizSessions.isActive, true), sql`(${quizSessions.isGroup} = 1 OR ${quizSessions.chatId} < 0)`)),
@@ -220,7 +220,7 @@ export async function getAdminWeeklyTrends(days = 7) {
       [userRows, sessionRows, quizRows] = await Promise.all([
         turso.all('SELECT created_at as createdAt FROM users WHERE created_at >= ?', [cutoffSec]),
         turso.all('SELECT started_at as startedAt FROM quiz_sessions WHERE started_at >= ?', [cutoffSec]),
-        turso.all('SELECT created_at as createdAt FROM quizzes WHERE owner_id > 0 AND created_at >= ?', [cutoffSec]),
+        turso.all("SELECT created_at as createdAt FROM quizzes WHERE owner_id > 0 AND title NOT LIKE '[%/%:%] %' AND created_at >= ?", [cutoffSec]),
       ]);
       fetchedFromTurso = true;
     } catch (err) {
@@ -281,7 +281,7 @@ export async function getTopQuizCreators(limit = 5) {
           MAX(q.created_at) as lastQuizAt
         FROM quizzes q
         LEFT JOIN users u ON u.telegram_id = q.owner_id
-        WHERE q.owner_id > 0
+        WHERE q.owner_id > 0 AND q.title NOT LIKE '[%/%:%] %'
         GROUP BY q.owner_id
         ORDER BY quizCount DESC, lastQuizAt DESC
         LIMIT ?`,
