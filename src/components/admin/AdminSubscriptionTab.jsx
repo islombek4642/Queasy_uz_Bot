@@ -744,8 +744,28 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                     <div style={{ fontWeight: '800', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
                       {b.amountUzs.toLocaleString('en-US')} {t('SUB_CURRENCY')}
                     </div>
-                    <Badge variant={isPaid ? 'success' : 'warning'} size="sm">
-                      {b.status}
+                    <Badge
+                      variant={
+                        isPaid
+                          ? 'success'
+                          : b.status === 'pending'
+                            ? 'warning'
+                            : b.status === 'failed'
+                              ? 'danger'
+                              : 'default'
+                      }
+                      size="sm"
+                    >
+                      {t(
+                        {
+                          paid: 'SUB_BILL_STATUS_PAID',
+                          pending: 'SUB_BILL_STATUS_PENDING',
+                          expired: 'SUB_BILL_STATUS_EXPIRED',
+                          canceled: 'SUB_BILL_STATUS_CANCELLED',
+                          cancelled: 'SUB_BILL_STATUS_CANCELLED',
+                          failed: 'SUB_BILL_STATUS_FAILED',
+                        }[String(b.status || '').toLowerCase()] || 'SUB_BILL_STATUS_PENDING'
+                      )}
                     </Badge>
                   </div>
                 </div>

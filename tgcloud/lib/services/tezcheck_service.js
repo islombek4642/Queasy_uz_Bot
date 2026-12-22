@@ -393,7 +393,13 @@ export async function verifyTezCheckBill(billIdOrRowId, fetchImpl = sdkFetch) {
 export async function pollPendingTezCheckBills(fetchImpl = sdkFetch) {
   if (!CONFIG.TURSO?.ENABLED) return { checked: 0, paid: 0 };
   await ensureSubscriptionSchema();
-  const cutoff = Math.floor(Date.now() / 1000) - 24 * 3600;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const cutoff = nowSec - 24 * 3600;
+  // Auto-expire stale unverified bills older than 24h or legacy broken '[object Object]' rows older than 20m
+  await turso.run(
+    "UPDATE payment_bills SET status = 'expired' WHERE status = 'pending' AND (created_at <= ? OR (bill_id = '[object Object]' AND created_at <= ?))",
+    [cutoff, nowSec - 1200]
+  );
   const rows = await turso.all(
     "SELECT id, bill_id as billId, user_id as userId, tier_days as tierDays, ai_quota as aiQuota FROM payment_bills WHERE status = 'pending' AND created_at > ? AND bill_id IS NOT NULL AND bill_id != '[object Object]' ORDER BY id DESC LIMIT 25",
     [cutoff]
