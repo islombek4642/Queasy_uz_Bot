@@ -100,6 +100,7 @@ export default {
   ERR_INVALID_COUNT: '⚠️ Неверное число. Введите число от 1 до {total}.',
   ERR_NO_QUIZZES: 'У вас пока нет созданных тестов. Отправьте файл или текст для создания теста!',
   ERR_NOT_FOUND: 'Извините, тест не найден или был удален.',
+  ERR_SESSION_EXPIRED_RESTART: '⚠️ Эта сессия устарела или завершена. Начните тест заново.',
   ERR_SECTION_NOT_FOUND: '⚠️ Раздел не найден.',
 
   // Quiz Cards & Management
@@ -116,6 +117,7 @@ export default {
   BTN_CLONE_QUIZ: '📥 Сохранить себе',
   BTN_REVIEW_MISTAKES: '❌ Работа над ошибками',
   BTN_RESUME_QUIZ: '▶️ Продолжить',
+  BTN_RESTART_QUIZ: '🔄 Начать заново',
   BTN_PREV: '⬅️ Назад',
   BTN_NEXT: '➡️ Вперед',
   QUIZ_DELETED_SUCCESS: '🗑 Тест успешно удален.',

@@ -100,6 +100,7 @@ export default {
   ERR_INVALID_COUNT: '⚠️ Invalid number. Enter between 1 and {total}.',
   ERR_NO_QUIZZES: 'You do not have any quizzes yet. Send a file or text to create one!',
   ERR_NOT_FOUND: 'Sorry, quiz not found or was deleted.',
+  ERR_SESSION_EXPIRED_RESTART: '⚠️ This session has expired or ended. Please restart the quiz.',
   ERR_SECTION_NOT_FOUND: '⚠️ Section not found.',
 
   // Quiz Cards & Management
@@ -116,6 +117,7 @@ export default {
   BTN_CLONE_QUIZ: '📥 Clone Quiz',
   BTN_REVIEW_MISTAKES: '❌ Review Mistakes',
   BTN_RESUME_QUIZ: '▶️ Resume Quiz',
+  BTN_RESTART_QUIZ: '🔄 Restart Quiz',
   BTN_PREV: '⬅️ Prev',
   BTN_NEXT: '➡️ Next',
   QUIZ_DELETED_SUCCESS: '🗑 Quiz deleted successfully.',

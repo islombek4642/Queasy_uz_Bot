@@ -1463,11 +1463,49 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
     const session = await getSessionById(sessionId);
 
     if (!session) {
-      return false;
+      // Check pre-Turso local SQLite db only to see whether the underlying quiz still exists
+      try {
+        const localSess = await db.select().from(quizSessions).where(eq(quizSessions.id, Number(sessionId))).get();
+        if (localSess && localSess.quizId) {
+          const quiz = await getQuizMetaById(localSess.quizId);
+          if (!quiz) {
+            return { ok: false, reason: 'quiz_deleted' };
+          }
+          return {
+            ok: false,
+            reason: 'session_expired',
+            quizId: Number(localSess.quizId),
+            isGroup: Boolean(localSess.isGroup),
+          };
+        }
+      } catch {}
+      return { ok: false, reason: 'session_expired' };
     }
 
-    if (session.currentIndex >= session.totalQuestions) {
-      return false;
+    const quiz = session.quizId ? await getQuizMetaById(session.quizId) : null;
+    if (session.quizId && !quiz) {
+      return { ok: false, reason: 'quiz_deleted' };
+    }
+
+    let parsedQuestions = [];
+    try {
+      parsedQuestions = JSON.parse(session.selectedQuestionsJson || '[]');
+    } catch {
+      parsedQuestions = [];
+    }
+
+    if (
+      !Array.isArray(parsedQuestions) ||
+      parsedQuestions.length === 0 ||
+      session.currentIndex >= session.totalQuestions ||
+      session.currentIndex >= parsedQuestions.length
+    ) {
+      return {
+        ok: false,
+        reason: 'session_expired',
+        quizId: Number(session.quizId || 0),
+        isGroup: Boolean(session.isGroup),
+      };
     }
 
     try { await cache.delete(`session_misses:${session.id}`); } catch {}
@@ -1489,6 +1527,12 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
         'UPDATE quiz_sessions SET is_active = 1, last_poll_id = NULL, last_poll_sent_at = unixepoch() WHERE id = ?',
         [session.id]
       );
+      await cacheSession({
+        ...session,
+        isActive: true,
+        lastPollId: null,
+        lastPollSentAt: Math.floor(Date.now() / 1000),
+      });
     } else {
       if (session.isGroup) {
         await db
@@ -1509,6 +1553,11 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
         .set({ isActive: true, lastPollId: null })
         .where(eq(quizSessions.id, session.id))
         .run();
+      await cacheSession({
+        ...session,
+        isActive: true,
+        lastPollId: null,
+      });
     }
 
     const user = await getUser(session.userId);
@@ -1525,15 +1574,14 @@ export async function resumeQuizSession(api, sessionId, userId = null) {
       ...(session.isGroup ? {} : { reply_markup: getStopKeyboard(lang) }),
     });
 
-    const quiz = await getQuizMetaById(session.quizId);
     const timeLimit = quiz?.timeLimit || CONFIG.POLL.DEFAULT_TIME_LIMIT;
 
     // Dispatch the skipped/next question
     await sendNextQuestionPoll(api, session.id, timeLimit);
-    return true;
+    return { ok: true };
   } catch (err) {
     console.error('Error in resumeQuizSession:', err);
-    return false;
+    return { ok: false, reason: 'session_expired' };
   }
 }
 

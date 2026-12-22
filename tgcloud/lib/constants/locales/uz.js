@@ -100,6 +100,7 @@ export default {
   ERR_INVALID_COUNT: '⚠️ Noto\'g\'ri son kiritildi. 1 dan {total} gacha son kiriting.',
   ERR_NO_QUIZZES: 'Sizda hozircha yaratilgan testlar mavjud emas. Yangi test yuklash uchun fayl yoki matn yuboring!',
   ERR_NOT_FOUND: 'Kechirasiz, test topilmadi yoki o\'chirilgan.',
+  ERR_SESSION_EXPIRED_RESTART: '⚠️ Ushbu sessiya eskirgan yoki yakunlangan. Testni qaytadan boshlang.',
   ERR_SECTION_NOT_FOUND: '⚠️ Bo\'lim topilmadi.',
 
   // Quiz Cards & Management
@@ -116,6 +117,7 @@ export default {
   BTN_CLONE_QUIZ: '📥 O\'zimga nusxalash',
   BTN_REVIEW_MISTAKES: '❌ Xatolar ustida ishlash',
   BTN_RESUME_QUIZ: '▶️ Davom ettirish',
+  BTN_RESTART_QUIZ: '🔄 Testni qaytadan boshlash',
   BTN_PREV: '⬅️ Oldingi',
   BTN_NEXT: '➡️ Keyingi',
   QUIZ_DELETED_SUCCESS: '🗑 Test muvaffaqiyatli o\'chirildi.',

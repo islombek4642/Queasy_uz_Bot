@@ -1104,12 +1104,7 @@ export default async function (callbackQuery, ctx) {
     try {
       const targetSession = await getSessionById(sessionId);
 
-      if (!targetSession) {
-        await answer(getMessage('ERR_NOT_FOUND', lang), true);
-        return;
-      }
-
-      if (targetSession.isGroup) {
+      if (targetSession?.isGroup) {
         const isAdmin = await isChatAdmin(api, targetSession.chatId, userId);
         const isCreator = targetSession.userId === userId;
         if (!isAdmin && !isCreator) {
@@ -1118,16 +1113,40 @@ export default async function (callbackQuery, ctx) {
         }
       }
 
-      await answer(getMessage('QUIZ_STARTING', lang));
-      if (!targetSession.isGroup && messageId) {
-        try {
-          await api.deleteMessage({ chat_id: chatId, message_id: messageId });
-        } catch {}
+      const res = await resumeQuizSession(api, sessionId, userId);
+      if (res?.ok) {
+        await answer(getMessage('QUIZ_STARTING', lang));
+        if (!targetSession?.isGroup && messageId) {
+          try {
+            await api.deleteMessage({ chat_id: chatId, message_id: messageId });
+          } catch {}
+        }
+      } else if (res?.reason === 'quiz_deleted') {
+        await answer(getMessage('ERR_NOT_FOUND', lang), true);
+      } else {
+        await answer(getMessage('ERR_SESSION_EXPIRED_RESTART', lang), true);
+        if (res?.quizId && !res?.isGroup && messageId) {
+          try {
+            await safeEditMessageReplyMarkup({
+              chat_id: chatId,
+              message_id: messageId,
+              reply_markup: {
+                inline_keyboard: [
+                  [
+                    {
+                      text: getMessage('BTN_RESTART_QUIZ', lang),
+                      callback_data: `${ACTIONS.START_QUIZ_PREFIX}${res.quizId}`,
+                    },
+                  ],
+                ],
+              },
+            });
+          } catch {}
+        }
       }
-      await resumeQuizSession(api, sessionId, userId);
     } catch (err) {
       console.error('Error resuming quiz session:', err);
-      await answer(getMessage('ERR_NOT_FOUND', lang), true);
+      await answer(getMessage('ERR_SESSION_EXPIRED_RESTART', lang), true);
     }
     return;
   }
