@@ -36,6 +36,26 @@ function randomPromoCode() {
 export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const { t, lang } = useTranslation();
   const { haptic } = useTelegram();
+
+  const openTelegramProfile = (e, username, telegramId) => {
+    e?.stopPropagation?.();
+    haptic.selection();
+    const tgWebApp = window.Telegram?.WebApp;
+    if (username) {
+      const url = `https://t.me/${username}`;
+      if (tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
+        tgWebApp.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
+    if (telegramId) {
+      const tgUrl = `tg://user?id=${telegramId}`;
+      const opened = window.open(tgUrl, '_blank');
+      if (!opened) window.location.href = tgUrl;
+    }
+  };
   const [confirmState, setConfirmState] = useState(null);
   const [editingPromo, setEditingPromo] = useState(null);
   const [savingPromoEdit, setSavingPromoEdit] = useState(false);
@@ -693,6 +713,12 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
               return (
                 <div
                   key={b.id}
+                  onClick={(e) => openTelegramProfile(e, b.username, b.userId)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') openTelegramProfile(e, b.username, b.userId);
+                  }}
                   style={{
                     padding: '10px',
                     borderRadius: 'var(--radius-sm)',
@@ -702,14 +728,16 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '8px',
+                    cursor: 'pointer',
                   }}
                 >
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: '700', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                      {name} {b.username ? `(@${b.username})` : ''}
+                    <div style={{ fontWeight: '700', fontSize: '0.82rem', color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                      <span>{name} {b.username ? `(@${b.username})` : ''}</span>
+                      <Icon icon="solar:user-circle-linear" width="14" height="14" style={{ flexShrink: 0 }} />
                     </div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      {b.tierDays}{t('SUB_DAY_SHORT')} (+{b.aiQuota} AI) • {formatTashkentDateTime(b.paidAt || b.createdAt)}
+                      ID: {b.userId} • {b.tierDays}{t('SUB_DAY_SHORT')} (+{b.aiQuota} AI) • {formatTashkentDateTime(b.paidAt || b.createdAt)}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>

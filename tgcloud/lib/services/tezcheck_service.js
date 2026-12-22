@@ -178,7 +178,7 @@ export async function createTezCheckBill({ userId, tierDays, returnUrl = '' } = 
   const existingPending = await turso.get(
     `SELECT id, bill_id as billId, payment_url as paymentUrl, external_reference as externalReference, amount_minor as amountMinor
      FROM payment_bills
-     WHERE user_id = ? AND tier_days = ? AND amount_minor = ? AND status = 'pending' AND created_at > ? AND payment_url IS NOT NULL
+     WHERE user_id = ? AND tier_days = ? AND amount_minor = ? AND status = 'pending' AND created_at > ? AND payment_url IS NOT NULL AND bill_id IS NOT NULL AND bill_id != '[object Object]'
      ORDER BY id DESC LIMIT 1`,
     [uid, days, amountMinor, recentCutoff]
   );
@@ -240,8 +240,15 @@ export async function createTezCheckBill({ userId, tierDays, returnUrl = '' } = 
 
   const json = await res.json().catch(() => ({}));
   const data = json?.data || json;
-  const billId = data?.bill || data?.id || data?.bill_id || null;
-  const paymentUrl = data?.payment_url || data?.checkout_url || null;
+  const billObj = data?.bill && typeof data.bill === 'object' ? data.bill : null;
+  const billId =
+    billObj?.id ||
+    billObj?.bill_id ||
+    (typeof data?.bill === 'string' ? data.bill : null) ||
+    data?.id ||
+    data?.bill_id ||
+    null;
+  const paymentUrl = data?.payment_url || data?.checkout_url || billObj?.payment_url || null;
 
   if (!res.ok || !billId || !paymentUrl) {
     return {
@@ -350,9 +357,11 @@ export async function verifyTezCheckBill(billIdOrRowId, fetchImpl = sdkFetch) {
   });
   const json = await res.json().catch(() => ({}));
   const data = json?.data || json;
-  const remoteState = String(data?.state || data?.status || '').toLowerCase();
+  const billObj = data?.bill && typeof data.bill === 'object' ? data.bill : data;
+  const remoteState = String(billObj?.state || billObj?.status || data?.state || data?.status || '').toLowerCase();
+  const isPaidRemote = billObj?.paid === true || data?.paid === true || ['paid', 'succeeded', 'completed'].includes(remoteState);
 
-  if (['paid', 'succeeded', 'completed'].includes(remoteState)) {
+  if (isPaidRemote) {
     const upd = await turso.run(
       "UPDATE payment_bills SET status = 'paid', paid_at = unixepoch() WHERE id = ? AND status = 'pending'",
       [billRow.id]
@@ -386,7 +395,7 @@ export async function pollPendingTezCheckBills(fetchImpl = sdkFetch) {
   await ensureSubscriptionSchema();
   const cutoff = Math.floor(Date.now() / 1000) - 24 * 3600;
   const rows = await turso.all(
-    "SELECT id, bill_id as billId, user_id as userId, tier_days as tierDays, ai_quota as aiQuota FROM payment_bills WHERE status = 'pending' AND created_at > ? ORDER BY id DESC LIMIT 25",
+    "SELECT id, bill_id as billId, user_id as userId, tier_days as tierDays, ai_quota as aiQuota FROM payment_bills WHERE status = 'pending' AND created_at > ? AND bill_id IS NOT NULL AND bill_id != '[object Object]' ORDER BY id DESC LIMIT 25",
     [cutoff]
   );
   let checked = 0;
@@ -394,7 +403,7 @@ export async function pollPendingTezCheckBills(fetchImpl = sdkFetch) {
   for (const r of rows || []) {
     checked++;
     try {
-      const v = await verifyTezCheckBill(r.billId, fetchImpl);
+      const v = await verifyTezCheckBill(r.id, fetchImpl);
       if (v.newlyPaid) {
         paid++;
         if (api && typeof api.sendMessage === 'function') {
