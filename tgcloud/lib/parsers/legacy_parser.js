@@ -30,9 +30,11 @@ export function parseLegacyFormat(lines) {
   let pendingHyphenJoin = false;
 
   const eqOptCount = lines.filter((l) => /^\s*=/.test(l)).length;
+  const plusOptCount = lines.filter((l) => /^\s*\+/.test(l)).length;
   const dashOptCount = lines.filter((l) => /^\s*-\s*\S/.test(l)).length;
   const allowDashAsOption = eqOptCount === 0 || dashOptCount > eqOptCount;
   const hasQuestionMarks = lines.filter((l) => /^\s*\?+/.test(l)).length >= 5;
+  const isRarePlusInEqFile = hasQuestionMarks && eqOptCount >= 12 && plusOptCount * 4 < eqOptCount;
 
   function commit() {
     if (currentQuestion && currentQuestion.trim() && currentOptions.length >= 1) {
@@ -200,6 +202,11 @@ export function parseLegacyFormat(lines) {
       pendingImage = '';
     } else if (/^(?:[+✔✅☑✓]|#=)/.test(trimmed)) {
       if (currentQuestion !== null) {
+        if (trimmed.startsWith('+') && isRarePlusInEqFile && currentOptions.length >= 4) {
+          // Wrapped '+' continuation inside an '=' option (e.g. "Ctrl\n+ C и Ctrl\n+ V")
+          currentOptions[currentOptions.length - 1] += ` ${trimmed}`;
+          continue;
+        }
         if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
           const lastOpt = currentOptions[currentOptions.length - 1] || '';
           const gluedM = lastOpt.match(/^(.+?)\s+([A-ZА-ЯЁ"«\u201c][^A-ZА-ЯЁ]*?(?:\s+\S+){2,})$/)
