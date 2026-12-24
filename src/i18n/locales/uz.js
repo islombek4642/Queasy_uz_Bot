@@ -596,6 +596,9 @@ export default {
   BTN_RELOAD: 'Qayta yuklash',
   TOURNAMENT_CORRECT_LABEL: 'to\'g\'ri',
   ERR_OFFLINE: 'Internet aloqasi yo\'q',
+  SUB_FREE_DAILY_RESET_HINT: 'Kunlik 1 ta bepul test ertaga 00:00 da yangilanadi',
+  SUB_ESCAPE_HATCH: 'Keyinroq / Bepul davom etish',
+  BTN_SHARE_CHALLENGE: 'Do\'stingizni sinab ko\'ring',
 };
 
 

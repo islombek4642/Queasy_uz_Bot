@@ -410,25 +410,52 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
 
       {/* TezCheck Payment Action */}
       {!pendingBill ? (
-        <button
-          type="button"
-          disabled={creatingBill}
-          onClick={handleCreateBill}
-          style={{
-            width: '100%',
-            padding: '13px',
-            borderRadius: 'var(--radius-md)',
-            border: 'none',
-            backgroundColor: 'var(--accent-primary)',
-            color: '#fff',
-            fontWeight: '800',
-            fontSize: '0.92rem',
-            cursor: creatingBill ? 'wait' : 'pointer',
-            opacity: creatingBill ? 0.7 : 1,
-          }}
-        >
-          {creatingBill ? '...' : t('SUB_PAY_BTN', { price: activePriceFormatted })}
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <button
+            type="button"
+            disabled={creatingBill}
+            onClick={handleCreateBill}
+            style={{
+              width: '100%',
+              padding: '13px',
+              borderRadius: 'var(--radius-md)',
+              border: 'none',
+              backgroundColor: 'var(--accent-primary)',
+              color: '#fff',
+              fontWeight: '800',
+              fontSize: '0.92rem',
+              cursor: creatingBill ? 'wait' : 'pointer',
+              opacity: creatingBill ? 0.7 : 1,
+            }}
+          >
+            {creatingBill ? '...' : t('SUB_PAY_BTN', { price: activePriceFormatted })}
+          </button>
+          <div style={{ textAlign: 'center', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+            {t('SUB_FREE_DAILY_RESET_HINT')}
+          </div>
+          {reasonLimit && onBack && (
+            <button
+              type="button"
+              onClick={() => {
+                haptic.selection();
+                onBack();
+              }}
+              style={{
+                width: '100%',
+                padding: '10px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--surface-border)',
+                backgroundColor: 'transparent',
+                color: 'var(--text-secondary)',
+                fontWeight: '700',
+                fontSize: '0.84rem',
+                cursor: 'pointer',
+              }}
+            >
+              {t('SUB_ESCAPE_HATCH')}
+            </button>
+          )}
+        </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <a

@@ -435,11 +435,39 @@ export function HomeView({
         </div>
 
         {myQuizzes.length === 0 ? (
-          <Card style={{ textAlign: 'center', padding: '32px 16px' }}>
-            <Icon icon="solar:document-add-bold-duotone" width="48" height="48" style={{ color: 'var(--text-muted)', marginBottom: '8px' }} />
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-              {t('NO_QUIZZES_YET')}
+          <Card style={{ textAlign: 'center', padding: '24px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+            <Icon icon="solar:document-add-bold-duotone" width="44" height="44" style={{ color: 'var(--accent-primary)' }} />
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: 0, maxWidth: '280px', lineHeight: 1.4 }}>
+              {t('NO_LAUNCHABLE_QUIZZES')}
             </p>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', width: '100%' }}>
+              {onOpenCreator && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon="solar:add-circle-bold"
+                  onClick={() => {
+                    haptic.impact('light');
+                    onOpenCreator();
+                  }}
+                >
+                  {t('BTN_CREATE_QUIZ')}
+                </Button>
+              )}
+              {onOpenKiut && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon="solar:book-2-bold-duotone"
+                  onClick={() => {
+                    haptic.selection();
+                    onOpenKiut();
+                  }}
+                >
+                  {t('KIUT_CATALOG_BTN')}
+                </Button>
+              )}
+            </div>
           </Card>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

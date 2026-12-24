@@ -592,6 +592,9 @@ export default {
   BTN_RELOAD: 'Reload',
   TOURNAMENT_CORRECT_LABEL: 'correct',
   ERR_OFFLINE: 'No internet connection',
+  SUB_FREE_DAILY_RESET_HINT: 'Your 1 free daily quiz resets tomorrow at 00:00',
+  SUB_ESCAPE_HATCH: 'Maybe later / Continue Free',
+  BTN_SHARE_CHALLENGE: 'Challenge a friend',
 };
 
 

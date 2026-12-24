@@ -310,7 +310,7 @@ export function ResultCard({
           fullWidth
           style={{ height: '44px', fontSize: '0.92rem' }}
         >
-          {t('BTN_SHARE')}
+          {isHighPerformance && !liveRoomCode ? t('BTN_SHARE_CHALLENGE') : t('BTN_SHARE')}
         </Button>
 
         <Button

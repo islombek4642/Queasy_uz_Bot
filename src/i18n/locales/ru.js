@@ -596,6 +596,9 @@ export default {
   BTN_RELOAD: 'Перезагрузить',
   TOURNAMENT_CORRECT_LABEL: 'верно',
   ERR_OFFLINE: 'Нет подключения к интернету',
+  SUB_FREE_DAILY_RESET_HINT: '1 бесплатный тест в день обновится завтра в 00:00',
+  SUB_ESCAPE_HATCH: 'Позже / Продолжить бесплатно',
+  BTN_SHARE_CHALLENGE: 'Бросить вызов другу',
 };
 
 
