@@ -26,3 +26,4 @@ export default async function (input) {
     return { ok: false, error: err?.message || String(err) };
   }
 }
+
