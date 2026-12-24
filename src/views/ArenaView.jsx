@@ -953,8 +953,9 @@ export function ArenaView({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {currentQ?.options?.map((opt, idx) => {
           const isSelected = selectedOption === idx;
-          const isCorrect = isRevealed && idx === trueCorrectId;
-          const isWrong = isRevealed && isSelected && !isCorrect;
+          const hasKnownAnswer = !liveRoomCode || serverCorrectId !== null;
+          const isCorrect = isRevealed && hasKnownAnswer && idx === trueCorrectId;
+          const isWrong = isRevealed && hasKnownAnswer && isSelected && !isCorrect;
 
           return (
             <OptionCard
