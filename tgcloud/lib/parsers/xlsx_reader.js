@@ -99,12 +99,22 @@ export function extractQuestionsFromXlsx(xlsxBuffer, lang = 'UZ') {
 
   // 3. Detect if Column A is a numbering/empty/metadata column (Layout B: question in Col B)
   let headerShifted = false;
+  const isLetterHeaderPair = (qCell, a1Cell, a2Cell) =>
+    HEADER_QUESTION_KEYWORDS.some((kw) => qCell.includes(kw)) &&
+    ['a', '1', 'a)', '1)'].includes(a1Cell.trim()) &&
+    ['b', '2', 'b)', '2)'].includes(a2Cell.trim());
+
   const dataRows = parsedRows.filter((r) => {
     const c0 = (r[0] || '').toLowerCase();
     const c1 = (r[1] || '').toLowerCase();
     const c2 = (r[2] || '').toLowerCase();
-    const isHdr0 = HEADER_QUESTION_KEYWORDS.some((kw) => c0.includes(kw)) && HEADER_ANSWER_KEYWORDS.some((kw) => c1.includes(kw));
-    const isHdr1 = HEADER_QUESTION_KEYWORDS.some((kw) => c1.includes(kw)) && HEADER_ANSWER_KEYWORDS.some((kw) => c2.includes(kw));
+    const c3 = (r[3] || '').toLowerCase();
+    const isHdr0 =
+      (HEADER_QUESTION_KEYWORDS.some((kw) => c0.includes(kw)) && HEADER_ANSWER_KEYWORDS.some((kw) => c1.includes(kw))) ||
+      isLetterHeaderPair(c0, c1, c2);
+    const isHdr1 =
+      (HEADER_QUESTION_KEYWORDS.some((kw) => c1.includes(kw)) && HEADER_ANSWER_KEYWORDS.some((kw) => c2.includes(kw))) ||
+      isLetterHeaderPair(c1, c2, c3);
     if (isHdr1) headerShifted = true;
     return !(isHdr0 || isHdr1);
   });
