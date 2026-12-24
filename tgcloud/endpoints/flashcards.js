@@ -33,11 +33,31 @@ function base64ToUint8Array(base64) {
   const clean = (raw.startsWith('data:') && raw.includes(',') ? raw.slice(raw.indexOf(',') + 1) : raw)
     .replace(/\s+/g, '')
     .replace(/-/g, '+')
-    .replace(/_/g, '/');
-  const bin = atob(clean);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) {
-    bytes[i] = bin.charCodeAt(i);
+    .replace(/_/g, '/')
+    .replace(/=+$/, '');
+
+  const lookup = new Int16Array(256).fill(-1);
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  for (let i = 0; i < chars.length; i++) {
+    lookup[chars.charCodeAt(i)] = i;
+  }
+
+  const len = clean.length;
+  const outLen = Math.floor((len * 3) / 4);
+  const bytes = new Uint8Array(outLen);
+  let p = 0;
+
+  for (let i = 0; i < len; i += 4) {
+    const c0 = lookup[clean.charCodeAt(i) & 0xff];
+    const c1 = i + 1 < len ? lookup[clean.charCodeAt(i + 1) & 0xff] : 0;
+    const c2 = i + 2 < len ? lookup[clean.charCodeAt(i + 2) & 0xff] : 0;
+    const c3 = i + 3 < len ? lookup[clean.charCodeAt(i + 3) & 0xff] : 0;
+    if (c0 < 0 || c1 < 0 || c2 < 0 || c3 < 0) {
+      throw new EndpointError('Invalid base64 payload', { code: 'INVALID_BASE64' });
+    }
+    bytes[p++] = (c0 << 2) | (c1 >> 4);
+    if (i + 2 < len && p < outLen) bytes[p++] = ((c1 & 15) << 4) | (c2 >> 2);
+    if (i + 3 < len && p < outLen) bytes[p++] = ((c2 & 3) << 6) | c3;
   }
   return bytes;
 }
@@ -207,19 +227,24 @@ export default async function (input, ctx) {
       throw new EndpointError('Missing file content', { code: 'MISSING_FILE' });
     }
 
-    const bytes = base64ToUint8Array(base64);
-    let lines = [];
-    if (fileName.endsWith('.docx')) {
-      lines = extractFlashcardLinesFromDocx(bytes);
-    } else if (fileName.endsWith('.pdf')) {
-      lines = extractLinesFromPdf(bytes, 'UZ');
-    } else {
-      const text = new TextDecoder('utf-8').decode(bytes);
-      lines = text.split(/\r?\n/);
-    }
+    try {
+      const bytes = base64ToUint8Array(base64);
+      let lines = [];
+      if (fileName.endsWith('.docx')) {
+        lines = extractFlashcardLinesFromDocx(bytes);
+      } else if (fileName.endsWith('.pdf')) {
+        lines = extractLinesFromPdf(bytes, 'UZ');
+      } else {
+        const text = new TextDecoder('utf-8').decode(bytes);
+        lines = text.split(/\r?\n/);
+      }
 
-    const cards = parseWordPairs(lines);
-    return { success: true, cards, count: cards.length };
+      const cards = parseWordPairs(lines);
+      return { success: true, cards, count: cards.length };
+    } catch (err) {
+      if (err instanceof EndpointError) throw err;
+      throw new EndpointError(err?.message || 'Failed to parse file', { code: 'PARSE_ERROR' });
+    }
   }
 
   await ensureFlashcardsTable();
