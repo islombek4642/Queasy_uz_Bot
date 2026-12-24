@@ -46,6 +46,23 @@ export function detectStarMarker(rows) {
 
 export function tableRowsToClassicLines(rows) {
   if (!rows || rows.length === 0) return [];
+
+  // Guard: skip Answer Key grids like "1 | B | 26 | B | 51 | B | 76 | B"
+  const nonTrivialRows = rows.filter((r) => r.map((c) => c.trim()).filter(Boolean).length >= 2);
+  if (nonTrivialRows.length >= 3) {
+    let keyGridRows = 0;
+    for (const r of nonTrivialRows) {
+      const cells = r.map((c) => c.trim()).filter(Boolean);
+      const shortKeyCells = cells.filter((c) => /^(?:\d{1,4}[.)]?|[A-Ea-e])$/.test(c)).length;
+      if (shortKeyCells >= Math.max(3, Math.ceil(cells.length * 0.75))) {
+        keyGridRows++;
+      }
+    }
+    if (keyGridRows / nonTrivialRows.length >= 0.7) {
+      return [];
+    }
+  }
+
   const layout = detectTableLayout(rows);
   const useStar = detectStarMarker(rows);
   const lines = [];
