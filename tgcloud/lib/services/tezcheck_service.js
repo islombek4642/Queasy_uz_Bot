@@ -359,6 +359,7 @@ export async function verifyTezCheckBill(billIdOrRowId, fetchImpl = sdkFetch) {
   const data = json?.data || json;
   const billObj = data?.bill && typeof data.bill === 'object' ? data.bill : data;
   const remoteState = String(billObj?.state || billObj?.status || data?.state || data?.status || '').toLowerCase();
+  const unavailabilityReason = String(billObj?.unavailability_reason || data?.unavailability_reason || '').toLowerCase();
   const isPaidRemote = billObj?.paid === true || data?.paid === true || ['paid', 'succeeded', 'completed'].includes(remoteState);
 
   if (isPaidRemote) {
@@ -382,9 +383,15 @@ export async function verifyTezCheckBill(billIdOrRowId, fetchImpl = sdkFetch) {
     return { success: true, alreadyPaid: true, status: 'paid', userId: Number(billRow.user_id) };
   }
 
-  if (['canceled', 'cancelled', 'expired', 'failed'].includes(remoteState)) {
-    await turso.run("UPDATE payment_bills SET status = ? WHERE id = ? AND status = 'pending'", [remoteState, billRow.id]);
-    return { success: false, status: remoteState };
+  const terminalReason = ['canceled', 'cancelled', 'expired', 'failed'].includes(unavailabilityReason)
+    ? unavailabilityReason
+    : ['canceled', 'cancelled', 'expired', 'failed'].includes(remoteState)
+      ? remoteState
+      : null;
+
+  if (terminalReason) {
+    await turso.run("UPDATE payment_bills SET status = ? WHERE id = ? AND status = 'pending'", [terminalReason, billRow.id]);
+    return { success: false, status: terminalReason };
   }
 
   return { success: false, status: remoteState || 'pending' };

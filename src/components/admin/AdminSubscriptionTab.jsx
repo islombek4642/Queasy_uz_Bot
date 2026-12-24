@@ -596,7 +596,6 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
               { id: 'all', label: t('SUB_PRO_FILTER_ALL') },
               { id: 'paid', label: t('SUB_PRO_FILTER_PAID') },
               { id: 'promo', label: t('SUB_PRO_FILTER_PROMO') },
-              { id: 'manual', label: t('SUB_PRO_FILTER_MANUAL') },
             ].map((flt) => {
               const active = prosFilter === flt.id;
               return (
