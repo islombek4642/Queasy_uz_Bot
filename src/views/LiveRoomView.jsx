@@ -210,7 +210,7 @@ export function LiveRoomView({ roomCode, skipAutoStart = false, onStartGame, onB
   const quiz = roomData?.quiz || {};
   const players = Array.isArray(roomData?.players) ? roomData.players : [];
   const isHost = Boolean(room.isHost);
-  const isFinished = room.status === 'finished';
+  const isFinished = room.status === 'finished' || Boolean(roomData?.hasFinished);
   const readyCount = roomData?.readyCount || 0;
   const canStart = Boolean(roomData?.canStart);
   const maxPlayers = roomData?.maxPlayers || 10;

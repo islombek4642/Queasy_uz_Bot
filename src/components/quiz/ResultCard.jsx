@@ -31,6 +31,16 @@ export function ResultCard({
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const isHighPerformance = accuracy >= 70;
   const sessionXp = calculateSessionXp(correctCount, wrongCount, quizMode);
+  const formattedTime = totalTimeSeconds >= 60
+    ? `${Math.floor(totalTimeSeconds / 60)}:${String(totalTimeSeconds % 60).padStart(2, '0')}`
+    : `${totalTimeSeconds}s`;
+  const headlineText = liveRoomCode && liveRoomResult?.rank
+    ? (liveRoomResult.rank === 1
+      ? t('LIVE_RANK_1_TITLE')
+      : liveRoomResult.rank <= 3
+        ? t('LIVE_RANK_PODIUM_TITLE', { rank: liveRoomResult.rank })
+        : (accuracy >= 80 ? t('RESULT_EXCELLENT') : accuracy >= 50 ? t('RESULT_GOOD') : t('RESULT_TRY_AGAIN')))
+    : (accuracy >= 80 ? t('RESULT_EXCELLENT') : accuracy >= 50 ? t('RESULT_GOOD') : t('RESULT_TRY_AGAIN'));
 
   useEffect(() => {
     if (isHighPerformance) {
@@ -128,7 +138,7 @@ export function ResultCard({
         </div>
 
         <h2 style={{ fontSize: '1.2rem', fontWeight: '800', marginBottom: '2px', lineHeight: 1.2 }}>
-          {accuracy >= 80 ? t('RESULT_EXCELLENT') : accuracy >= 50 ? t('RESULT_GOOD') : t('RESULT_TRY_AGAIN')}
+          {headlineText}
         </h2>
         <p
           style={{
@@ -236,7 +246,7 @@ export function ResultCard({
 
           <div>
             <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--accent-primary)' }}>
-              {totalTimeSeconds}s
+              {formattedTime}
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
               {t('TIME_SPENT')}
@@ -272,57 +282,98 @@ export function ResultCard({
 
       {/* Action Buttons: Full-width vertical stack ensures comfortable fit on all mobile screens */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', width: '100%', marginTop: '4px' }}>
-        {!liveRoomCode && failedQuestionsCount > 0 && typeof onRetryMistakes === 'function' && (
-          <Button
-            variant="primary"
-            size="md"
-            icon="solar:shield-warning-bold"
-            onClick={onRetryMistakes}
-            fullWidth
-            style={{
-              height: '46px',
-              fontSize: '0.96rem',
-              fontWeight: '800',
-              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              boxShadow: '0 4px 16px rgba(245, 158, 11, 0.3)',
-            }}
-          >
-            {t('BTN_RETRY_MISTAKES', { count: failedQuestionsCount })}
-          </Button>
+        {liveRoomCode ? (
+          <>
+            <Button
+              variant="primary"
+              size="md"
+              icon="solar:cup-star-bold"
+              onClick={onBackHome}
+              fullWidth
+              style={{ height: '46px', fontSize: '0.96rem', fontWeight: '800' }}
+            >
+              {t('LIVE_ROOM_VIEW_RESULTS')}
+            </Button>
+
+            {failedQuestionsCount > 0 && typeof onRetryMistakes === 'function' && (
+              <Button
+                variant="secondary"
+                size="md"
+                icon="solar:shield-warning-bold"
+                onClick={onRetryMistakes}
+                fullWidth
+                style={{ height: '44px', fontSize: '0.92rem', fontWeight: '700' }}
+              >
+                {t('BTN_RETRY_MISTAKES', { count: failedQuestionsCount })}
+              </Button>
+            )}
+
+            <Button
+              variant="glass"
+              size="md"
+              icon="solar:share-bold"
+              onClick={handleShare}
+              fullWidth
+              style={{ height: '42px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}
+            >
+              {t('BTN_SHARE')}
+            </Button>
+          </>
+        ) : (
+          <>
+            {failedQuestionsCount > 0 && typeof onRetryMistakes === 'function' && (
+              <Button
+                variant="primary"
+                size="md"
+                icon="solar:shield-warning-bold"
+                onClick={onRetryMistakes}
+                fullWidth
+                style={{
+                  height: '46px',
+                  fontSize: '0.96rem',
+                  fontWeight: '800',
+                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                  boxShadow: '0 4px 16px rgba(245, 158, 11, 0.3)',
+                }}
+              >
+                {t('BTN_RETRY_MISTAKES', { count: failedQuestionsCount })}
+              </Button>
+            )}
+
+            <Button
+              variant={failedQuestionsCount > 0 && typeof onRetryMistakes === 'function' ? 'secondary' : 'primary'}
+              size="md"
+              icon="solar:restart-bold"
+              onClick={onRetry}
+              fullWidth
+              style={{ height: '46px', fontSize: '0.98rem', fontWeight: '800' }}
+            >
+              {t('BTN_RETRY')}
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="md"
+              icon="solar:share-bold"
+              onClick={handleShare}
+              fullWidth
+              style={{ height: '44px', fontSize: '0.92rem' }}
+            >
+              {isHighPerformance ? t('BTN_SHARE_CHALLENGE') : t('BTN_SHARE')}
+            </Button>
+
+            <Button
+              variant="glass"
+              fullWidth
+              size="md"
+              icon="solar:home-2-bold"
+              onClick={onBackHome}
+              style={{ height: '42px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}
+            >
+              {t('BTN_BACK_HOME')}
+            </Button>
+          </>
         )}
-
-        <Button
-          variant={(!liveRoomCode && failedQuestionsCount > 0 && typeof onRetryMistakes === 'function') ? 'secondary' : 'primary'}
-          size="md"
-          icon="solar:restart-bold"
-          onClick={onRetry}
-          fullWidth
-          style={{ height: '46px', fontSize: '0.98rem', fontWeight: '800' }}
-        >
-          {t('BTN_RETRY')}
-        </Button>
-
-        <Button
-          variant="secondary"
-          size="md"
-          icon="solar:share-bold"
-          onClick={handleShare}
-          fullWidth
-          style={{ height: '44px', fontSize: '0.92rem' }}
-        >
-          {isHighPerformance && !liveRoomCode ? t('BTN_SHARE_CHALLENGE') : t('BTN_SHARE')}
-        </Button>
-
-        <Button
-          variant="glass"
-          fullWidth
-          size="md"
-          icon={liveRoomCode ? "solar:cup-star-bold" : "solar:home-2-bold"}
-          onClick={onBackHome}
-          style={{ height: '42px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}
-        >
-          {liveRoomCode ? t('LIVE_ROOM_VIEW_RESULTS') : t('BTN_BACK_HOME')}
-        </Button>
       </div>
     </div>
   );

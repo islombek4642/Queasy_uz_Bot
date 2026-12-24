@@ -595,6 +595,8 @@ export default {
   SUB_FREE_DAILY_RESET_HINT: 'Your 1 free daily quiz resets tomorrow at 00:00',
   SUB_ESCAPE_HATCH: 'Maybe later / Continue Free',
   BTN_SHARE_CHALLENGE: 'Challenge a friend',
+  LIVE_RANK_1_TITLE: '1st Place! Winner 🏆',
+  LIVE_RANK_PODIUM_TITLE: 'Podium! #{rank} Place',
 };
 
 

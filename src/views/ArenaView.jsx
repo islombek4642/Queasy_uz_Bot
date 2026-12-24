@@ -278,12 +278,16 @@ export function ArenaView({
       const elapsed = Math.round((Date.now() - startTimeRef.current) / 1000);
       setTotalTimeSpent(elapsed);
       setIsFinished(true);
+      try {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } catch {}
 
       const finalCorrect = correctCountRef.current;
       const finalWrong = wrongCountRef.current;
 
       if (liveRoomCode) {
-        submitLiveRoomResult({
+        liveRedirectCancelledRef.current = false;
+        const submitPromise = submitLiveRoomResult({
           roomCode: liveRoomCode,
           score: finalCorrect,
           totalQuestions: questionLimit,
@@ -294,6 +298,13 @@ export function ArenaView({
           }
         }).catch((err) => {
           console.error('Failed to submit live room result:', err);
+        });
+
+        Promise.allSettled([submitPromise, new Promise((r) => setTimeout(r, 1200))]).then(() => {
+          if (!liveRedirectCancelledRef.current) {
+            liveRedirectCancelledRef.current = true;
+            onExit(true);
+          }
         });
       } else {
         submitSoloResult({
@@ -315,6 +326,7 @@ export function ArenaView({
 
   // Timeout handler
   const advanceTimerRef = useRef(null);
+  const liveRedirectCancelledRef = useRef(false);
   const clearAdvanceTimer = useCallback(() => {
     if (advanceTimerRef.current) {
       clearTimeout(advanceTimerRef.current);
@@ -322,7 +334,10 @@ export function ArenaView({
     }
   }, []);
 
-  useEffect(() => () => clearAdvanceTimer(), [clearAdvanceTimer]);
+  useEffect(() => () => {
+    liveRedirectCancelledRef.current = true;
+    clearAdvanceTimer();
+  }, [clearAdvanceTimer]);
 
   const handleTimeout = useCallback(() => {
     if (isRevealed || isFinished) return;
@@ -683,7 +698,10 @@ export function ArenaView({
           startTimeRef.current = Date.now();
           loadQuiz();
         }}
-        onBackHome={() => onExit(Boolean(liveRoomCode))}
+        onBackHome={() => {
+          liveRedirectCancelledRef.current = true;
+          onExit(Boolean(liveRoomCode));
+        }}
       />
     );
   }

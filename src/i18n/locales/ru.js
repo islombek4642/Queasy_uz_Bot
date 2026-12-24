@@ -599,6 +599,8 @@ export default {
   SUB_FREE_DAILY_RESET_HINT: '1 бесплатный тест в день обновится завтра в 00:00',
   SUB_ESCAPE_HATCH: 'Позже / Продолжить бесплатно',
   BTN_SHARE_CHALLENGE: 'Бросить вызов другу',
+  LIVE_RANK_1_TITLE: '1-е место! Победитель 🏆',
+  LIVE_RANK_PODIUM_TITLE: 'Подиум! #{rank} место',
 };
 
 

@@ -599,6 +599,8 @@ export default {
   SUB_FREE_DAILY_RESET_HINT: 'Kunlik 1 ta bepul test ertaga 00:00 da yangilanadi',
   SUB_ESCAPE_HATCH: 'Keyinroq / Bepul davom etish',
   BTN_SHARE_CHALLENGE: 'Do\'stingizni sinab ko\'ring',
+  LIVE_RANK_1_TITLE: '1-o\'rin! G\'olib 🏆',
+  LIVE_RANK_PODIUM_TITLE: 'Podium! #{rank}-o\'rin',
 };
 
 
