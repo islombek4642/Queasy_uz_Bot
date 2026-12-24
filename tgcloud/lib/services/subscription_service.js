@@ -441,7 +441,7 @@ export async function getAdminSubscriptionOverview({ prosPage = 0, billsPage = 0
               subscription_started_at as startedAt, subscription_expires_at as expiresAt, ai_quota_remaining as aiQuotaRemaining
        FROM users
        WHERE subscription_expires_at > ?
-       ORDER BY subscription_expires_at ASC
+       ORDER BY subscription_started_at DESC, subscription_expires_at DESC
        LIMIT ? OFFSET ?`,
       [nowSec, safeSize, safeProsOffset]
     ),
