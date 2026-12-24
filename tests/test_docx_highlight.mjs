@@ -93,4 +93,20 @@ const parsed = parseAbcFormat(lines);
 assert.strictEqual(parsed.length, 1, 'Must parse 1 question');
 assert.strictEqual(parsed[0].correctOptionId, 1, 'Option B (index 1) must be marked correct because of highlight');
 
+// Regression: dark-gray body text color (404040) on ? / = / + lines must NOT promote '=' to '+'
+const grayXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:rPr><w:color w:val="404040"/></w:rPr><w:t>?Qaysi organoid energiya ishlab chiqaradi?</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:color w:val="404040"/></w:rPr><w:t>= Ribosoma</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:color w:val="404040"/></w:rPr><w:t>= Lizosoma</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:color w:val="404040"/></w:rPr><w:t>+ Mitoxondriya</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:color w:val="404040"/></w:rPr><w:t>= Golji apparati</w:t></w:r></w:p>
+  </w:body>
+</w:document>`;
+
+const grayLines = extractLinesFromDocx(createZipWithDocumentXml(grayXml));
+assert.strictEqual(grayLines.filter((l) => l.startsWith('+')).length, 1, 'Only the real + option must start with +');
+assert.strictEqual(grayLines.filter((l) => l.startsWith('=')).length, 3, 'All 3 = options must remain =');
+
 console.log('✅ DOCX Highlight test passed perfectly!');

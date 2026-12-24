@@ -34,8 +34,20 @@ function isRunHighlightOrShading(rPrXml) {
   }
   const colorMatch = /<w:color(?:\s+[^>]*w:val="([^"]+)")?/i.exec(rPrXml);
   if (colorMatch) {
-    const col = (colorMatch[1] || '').toLowerCase();
-    if (col && col !== 'auto' && col !== '000000' && col !== 'ffffff') return true;
+    const col = (colorMatch[1] || '').toLowerCase().replace(/^#/, '');
+    if (col && col !== 'auto' && col !== '000000' && col !== 'ffffff') {
+      // Ignore neutral dark/gray body text colors (e.g. 404040, 202124, 333333)
+      const rgb = /^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(col);
+      if (rgb) {
+        const r = parseInt(rgb[1], 16);
+        const g = parseInt(rgb[2], 16);
+        const b = parseInt(rgb[3], 16);
+        if (Math.max(r, g, b) - Math.min(r, g, b) <= 18) {
+          return false;
+        }
+      }
+      return true;
+    }
   }
   return false;
 }
@@ -220,7 +232,9 @@ function extractParagraphText(pXml, docxBuffer, mediaRelMap, listState = null) {
     !paragraphText.startsWith('+')
   ) {
     if (paragraphText.startsWith('=')) {
-      paragraphText = `+${paragraphText.slice(1)}`;
+      if (!listState?.hasExplicitPlus) {
+        paragraphText = `+${paragraphText.slice(1)}`;
+      }
     } else if (OPTION_START_RE.test(paragraphText)) {
       paragraphText = `#${paragraphText}`;
     }
@@ -320,6 +334,10 @@ export function extractLinesFromDocx(docxBuffer) {
   // Scan top-level <w:tbl> and <w:p> in document order
   const bodyMatch = /<w:body(?:\s[^>]*)?>([\s\S]*)<\/w:body>/i.exec(xml);
   const bodyXml = bodyMatch ? bodyMatch[1] : xml;
+
+  // If the document already uses explicit '+' markers on lines, do not promote '=' lines via styling
+  const explicitPlusMatches = bodyXml.match(/<w:t(?:\s[^>]*)?>\s*\+(?:\s|<\/w:t>)/g);
+  listState.hasExplicitPlus = Array.isArray(explicitPlusMatches) && explicitPlusMatches.length >= 3;
 
   const tokenRegex = /<w:tbl(?:\s[^>]*)?>[\s\S]*?<\/w:tbl>|<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g;
   let match;
