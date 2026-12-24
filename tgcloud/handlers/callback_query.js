@@ -410,13 +410,26 @@ export default async function (callbackQuery, ctx) {
       amount: Number(bill.amountUzs).toLocaleString('uz-UZ'),
     });
     const kb = getBillPaymentKeyboard(bill.paymentUrl, bill.billId, lang);
+    let targetMsgId = null;
     if (messageId) {
       try {
         await api.editMessageText({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML', reply_markup: kb });
-        return;
+        targetMsgId = messageId;
       } catch {}
     }
-    await api.sendMessage({ chat_id: chatId, text, parse_mode: 'HTML', reply_markup: kb });
+    if (!targetMsgId) {
+      const sent = await api.sendMessage({ chat_id: chatId, text, parse_mode: 'HTML', reply_markup: kb });
+      targetMsgId = sent?.message_id || null;
+    }
+    if (targetMsgId && bill.billId) {
+      try {
+        await tasks.enqueue(
+          'expireBillMessageTask',
+          { chatId, messageId: targetMsgId, billId: bill.billId },
+          { delay: 900 }
+        );
+      } catch {}
+    }
     return;
   }
 
