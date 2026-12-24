@@ -221,6 +221,7 @@ export default async function (input, ctx) {
           prosPage: input?.prosPage,
           billsPage: input?.billsPage,
           pageSize: input?.pageSize,
+          prosFilter: input?.prosFilter,
         });
         return { success: true, ...overview };
       }

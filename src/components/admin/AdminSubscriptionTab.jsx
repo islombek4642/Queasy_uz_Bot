@@ -64,6 +64,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const SUB_PAGE_SIZE = 20;
   const PROMOS_PAGE_SIZE = 15;
   const [prosPage, setProsPage] = useState(1);
+  const [prosFilter, setProsFilter] = useState('all'); // 'all' | 'paid' | 'promo' | 'manual'
   const [billsPage, setBillsPage] = useState(1);
   const [promosPage, setPromosPage] = useState(1);
 
@@ -73,6 +74,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [hasTezCheckKey, setHasTezCheckKey] = useState(Boolean(cachedSubState?.hasTezCheckKey));
   const [overview, setOverview] = useState(() => cachedSubState?.overview || {
     activeProCount: 0,
+    filteredProCount: 0,
     totalPaidCount: 0,
     totalBillsCount: 0,
     totalRevenueUzs: 0,
@@ -104,10 +106,10 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [creatingPromo, setCreatingPromo] = useState(false);
   const [copiedCode, setCopiedCode] = useState('');
 
-  const loadAll = useCallback(async (pPage = prosPage, bPage = billsPage) => {
+  const loadAll = useCallback(async (pPage = prosPage, bPage = billsPage, pFilter = prosFilter) => {
     const [cfg, ov, pr] = await Promise.all([
       adminFetchSubConfig().catch(() => null),
-      adminFetchSubOverview({ prosPage: Math.max(0, pPage - 1), billsPage: Math.max(0, bPage - 1), pageSize: SUB_PAGE_SIZE }).catch(() => null),
+      adminFetchSubOverview({ prosPage: Math.max(0, pPage - 1), billsPage: Math.max(0, bPage - 1), pageSize: SUB_PAGE_SIZE, prosFilter: pFilter }).catch(() => null),
       adminListPromos().catch(() => null),
     ]);
     if (cfg?.success) {
@@ -116,6 +118,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
     }
     const nextOverview = ov?.success ? {
       activeProCount: Number(ov.activeProCount || 0),
+      filteredProCount: Number(ov.filteredProCount ?? ov.activeProCount ?? 0),
       totalPaidCount: Number(ov.totalPaidCount || 0),
       totalBillsCount: Number(ov.totalBillsCount ?? ov.recentBills?.length ?? 0),
       totalRevenueUzs: Number(ov.totalRevenueUzs || 0),
@@ -140,8 +143,8 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   }, []);
 
   useEffect(() => {
-    loadAll(prosPage, billsPage);
-  }, [loadAll, prosPage, billsPage, refreshSignal]);
+    loadAll(prosPage, billsPage, prosFilter);
+  }, [loadAll, prosPage, billsPage, prosFilter, refreshSignal]);
 
   const handleSearchUser = async (e) => {
     e?.preventDefault();
@@ -588,6 +591,39 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
       {/* TAB 2: ACTIVE PRO SUBSCRIBERS */}
       {subTab === 'pros' && (
         <Card style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '2px' }}>
+            {[
+              { id: 'all', label: t('SUB_PRO_FILTER_ALL') },
+              { id: 'paid', label: t('SUB_PRO_FILTER_PAID') },
+              { id: 'promo', label: t('SUB_PRO_FILTER_PROMO') },
+              { id: 'manual', label: t('SUB_PRO_FILTER_MANUAL') },
+            ].map((flt) => {
+              const active = prosFilter === flt.id;
+              return (
+                <button
+                  key={flt.id}
+                  type="button"
+                  onClick={() => {
+                    haptic.selection();
+                    setProsFilter(flt.id);
+                    setProsPage(1);
+                  }}
+                  style={{
+                    padding: '5px 10px',
+                    borderRadius: '999px',
+                    border: active ? '1px solid var(--accent-primary)' : '1px solid var(--surface-border)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-secondary)',
+                    color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                    fontSize: '0.72rem',
+                    fontWeight: active ? '700' : '600',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {flt.label}
+                </button>
+              );
+            })}
+          </div>
           {overview.activeSubscribers.length === 0 ? (
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', padding: '14px 0' }}>
               {t('SUB_ADM_EMPTY_PROS')}
@@ -634,6 +670,20 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      {s.source && (
+                        <Badge
+                          variant={s.source === 'paid' ? 'success' : s.source === 'promo' ? 'info' : 'default'}
+                          size="sm"
+                        >
+                          {t(
+                            s.source === 'paid'
+                              ? 'SUB_PRO_FILTER_PAID'
+                              : s.source === 'promo'
+                                ? 'SUB_PRO_FILTER_PROMO'
+                                : 'SUB_PRO_FILTER_MANUAL'
+                          )}
+                        </Badge>
+                      )}
                       <Badge variant="warning" size="sm" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                         <Icon icon="solar:crown-bold" width="12" height="12" />
                         <span>PRO</span>
@@ -707,7 +757,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
           )}
           <Pagination
             currentPage={prosPage}
-            totalPages={Math.max(1, Math.ceil((overview.activeProCount || 0) / SUB_PAGE_SIZE))}
+            totalPages={Math.max(1, Math.ceil((overview.filteredProCount ?? overview.activeProCount ?? 0) / SUB_PAGE_SIZE))}
             onPageChange={setProsPage}
             style={{ marginTop: '6px' }}
           />

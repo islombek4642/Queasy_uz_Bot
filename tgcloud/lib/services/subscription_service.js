@@ -422,26 +422,54 @@ export async function updatePromoCode(code, { newCode, days, aiQuota, maxUses, e
   );
 }
 
-export async function getAdminSubscriptionOverview({ prosPage = 0, billsPage = 0, pageSize = 20 } = {}) {
+export async function getAdminSubscriptionOverview({ prosPage = 0, billsPage = 0, pageSize = 20, prosFilter = 'all' } = {}) {
   if (!CONFIG.TURSO?.ENABLED) {
-    return { activeProCount: 0, totalPaidCount: 0, totalBillsCount: 0, totalRevenueUzs: 0, activeSubscribers: [], recentBills: [] };
+    return { activeProCount: 0, filteredProCount: 0, totalPaidCount: 0, totalBillsCount: 0, totalRevenueUzs: 0, activeSubscribers: [], recentBills: [] };
   }
   await ensureSubscriptionSchema();
   const nowSec = Math.floor(Date.now() / 1000);
   const safeSize = Math.max(1, Math.min(50, Number(pageSize) || 20));
   const safeProsOffset = Math.max(0, parseInt(prosPage, 10) || 0) * safeSize;
   const safeBillsOffset = Math.max(0, parseInt(billsPage, 10) || 0) * safeSize;
+  const cleanFilter = ['paid', 'promo', 'manual'].includes(String(prosFilter || '').toLowerCase())
+    ? String(prosFilter).toLowerCase()
+    : 'all';
 
-  const [proRow, paidRow, totalBillsRow, activeSubscribers, recentBills] = await Promise.all([
+  const sourceExpr = `CASE
+    WHEN COALESCE((SELECT MAX(pb.paid_at) FROM payment_bills pb WHERE pb.user_id = users.telegram_id AND pb.status = 'paid'), 0) > 0
+         AND COALESCE((SELECT MAX(pb.paid_at) FROM payment_bills pb WHERE pb.user_id = users.telegram_id AND pb.status = 'paid'), 0) >= COALESCE((SELECT MAX(pr.redeemed_at) FROM promo_redemptions pr WHERE pr.user_id = users.telegram_id), 0)
+      THEN 'paid'
+    WHEN COALESCE((SELECT MAX(pr.redeemed_at) FROM promo_redemptions pr WHERE pr.user_id = users.telegram_id), 0) > 0
+      THEN 'promo'
+    ELSE 'manual'
+  END`;
+
+  const filterWhere = cleanFilter === 'all' ? '' : `WHERE sub.source = '${cleanFilter}'`;
+
+  const [proRow, filteredProRow, paidRow, totalBillsRow, activeSubscribers, recentBills] = await Promise.all([
     turso.get('SELECT COUNT(*) as c FROM users WHERE subscription_expires_at > ?', [nowSec]),
+    cleanFilter === 'all'
+      ? Promise.resolve(null)
+      : turso.get(
+          `SELECT COUNT(*) as c FROM (
+             SELECT ${sourceExpr} as source
+             FROM users
+             WHERE subscription_expires_at > ?
+           ) sub ${filterWhere}`,
+          [nowSec]
+        ),
     turso.get("SELECT COUNT(*) as c, COALESCE(SUM(amount_minor), 0) as total FROM payment_bills WHERE status = 'paid'"),
     turso.get('SELECT COUNT(*) as c FROM payment_bills'),
     turso.all(
-      `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username,
-              subscription_started_at as startedAt, subscription_expires_at as expiresAt, ai_quota_remaining as aiQuotaRemaining
-       FROM users
-       WHERE subscription_expires_at > ?
-       ORDER BY subscription_started_at DESC, subscription_expires_at DESC
+      `SELECT * FROM (
+         SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username,
+                subscription_started_at as startedAt, subscription_expires_at as expiresAt, ai_quota_remaining as aiQuotaRemaining,
+                ${sourceExpr} as source
+         FROM users
+         WHERE subscription_expires_at > ?
+       ) sub
+       ${filterWhere}
+       ORDER BY sub.startedAt DESC, sub.expiresAt DESC
        LIMIT ? OFFSET ?`,
       [nowSec, safeSize, safeProsOffset]
     ),
@@ -457,8 +485,10 @@ export async function getAdminSubscriptionOverview({ prosPage = 0, billsPage = 0
     ),
   ]);
 
+  const activeProCount = Number(proRow?.c || 0);
   return {
-    activeProCount: Number(proRow?.c || 0),
+    activeProCount,
+    filteredProCount: cleanFilter === 'all' ? activeProCount : Number(filteredProRow?.c || 0),
     totalPaidCount: Number(paidRow?.c || 0),
     totalBillsCount: Number(totalBillsRow?.c || 0),
     totalRevenueUzs: Math.round(Number(paidRow?.total || 0) / 100),
@@ -471,6 +501,7 @@ export async function getAdminSubscriptionOverview({ prosPage = 0, billsPage = 0
       expiresAt: Number(s.expiresAt || 0),
       remainingSeconds: Math.max(0, Number(s.expiresAt || 0) - nowSec),
       aiQuotaRemaining: Number(s.aiQuotaRemaining || 0),
+      source: String(s.source || 'manual'),
     })),
     recentBills: (recentBills || []).map((b) => ({
       id: Number(b.id),
