@@ -1238,20 +1238,6 @@ export default async function (callbackQuery, ctx) {
     return;
   }
 
-  // Clear Mistakes
-  if (data.startsWith(ACTIONS.CLEAR_MISTAKES_PREFIX) || data === 'clear_mistakes') {
-    await clearUserMistakes(userId);
-    await answer(getMessage('MISTAKES_CLEARED', lang), true);
-    if (messageId) {
-      try {
-        await api.deleteMessage({ chat_id: chatId, message_id: messageId });
-      } catch {}
-    }
-    return;
-  }
-
-
-
   // 10. View Quiz Card
   if (data.startsWith(ACTIONS.VIEW_QUIZ_PREFIX)) {
     const raw = data.replace(ACTIONS.VIEW_QUIZ_PREFIX, '');

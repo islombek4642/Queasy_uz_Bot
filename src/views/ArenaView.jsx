@@ -8,7 +8,6 @@ import {
   fetchQuizDetail,
   startSoloSession,
   submitSoloResult,
-  submitTournamentResult,
   fetchLiveRoomState,
   submitLiveRoomResult,
   fetchLiveQuestion,
@@ -32,7 +31,6 @@ export function ArenaView({
   range = null,
   randomCount = null,
   timeLimit: customTimeLimit = null,
-  tournamentShareCode = null,
   liveRoomCode = null,
   onExit,
   onSubscriptionRequired,
@@ -53,7 +51,6 @@ export function ArenaView({
   const [isRetryingMistakes, setIsRetryingMistakes] = useState(false);
   const [inactivityStopped, setInactivityStopped] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
-  const [tournamentResult, setTournamentResult] = useState(null);
   const [liveRoomResult, setLiveRoomResult] = useState(null);
 
   // Live battle synchronous state
@@ -213,7 +210,7 @@ export function ArenaView({
         });
 
         setQuestions(preparedQuestions);
-        if (!liveRoomCode && !tournamentShareCode) {
+        if (!liveRoomCode) {
           startSoloSession({
             quizId: data.quiz?.id || quizId || 0,
             mode: Boolean(customQuestions) ? 'mistakes' : mode,
@@ -285,20 +282,7 @@ export function ArenaView({
       const finalCorrect = correctCountRef.current;
       const finalWrong = wrongCountRef.current;
 
-      if (tournamentShareCode) {
-        submitTournamentResult({
-          shareCode: tournamentShareCode,
-          score: finalCorrect,
-          totalQuestions: questions.length,
-          totalTimeSeconds: elapsed,
-        }).then((res) => {
-          if (res && res.success) {
-            setTournamentResult(res);
-          }
-        }).catch((err) => {
-          console.error('Failed to submit tournament result:', err);
-        });
-      } else if (liveRoomCode) {
+      if (liveRoomCode) {
         submitLiveRoomResult({
           roomCode: liveRoomCode,
           score: finalCorrect,
@@ -327,7 +311,7 @@ export function ArenaView({
         });
       }
     }
-  }, [currentIndex, questions.length, liveTotalQuestions, liveRoomCode, quizId, customQuestions, mode, tournamentShareCode]);
+  }, [currentIndex, questions.length, liveTotalQuestions, liveRoomCode, quizId, customQuestions, mode]);
 
   // Timeout handler
   const advanceTimerRef = useRef(null);
@@ -633,10 +617,7 @@ export function ArenaView({
         quiz={quiz}
         correctCount={correctCount}
         wrongCount={wrongCount}
-        totalQuestions={totalCount}
         totalTimeSeconds={totalTimeSpent}
-        tournamentResult={tournamentResult}
-        tournamentShareCode={tournamentShareCode}
         liveRoomResult={liveRoomResult}
         liveRoomCode={liveRoomCode}
         inactivityStopped={inactivityStopped}
@@ -662,7 +643,6 @@ export function ArenaView({
           wrongCountRef.current = 0;
           consecutiveMissesRef.current = 0;
           setInactivityStopped(false);
-          setTournamentResult(null);
           setLiveRoomResult(null);
           failedQuestionsRef.current = [];
           resolvedMistakeIdsRef.current = [];
@@ -673,7 +653,7 @@ export function ArenaView({
           setServerCorrectId(null);
           startTimeRef.current = Date.now();
           sessionIdRef.current = null;
-          if (!tournamentShareCode) {
+          if (true) {
             startSoloSession({
               quizId: quiz?.id || quizId || 0,
               mode: 'mistakes',
@@ -692,7 +672,6 @@ export function ArenaView({
           wrongCountRef.current = 0;
           consecutiveMissesRef.current = 0;
           setInactivityStopped(false);
-          setTournamentResult(null);
           setLiveRoomResult(null);
           failedQuestionsRef.current = [];
           resolvedMistakeIdsRef.current = [];

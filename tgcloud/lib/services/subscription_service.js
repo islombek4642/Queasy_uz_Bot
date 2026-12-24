@@ -97,14 +97,6 @@ const _subStatusCache = new Map(); // uid -> { value, expiresAt }
 const SUB_SETTINGS_CACHE_TTL_MS = 15000;
 const SUB_STATUS_CACHE_TTL_MS = 20000;
 
-export function invalidateSubscriptionCache(userId = null) {
-  if (userId) {
-    _subStatusCache.delete(Number(userId));
-  } else {
-    _subStatusCache.clear();
-  }
-}
-
 export async function setSettingValue(key, value) {
   if (!CONFIG.TURSO?.ENABLED) return;
   await turso.run(

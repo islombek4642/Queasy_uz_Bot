@@ -12,9 +12,6 @@ export const EP_UPDATE_QUIZ = 'update_quiz';
 export const EP_GET_USER_MISTAKES = 'get_user_mistakes';
 export const EP_GET_KIUT_CATALOG = 'get_kiut_catalog';
 export const EP_CLONE_QUIZ = 'clone_quiz';
-export const EP_CREATE_TOURNAMENT = 'create_tournament';
-export const EP_GET_TOURNAMENT_DETAILS = 'get_tournament_details';
-export const EP_SUBMIT_TOURNAMENT_RESULT = 'submit_tournament_result';
 export const EP_CREATE_LIVE_ROOM = 'create_live_room';
 export const EP_GET_LIVE_ROOM_STATE = 'get_live_room_state';
 export const EP_START_LIVE_ROOM = 'start_live_room';
@@ -24,6 +21,5 @@ export const EP_TOGGLE_LIVE_READY = 'toggle_live_ready';
 export const EP_GET_ADMIN_DASHBOARD = 'get_admin_dashboard';
 export const EP_GET_ADMIN_ENTITIES = 'get_admin_entities';
 export const EP_GET_USER_AVATAR = 'get_user_avatar';
-export const EP_SUBSCRIPTION = 'subscription';
 
 

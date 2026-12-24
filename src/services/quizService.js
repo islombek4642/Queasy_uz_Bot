@@ -13,9 +13,6 @@ import {
   EP_GET_USER_MISTAKES,
   EP_GET_KIUT_CATALOG,
   EP_CLONE_QUIZ,
-  EP_CREATE_TOURNAMENT,
-  EP_GET_TOURNAMENT_DETAILS,
-  EP_SUBMIT_TOURNAMENT_RESULT,
   EP_CREATE_LIVE_ROOM,
   EP_GET_LIVE_ROOM_STATE,
   EP_START_LIVE_ROOM,
@@ -74,18 +71,6 @@ export async function fetchKiutCatalog(categoryPath = '', search = '') {
 
 export async function cloneQuiz(quizId) {
   return await callEndpoint(EP_CLONE_QUIZ, { quizId });
-}
-
-export async function createTournament(quizId, modeConfig = null) {
-  return await callEndpoint(EP_CREATE_TOURNAMENT, { quizId, modeConfig });
-}
-
-export async function fetchTournamentDetails(shareCode) {
-  return await callEndpoint(EP_GET_TOURNAMENT_DETAILS, { shareCode });
-}
-
-export async function submitTournamentResult(payload) {
-  return await callEndpoint(EP_SUBMIT_TOURNAMENT_RESULT, payload);
 }
 
 export async function createLiveRoom(quizId, modeConfig = null) {
@@ -201,10 +186,6 @@ export async function adminListPromos() {
 
 export async function adminCreatePromo(payload) {
   return await callEndpoint('subscription', { action: 'admin_create_promo', ...payload });
-}
-
-export async function adminDeactivatePromo(code) {
-  return await callEndpoint('subscription', { action: 'admin_deactivate_promo', code });
 }
 
 export async function adminTogglePromo(code, isActive) {

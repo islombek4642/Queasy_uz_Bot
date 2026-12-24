@@ -17,11 +17,9 @@ export const ACTIONS = {
   CONFIRM_DELETE_PREFIX: 'confirm_del:',
   CHANGE_TIME_PREFIX: 'change_time:',
   SET_TIME_PREFIX: 'set_time:',
-  TOGGLE_SHUFFLE_PREFIX: 'toggle_shuf:',
   STOP_QUIZ_PREFIX: 'stop_quiz:',
   NEXT_QUESTION_PREFIX: 'next_q:',
   REVIEW_MISTAKES_PREFIX: 'rev_mistakes:',
-  CLEAR_MISTAKES_PREFIX: 'clear_mistakes:',
   RESUME_QUIZ_PREFIX: 'resume_quiz:',
   DOWNLOAD_HTML_PREFIX: 'dl_html:',
 
@@ -44,7 +42,6 @@ export const ACTIONS = {
   GROUPS_PAGE_PREFIX: 'groups_page:',
 
   BACK_TO_MENU: 'nav_main_menu',
-  CANCEL_CURRENT: 'nav_cancel',
 
   // Language Selection
   SET_LANG_PREFIX: 'set_lang:',
@@ -76,7 +73,6 @@ export const ACTIONS = {
   ADMIN_CHANNELS: 'admin_channels',
   ADMIN_ADD_CHANNEL: 'admin_add_channel',
   ADMIN_DEL_CHANNEL_PREFIX: 'admin_del_channel:',
-  ADMIN_PUBLISH_PREFIX: 'admin_publish:',
   ADMIN_MEDIA_CHANNEL: 'admin_media_channel',
   ADMIN_SET_MEDIA_CHANNEL: 'admin_set_media_channel',
   ADMIN_DEL_MEDIA_CHANNEL: 'admin_del_media_channel',
@@ -85,7 +81,6 @@ export const ACTIONS = {
 
 export const STATES = {
   IDLE: 'IDLE',
-  AWAITING_QUIZ_FILE: 'AWAITING_QUIZ_FILE',
   SELECTING_MODE: 'SELECTING_MODE',
   WAITING_FOR_RANGE: 'WAITING_FOR_RANGE',
   WAITING_FOR_RANDOM_COUNT: 'WAITING_FOR_RANDOM_COUNT',

@@ -60,13 +60,3 @@ export function setCachedData(key, data) {
     }
   }
 }
-
-/**
- * Invalidate a specific cache key
- * @param {string} key 
- */
-export function removeCachedData(key) {
-  try {
-    localStorage.removeItem(key);
-  } catch (err) {}
-}

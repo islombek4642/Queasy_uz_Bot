@@ -39,7 +39,6 @@ const ArenaView = lazyWithRetry(() => import('./views/ArenaView.jsx').then(m => 
 const KiutView = lazyWithRetry(() => import('./views/KiutView.jsx').then(m => ({ default: m.KiutView })));
 const MistakesView = lazyWithRetry(() => import('./views/MistakesView.jsx').then(m => ({ default: m.MistakesView })));
 const QuizCreatorView = lazyWithRetry(() => import('./views/QuizCreatorView.jsx').then(m => ({ default: m.QuizCreatorView })));
-const TournamentView = lazyWithRetry(() => import('./views/TournamentView.jsx').then(m => ({ default: m.TournamentView })));
 const LiveRoomView = lazyWithRetry(() => import('./views/LiveRoomView.jsx').then(m => ({ default: m.LiveRoomView })));
 const QuizDetailView = lazyWithRetry(() => import('./views/QuizDetailView.jsx').then(m => ({ default: m.QuizDetailView })));
 const AdminView = lazyWithRetry(() => import('./views/AdminView.jsx').then(m => ({ default: m.AdminView })));
@@ -53,7 +52,6 @@ import {
   NAV_GROUP_HOST,
   NAV_LEADERBOARD,
   NAV_PROFILE,
-  VIEW_ARENA,
 } from './constants/routes.js';
 import { getCachedData, setCachedData, CACHE_KEYS } from './utils/cacheManager.js';
 
@@ -95,7 +93,6 @@ export default function App() {
   const [showCreator, setShowCreator] = useState(false);
   const [editQuizId, setEditQuizId] = useState(null);
   const [inspectQuizId, setInspectQuizId] = useState(null);
-  const [activeTournamentCode, setActiveTournamentCode] = useState(null);
   const [activeRoomCode, setActiveRoomCode] = useState(null);
   const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(null);
   const [skipLiveAutoStart, setSkipLiveAutoStart] = useState(false);
@@ -109,7 +106,7 @@ export default function App() {
 
   useEffect(() => {
     if (loading || !initialData?.user) return;
-    if (activeTournamentCode || activeRoomCode || activeLiveRoomCode || activeAiBatchId || activeQuizId) return;
+    if (activeRoomCode || activeLiveRoomCode || activeAiBatchId || activeQuizId) return;
     try {
       const today = getTashkentDateStr();
       const forceWelcome = new URLSearchParams(window.location.search).get('welcome') === '1';
@@ -117,7 +114,7 @@ export default function App() {
         setShowWelcomeDrawer(true);
       }
     } catch {}
-  }, [loading, initialData, activeTournamentCode, activeRoomCode, activeLiveRoomCode, activeAiBatchId, activeQuizId]);
+  }, [loading, initialData, activeRoomCode, activeLiveRoomCode, activeAiBatchId, activeQuizId]);
 
   const handleCloseWelcome = () => {
     try {
@@ -184,14 +181,12 @@ export default function App() {
   };
 
   useEffect(() => {
-    // 1. Check deep-link start parameter (e.g. gt_12_abc123)
+    // 1. Check deep-link start parameter (e.g. room_abc123)
     try {
       const tgParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
       const urlParams = new URLSearchParams(window.location.search);
       const startParam = tgParam || urlParams.get('startapp') || urlParams.get('tgWebAppStartParam');
-      if (startParam && startParam.startsWith('gt_')) {
-        setActiveTournamentCode(startParam);
-      } else if (startParam && startParam.startsWith('battle_')) {
+      if (startParam && startParam.startsWith('battle_')) {
         setActiveRoomCode(startParam.replace('battle_', ''));
       } else if (startParam && startParam.startsWith('room_')) {
         setActiveRoomCode(startParam.replace('room_', ''));
@@ -310,7 +305,6 @@ export default function App() {
     } else {
       setSkipLiveAutoStart(true);
     }
-    setActiveTournamentCode(null);
     refreshData();
   };
 
@@ -460,7 +454,6 @@ export default function App() {
             range={activeQuizRange}
             randomCount={activeQuizRandomCount}
             timeLimit={activeQuizTimeLimit}
-            tournamentShareCode={activeTournamentCode}
             liveRoomCode={activeLiveRoomCode}
             onExit={handleExitArena}
             onSubscriptionRequired={(sub) => {
@@ -469,7 +462,6 @@ export default function App() {
               }
               setActiveQuizId(null);
               setActiveCustomQuestions(null);
-              setActiveTournamentCode(null);
               setActiveRoomCode(null);
               setActiveLiveRoomCode(null);
               setSubViewReasonLimit(true);
@@ -499,24 +491,6 @@ export default function App() {
             setActiveRoomCode(null);
             setActiveLiveRoomCode(null);
             setSkipLiveAutoStart(false);
-          }}
-        />
-      );
-    }
-
-    if (activeTournamentCode) {
-      return (
-        <TournamentView
-          shareCode={activeTournamentCode}
-          onStartTournament={(quizId, code, modeConfig = {}) => {
-            setActiveQuizId(quizId);
-            setActiveQuizMode(modeConfig?.mode || 'full');
-            setActiveQuizRange(modeConfig?.range || null);
-            setActiveQuizRandomCount(modeConfig?.randomCount || null);
-            setActiveTournamentCode(code);
-          }}
-          onBack={() => {
-            setActiveTournamentCode(null);
           }}
         />
       );

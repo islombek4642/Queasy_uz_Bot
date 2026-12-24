@@ -15,8 +15,6 @@ export function ResultCard({
   correctCount,
   wrongCount,
   totalTimeSeconds,
-  tournamentResult = null,
-  tournamentShareCode = null,
   liveRoomResult = null,
   liveRoomCode = null,
   inactivityStopped = false,
@@ -47,28 +45,13 @@ export function ResultCard({
   }, [isHighPerformance]);
 
   const handleShare = () => {
-    let shareUrl;
-    if (tournamentResult && tournamentShareCode) {
-      const shareLink = `https://t.me/${APP_CONFIG.BOT_USERNAME}/app?startapp=${tournamentShareCode}`;
-      const text = encodeURIComponent(
-        t('TOURNAMENT_SHARE_CAPTION', {
-          title: resolvedQuizTitle,
-          score: correctCount,
-          total: totalQuestions,
-          rank: tournamentResult.rank || 1,
-          link: shareLink,
-        })
-      );
-      shareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareLink)}&text=${text}`;
-    } else {
-      const targetUrl = resolvedQuizId
-        ? `https://t.me/${APP_CONFIG.BOT_USERNAME}?start=quiz_${resolvedQuizId}`
-        : `https://t.me/${APP_CONFIG.BOT_USERNAME}`;
-      const text = encodeURIComponent(
-        t('SHARE_QUIZ_CAPTION', { title: resolvedQuizTitle, score: accuracy })
-      );
-      shareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${text}`;
-    }
+    const targetUrl = resolvedQuizId
+      ? `https://t.me/${APP_CONFIG.BOT_USERNAME}?start=quiz_${resolvedQuizId}`
+      : `https://t.me/${APP_CONFIG.BOT_USERNAME}`;
+    const text = encodeURIComponent(
+      t('SHARE_QUIZ_CAPTION', { title: resolvedQuizTitle, score: accuracy })
+    );
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${text}`;
 
     if (window.Telegram?.WebApp?.openTelegramLink) {
       window.Telegram.WebApp.openTelegramLink(shareUrl);
@@ -260,31 +243,6 @@ export function ResultCard({
             </div>
           </div>
         </div>
-
-        {tournamentResult && (
-          <div
-            style={{
-              marginTop: '10px',
-              padding: '8px 12px',
-              borderRadius: 'var(--radius-md)',
-              background: 'rgba(99, 102, 241, 0.12)',
-              border: '1px solid var(--accent-glow)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{t('TOURNAMENT_YOUR_RANK')}</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: '900', color: 'var(--accent-primary)' }}>
-                #{tournamentResult.rank} <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>/ {tournamentResult.totalParticipants}</span>
-              </div>
-            </div>
-            <div style={{ fontSize: '1.3rem' }}>
-              {tournamentResult.rank === 1 ? '🥇' : tournamentResult.rank === 2 ? '🥈' : tournamentResult.rank === 3 ? '🥉' : '🎯'}
-            </div>
-          </div>
-        )}
 
         {liveRoomResult && (
           <div
