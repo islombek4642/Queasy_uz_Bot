@@ -205,10 +205,10 @@ export default {
 
   // Group Tournaments & Sharing
   BTN_SHARE_TO_GROUP: 'Guruhga ulashish',
-  BTN_CREATE_LIVE_ROOM: 'Jonli xona',
+  BTN_CREATE_LIVE_ROOM: 'Guruh testi',
   BTN_LAUNCH_BOT_POLL: 'Bot orqali boshlash',
   BTN_GROUP_TOURNAMENT: 'Guruh turniri',
-  BTN_LIVE_ROOM: 'Jonli xona',
+  BTN_LIVE_ROOM: 'Guruh testi',
   TOURNAMENT_TITLE: 'Guruh Viktorinasi',
   TOURNAMENT_SUBTITLE: 'Ushbu guruh turnirida ishtirok eting va g\'olib bo\'ling!',
   TOURNAMENT_LEADERBOARD_TITLE: 'Guruh Peshqadamlari',
@@ -224,7 +224,7 @@ export default {
   BTN_COPY_LINK: 'Havolani nusxalash',
   
   // Live Room Translations
-  LIVE_ROOM_TITLE: 'Jonli Xona (Live)',
+  LIVE_ROOM_TITLE: 'Guruh testi',
   LIVE_ROOM_PIN_LABEL: 'Xona PIN kodi',
   LIVE_ROOM_INVITE_GROUP: 'Guruhga taklif qilish',
   BTN_INVITE_FRIENDS: 'Do\'stlarni taklif qilish',
@@ -236,13 +236,13 @@ export default {
   LIVE_ROOM_START_BTN: 'O\'yinni Boshlash ({count} o\'yinchi)',
   LIVE_ROOM_WAITING_CARD_TITLE: 'Boshlovchi o\'yinni boshlashini kuting...',
   LIVE_ROOM_WAITING_CARD_SUB: 'Boshlovchi "Start" tugmasini bosishi bilanoq test avtomatik boshlanadi!',
-  LIVE_ROOM_PODIUM_TITLE: 'Jonli Xona Natijalari',
+  LIVE_ROOM_PODIUM_TITLE: 'Guruh Testi Natijalari',
   LIVE_ROOM_EXIT: 'Xonadan chiqish',
   LIVE_ROOM_FINISH_BTN: 'Xonani yakunlash',
   LIVE_ROOM_LOADING: 'Xona yuklanmoqda...',
   LIVE_ROOM_NOT_FOUND: 'Xona topilmadi yoki yopilgan',
   LIVE_ROOM_RANK_LABEL: 'Sizning natijangiz',
-  LIVE_ROOM_VIEW_RESULTS: 'Jonli Xona Natijalariga Qaytish',
+  LIVE_ROOM_VIEW_RESULTS: 'Guruh Testi Natijalariga Qaytish',
   LIVE_ROOM_JOIN_ACTIVE_GAME: 'Testga kirish (O\'yin ketmoqda)',
 
   // Group Host Launcher & Empty states

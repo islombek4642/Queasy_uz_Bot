@@ -205,7 +205,7 @@ export default {
 
   // Group Tournaments & Sharing
   BTN_SHARE_TO_GROUP: 'Share to Group',
-  BTN_CREATE_LIVE_ROOM: 'Live Room',
+  BTN_CREATE_LIVE_ROOM: 'Group Quiz',
   TOURNAMENT_TITLE: 'Group Tournament',
   TOURNAMENT_SUBTITLE: 'Participate in this group tournament and compete to win!',
   TOURNAMENT_LEADERBOARD_TITLE: 'Group Leaderboard',
@@ -221,8 +221,8 @@ export default {
   LIVE_ROOM_COMING_SOON: 'Live Room mode is coming soon!',
   BTN_LAUNCH_BOT_POLL: 'Launch via Bot',
   BTN_GROUP_TOURNAMENT: 'Group Tournament',
-  BTN_LIVE_ROOM: 'Live Room',
-  LIVE_ROOM_TITLE: 'Live Room (Live)',
+  BTN_LIVE_ROOM: 'Group Quiz',
+  LIVE_ROOM_TITLE: 'Group Quiz',
   LIVE_ROOM_PIN_LABEL: 'Room PIN code',
   LIVE_ROOM_INVITE_GROUP: 'Invite Group',
   BTN_INVITE_FRIENDS: 'Invite Friends',
@@ -234,7 +234,7 @@ export default {
   LIVE_ROOM_START_BTN: 'Start Quiz ({count} players)',
   LIVE_ROOM_WAITING_CARD_TITLE: 'Waiting for game to start...',
   LIVE_ROOM_WAITING_CARD_SUB: 'As soon as the host presses "Start", the quiz begins automatically!',
-  LIVE_ROOM_PODIUM_TITLE: 'Live Room Results',
+  LIVE_ROOM_PODIUM_TITLE: 'Group Quiz Results',
   LIVE_ROOM_EXIT: 'Leave Room',
   LIVE_ROOM_FINISH_BTN: 'End Room',
   LIVE_ROOM_LOADING: 'Loading room...',

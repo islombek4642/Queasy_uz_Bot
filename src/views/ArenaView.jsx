@@ -22,6 +22,7 @@ import { ResultCard } from '../components/quiz/ResultCard.jsx';
 import { Modal } from '../components/common/Modal.jsx';
 import { Card } from '../components/common/Card.jsx';
 import { MediaImage } from '../components/common/MediaImage.jsx';
+import { Spinner } from '../components/common/Spinner.jsx';
 
 export function ArenaView({
   quizId,
@@ -287,7 +288,7 @@ export function ArenaView({
 
       if (liveRoomCode) {
         liveRedirectCancelledRef.current = false;
-        const submitPromise = submitLiveRoomResult({
+        submitLiveRoomResult({
           roomCode: liveRoomCode,
           score: finalCorrect,
           totalQuestions: questionLimit,
@@ -298,9 +299,7 @@ export function ArenaView({
           }
         }).catch((err) => {
           console.error('Failed to submit live room result:', err);
-        });
-
-        Promise.allSettled([submitPromise, new Promise((r) => setTimeout(r, 1200))]).then(() => {
+        }).finally(() => {
           if (!liveRedirectCancelledRef.current) {
             liveRedirectCancelledRef.current = true;
             onExit(true);
@@ -625,8 +624,25 @@ export function ArenaView({
     );
   }
 
-  // Results Screen (Scorecard)
+  // Results Screen (Scorecard) — Live Room goes straight to Podium without flashing ResultCard
   if (isFinished) {
+    if (liveRoomCode) {
+      return (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '70vh',
+            gap: '12px',
+          }}
+          className="animate-fade-in"
+        >
+          <Spinner size={36} />
+        </div>
+      );
+    }
     return (
       <ResultCard
         quiz={quiz}

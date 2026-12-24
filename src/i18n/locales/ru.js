@@ -205,10 +205,10 @@ export default {
 
   // Group Tournaments & Sharing
   BTN_SHARE_TO_GROUP: 'Поделиться в группу',
-  BTN_CREATE_LIVE_ROOM: 'Комната онлайн',
+  BTN_CREATE_LIVE_ROOM: 'Групповой тест',
   BTN_LAUNCH_BOT_POLL: 'Запустить через бота',
   BTN_GROUP_TOURNAMENT: 'Турнир группы',
-  BTN_LIVE_ROOM: 'Онлайн комната',
+  BTN_LIVE_ROOM: 'Групповой тест',
   TOURNAMENT_TITLE: 'Групповая Викторина',
   TOURNAMENT_SUBTITLE: 'Примите участие в турнире группы и побеждайте!',
   TOURNAMENT_LEADERBOARD_TITLE: 'Лидеры группы',
@@ -224,7 +224,7 @@ export default {
   BTN_COPY_LINK: 'Скопировать ссылку',
 
   // Live Room Translations
-  LIVE_ROOM_TITLE: 'Комната Онлайн (Live)',
+  LIVE_ROOM_TITLE: 'Групповой тест',
   LIVE_ROOM_PIN_LABEL: 'PIN-код комнаты',
   LIVE_ROOM_INVITE_GROUP: 'Пригласить в группу',
   BTN_INVITE_FRIENDS: 'Пригласить друзей',
@@ -236,7 +236,7 @@ export default {
   LIVE_ROOM_START_BTN: 'Начать игру ({count} участников)',
   LIVE_ROOM_WAITING_CARD_TITLE: 'Ожидайте запуска игры...',
   LIVE_ROOM_WAITING_CARD_SUB: 'Как только ведущий нажмет "Старт", тест начнется автоматически!',
-  LIVE_ROOM_PODIUM_TITLE: 'Результаты Комнаты',
+  LIVE_ROOM_PODIUM_TITLE: 'Результаты группового теста',
   LIVE_ROOM_EXIT: 'Выйти из комнаты',
   LIVE_ROOM_FINISH_BTN: 'Завершить комнату',
   LIVE_ROOM_LOADING: 'Комната загружается...',
