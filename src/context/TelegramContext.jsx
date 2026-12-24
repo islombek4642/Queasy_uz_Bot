@@ -15,18 +15,17 @@ export function TelegramProvider({ children }) {
       if (tgUser) {
         setUser(tgUser);
       } else {
-        // Fallback for development preview
         setUser({
-          id: 8756078762,
-          first_name: 'Islombek',
-          username: 'islombek_dev',
+          id: 0,
+          first_name: 'Guest',
+          username: '',
         });
       }
     } else {
       setUser({
-        id: 8756078762,
-        first_name: 'Guest Player',
-        username: 'guest',
+        id: 0,
+        first_name: 'Guest',
+        username: '',
       });
     }
   }, [tg]);

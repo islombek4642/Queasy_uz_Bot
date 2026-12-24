@@ -41,10 +41,13 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
   // Load quiz details
   useEffect(() => {
     if (!quizId) return;
+    setCurrentPage(1);
+    setTierFilter(initialTierFilter || 'ALL');
+    setQuizData(null);
     setLoading(true);
     fetchQuizDetail(quizId)
       .then((res) => {
-        if (res) setQuizData(res);
+        if (res && res.success !== false) setQuizData(res);
       })
       .catch((err) => {
         console.error('Failed to load quiz details for QuizDetailView:', err);
@@ -52,7 +55,7 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
       .finally(() => {
         setLoading(false);
       });
-  }, [quizId]);
+  }, [quizId, initialTierFilter]);
 
   const quiz = quizData?.quiz;
   const rawQuestions = quizData?.questions || [];
@@ -469,7 +472,8 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
                     fontStyle: 'italic',
                     padding: '6px 10px',
                     borderRadius: 'var(--radius-sm)',
-                    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    border: '1px solid var(--surface-border)',
                     marginTop: '2px',
                     display: 'flex',
                     alignItems: 'center',
@@ -477,7 +481,7 @@ export function QuizDetailView({ quizId, aiFlaggedMap = null, initialTierFilter 
                   }}
                 >
                   <Icon icon="solar:lightbulb-bold" width="16" height="16" style={{ color: 'var(--color-warning)', flexShrink: 0 }} />
-                  <span>{q.explanation}</span>
+                  <MathText text={q.explanation} />
                 </div>
               )}
             </Card>

@@ -303,6 +303,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     try {
       await deleteAiBatch(jobId);
       setAiJobs((prev) => prev.filter((j) => j.id !== jobId));
+      setAiTotal((prev) => Math.max(0, prev - 1));
     } catch {
       // Keep list unchanged on error
     } finally {
@@ -323,6 +324,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     if (tab === activeTab && !selectedUserDetail) return;
     haptic.selection();
     setSelectedUserDetail(null);
+    setSelectedDistCat(null);
     setInternalTab(tab);
     onTabChange?.(tab);
     setPage(0);
@@ -334,6 +336,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   useEffect(() => {
     if (controlledTab) {
       setSelectedUserDetail(null);
+      setSelectedDistCat(null);
       setPage(0);
       setSearchInput('');
       setDebouncedSearch('');
@@ -1091,7 +1094,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
               {activeTab === 'users' ? t('ADMIN_EMPTY_USERS') : t('ADMIN_EMPTY_GROUPS')}
             </Card>
           ) : (
-            <div key="tab-ai" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
+            <div key="tab-directory" className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
               {entities.items.map((item) => {
                 const isUser = activeTab === 'users';
                 const id = isUser ? item.telegramId : item.groupId;

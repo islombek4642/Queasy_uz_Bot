@@ -39,15 +39,25 @@ export function getCachedData(key, maxAgeMs = 48 * 60 * 60 * 1000) {
  * @param {any} data - Data payload to store
  */
 export function setCachedData(key, data) {
+  if (data === null || data === undefined) return;
+  const serialized = JSON.stringify({ data, ts: Date.now() });
   try {
-    if (data === null || data === undefined) return;
-    localStorage.setItem(key, JSON.stringify({
-      data,
-      ts: Date.now()
-    }));
+    localStorage.setItem(key, serialized);
   } catch (err) {
-    // Fail-safe for storage quotas
-    console.warn('[CacheManager] Quota exceeded or storage unavailable');
+    // Evict older cache entries (preserving INITIAL_DATA if writing something else) and retry once
+    try {
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('queasy_cache_') && k !== key) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem(key, serialized);
+    } catch {
+      console.warn('[CacheManager] Quota exceeded or storage unavailable');
+    }
   }
 }
 

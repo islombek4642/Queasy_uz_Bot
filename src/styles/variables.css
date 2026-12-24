@@ -21,6 +21,7 @@
 }
 
 /* Dark Mode Tokens (Default) */
+:root,
 [data-theme="dark"] {
   --bg-primary: #0a0b0e;
   --bg-secondary: #13151b;
@@ -50,6 +51,7 @@
   --color-success-border: rgba(16, 185, 129, 0.28);
 
   --color-error: #ef4444;
+  --color-danger: #ef4444;
   --color-error-bg: rgba(239, 68, 68, 0.14);
   --color-error-border: rgba(239, 68, 68, 0.28);
 
@@ -92,6 +94,7 @@
   --color-success-border: rgba(5, 150, 105, 0.25);
 
   --color-error: #dc2626;
+  --color-danger: #dc2626;
   --color-error-bg: rgba(220, 38, 38, 0.12);
   --color-error-border: rgba(220, 38, 38, 0.25);
 

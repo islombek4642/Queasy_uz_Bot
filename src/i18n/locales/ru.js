@@ -591,6 +591,11 @@ export default {
   ERR_TG_USER_MISSING: 'Данные пользователя Telegram не найдены',
   SUB_ADM_EDIT_PROMO: 'Редактировать промокод',
   SUB_ADM_SAVE_BTN: 'Сохранить',
+  ERR_BOUNDARY_TITLE: 'Произошла непредвиденная ошибка',
+  ERR_BOUNDARY_DESC: 'Нажмите кнопку ниже, чтобы перезагрузить приложение',
+  BTN_RELOAD: 'Перезагрузить',
+  TOURNAMENT_CORRECT_LABEL: 'верно',
+  ERR_OFFLINE: 'Нет подключения к интернету',
 };
 
 

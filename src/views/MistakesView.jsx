@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react';
 import { useTranslation } from '../hooks/useTranslation.js';
 import { useTelegram } from '../hooks/useTelegram.js';
 import { fetchUserMistakes } from '../services/quizService.js';
+import { getCachedData, setCachedData, CACHE_KEYS } from '../utils/cacheManager.js';
 import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Button } from '../components/common/Button.jsx';
@@ -12,20 +13,26 @@ export function MistakesView({ onBack, onStartMistakesPractice }) {
   const { t } = useTranslation();
   const { haptic, backButton } = useTelegram();
 
-  const [data, setData] = useState({ mistakes: [], count: 0, grouped: [] });
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => getCachedData(CACHE_KEYS.MISTAKES) || { mistakes: [], count: 0, grouped: [] });
+  const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.MISTAKES));
+  const [loadError, setLoadError] = useState('');
   const [expandedGroupIndex, setExpandedGroupIndex] = useState(null);
 
   const loadMistakes = () => {
-    setLoading(true);
+    setLoadError('');
+    if (!data?.mistakes?.length) setLoading(true);
     fetchUserMistakes()
       .then((res) => {
         if (res && res.success !== false) {
           setData(res);
+          setCachedData(CACHE_KEYS.MISTAKES, res);
+        } else {
+          setLoadError(res?.error || t('SUB_ERR_GENERIC'));
         }
       })
       .catch((err) => {
         console.error('Failed to load user mistakes:', err);
+        setLoadError(err?.message || t('SUB_ERR_GENERIC'));
       })
       .finally(() => {
         setLoading(false);
@@ -140,6 +147,12 @@ export function MistakesView({ onBack, onStartMistakesPractice }) {
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '60px 0' }}>
           <Icon icon="line-md:loading-loop" width="36" height="36" style={{ color: 'var(--accent-primary)' }} />
         </div>
+      ) : loadError && data.count === 0 ? (
+        <Card style={{ padding: '24px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+          <Icon icon="solar:danger-triangle-bold-duotone" width="36" height="36" style={{ color: 'var(--color-error)' }} />
+          <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>{loadError}</div>
+          <Button size="sm" variant="primary" onClick={loadMistakes}>{t('BTN_REFRESH')}</Button>
+        </Card>
       ) : data.count === 0 ? (
         /* Empty State: All mistakes resolved */
         <Card

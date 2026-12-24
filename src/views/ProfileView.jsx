@@ -49,7 +49,7 @@ export function ProfileView({ initialData, onOpenAdmin, onOpenSubscription }) {
 
         <div style={{ textAlign: 'center', minWidth: 0, width: '100%' }}>
           <div style={{ fontWeight: '800', fontSize: '1.18rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {user?.first_name || 'Foydalanuvchi'}
+            {user?.first_name || t('DEFAULT_USER_NAME')}
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: '0.84rem', marginTop: '2px' }}>
             @{user?.username || 'user'}

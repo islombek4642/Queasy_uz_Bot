@@ -1,8 +1,10 @@
 // src/components/common/ErrorBoundary.jsx
 import React from 'react';
 import { Icon } from '@iconify/react';
+import { LanguageContext } from '../../i18n/index.jsx';
 
 export class ErrorBoundary extends React.Component {
+  static contextType = LanguageContext;
   constructor(props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -23,6 +25,11 @@ export class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      const t = this.context?.t || ((k) => ({
+        ERR_BOUNDARY_TITLE: 'Kutilmagan xatolik yuz berdi',
+        ERR_BOUNDARY_DESC: 'Ilovani qayta yuklash uchun quyidagi tugmani bosing',
+        BTN_RELOAD: 'Qayta yuklash',
+      }[k] || k));
       return (
         <div
           style={{
@@ -52,10 +59,10 @@ export class ErrorBoundary extends React.Component {
             <Icon icon="solar:danger-triangle-bold" width="30" height="30" />
           </div>
           <h3 style={{ fontSize: '1.1rem', fontWeight: '800', marginBottom: '8px' }}>
-            Kutilmagan xatolik yuz berdi
+            {t('ERR_BOUNDARY_TITLE')}
           </h3>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '20px', maxWidth: '300px' }}>
-            Ilovani qayta yuklash uchun quyidagi tugmani bosing
+            {t('ERR_BOUNDARY_DESC')}
           </p>
           <button
             onClick={this.handleReset}
@@ -71,7 +78,7 @@ export class ErrorBoundary extends React.Component {
               marginBottom: '12px',
             }}
           >
-            Qayta yuklash
+            {t('BTN_RELOAD')}
           </button>
           {this.state.error && (
             <div

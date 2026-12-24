@@ -23,6 +23,7 @@ export function QuestionInspectorModal({ isOpen, onClose, quizId, onStartQuiz })
 
   useEffect(() => {
     if (!isOpen || !quizId) return;
+    setQuizData(null);
     setLoading(true);
     setSearchQuery('');
     setCurrentPage(1);
@@ -260,7 +261,7 @@ export function QuestionInspectorModal({ isOpen, onClose, quizId, onStartQuiz })
                             gap: '5px',
                             padding: '3px 6px',
                             borderRadius: '4px',
-                            backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+                            backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.12)' : 'var(--bg-secondary)',
                             border: isCorrect ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid var(--surface-border)',
                             fontSize: '0.75rem',
                             color: isCorrect ? 'var(--color-success)' : 'var(--text-secondary)',

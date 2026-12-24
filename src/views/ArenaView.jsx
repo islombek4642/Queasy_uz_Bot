@@ -330,6 +330,16 @@ export function ArenaView({
   }, [currentIndex, questions.length, liveTotalQuestions, liveRoomCode, quizId, customQuestions, mode, tournamentShareCode]);
 
   // Timeout handler
+  const advanceTimerRef = useRef(null);
+  const clearAdvanceTimer = useCallback(() => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearAdvanceTimer(), [clearAdvanceTimer]);
+
   const handleTimeout = useCallback(() => {
     if (isRevealed || isFinished) return;
     haptic.notification('error');
@@ -338,23 +348,38 @@ export function ArenaView({
     setWrongCount((prev) => prev + 1);
     consecutiveMissesRef.current += 1;
 
+    if (!liveRoomCode && currentQ) {
+      failedQuestionsRef.current.push({
+        id: currentQ.id,
+        mistakeId: currentQ.mistakeId,
+        questionText: currentQ.questionText,
+        options: currentQ.options || [],
+        correctOptionId: currentQ.correctOptionId ?? 0,
+        explanation: currentQ.explanation || null,
+        photoFileId: currentQ.photoFileId || null,
+        imageUrl: currentQ.imageUrl || null,
+        originalQuizId: currentQ.originalQuizId || quizId || null,
+      });
+    }
+
     if (liveRoomCode) {
       // In Live Battle, player remains on question until server round transitions (never auto-stop after 3 misses)
       return;
     }
 
+    clearAdvanceTimer();
     if (consecutiveMissesRef.current >= 3) {
       setInactivityStopped(true);
-      setTimeout(() => {
+      advanceTimerRef.current = setTimeout(() => {
         handleAdvance(true);
       }, 1000);
       return;
     }
 
-    setTimeout(() => {
+    advanceTimerRef.current = setTimeout(() => {
       handleAdvance(false);
     }, 1200);
-  }, [isRevealed, isFinished, haptic, handleAdvance, customQuestions, currentQ, quizId, liveRoomCode]);
+  }, [isRevealed, isFinished, haptic, handleAdvance, clearAdvanceTimer, customQuestions, currentQ, quizId, liveRoomCode]);
 
   // Timer hook
   const { timeLeft, isRunning: isTimerRunning, reset: resetTimer, pause: pauseTimer } = useQuizTimer(timeLimit, handleTimeout);
@@ -364,12 +389,14 @@ export function ArenaView({
   // Reset timer on question change (solo/tournament) or right when Live Battle 3-2-1 countdown ends on Q1
   useEffect(() => {
     if (loading || isFinished || countdown > 0) return;
+    if (!liveRoomCode && questions.length === 0) return;
+    if (liveRoomCode && !currentQ) return;
     if (!liveRoomCode) {
       resetTimer(timeLimit);
     } else if (!isTimerRunningRef.current && !isRevealedRef.current) {
       resetTimer(timeLimit);
     }
-  }, [liveRoomCode, currentIndex, loading, isFinished, timeLimit, resetTimer, countdown]);
+  }, [liveRoomCode, currentIndex, loading, isFinished, timeLimit, resetTimer, countdown, questions.length, currentQ]);
 
   // Synchronized Live Room Game Polling
   const currentIndexRef = useRef(currentIndex);
@@ -524,12 +551,14 @@ export function ArenaView({
       }
     }
 
-    setTimeout(() => {
+    clearAdvanceTimer();
+    advanceTimerRef.current = setTimeout(() => {
       handleAdvance(false);
     }, 1200);
   };
 
   const handleConfirmExit = () => {
+    clearAdvanceTimer();
     setShowExitModal(false);
     onExit(false);
   };
@@ -546,7 +575,7 @@ export function ArenaView({
 
     backButton.show(handleBack);
     return () => {
-      backButton.hide();
+      backButton.hide(handleBack);
     };
   }, [backButton, isFinished, onExit]);
 

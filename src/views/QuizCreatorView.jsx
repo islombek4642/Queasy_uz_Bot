@@ -157,15 +157,27 @@ export function QuizCreatorView({ onBack, onCreated, quizIdToEdit = null }) {
     // Validate questions
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
+      const targetPage = Math.floor(i / pageSize) + 1;
       if (!q.questionText.trim()) {
+        setCurrentPage(targetPage);
         setErrorMessage(t('ERROR_QUESTION_EMPTY', { num: i + 1 }));
         haptic.notification('error');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       const filledOpts = q.options.filter((o) => o && o.trim().length > 0);
       if (filledOpts.length < 2) {
+        setCurrentPage(targetPage);
         setErrorMessage(t('ERROR_OPTIONS_MIN', { num: i + 1 }));
         haptic.notification('error');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (!(q.options[q.correctOptionId] || '').trim()) {
+        setCurrentPage(targetPage);
+        setErrorMessage(t('ERROR_OPTIONS_MIN', { num: i + 1 }));
+        haptic.notification('error');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
     }

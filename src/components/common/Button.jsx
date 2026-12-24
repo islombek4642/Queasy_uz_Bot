@@ -45,6 +45,24 @@ export function Button({
           color: 'var(--color-error)',
           border: '1px solid var(--color-error-border)',
         };
+      case 'success':
+        return {
+          background: 'var(--color-success)',
+          color: '#ffffff',
+          border: '1px solid var(--color-success-border)',
+        };
+      case 'warning':
+        return {
+          background: 'var(--color-warning-bg)',
+          color: 'var(--color-warning)',
+          border: '1px solid rgba(245, 158, 11, 0.35)',
+        };
+      case 'outline':
+        return {
+          background: 'transparent',
+          color: 'var(--text-primary)',
+          border: '1px solid var(--surface-border)',
+        };
       case 'glass':
       default:
         return {

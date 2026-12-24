@@ -140,6 +140,7 @@ export default function App() {
   });
 
   const lastFetchedAtRef = React.useRef(0);
+  const inFlightInitRef = React.useRef(false);
 
   const refreshData = () => {
     setInitError('');
@@ -159,6 +160,9 @@ export default function App() {
       .catch((err) => {
         console.error('Failed to load initial data:', err);
         setInitError(String(err?.message || t('SUB_ERR_GENERIC')));
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -172,7 +176,7 @@ export default function App() {
           return prev;
         }
         const next = { ...prev, myQuizzes: [savedQuiz, ...prevList] };
-        setCachedData(CACHE_KEYS.INITIAL_DATA, next);
+        setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(next));
         return next;
       });
     }
@@ -205,10 +209,17 @@ export default function App() {
     // 2. Fetch initial app data with automatic retry on transient failures
     let active = true;
     const loadWithRetry = async (attempt = 0, lastErr = '') => {
+      if (attempt === 0) {
+        if (inFlightInitRef.current) return;
+        inFlightInitRef.current = true;
+      }
       let errText = lastErr;
       try {
         const data = await fetchInitialData();
-        if (!active) return;
+        if (!active) {
+          inFlightInitRef.current = false;
+          return;
+        }
         if (data && data.success !== false && Number(data.user?.id) > 0) {
           lastFetchedAtRef.current = Date.now();
           setInitError('');
@@ -218,6 +229,7 @@ export default function App() {
             setShowAdminView(false);
           }
           setLoading(false);
+          inFlightInitRef.current = false;
           return;
         }
         errText = data?.error || (Number(data?.user?.id) === 0 ? t('ERR_TG_USER_MISSING') : errText);
@@ -225,14 +237,19 @@ export default function App() {
         console.error('Failed to load initial data:', err);
         errText = err?.message || errText;
       }
-      if (!active) return;
+      if (!active) {
+        inFlightInitRef.current = false;
+        return;
+      }
       if (attempt < 2) {
         setTimeout(() => {
           if (active) loadWithRetry(attempt + 1, errText);
+          else inFlightInitRef.current = false;
         }, attempt === 0 ? 1000 : 2200);
       } else {
         if (errText) setInitError(String(errText));
         setLoading(false);
+        inFlightInitRef.current = false;
       }
     };
     loadWithRetry();
@@ -323,13 +340,16 @@ export default function App() {
       const data = await fetchInitialData();
       if (data && data.success !== false && Number(data.user?.id) > 0) {
         setInitialData(data);
-        setCachedData(CACHE_KEYS.INITIAL_DATA, data);
-      }
-      if (data?.subscriptionRequired?.missingChannels?.length > 0) {
-        setSubFailedMsg(t('FORCE_SUB_WEBAPP_FAILED'));
+        setCachedData(CACHE_KEYS.INITIAL_DATA, sanitizeCacheData(data));
+        if (data?.subscriptionRequired?.missingChannels?.length > 0) {
+          setSubFailedMsg(t('FORCE_SUB_WEBAPP_FAILED'));
+        }
+      } else {
+        setSubFailedMsg(data?.error || t('SUB_ERR_GENERIC'));
       }
     } catch (err) {
       console.error('Subscription check failed:', err);
+      setSubFailedMsg(err?.message || t('SUB_ERR_GENERIC'));
     } finally {
       setCheckingSub(false);
     }
@@ -449,6 +469,9 @@ export default function App() {
               }
               setActiveQuizId(null);
               setActiveCustomQuestions(null);
+              setActiveTournamentCode(null);
+              setActiveRoomCode(null);
+              setActiveLiveRoomCode(null);
               setSubViewReasonLimit(true);
               setShowSubView(true);
             }}
@@ -566,6 +589,7 @@ export default function App() {
           }}
           onInspectQuiz={(qid, flaggedMap, tierFilter = 'ALL') => {
             setActiveAiBatchId(null);
+            setShowMyAiBatchesView(false);
             setInspectAiFlaggedMap(isUserAdminFlag ? (flaggedMap || null) : null);
             setInspectAiTierFilter(isUserAdminFlag ? (tierFilter || 'ALL') : 'ALL');
             setInspectQuizId(qid);
@@ -748,7 +772,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell" style={{ paddingBottom: '108px' }}>
+    <div className="app-shell" style={{ paddingBottom: 'calc(108px + var(--safe-bottom))' }}>
       <Header
         userStats={initialData?.user}
         subscription={initialData?.subscription}

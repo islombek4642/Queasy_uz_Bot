@@ -3,16 +3,25 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTelegram } from '../../hooks/useTelegram.js';
 
 export function BottomDrawer({ isOpen, onClose, children }) {
-  const { haptic } = useTelegram();
+  const { haptic, backButton } = useTelegram();
   const [rendered, setRendered] = useState(isOpen);
   const [visible, setVisible] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartYRef = useRef(0);
   const dragStartTimeRef = useRef(0);
+  const closeTimerRef = useRef(null);
+  const closingRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (isOpen) {
+      closingRef.current = false;
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
       setRendered(true);
       setDragY(0);
       setIsDragging(false);
@@ -33,15 +42,28 @@ export function BottomDrawer({ isOpen, onClose, children }) {
     }
   }, [isOpen]);
 
-  const handleClose = () => {
+  useEffect(() => () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+  }, []);
+
+  const handleClose = React.useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
     haptic.selection();
     setIsDragging(false);
     setDragY(0);
     setVisible(false);
-    setTimeout(() => {
-      onClose();
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
+      onCloseRef.current?.();
     }, 280);
-  };
+  }, [haptic]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    backButton.show(handleClose);
+    return () => backButton.hide(handleClose);
+  }, [isOpen, backButton, handleClose]);
 
   const handlePointerDown = (e) => {
     if (e.target.closest('button')) return;
@@ -112,7 +134,7 @@ export function BottomDrawer({ isOpen, onClose, children }) {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          touchAction: 'none',
+          touchAction: 'pan-y',
           transform: !visible ? 'translateY(105%)' : `translateY(${dragY}px)`,
           opacity: visible ? Math.max(0.4, 1 - dragY / 360) : 0.6,
           transition: isDragging

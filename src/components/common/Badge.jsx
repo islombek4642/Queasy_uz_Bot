@@ -12,6 +12,7 @@ export function Badge({
   const getColors = () => {
     switch (variant) {
       case 'primary':
+      case 'accent':
         return {
           background: 'var(--accent-soft)',
           color: 'var(--accent-primary)',
@@ -30,11 +31,13 @@ export function Badge({
           borderColor: 'rgba(245, 158, 11, 0.3)',
         };
       case 'error':
+      case 'danger':
         return {
           background: 'var(--color-error-bg)',
           color: 'var(--color-error)',
           borderColor: 'var(--color-error-border)',
         };
+      case 'neutral':
       case 'default':
       default:
         return {

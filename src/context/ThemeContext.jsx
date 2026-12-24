@@ -42,13 +42,25 @@ export function ThemeProvider({ children }) {
       localStorage.setItem('queasy_theme', theme);
     } catch {}
 
-    // Listen to Telegram theme change
-    if (window.Telegram?.WebApp?.onEvent) {
-      window.Telegram.WebApp.onEvent('themeChanged', updateTheme);
-      return () => {
-        window.Telegram.WebApp.offEvent('themeChanged', updateTheme);
-      };
+    // Listen to Telegram and system color-scheme changes
+    const tg = window.Telegram?.WebApp;
+    const mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+
+    if (tg?.onEvent) {
+      tg.onEvent('themeChanged', updateTheme);
     }
+    if (mql?.addEventListener) {
+      mql.addEventListener('change', updateTheme);
+    }
+
+    return () => {
+      if (tg?.offEvent) {
+        tg.offEvent('themeChanged', updateTheme);
+      }
+      if (mql?.removeEventListener) {
+        mql.removeEventListener('change', updateTheme);
+      }
+    };
   }, [theme]);
 
   const toggleTheme = () => {

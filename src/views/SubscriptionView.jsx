@@ -187,12 +187,13 @@ export function SubscriptionView({ onBack, initialStatus = null, reasonLimit = f
       }
       if (res?.success) {
         setPromoCode('');
+        setPendingBill(null);
         setFeedback({ type: 'success', text: t('SUB_PROMO_SUCCESS') });
       } else {
-        setFeedback({ type: 'error', text: t('SUB_PROMO_ERR') });
+        setFeedback({ type: 'error', text: res?.error || t('SUB_PROMO_ERR') });
       }
-    } catch {
-      setFeedback({ type: 'error', text: t('SUB_PROMO_ERR') });
+    } catch (err) {
+      setFeedback({ type: 'error', text: err?.message || t('SUB_PROMO_ERR') });
     } finally {
       setRedeeming(false);
     }

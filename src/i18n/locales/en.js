@@ -587,6 +587,11 @@ export default {
   ERR_TG_USER_MISSING: 'Telegram user data not found',
   SUB_ADM_EDIT_PROMO: 'Edit Promo Code',
   SUB_ADM_SAVE_BTN: 'Save',
+  ERR_BOUNDARY_TITLE: 'An unexpected error occurred',
+  ERR_BOUNDARY_DESC: 'Tap the button below to reload the app',
+  BTN_RELOAD: 'Reload',
+  TOURNAMENT_CORRECT_LABEL: 'correct',
+  ERR_OFFLINE: 'No internet connection',
 };
 
 

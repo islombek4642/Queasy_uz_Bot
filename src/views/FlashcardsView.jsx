@@ -107,12 +107,13 @@ export function FlashcardsView({ onBack }) {
       if (mode === 'study' || mode === 'preview') {
         setMode('list');
         setErrorMsg('');
+        loadDecks();
       } else {
         onBack?.();
       }
     };
     backButton.show(handleBack);
-    return () => backButton.hide();
+    return () => backButton.hide(handleBack);
   }, [mode, onBack, backButton]);
 
   const handleFileChange = async (e) => {

@@ -19,35 +19,47 @@ export function KiutView({ onBack, onStartQuiz, myQuizzes = [], onQuizSaved }) {
     return getCachedData(CACHE_KEYS.KIUT_ROOT) || { categories: [], subcategories: [], quizzes: [], totalQuizzes: 0 };
   });
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.KIUT_ROOT));
+  const [loadError, setLoadError] = useState('');
   const [expandedQuizId, setExpandedQuizId] = useState(null);
   const [savingQuizId, setSavingQuizId] = useState(null);
   const [savedQuizIds, setSavedQuizIds] = useState(new Set());
   const [toastMessage, setToastMessage] = useState(null);
+  const reqIdRef = React.useRef(0);
+  const searchTimerRef = React.useRef(null);
 
   const loadCatalog = (path = '', search = '') => {
-    // Only show full spinner if we have no data at all
+    const reqId = ++reqIdRef.current;
+    setLoadError('');
     if ((path !== '' || search !== '') || (!data.categories?.length && !data.quizzes?.length)) {
       setLoading(true);
     }
     fetchKiutCatalog(path, search)
       .then((res) => {
+        if (reqId !== reqIdRef.current) return;
         if (res && res.success !== false) {
           setData(res);
           if (!path && !search && res.categories?.length) {
             setCachedData(CACHE_KEYS.KIUT_ROOT, res);
           }
+        } else {
+          setLoadError(res?.error || t('SUB_ERR_GENERIC'));
         }
       })
       .catch((err) => {
+        if (reqId !== reqIdRef.current) return;
         console.error('Failed to load KIUT catalog:', err);
+        setLoadError(err?.message || t('SUB_ERR_GENERIC'));
       })
       .finally(() => {
-        setLoading(false);
+        if (reqId === reqIdRef.current) setLoading(false);
       });
   };
 
   useEffect(() => {
     loadCatalog(currentPath, searchQuery);
+    return () => {
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    };
   }, [currentPath]);
 
   // Handle Telegram native back button
@@ -75,9 +87,13 @@ export function KiutView({ onBack, onStartQuiz, myQuizzes = [], onQuizSaved }) {
   const handleSearchChange = (e) => {
     const val = e.target.value;
     setSearchQuery(val);
-    if (val.trim().length >= 2) {
-      loadCatalog('', val.trim());
-    } else if (val.trim().length === 0) {
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    const trimmed = val.trim();
+    if (trimmed.length >= 2) {
+      searchTimerRef.current = setTimeout(() => {
+        loadCatalog('', trimmed);
+      }, 250);
+    } else if (trimmed.length === 0) {
       loadCatalog(currentPath, '');
     }
   };
@@ -270,7 +286,7 @@ export function KiutView({ onBack, onStartQuiz, myQuizzes = [], onQuizSaved }) {
             boxSizing: 'border-box',
             border: '1.5px solid var(--surface-border, rgba(255, 255, 255, 0.15))',
             backgroundColor: 'var(--surface-card, #161c2a)',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
+            boxShadow: 'var(--shadow-sm)',
             transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
           }}
           onFocus={(e) => {

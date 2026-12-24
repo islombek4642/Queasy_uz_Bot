@@ -40,6 +40,7 @@ export function QuizModeModal({
 
   // Load quiz details when activeQuizId is known
   const loadQuiz = (id) => {
+    setQuizData(null);
     setLoading(true);
     fetchQuizDetail(id)
       .then((res) => {
@@ -167,8 +168,9 @@ export function QuizModeModal({
       validatedRandomCount = Math.max(1, Math.min(Number(randomCount) || 10, totalQuestions));
     }
 
-    const finalTime = customTimeInput && parseInt(customTimeInput, 10) > 0
-      ? parseInt(customTimeInput, 10)
+    const parsedCustom = customTimeInput ? parseInt(customTimeInput, 10) : 0;
+    const finalTime = parsedCustom > 0
+      ? Math.max(5, Math.min(300, parsedCustom))
       : (selectedTimeLimit || 30);
 
     if (onConfirmMode) {
@@ -431,11 +433,11 @@ export function QuizModeModal({
                         width: '34px',
                         height: '34px',
                         borderRadius: '8px',
-                        backgroundColor: selectedMode === 'range' ? 'var(--accent-primary, #6366f1)' : 'rgba(255, 255, 255, 0.06)',
+                        backgroundColor: selectedMode === 'range' ? 'var(--accent-primary, #6366f1)' : 'var(--bg-secondary)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#fff',
+                        color: selectedMode === 'range' ? '#fff' : 'var(--text-secondary)',
                       }}
                     >
                       <Icon icon="solar:sort-from-top-to-bottom-bold" width="18" height="18" />
@@ -466,7 +468,7 @@ export function QuizModeModal({
                     style={{
                       marginTop: '2px',
                       paddingTop: '10px',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                      borderTop: '1px solid var(--surface-border)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '8px',
@@ -622,11 +624,11 @@ export function QuizModeModal({
                         width: '34px',
                         height: '34px',
                         borderRadius: '8px',
-                        backgroundColor: selectedMode === 'random' ? 'var(--accent-primary, #6366f1)' : 'rgba(255, 255, 255, 0.06)',
+                        backgroundColor: selectedMode === 'random' ? 'var(--accent-primary, #6366f1)' : 'var(--bg-secondary)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#fff',
+                        color: selectedMode === 'random' ? '#fff' : 'var(--text-secondary)',
                       }}
                     >
                       <Icon icon="solar:shuffle-bold" width="18" height="18" />
@@ -657,7 +659,7 @@ export function QuizModeModal({
                     style={{
                       marginTop: '2px',
                       paddingTop: '10px',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                      borderTop: '1px solid var(--surface-border)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '8px',

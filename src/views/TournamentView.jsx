@@ -295,10 +295,10 @@ export function TournamentView({ shareCode, onStartTournament, onBack }) {
                           color: p.isCurrentUser ? 'var(--accent-primary)' : 'var(--text-primary)',
                         }}
                       >
-                        {p.userName} {p.isCurrentUser && '(Siz)'}
+                        {p.userName}{p.isCurrentUser && t('CURRENT_USER_TAG')}
                       </div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                        {p.totalTimeSeconds} soniya
+                        {t('SECONDS_LABEL', { seconds: p.totalTimeSeconds })}
                       </div>
                     </div>
                   </div>
@@ -308,7 +308,7 @@ export function TournamentView({ shareCode, onStartTournament, onBack }) {
                       {p.score}/{quiz.questionCount}
                     </div>
                     <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>
-                      to'g'ri
+                      {t('TOURNAMENT_CORRECT_LABEL')}
                     </div>
                   </div>
                 </Card>

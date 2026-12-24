@@ -99,7 +99,10 @@ export function LiveRoomView({ roomCode, skipAutoStart = false, onStartGame, onB
     }
   };
 
+  const readySeqRef = React.useRef(0);
+
   const handleToggleReady = async (isReady) => {
+    const seq = ++readySeqRef.current;
     haptic.selection();
     setTogglingReady(true);
 
@@ -124,12 +127,18 @@ export function LiveRoomView({ roomCode, skipAutoStart = false, onStartGame, onB
       if (!res || !res.success) {
         console.warn('Failed to toggle ready status:', res?.error);
       }
-      await loadState();
+      if (seq === readySeqRef.current) {
+        await loadState();
+      }
     } catch (err) {
       console.error('Failed to toggle ready status:', err);
-      await loadState();
+      if (seq === readySeqRef.current) {
+        await loadState();
+      }
     } finally {
-      setTogglingReady(false);
+      if (seq === readySeqRef.current) {
+        setTogglingReady(false);
+      }
     }
   };
 

@@ -1,9 +1,11 @@
 // src/components/common/Modal.jsx
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
 import { Button } from './Button.jsx';
 import { useTelegram } from '../../hooks/useTelegram.js';
+
+let activeModalScrollLocks = 0;
 
 export function Modal({
   isOpen,
@@ -18,26 +20,33 @@ export function Modal({
   maxWidth = '500px',
 }) {
   const { haptic, backButton } = useTelegram();
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   // Telegram BackButton integration & Body Scroll Lock
   useEffect(() => {
     if (!isOpen) return;
     const handleBack = () => {
       haptic.impact('light');
-      if (onClose) onClose();
+      onCloseRef.current?.();
     };
 
     backButton.show(handleBack);
 
-    // Lock body scroll when modal is active to prevent background scrolling/empty gaps
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    // Lock body scroll when modal is active (ref-counted across stacked modals)
+    activeModalScrollLocks += 1;
+    if (activeModalScrollLocks === 1) {
+      document.body.style.overflow = 'hidden';
+    }
 
     return () => {
       backButton.hide(handleBack);
-      document.body.style.overflow = originalOverflow;
+      activeModalScrollLocks = Math.max(0, activeModalScrollLocks - 1);
+      if (activeModalScrollLocks === 0) {
+        document.body.style.overflow = '';
+      }
     };
-  }, [isOpen, onClose, backButton, haptic]);
+  }, [isOpen, backButton, haptic]);
 
   if (!isOpen) return null;
 

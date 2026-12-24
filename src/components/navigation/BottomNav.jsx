@@ -57,12 +57,12 @@ export function BottomNav({
   // Always reveal dock when switching tabs or toggling admin mode
   useEffect(() => {
     setIsHidden(false);
-    lastScrollYRef.current = getPageScrollY();
+    lastScrollYRef.current = new WeakMap();
   }, [activeTab, isAdminMode, adminTab]);
 
   // Auto-hide dock on scroll down, reveal immediately on scroll up or near top
   useEffect(() => {
-    lastScrollYRef.current = getPageScrollY();
+    lastScrollYRef.current = new WeakMap();
     const onScroll = (e) => {
       const target = e?.target;
       const isPageTarget =
@@ -81,7 +81,9 @@ export function BottomNav({
         return;
       }
 
-      const delta = currentY - lastScrollYRef.current;
+      const scrollKey = isPageTarget ? document : target;
+      const prevY = lastScrollYRef.current.get(scrollKey) ?? currentY;
+      const delta = currentY - prevY;
 
       if (currentY <= 16) {
         setIsHidden(false);
@@ -90,7 +92,7 @@ export function BottomNav({
       } else if (delta < -3) {
         setIsHidden(false);
       }
-      lastScrollYRef.current = currentY;
+      lastScrollYRef.current.set(scrollKey, currentY);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });

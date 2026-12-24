@@ -17,34 +17,38 @@ export function LeaderboardView() {
     return getCachedData(CACHE_KEYS.LEADERBOARD_PREFIX + 'all') || { topUsers: [], currentUserRank: null };
   });
   const [loading, setLoading] = useState(() => !getCachedData(CACHE_KEYS.LEADERBOARD_PREFIX + 'all'));
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    let isMounted = true;
-    const cached = getCachedData(CACHE_KEYS.LEADERBOARD_PREFIX + timeframe);
+  const loadBoard = React.useCallback((tf) => {
+    const cached = getCachedData(CACHE_KEYS.LEADERBOARD_PREFIX + tf);
+    setLoadError('');
     if (cached) {
       setLeaderboardData(cached);
       setLoading(false);
     } else {
       setLoading(true);
     }
-    fetchLeaderboard(timeframe)
+    return fetchLeaderboard(tf)
       .then((data) => {
-        if (isMounted && data && data.success !== false) {
-          setCachedData(CACHE_KEYS.LEADERBOARD_PREFIX + timeframe, data);
+        if (data && data.success !== false) {
+          setCachedData(CACHE_KEYS.LEADERBOARD_PREFIX + tf, data);
           setLeaderboardData(data);
+        } else if (!cached) {
+          setLoadError(data?.error || t('SUB_ERR_GENERIC'));
         }
       })
       .catch((err) => {
         console.error('Failed to load leaderboard:', err);
+        if (!cached) setLoadError(err?.message || t('SUB_ERR_GENERIC'));
       })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        setLoading(false);
       });
+  }, [t]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [timeframe]);
+  useEffect(() => {
+    loadBoard(timeframe);
+  }, [timeframe, loadBoard]);
 
   const handleTabChange = (newTab) => {
     if (newTab === timeframe) return;
@@ -324,7 +328,6 @@ export function LeaderboardView() {
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
-                        maxWidth: '160px',
                       }}>
                         {u.name} {isMe && '⭐'}
                       </div>
@@ -367,7 +370,7 @@ export function LeaderboardView() {
               className="glass-panel"
               style={{
                 position: 'sticky',
-                bottom: '12px',
+                bottom: 'calc(84px + var(--safe-bottom))',
                 zIndex: 50,
                 padding: '12px 16px',
                 display: 'flex',

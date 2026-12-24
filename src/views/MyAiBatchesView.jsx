@@ -30,6 +30,7 @@ export function MyAiBatchesView({ onBack, onOpenAiBatch }) {
 
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [deletingId, setDeletingId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
@@ -44,15 +45,20 @@ export function MyAiBatchesView({ onBack, onOpenAiBatch }) {
 
   const loadJobs = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await listMyAiBatches(30);
-      setJobs(Array.isArray(res?.jobs) ? res.jobs : []);
-    } catch {
-      setJobs([]);
+      if (res?.success === false) {
+        setLoadError(res?.error || t('SUB_ERR_GENERIC'));
+      } else {
+        setJobs(Array.isArray(res?.jobs) ? res.jobs : []);
+      }
+    } catch (err) {
+      setLoadError(err?.message || t('SUB_ERR_GENERIC'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadJobs();
@@ -64,8 +70,14 @@ export function MyAiBatchesView({ onBack, onOpenAiBatch }) {
     if (!id) return;
     setDeletingId(id);
     try {
-      await deleteAiBatch(id);
-      setJobs((prev) => prev.filter((j) => j.id !== id));
+      const res = await deleteAiBatch(id);
+      if (res?.success === false) {
+        setLoadError(res?.error || t('SUB_ERR_GENERIC'));
+      } else {
+        setJobs((prev) => prev.filter((j) => j.id !== id));
+      }
+    } catch (err) {
+      setLoadError(err?.message || t('SUB_ERR_GENERIC'));
     } finally {
       setDeletingId(null);
     }
@@ -135,6 +147,11 @@ export function MyAiBatchesView({ onBack, onOpenAiBatch }) {
             <Card key={i} style={{ padding: '14px', height: '74px' }} />
           ))}
         </div>
+      ) : loadError && jobs.length === 0 ? (
+        <Card style={{ padding: '24px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
+          <div style={{ fontSize: '0.86rem', color: 'var(--color-error)' }}>{loadError}</div>
+          <Button size="sm" variant="primary" onClick={loadJobs}>{t('BTN_REFRESH')}</Button>
+        </Card>
       ) : jobs.length === 0 ? (
         <Card style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
           {t('AI_BATCH_LIST_EMPTY')}

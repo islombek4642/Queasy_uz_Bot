@@ -16,26 +16,36 @@ export function MyQuizzesView({ initialData, onStartQuiz, onOpenCreator, onEditQ
 
   const [quizToDelete, setQuizToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [expandedQuizId, setExpandedQuizId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
-  const totalPages = Math.ceil(myQuizzes.length / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
+  const totalPages = Math.max(1, Math.ceil(myQuizzes.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  React.useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+  const startIndex = (safePage - 1) * pageSize;
   const currentQuizzes = myQuizzes.slice(startIndex, startIndex + pageSize);
 
   const handleDeleteConfirm = async () => {
     if (!quizToDelete) return;
     setDeleting(true);
+    setDeleteError('');
     try {
       const res = await deleteQuiz(quizToDelete.id);
       if (res && res.success) {
         haptic.notification('success');
         setQuizToDelete(null);
         if (onRefreshData) onRefreshData();
+      } else {
+        haptic.notification('error');
+        setDeleteError(res?.error || t('ERR_DELETE_FAILED'));
       }
     } catch (err) {
       console.error('Failed to delete quiz:', err);
       haptic.notification('error');
+      setDeleteError(err?.message || t('ERR_DELETE_FAILED'));
     } finally {
       setDeleting(false);
     }

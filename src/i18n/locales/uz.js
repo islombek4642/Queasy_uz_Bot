@@ -591,6 +591,11 @@ export default {
   ERR_TG_USER_MISSING: 'Telegram foydalanuvchi ma\'lumoti topilmadi',
   SUB_ADM_EDIT_PROMO: 'Promokodni tahrirlash',
   SUB_ADM_SAVE_BTN: 'Saqlash',
+  ERR_BOUNDARY_TITLE: 'Kutilmagan xatolik yuz berdi',
+  ERR_BOUNDARY_DESC: 'Ilovani qayta yuklash uchun quyidagi tugmani bosing',
+  BTN_RELOAD: 'Qayta yuklash',
+  TOURNAMENT_CORRECT_LABEL: 'to\'g\'ri',
+  ERR_OFFLINE: 'Internet aloqasi yo\'q',
 };
 
 

@@ -522,6 +522,7 @@ export function HomeView({
                       size="sm"
                       variant="primary"
                       icon="solar:play-bold"
+                      disabled={!quiz.questionCount}
                       style={{
                         flexShrink: 0,
                         padding: '7px 14px',

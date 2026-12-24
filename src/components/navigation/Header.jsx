@@ -44,7 +44,7 @@ export function Header({ userStats, subscription, isAdmin = false, onOpenXpDrawe
   return (
     <header
       style={{
-        padding: '10px 12px 4px',
+        padding: 'calc(10px + var(--safe-top)) 12px 4px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

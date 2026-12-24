@@ -56,7 +56,7 @@ function getCleanDefaults(endpointName) {
     case EP_CLONE_QUIZ:
       return { success: false };
     default:
-      return { ok: true };
+      return { success: false };
   }
 }
 
@@ -151,6 +151,14 @@ function invokeServerlessOnce(serverless, endpointName, params, timeoutMs = READ
 }
 
 export async function callEndpoint(endpointName, params = {}) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      ...getCleanDefaults(endpointName),
+      success: false,
+      error: 'Internet aloqasi yo\'q',
+    };
+  }
+
   const serverless = await waitForServerless();
 
   if (serverless) {

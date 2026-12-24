@@ -30,8 +30,8 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut, onSub
     }
   };
 
-  const loadSessions = () => {
-    setLoading(true);
+  const loadSessions = (silent = false) => {
+    if (!silent) setLoading(true);
     fetchGroupSessions()
       .then((res) => {
         if (res && res.success !== false) setData(res);
@@ -40,13 +40,13 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut, onSub
         console.error('Failed to load group sessions:', err);
       })
       .finally(() => {
-        setLoading(false);
+        if (!silent) setLoading(false);
       });
   };
 
   useEffect(() => {
-    loadSessions();
-    const interval = setInterval(loadSessions, 10000); // 10s poll for live sessions
+    loadSessions(false);
+    const interval = setInterval(() => loadSessions(true), 10000); // 10s silent poll for live sessions
     return () => clearInterval(interval);
   }, []);
 
@@ -62,10 +62,15 @@ export function GroupHostView({ onOpenLiveRoom, onOpenCreator, onOpenKiut, onSub
     haptic.impact('medium');
     setCancellingCode(roomCode);
     try {
-      await finishLiveRoom(roomCode, 'cancelled');
-      loadSessions();
+      const res = await finishLiveRoom(roomCode, 'cancelled');
+      if (res && res.success === false) {
+        showAlert(res.error || t('SUB_ERR_GENERIC'));
+      } else {
+        loadSessions(true);
+      }
     } catch (err) {
       console.error('Failed to cancel room:', err);
+      showAlert(err?.message || t('SUB_ERR_GENERIC'));
     } finally {
       setCancellingCode(null);
     }
