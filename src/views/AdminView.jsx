@@ -5,6 +5,7 @@ import { useTranslation } from '../hooks/useTranslation.js';
 import { useTelegram } from '../hooks/useTelegram.js';
 import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
+import { Pagination } from '../components/common/Pagination.jsx';
 import { WeeklyTrendChart, ActiveDistributionBar } from '../components/admin/AdminCharts.jsx';
 import { AdminSubscriptionTab } from '../components/admin/AdminSubscriptionTab.jsx';
 import { fetchAdminDashboard, fetchAdminEntities } from '../services/quizService.js';
@@ -124,7 +125,10 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
   const [userSortBy, setUserSortBy] = useState('recent'); // 'recent' | 'quizzes'
   const [selectedUserDetail, setSelectedUserDetail] = useState(null);
   const [userDetailQuizzes, setUserDetailQuizzes] = useState([]);
+  const [userQuizzesPage, setUserQuizzesPage] = useState(1);
   const [userDetailLoading, setUserDetailLoading] = useState(false);
+  const [aiPage, setAiPage] = useState(1);
+  const [aiTotal, setAiTotal] = useState(0);
   const [entities, setEntities] = useState({ items: [], total: 0, page: 0, pageSize: PAGE_SIZE, hasMore: false });
   const [dirLoading, setDirLoading] = useState(false);
   const [dirError, setDirError] = useState(false);
@@ -227,6 +231,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     haptic.selection();
     setSelectedUserDetail(typeof userObj === 'object' ? userObj : { telegramId: uid });
     setUserDetailQuizzes([]);
+    setUserQuizzesPage(1);
     setUserDetailLoading(true);
     try {
       const res = await fetchAdminEntities({ type: 'user_quizzes', userId: uid });
@@ -272,22 +277,23 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const loadAiBatches = useCallback(async () => {
+  const loadAiBatches = useCallback(async (targetPage = aiPage) => {
     setAiLoading(true);
     setAiError(false);
     try {
-      const data = await listAiBatches(30);
+      const data = await listAiBatches(PAGE_SIZE, Math.max(0, targetPage - 1));
       if (data?.success === false || !Array.isArray(data?.jobs)) {
         setAiError(true);
         return;
       }
       setAiJobs(data.jobs);
+      setAiTotal(typeof data.total === 'number' ? data.total : data.jobs.length);
     } catch {
       setAiError(true);
     } finally {
       setAiLoading(false);
     }
-  }, []);
+  }, [aiPage]);
 
   const handleDeleteAiJob = async (e, jobId) => {
     e.stopPropagation();
@@ -309,9 +315,9 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     if (activeTab === 'users' || activeTab === 'groups') {
       loadEntities(activeTab, page, debouncedSearch, userSortBy);
     } else if (activeTab === 'ai_batch') {
-      loadAiBatches();
+      loadAiBatches(aiPage);
     }
-  }, [activeTab, page, debouncedSearch, userSortBy, loadEntities, loadAiBatches]);
+  }, [activeTab, page, aiPage, debouncedSearch, userSortBy, loadEntities, loadAiBatches]);
 
   const handleTabChange = (tab) => {
     if (tab === activeTab && !selectedUserDetail) return;
@@ -320,6 +326,7 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
     setInternalTab(tab);
     onTabChange?.(tab);
     setPage(0);
+    setAiPage(1);
     setSearchInput('');
     setDebouncedSearch('');
   };
@@ -662,31 +669,41 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 </div>
               </Card>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {userDetailQuizzes.map((q) => (
-                  <Card
-                    key={q.id}
-                    padding="11px 12px"
-                    interactive={Boolean(onInspectQuiz)}
-                    onClick={() => {
-                      onInspectQuiz?.(q.id);
-                    }}
-                    style={{ cursor: onInspectQuiz ? 'pointer' : 'default' }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ fontSize: '0.86rem', fontWeight: '700', color: 'var(--text-primary)', wordBreak: 'break-word', lineHeight: 1.35 }}>
-                          {q.title}
+              <>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {userDetailQuizzes
+                    .slice((userQuizzesPage - 1) * 10, userQuizzesPage * 10)
+                    .map((q) => (
+                      <Card
+                        key={q.id}
+                        padding="11px 12px"
+                        interactive={Boolean(onInspectQuiz)}
+                        onClick={() => {
+                          onInspectQuiz?.(q.id);
+                        }}
+                        style={{ cursor: onInspectQuiz ? 'pointer' : 'default' }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontSize: '0.86rem', fontWeight: '700', color: 'var(--text-primary)', wordBreak: 'break-word', lineHeight: 1.35 }}>
+                              {q.title}
+                            </div>
+                            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                              {q.questionCount} {t('QUESTIONS_COUNT')} • {q.timeLimit || 30}s • {formatShortDate(q.createdAt)}
+                            </div>
+                          </div>
+                          <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                         </div>
-                        <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                          {q.questionCount} {t('QUESTIONS_COUNT')} • {q.timeLimit || 30}s • {formatShortDate(q.createdAt)}
-                        </div>
-                      </div>
-                      <Icon icon="solar:alt-arrow-right-linear" width="16" height="16" style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                    </div>
-                  </Card>
-                ))}
-              </div>
+                      </Card>
+                    ))}
+                </div>
+                <Pagination
+                  currentPage={userQuizzesPage}
+                  totalPages={Math.max(1, Math.ceil(userDetailQuizzes.length / 10))}
+                  onPageChange={setUserQuizzesPage}
+                  style={{ marginTop: '4px' }}
+                />
+              </>
             )}
           </div>
         );
@@ -1229,61 +1246,12 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
               })}
 
               {/* Pagination Footer */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  paddingTop: '4px',
-                }}
-              >
-                <button
-                  disabled={page <= 0}
-                  onClick={() => {
-                    haptic.selection();
-                    setPage((p) => Math.max(0, p - 1));
-                  }}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--surface-border)',
-                    backgroundColor: 'var(--bg-secondary)',
-                    color: page <= 0 ? 'var(--text-muted)' : 'var(--text-primary)',
-                    fontWeight: '600',
-                    fontSize: '0.8rem',
-                    opacity: page <= 0 ? 0.5 : 1,
-                    cursor: page <= 0 ? 'default' : 'pointer',
-                  }}
-                >
-                  {t('ADMIN_BTN_PREV')}
-                </button>
-
-                <span style={{ fontSize: '0.78rem', fontWeight: '600', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
-                  {t('ADMIN_PAGE_INFO', { page: page + 1, totalPages, total: entities.total || 0 })}
-                </span>
-
-                <button
-                  disabled={!entities.hasMore}
-                  onClick={() => {
-                    haptic.selection();
-                    setPage((p) => p + 1);
-                  }}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--surface-border)',
-                    backgroundColor: 'var(--bg-secondary)',
-                    color: !entities.hasMore ? 'var(--text-muted)' : 'var(--text-primary)',
-                    fontWeight: '600',
-                    fontSize: '0.8rem',
-                    opacity: !entities.hasMore ? 0.5 : 1,
-                    cursor: !entities.hasMore ? 'default' : 'pointer',
-                  }}
-                >
-                  {t('ADMIN_BTN_NEXT')}
-                </button>
-              </div>
+              <Pagination
+                currentPage={page + 1}
+                totalPages={totalPages}
+                onPageChange={(p) => setPage(p - 1)}
+                style={{ marginTop: '6px' }}
+              />
             </div>
           )}
         </div>
@@ -1404,6 +1372,12 @@ export function AdminView({ onBack, onOpenAiBatch, onInspectQuiz, initialTab = '
                 </Card>
               );
             })}
+            <Pagination
+              currentPage={aiPage}
+              totalPages={Math.max(1, Math.ceil(aiTotal / PAGE_SIZE))}
+              onPageChange={setAiPage}
+              style={{ marginTop: '6px' }}
+            />
           </div>
         )
       )}

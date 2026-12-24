@@ -9,6 +9,7 @@ import { isUserAdmin } from '../lib/services/admin_service.js';
 import { checkAiQuota, isSubscriptionEnforcedForUser } from '../lib/services/subscription_service.js';
 import {
   listBatchJobs,
+  countBatchJobs,
   getBatchJob,
   startBatchJob,
   syncBatchJob,
@@ -87,9 +88,13 @@ export default async function (input, ctx) {
     case 'list': {
       try {
         const onlyOwner = !callerIsAdmin || Boolean(input?.mineOnly);
-        return {
-          jobs: await listBatchJobs(callerId, input?.limit || 20, { onlyOwner }),
-        };
+        const pageSize = Math.max(1, Math.min(100, Number(input?.limit) || 20));
+        const page = Math.max(0, parseInt(input?.page, 10) || 0);
+        const [jobs, total] = await Promise.all([
+          listBatchJobs(callerId, pageSize, { onlyOwner, page }),
+          countBatchJobs(callerId, { onlyOwner }),
+        ]);
+        return { jobs, total, page, pageSize };
       } catch (err) {
         throw wrapServiceError(err, 'Failed to list batch jobs');
       }

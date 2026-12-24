@@ -219,8 +219,8 @@ export async function adminUpdatePromo(payload) {
   return await callEndpoint('subscription', { action: 'admin_update_promo', ...payload });
 }
 
-export async function adminFetchSubOverview() {
-  return await callEndpoint('subscription', { action: 'admin_overview' });
+export async function adminFetchSubOverview(params = {}) {
+  return await callEndpoint('subscription', { action: 'admin_overview', ...params });
 }
 
 export async function adminLookupSubUser(query) {

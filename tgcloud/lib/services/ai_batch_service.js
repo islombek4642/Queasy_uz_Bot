@@ -587,12 +587,14 @@ export async function createBatchDraft(
 /**
  * Lists recent AI batch jobs across the shared Admin Panel (without heavy `questions` payload).
  */
-export async function listBatchJobs(ownerId = null, limit = 20, { onlyOwner = false } = {}) {
+export async function listBatchJobs(ownerId = null, limit = 20, { onlyOwner = false, page = 0 } = {}) {
   const requestedLimit =
     ownerId && typeof ownerId === 'object' && ownerId.limit !== undefined
       ? ownerId.limit
       : limit;
   const safeLimit = Math.max(1, Math.min(100, Number(requestedLimit) || 20));
+  const safePage = Math.max(0, parseInt(page, 10) || 0);
+  const offset = safePage * safeLimit;
   const filterUid = onlyOwner && Number(ownerId) > 0 ? Number(ownerId) : 0;
 
   if (CONFIG.TURSO?.ENABLED) {
@@ -609,8 +611,8 @@ export async function listBatchJobs(ownerId = null, limit = 20, { onlyOwner = fa
               FROM ai_batch_jobs
               WHERE owner_id = ?
               ORDER BY id DESC
-              LIMIT ?`,
-              [filterUid, safeLimit]
+              LIMIT ? OFFSET ?`,
+              [filterUid, safeLimit, offset]
             )
           : await turso.all(
               `SELECT
@@ -619,8 +621,8 @@ export async function listBatchJobs(ownerId = null, limit = 20, { onlyOwner = fa
                 result_meta_json, quiz_id, error_message, created_at, updated_at
               FROM ai_batch_jobs
               ORDER BY id DESC
-              LIMIT ?`,
-              [safeLimit]
+              LIMIT ? OFFSET ?`,
+              [safeLimit, offset]
             );
         return rows.map((row) => {
           const summary = mapJobSummary(row);
@@ -660,9 +662,26 @@ export async function listBatchJobs(ownerId = null, limit = 20, { onlyOwner = fa
   const rows = await (filterUid ? baseQuery.where(eq(aiBatchJobs.ownerId, filterUid)) : baseQuery)
     .orderBy(desc(aiBatchJobs.id))
     .limit(safeLimit)
+    .offset(offset)
     .all();
+  return rows.map((row) => mapJobSummary(row));
+}
 
-  return (rows || []).map(mapJobSummary);
+export async function countBatchJobs(ownerId = null, { onlyOwner = false } = {}) {
+  const filterUid = onlyOwner && Number(ownerId) > 0 ? Number(ownerId) : 0;
+  if (CONFIG.TURSO?.ENABLED) {
+    await ensureTursoAiBatchTable();
+    const row = filterUid
+      ? await turso.get('SELECT COUNT(*) as c FROM ai_batch_jobs WHERE owner_id = ?', [filterUid])
+      : await turso.get('SELECT COUNT(*) as c FROM ai_batch_jobs');
+    return Number(row?.c || 0);
+  }
+  await ensureLocalAiBatchTable();
+  const rows = await (filterUid
+    ? db.select({ id: aiBatchJobs.id }).from(aiBatchJobs).where(eq(aiBatchJobs.ownerId, filterUid))
+    : db.select({ id: aiBatchJobs.id }).from(aiBatchJobs)
+  ).all();
+  return rows.length;
 }
 
 /**

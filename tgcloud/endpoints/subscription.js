@@ -217,7 +217,11 @@ export default async function (input, ctx) {
         if (!isUserAdmin(userId)) {
           return { success: false, error: 'FORBIDDEN' };
         }
-        const overview = await getAdminSubscriptionOverview();
+        const overview = await getAdminSubscriptionOverview({
+          prosPage: input?.prosPage,
+          billsPage: input?.billsPage,
+          pageSize: input?.pageSize,
+        });
         return { success: true, ...overview };
       }
 

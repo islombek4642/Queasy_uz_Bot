@@ -2,8 +2,8 @@
 // Admin-only API client for Claude Opus 5.5 Message Batches resolution
 import { callEndpoint } from './api.js';
 
-export async function listAiBatches(limit = 20) {
-  return callEndpoint('ai_batch', { action: 'list', limit });
+export async function listAiBatches(limit = 20, page = 0) {
+  return callEndpoint('ai_batch', { action: 'list', limit, page });
 }
 
 export async function listMyAiBatches(limit = 10) {

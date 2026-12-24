@@ -422,24 +422,28 @@ export async function updatePromoCode(code, { newCode, days, aiQuota, maxUses, e
   );
 }
 
-export async function getAdminSubscriptionOverview() {
+export async function getAdminSubscriptionOverview({ prosPage = 0, billsPage = 0, pageSize = 20 } = {}) {
   if (!CONFIG.TURSO?.ENABLED) {
-    return { activeProCount: 0, totalPaidCount: 0, totalRevenueUzs: 0, activeSubscribers: [], recentBills: [] };
+    return { activeProCount: 0, totalPaidCount: 0, totalBillsCount: 0, totalRevenueUzs: 0, activeSubscribers: [], recentBills: [] };
   }
   await ensureSubscriptionSchema();
   const nowSec = Math.floor(Date.now() / 1000);
+  const safeSize = Math.max(1, Math.min(50, Number(pageSize) || 20));
+  const safeProsOffset = Math.max(0, parseInt(prosPage, 10) || 0) * safeSize;
+  const safeBillsOffset = Math.max(0, parseInt(billsPage, 10) || 0) * safeSize;
 
-  const [proRow, paidRow, activeSubscribers, recentBills] = await Promise.all([
+  const [proRow, paidRow, totalBillsRow, activeSubscribers, recentBills] = await Promise.all([
     turso.get('SELECT COUNT(*) as c FROM users WHERE subscription_expires_at > ?', [nowSec]),
     turso.get("SELECT COUNT(*) as c, COALESCE(SUM(amount_minor), 0) as total FROM payment_bills WHERE status = 'paid'"),
+    turso.get('SELECT COUNT(*) as c FROM payment_bills'),
     turso.all(
       `SELECT telegram_id as telegramId, first_name as firstName, last_name as lastName, username,
               subscription_started_at as startedAt, subscription_expires_at as expiresAt, ai_quota_remaining as aiQuotaRemaining
        FROM users
        WHERE subscription_expires_at > ?
        ORDER BY subscription_expires_at ASC
-       LIMIT 40`,
-      [nowSec]
+       LIMIT ? OFFSET ?`,
+      [nowSec, safeSize, safeProsOffset]
     ),
     turso.all(
       `SELECT b.id, b.user_id as userId, b.tier_days as tierDays, b.ai_quota as aiQuota,
@@ -448,13 +452,15 @@ export async function getAdminSubscriptionOverview() {
        FROM payment_bills b
        LEFT JOIN users u ON u.telegram_id = b.user_id
        ORDER BY b.created_at DESC
-       LIMIT 40`
+       LIMIT ? OFFSET ?`,
+      [safeSize, safeBillsOffset]
     ),
   ]);
 
   return {
     activeProCount: Number(proRow?.c || 0),
     totalPaidCount: Number(paidRow?.c || 0),
+    totalBillsCount: Number(totalBillsRow?.c || 0),
     totalRevenueUzs: Math.round(Number(paidRow?.total || 0) / 100),
     activeSubscribers: (activeSubscribers || []).map((s) => ({
       telegramId: Number(s.telegramId),

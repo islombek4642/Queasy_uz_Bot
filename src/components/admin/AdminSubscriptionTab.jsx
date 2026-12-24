@@ -6,6 +6,7 @@ import { useTelegram } from '../../hooks/useTelegram.js';
 import { Card } from '../common/Card.jsx';
 import { Badge } from '../common/Badge.jsx';
 import { Modal } from '../common/Modal.jsx';
+import { Pagination } from '../common/Pagination.jsx';
 import {
   adminFetchSubConfig,
   adminFetchSubOverview,
@@ -60,6 +61,12 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [editingPromo, setEditingPromo] = useState(null);
   const [savingPromoEdit, setSavingPromoEdit] = useState(false);
 
+  const SUB_PAGE_SIZE = 20;
+  const PROMOS_PAGE_SIZE = 15;
+  const [prosPage, setProsPage] = useState(1);
+  const [billsPage, setBillsPage] = useState(1);
+  const [promosPage, setPromosPage] = useState(1);
+
   const [subTab, setSubTab] = useState('control'); // 'control' | 'pros' | 'bills' | 'promos'
   const cachedSubState = React.useMemo(() => getCachedData(CACHE_KEYS.ADMIN_SUB_STATE), []);
   const [subRollout, setSubRollout] = useState(cachedSubState?.rolloutMode ?? null);
@@ -67,6 +74,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [overview, setOverview] = useState(() => cachedSubState?.overview || {
     activeProCount: 0,
     totalPaidCount: 0,
+    totalBillsCount: 0,
     totalRevenueUzs: 0,
     activeSubscribers: [],
     recentBills: [],
@@ -96,10 +104,10 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   const [creatingPromo, setCreatingPromo] = useState(false);
   const [copiedCode, setCopiedCode] = useState('');
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (pPage = prosPage, bPage = billsPage) => {
     const [cfg, ov, pr] = await Promise.all([
       adminFetchSubConfig().catch(() => null),
-      adminFetchSubOverview().catch(() => null),
+      adminFetchSubOverview({ prosPage: Math.max(0, pPage - 1), billsPage: Math.max(0, bPage - 1), pageSize: SUB_PAGE_SIZE }).catch(() => null),
       adminListPromos().catch(() => null),
     ]);
     if (cfg?.success) {
@@ -109,6 +117,7 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
     const nextOverview = ov?.success ? {
       activeProCount: Number(ov.activeProCount || 0),
       totalPaidCount: Number(ov.totalPaidCount || 0),
+      totalBillsCount: Number(ov.totalBillsCount ?? ov.recentBills?.length ?? 0),
       totalRevenueUzs: Number(ov.totalRevenueUzs || 0),
       activeSubscribers: Array.isArray(ov.activeSubscribers) ? ov.activeSubscribers : [],
       recentBills: Array.isArray(ov.recentBills) ? ov.recentBills : [],
@@ -131,8 +140,8 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
   }, []);
 
   useEffect(() => {
-    loadAll();
-  }, [loadAll, refreshSignal]);
+    loadAll(prosPage, billsPage);
+  }, [loadAll, prosPage, billsPage, refreshSignal]);
 
   const handleSearchUser = async (e) => {
     e?.preventDefault();
@@ -696,6 +705,12 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
               );
             })
           )}
+          <Pagination
+            currentPage={prosPage}
+            totalPages={Math.max(1, Math.ceil((overview.activeProCount || 0) / SUB_PAGE_SIZE))}
+            onPageChange={setProsPage}
+            style={{ marginTop: '6px' }}
+          />
         </Card>
       )}
 
@@ -772,6 +787,12 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
               );
             })
           )}
+          <Pagination
+            currentPage={billsPage}
+            totalPages={Math.max(1, Math.ceil((overview.totalBillsCount || overview.recentBills.length || 0) / SUB_PAGE_SIZE))}
+            onPageChange={setBillsPage}
+            style={{ marginTop: '6px' }}
+          />
         </Card>
       )}
 
@@ -906,7 +927,9 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                 {t('ADMIN_PROMO_EMPTY')}
               </div>
             ) : (
-              promos.map((p) => {
+              promos
+                .slice((promosPage - 1) * PROMOS_PAGE_SIZE, promosPage * PROMOS_PAGE_SIZE)
+                .map((p) => {
                 const used = Number(p.usedCount ?? p.used_count ?? 0);
                 const max = Math.max(1, Number(p.maxUses ?? p.max_uses ?? 1));
                 const pct = Math.min(100, Math.round((used / max) * 100));
@@ -1053,6 +1076,12 @@ export function AdminSubscriptionTab({ refreshSignal = 0 }) {
                 );
               })
             )}
+            <Pagination
+              currentPage={promosPage}
+              totalPages={Math.max(1, Math.ceil(promos.length / PROMOS_PAGE_SIZE))}
+              onPageChange={setPromosPage}
+              style={{ marginTop: '6px' }}
+            />
           </Card>
         </div>
       )}
