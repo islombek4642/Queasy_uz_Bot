@@ -339,7 +339,7 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
           }
         }
         if (bestIdx >= 0) {
-          extractedItems.splice(bestIdx, 0, { text: imgTag, y: lastCmY });
+          extractedItems.splice(bestIdx + 1, 0, { text: imgTag, y: lastCmY });
         } else {
           extractedItems.push({ text: imgTag, y: lastCmY });
         }
