@@ -61,7 +61,7 @@ export default {
   PARSER_ERR_FORMAT_NOT_MATCHED: 'Could not match a quiz format in the file or text.\n\n💡 <i>Supported formats: <b>A/B/C/D</b>, <b>? / + / =</b>, <b>++++ / ====</b>, <b>GIFT { = ~ }</b>, or <b>Excel</b> table.</i>',
   PARSER_WARN_SKIPPED_QUESTIONS: '\n\n⚠️ <b>Note:</b> {count} question(s) skipped due to missing options or correct answer: <code>{indices}</code>',
   PARSER_WARN_OPTION_COUNT_MISMATCH: '\n\n⚠️ <b>Check:</b> Most questions have <b>{expected}</b> options, but {count} question(s) have a different option count: <code>{items}</code>',
-  PARSER_CLEAN_TXT_CAPTION: '⚠️ <b>Quiz not created:</b> Found <b>{count} questions</b>, but no correct answers are marked.\n\n📄 <b>Formatted .txt file attached</b> — add <code>*</code> or <code>+</code> before each correct option and send it back.',
+  PARSER_CLEAN_TXT_CAPTION: '⚠️ <b>Quiz not created:</b> Found <b>{count} questions</b>, but no correct answers are marked.\n\n📄 <b>Formatted Word (.docx) file attached</b> — add <code>+</code> or <code>*</code> before each correct option and send it back.',
   BTN_AI_RESOLVE: '🤖 Resolve Correct Answers',
   BTN_AI_GENERATE: '🤖 Generate 4 Options + Answer',
   BTN_CLONE_TO_USER: '👤 Copy to User',

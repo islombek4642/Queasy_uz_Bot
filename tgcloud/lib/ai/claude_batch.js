@@ -94,7 +94,9 @@ export function chunkQuestionsForBatch(questions, chunkSize = CONFIG.AI?.CHUNK_S
 
   for (let idx = 0; idx < questions.length; idx++) {
     const item = questions[idx] || {};
-    const qText = String(item.questionText ?? item.q ?? '').trim();
+    const rawQ = String(item.questionText ?? item.q ?? '');
+    const imgMatch = rawQ.match(/<img[^>]*src=["']([^"']+)["'][^>]*>/i);
+    const qText = rawQ.replace(/<img[^>]*>/gi, '').trim();
     const rawOpts = Array.isArray(item.options)
       ? item.options
       : Array.isArray(item.o)
@@ -103,11 +105,14 @@ export function chunkQuestionsForBatch(questions, chunkSize = CONFIG.AI?.CHUNK_S
     const opts = rawOpts.map((opt) =>
       String(opt && typeof opt === 'object' ? opt.text ?? '' : opt ?? '').trim()
     );
+    const imgSrc = item.photoFileId || item.imageUrl || (imgMatch ? imgMatch[1] : null);
+    const isDataImg = typeof imgSrc === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(imgSrc.trim());
 
     current.push({
       id: idx + 1,
       q: qText,
       o: opts,
+      ...(isDataImg ? { img: imgSrc.trim() } : {}),
     });
 
     if (current.length >= size) {
@@ -135,9 +140,32 @@ export function buildBatchRequests(chunks, model = CONFIG.AI?.MODEL || 'claude-o
 
   return chunks.map((chunk, idx) => {
     const payloadChunk = mode === 'generate'
-      ? chunk.map(({ id, q }) => ({ id, q }))
-      : chunk;
+      ? chunk.map(({ id, q, img }) => ({ id, q, ...(img ? { has_image: true } : {}) }))
+      : chunk.map(({ id, q, o, img }) => ({ id, q, o, ...(img ? { has_image: true } : {}) }));
     const questionsJson = JSON.stringify({ questions: payloadChunk });
+
+    const imgItems = chunk.filter((c) => typeof c.img === 'string');
+    let userContent;
+    if (imgItems.length === 0) {
+      userContent = makeUserPrompt(questionsJson, mode);
+    } else {
+      userContent = [{ type: 'text', text: makeUserPrompt(questionsJson, mode) }];
+      for (const item of imgItems) {
+        const m = item.img.match(/^data:(image\/(?:png|jpe?g|gif|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+        if (!m) continue;
+        const mediaType = m[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : m[1].toLowerCase();
+        userContent.push({ type: 'text', text: `Image for question id=${item.id}:` });
+        userContent.push({
+          type: 'image',
+          source: {
+            type: 'base64',
+            media_type: mediaType,
+            data: m[2].replace(/\s+/g, ''),
+          },
+        });
+      }
+    }
+
     return {
       custom_id: `chunk-${idx + 1}`,
       params: {
@@ -153,7 +181,7 @@ export function buildBatchRequests(chunks, model = CONFIG.AI?.MODEL || 'claude-o
         messages: [
           {
             role: 'user',
-            content: makeUserPrompt(questionsJson, mode),
+            content: userContent,
           },
         ],
         tools: [{ ...WEB_SEARCH_TOOL }],

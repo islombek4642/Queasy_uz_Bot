@@ -65,6 +65,7 @@ import { getAdminDashboardKeyboard, getAdminBroadcastTargetKeyboard, getAdminCon
 import { getSubscribeKeyboard, getLanguageKeyboard } from '../lib/keyboards/subscribe_keyboard.js';
 import { parseQuizInput } from '../lib/parsers/parser_engine.js';
 import { formatQuestionsAsCleanTxt } from '../lib/parsers/txt_exporter.js';
+import { buildDocxFromQuestions } from '../lib/utils/docx_builder.js';
 import { formatParticipantName } from '../lib/utils/poll_helpers.js';
 
 async function fetchFileWithRetry(fileId, retries = 2) {
@@ -113,8 +114,6 @@ function appendQuizWarnings(text, result, lang) {
 async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarkup, adminCtx = null) {
   const answerlessQuestions = result?.answerlessQuestions;
   if (!Array.isArray(answerlessQuestions) || answerlessQuestions.length === 0) return false;
-  const txtContent = formatQuestionsAsCleanTxt(answerlessQuestions);
-  if (!txtContent) return false;
 
   let createdDraftId = null;
   let truncatedCount = 0;
@@ -167,10 +166,13 @@ async function sendAnswerlessCleanTxt(chatId, baseName, result, lang, replyMarku
   if (truncatedCount > 0) {
     caption += `\n\n${getMessage('AI_CAP_TRUNCATED_NOTICE', lang, { dropped: truncatedCount })}`;
   }
-  const bytes = new TextEncoder().encode(txtContent);
+  const bytes = buildDocxFromQuestions(answerlessQuestions, { showAnswers: false });
+  if (!bytes || bytes.length === 0) return false;
   const sentDoc = await api.sendDocument({
     chat_id: chatId,
-    document: new InputFile(bytes, `${safeBase}_clean.txt`, { type: 'text/plain; charset=utf-8' }),
+    document: new InputFile(bytes, `${safeBase}_clean.docx`, {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    }),
     caption,
     parse_mode: 'HTML',
     reply_markup: effectiveReplyMarkup,

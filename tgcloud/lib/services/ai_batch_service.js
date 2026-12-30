@@ -9,7 +9,7 @@ import { CONFIG } from '../constants/config.js';
 import { getMessage } from '../constants/messages.js';
 import turso, { TursoClient } from '../turso_client.js';
 import { createQuiz, getQuizById } from './quiz_service.js';
-import { buildDocxFromLines } from '../utils/docx_builder.js';
+import { buildDocxFromLines, buildDocxFromQuestions } from '../utils/docx_builder.js';
 import { checkAiQuota, consumeAiQuota } from './subscription_service.js';
 import { getUser } from './user_service.js';
 import { getQuizCardKeyboard } from '../keyboards/quiz_keyboard.js';
@@ -422,7 +422,10 @@ export async function createBatchDraft(
     const q = questions[i];
     if (!q) continue;
 
-    const cleanQ = sanitizeQuestionText(String(q.questionText || '')).trim();
+    const rawQText = String(q.questionText || '');
+    const imgMatch = rawQText.match(/<img[^>]*src=["']([^"']+)["'][^>]*>/i);
+    const resolvedPhoto = q.photoFileId || q.imageUrl || (imgMatch ? imgMatch[1] : null);
+    const cleanQ = sanitizeQuestionText(rawQText).trim();
     const rawOpts = Array.isArray(q.options) ? q.options : [];
     const cleanOpts = resolvedMode === 'generate' && rawOpts.length === 0
       ? []
@@ -435,18 +438,18 @@ export async function createBatchDraft(
           .filter(Boolean)
           .slice(0, maxOptions);
 
-    if (!cleanQ || cleanOpts.length < minOptions) {
+    if ((!cleanQ && !resolvedPhoto) || cleanOpts.length < minOptions) {
       continue;
     }
 
     const sanitizedItem = {
-      questionText: cleanQ,
+      questionText: cleanQ || '🖼️',
       options: cleanOpts,
       correctOptionId: -1,
       orderIndex: sanitizedQuestions.length,
     };
     if (q.explanation) sanitizedItem.explanation = q.explanation;
-    if (q.photoFileId) sanitizedItem.photoFileId = q.photoFileId;
+    if (resolvedPhoto) sanitizedItem.photoFileId = resolvedPhoto;
     if (q.photoCaption) sanitizedItem.photoCaption = q.photoCaption;
 
     sanitizedQuestions.push(sanitizedItem);
@@ -1112,8 +1115,7 @@ export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
 
 export async function exportBatchMarkedDocx(jobId, _ownerId = null) {
   const { safeBase, questionsToFormat } = await resolveBatchQuestionsForExport(jobId);
-  const lines = formatMarkedQuestionsLegacyLines(questionsToFormat);
-  const bytes = buildDocxFromLines(lines);
+  const bytes = buildDocxFromQuestions(questionsToFormat, { showAnswers: true });
   return {
     filename: `${safeBase}.docx`,
     bytes,
