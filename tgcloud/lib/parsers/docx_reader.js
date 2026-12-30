@@ -313,11 +313,15 @@ export function extractLinesFromDocx(docxBuffer) {
   const relsXml = extractFileFromZip(docxBuffer, 'word/_rels/document.xml.rels');
   const mediaRelMap = new Map();
   if (relsXml) {
-    const relRegex = /<Relationship\s+[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/gi;
+    const relTagRegex = /<Relationship\b[^>]*>/gi;
     let rm;
-    while ((rm = relRegex.exec(relsXml)) !== null) {
-      const rId = rm[1];
-      let target = rm[2].replace(/^word\//, '').replace(/^\//, '');
+    while ((rm = relTagRegex.exec(relsXml)) !== null) {
+      const tag = rm[0];
+      const idM = /\bId=["']([^"']+)["']/i.exec(tag);
+      const targetM = /\bTarget=["']([^"']+)["']/i.exec(tag);
+      if (!idM || !targetM) continue;
+      const rId = idM[1];
+      let target = targetM[1].replace(/^\.\.\//, '').replace(/^word\//, '').replace(/^\//, '');
       if (!target.startsWith('word/')) {
         target = `word/${target}`;
       }
