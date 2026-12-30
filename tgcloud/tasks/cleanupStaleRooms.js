@@ -6,6 +6,7 @@ import { and, inArray, lt, sql } from 'sdk/db';
 import { liveRooms, botSettings, quizSessions, groupAnswers } from '../schema.js';
 import { CONFIG } from '../lib/constants/config.js';
 import turso from '../lib/turso_client.js';
+import { pruneExpiredDraftBatchJobs } from '../lib/services/ai_batch_service.js';
 
 export default async function (_input, _ctx) {
   const nowSec = Math.floor(Date.now() / 1000);
@@ -58,6 +59,7 @@ export default async function (_input, _ctx) {
       await turso.run(
         'CREATE INDEX IF NOT EXISTS idx_group_answers_lookup ON group_answers (session_id, question_index, user_id)'
       );
+      await pruneExpiredDraftBatchJobs(24 * 3600).catch(() => 0);
     } catch (err) {
       console.warn('[cleanupStaleRooms] Turso cleanup warning:', err?.message || err);
     }

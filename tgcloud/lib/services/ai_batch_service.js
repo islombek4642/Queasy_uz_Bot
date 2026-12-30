@@ -588,10 +588,94 @@ export async function createBatchDraft(
   return mapJobDetail(insertedRow);
 }
 
+let _lastDraftPruneAt = 0;
+
+/**
+ * Deletes AI batch jobs stuck in 'draft' ("Tasdiqlash kutilmoqda") older than maxAgeSeconds (default 24h)
+ * from both the database (Mini App) and the bot chat message.
+ */
+export async function pruneExpiredDraftBatchJobs(maxAgeSeconds = 24 * 3600) {
+  const cutoff = Math.floor(Date.now() / 1000) - Math.max(60, Number(maxAgeSeconds) || 24 * 3600);
+  const tgApi = sdkModule.api || sdkModule.default?.api;
+  let expiredRows = [];
+
+  if (CONFIG.TURSO?.ENABLED) {
+    try {
+      await ensureTursoAiBatchTable();
+      expiredRows = (await turso.all(
+        `SELECT id, owner_id as ownerId, result_meta_json as resultMetaJson
+         FROM ai_batch_jobs
+         WHERE status = 'draft' AND created_at < ?
+         LIMIT 50`,
+        [cutoff]
+      )) || [];
+    } catch (err) {
+      console.warn('[ai_batch_service] pruneExpiredDraftBatchJobs query failed:', err?.message || err);
+      return 0;
+    }
+  } else {
+    try {
+      await ensureLocalAiBatchTable();
+      expiredRows = await db
+        .select({ id: aiBatchJobs.id, ownerId: aiBatchJobs.ownerId, resultMetaJson: aiBatchJobs.resultMetaJson })
+        .from(aiBatchJobs)
+        .where(and(eq(aiBatchJobs.status, 'draft'), sql`${aiBatchJobs.createdAt} < ${cutoff}`))
+        .limit(50)
+        .all();
+    } catch (err) {
+      console.warn('[ai_batch_service] local pruneExpiredDraftBatchJobs query failed:', err?.message || err);
+      return 0;
+    }
+  }
+
+  if (!expiredRows.length) return 0;
+
+  for (const row of expiredRows) {
+    try {
+      const meta = row.resultMetaJson ? JSON.parse(row.resultMetaJson) : {};
+      const msgId = Number(meta?.sourceMessageId);
+      const ownerId = Number(row.ownerId);
+      if (ownerId > 0 && Number.isInteger(msgId) && msgId > 0 && tgApi) {
+        let deletedMsg = false;
+        if (typeof tgApi.deleteMessage === 'function') {
+          try {
+            await tgApi.deleteMessage({ chat_id: ownerId, message_id: msgId });
+            deletedMsg = true;
+          } catch {}
+        }
+        if (!deletedMsg) {
+          await editSourceInlineReplyMarkup({ ownerId, resultMeta: meta }, { inline_keyboard: [] }, tgApi);
+        }
+      }
+    } catch {}
+  }
+
+  const ids = expiredRows.map((r) => Number(r.id)).filter((n) => Number.isInteger(n) && n > 0);
+  if (ids.length === 0) return 0;
+
+  if (CONFIG.TURSO?.ENABLED) {
+    const placeholders = ids.map(() => '?').join(',');
+    await turso.run(`DELETE FROM ai_batch_jobs WHERE id IN (${placeholders}) AND status = 'draft'`, ids);
+  } else {
+    await db.delete(aiBatchJobs).where(and(inArray(aiBatchJobs.id, ids), eq(aiBatchJobs.status, 'draft')));
+  }
+  return ids.length;
+}
+
+async function maybePruneExpiredDrafts() {
+  const now = Date.now();
+  if (now - _lastDraftPruneAt < 15 * 60 * 1000) return;
+  _lastDraftPruneAt = now;
+  try {
+    await pruneExpiredDraftBatchJobs(24 * 3600);
+  } catch {}
+}
+
 /**
  * Lists recent AI batch jobs across the shared Admin Panel (without heavy `questions` payload).
  */
 export async function listBatchJobs(ownerId = null, limit = 20, { onlyOwner = false, page = 0 } = {}) {
+  await maybePruneExpiredDrafts();
   const requestedLimit =
     ownerId && typeof ownerId === 'object' && ownerId.limit !== undefined
       ? ownerId.limit
@@ -1287,5 +1371,6 @@ export default {
   exportBatchMarkedTxt,
   exportBatchMarkedDocx,
   deleteBatchJob,
+  pruneExpiredDraftBatchJobs,
 };
 
