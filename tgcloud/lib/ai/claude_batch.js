@@ -465,11 +465,9 @@ export function mergeBatchResults(questions, jsonlText, mode = 'resolve') {
  *   *A) Correct option
  *   B) Other option
  */
-export function formatMarkedQuestionsTxt(questions) {
-  if (!Array.isArray(questions) || questions.length === 0) return '';
-
-  const blocks = [];
-  let num = 1;
+function normalizeQuestionsForExport(questions) {
+  if (!Array.isArray(questions) || questions.length === 0) return [];
+  const normalized = [];
 
   for (const q of questions) {
     if (!q) continue;
@@ -495,18 +493,43 @@ export function formatMarkedQuestionsTxt(questions) {
 
     const survivingCorrectIdx = cleanOpts.findIndex((entry) => entry.isCorrect);
     const correctIdx = survivingCorrectIdx !== -1 ? survivingCorrectIdx : 0;
+    normalized.push({ cleanQ, cleanOpts, correctIdx });
+  }
 
-    const lines = [`${num}. ${cleanQ}`];
+  return normalized;
+}
+
+export function formatMarkedQuestionsTxt(questions) {
+  const normalized = normalizeQuestionsForExport(questions);
+  if (normalized.length === 0) return '';
+
+  const blocks = normalized.map(({ cleanQ, cleanOpts, correctIdx }, idx) => {
+    const lines = [`${idx + 1}. ${cleanQ}`];
     for (let i = 0; i < cleanOpts.length; i++) {
       const letter = String.fromCharCode(65 + i);
       const prefix = i === correctIdx ? `*${letter})` : `${letter})`;
       lines.push(`${prefix} ${cleanOpts[i].text}`);
     }
-    blocks.push(lines.join('\n'));
-    num++;
-  }
+    return lines.join('\n');
+  });
 
-  return blocks.join('\n\n') + (blocks.length > 0 ? '\n' : '');
+  return blocks.join('\n\n') + '\n';
+}
+
+export function formatMarkedQuestionsLegacyLines(questions) {
+  const normalized = normalizeQuestionsForExport(questions);
+  if (normalized.length === 0) return [];
+
+  const lines = [];
+  normalized.forEach(({ cleanQ, cleanOpts, correctIdx }, idx) => {
+    if (idx > 0) lines.push('');
+    lines.push(`? ${cleanQ}`);
+    for (let i = 0; i < cleanOpts.length; i++) {
+      const prefix = i === correctIdx ? '+' : '=';
+      lines.push(`${prefix} ${cleanOpts[i].text}`);
+    }
+  });
+  return lines;
 }
 
 function buildAnthropicHeaders(apiKey, { jsonBody = false } = {}) {
@@ -644,6 +667,7 @@ export default {
   classifyConfidence,
   mergeBatchResults,
   formatMarkedQuestionsTxt,
+  formatMarkedQuestionsLegacyLines,
   createAnthropicBatch,
   retrieveAnthropicBatch,
   fetchAnthropicBatchResults,

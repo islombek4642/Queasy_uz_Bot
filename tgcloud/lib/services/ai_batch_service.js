@@ -23,6 +23,7 @@ import {
   fetchAnthropicBatchResults,
   mergeBatchResults,
   formatMarkedQuestionsTxt,
+  formatMarkedQuestionsLegacyLines,
 } from '../ai/claude_batch.js';
 
 export const STALE_LOCK_SECONDS = 120;
@@ -1059,10 +1060,7 @@ export async function syncBatchJob(
   return await getBatchJob(id);
 }
 
-/**
- * Exports resolved questions (including any manual edits saved on the created Quiz) as `*`-marked `.txt`.
- */
-export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
+async function resolveBatchQuestionsForExport(jobId) {
   const id = Number(jobId);
   if (!Number.isInteger(id) || id <= 0) {
     throw new Error('Invalid batch job ID');
@@ -1098,6 +1096,14 @@ export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
       .replace(/\s+/g, '_')
       .slice(0, 50) || 'quiz';
 
+  return { safeBase, questionsToFormat };
+}
+
+/**
+ * Exports resolved questions (including any manual edits saved on the created Quiz) as `*`-marked `.txt`.
+ */
+export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
+  const { safeBase, questionsToFormat } = await resolveBatchQuestionsForExport(jobId);
   return {
     filename: `${safeBase}_marked.txt`,
     content: formatMarkedQuestionsTxt(questionsToFormat),
@@ -1105,12 +1111,11 @@ export async function exportBatchMarkedTxt(jobId, _ownerId = null) {
 }
 
 export async function exportBatchMarkedDocx(jobId, _ownerId = null) {
-  const txt = await exportBatchMarkedTxt(jobId, _ownerId);
-  const baseName = txt.filename.replace(/_marked\.txt$/i, '');
-  const lines = String(txt.content || '').split(/\r?\n/);
+  const { safeBase, questionsToFormat } = await resolveBatchQuestionsForExport(jobId);
+  const lines = formatMarkedQuestionsLegacyLines(questionsToFormat);
   const bytes = buildDocxFromLines(lines);
   return {
-    filename: `${baseName}.docx`,
+    filename: `${safeBase}.docx`,
     bytes,
   };
 }
