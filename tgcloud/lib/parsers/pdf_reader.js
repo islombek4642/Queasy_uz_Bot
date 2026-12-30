@@ -284,7 +284,7 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
   }
 
   const extractedLines = [];
-  const btRegex = /BT[\s\S]*?ET/g;
+  const btRegex = /(BT[\s\S]*?ET)|\/([A-Za-z0-9_]+)\s+Do\b/g;
   let btMatch;
 
   let currentLine = '';
@@ -315,7 +315,14 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
   const activeCmap = () => (currentFont && fontCmaps && fontCmaps.get(currentFont)) || globalCmap;
 
   while ((btMatch = btRegex.exec(streamStr)) !== null) {
-    const block = btMatch[0];
+    if (btMatch[2] !== undefined) {
+      if (xObjectImages && xObjectImages.has(btMatch[2])) {
+        flushLine();
+        extractedLines.push(`<img src="${xObjectImages.get(btMatch[2])}" />`);
+      }
+      continue;
+    }
+    const block = btMatch[1];
     let tm;
 
     while ((tm = opRegex.exec(block)) !== null) {
