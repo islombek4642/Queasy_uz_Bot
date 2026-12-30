@@ -130,7 +130,8 @@ export function parseLegacyFormat(lines) {
       if (currentQuestion !== null && currentOptions.length === 0) {
         currentQuestion += ` ${trimmed}`;
         continue;
-      } else if (currentQuestion === null) {
+      } else {
+        if (currentOptions.length > 0) commit();
         pendingImage += (pendingImage ? ' ' : '') + trimmed;
         continue;
       }

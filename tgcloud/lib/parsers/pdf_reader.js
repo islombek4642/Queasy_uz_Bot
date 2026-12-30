@@ -2,7 +2,7 @@
 // Pure JavaScript PDF Text Extractor
 // Designed specifically for Telegram Serverless (V8 Isolate) with zero external binaries or node modules
 
-import { inflateZlib, inflateRaw } from '../utils/unzip.js';
+import { inflateZlib, inflateRaw, bytesToBase64 } from '../utils/unzip.js';
 import { cleanRawTextLines } from './cleaner.js';
 import { getMessage } from '../constants/messages.js';
 
@@ -206,7 +206,7 @@ function decodePdfHex(hexStr, cmapMap = null) {
   return new TextDecoder('utf-8').decode(bytes);
 }
 
-function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = null) {
+function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = null, xObjectImages = null) {
   const extractedLines = [];
   let currentLine = '';
   let lastCmY = null;
@@ -225,7 +225,7 @@ function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = nu
   const activeCmap = () => (currentFont && fontCmaps && fontCmaps.get(currentFont)) || globalCmap;
 
   const tokenRe =
-    /(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+cm|\/([A-Za-z0-9_]+)\s+([\d.]+)\s+Tf|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|<([0-9a-fA-F\s]{1,4096})>\s*Tj|\(((?:\\.|[^\r\n]){0,1000}?)\)\s*Tj/g;
+    /(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+cm|\/([A-Za-z0-9_]+)\s+([\d.]+)\s+Tf|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|<([0-9a-fA-F\s]{1,4096})>\s*Tj|\(((?:\\.|[^\r\n]){0,1000}?)\)\s*Tj|\/([A-Za-z0-9_]+)\s+Do\b/g;
   let m;
 
   while ((m = tokenRe.exec(streamStr)) !== null) {
@@ -265,6 +265,9 @@ function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = nu
       currentLine += decodePdfHex(m[11], activeCmap());
     } else if (m[12] !== undefined) {
       currentLine += decodePdfLiteral(m[12]);
+    } else if (m[13] !== undefined && xObjectImages && xObjectImages.has(m[13])) {
+      flushLine();
+      extractedLines.push(`<img src="${xObjectImages.get(m[13])}" />`);
     }
   }
   flushLine();
@@ -274,9 +277,9 @@ function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = nu
 /**
  * Extracts text tokens from a decoded PDF content stream, reconstructing lines via Td/TD/Tm/T*.
  */
-function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = null) {
+function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = null, xObjectImages = null) {
   if ((streamStr.match(/\bET\b[\s\r\n]*\bBT\b/g) || []).length >= 10) {
-    const perGlyphLines = extractPerGlyphStreamLines(streamStr, globalCmap, fontCmaps);
+    const perGlyphLines = extractPerGlyphStreamLines(streamStr, globalCmap, fontCmaps, xObjectImages);
     if (perGlyphLines.length > 0) return perGlyphLines;
   }
 
@@ -394,6 +397,7 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
   const decompressedStreams = [];
   const cmapMap = new Map();
   const cmapsByObjId = new Map();
+  const imageDataUrlsByObjId = new Map();
   let searchPos = 0;
 
   while (searchPos < rawBytes.length) {
@@ -442,7 +446,14 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
     const streamSlice = rawBytes.subarray(streamStart, streamEnd);
     searchPos = Math.max(streamEnd + ENDSTREAM_KW.length, streamStart + 1);
 
-    // Skip binary image, font, and XObject streams (avoid scanning binary bytes for 'BT'/'Tj')
+    // Extract JPEG XObject images (/DCTDecode) and skip other binary streams
+    if (/\/Subtype\s*\/Image/i.test(dictHeader) && /\/DCTDecode/i.test(dictHeader) && streamObjId) {
+      const imgBytes = isAscii85 ? decodeAscii85(streamSlice) : streamSlice;
+      if (imgBytes.length > 0 && imgBytes.length <= 512 * 1024) {
+        imageDataUrlsByObjId.set(streamObjId, `data:image/jpeg;base64,${bytesToBase64(imgBytes)}`);
+      }
+      continue;
+    }
     if (/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode|\/CCITTFaxDecode|\/JBIG2Decode|\/Length1\b/i.test(dictHeader)) {
       continue;
     }
@@ -486,29 +497,39 @@ export function extractLinesFromPdf(pdfBuffer, lang = 'UZ') {
     }
   }
 
-  // Build per-font CMap mapping if multiple ToUnicode CMaps exist
+  // Build per-font CMap mapping and XObject image name -> dataUrl mapping
   const fontCmaps = new Map();
-  if (cmapsByObjId.size > 0) {
+  const xObjectImages = new Map();
+  if (cmapsByObjId.size > 0 || imageDataUrlsByObjId.size > 0) {
     const rawPdfStr = latin1Decoder.decode(rawBytes);
-    const objOffsets = new Map();
-    for (const m of rawPdfStr.matchAll(/(?:^|[\r\n])(\d+)\s+0\s+obj\b/g)) {
-      objOffsets.set(m[1], m.index);
+    if (imageDataUrlsByObjId.size > 0) {
+      for (const m of rawPdfStr.matchAll(/\/([A-Za-z0-9_]+)\s+(\d+)\s+0\s+R/g)) {
+        if (imageDataUrlsByObjId.has(m[2])) {
+          xObjectImages.set(m[1], imageDataUrlsByObjId.get(m[2]));
+        }
+      }
     }
-    for (const [, fname, fobj] of rawPdfStr.matchAll(/\/(F\d+)\s+(\d+)\s+0\s+R/g)) {
-      const idx = objOffsets.get(fobj);
-      if (idx === undefined) continue;
-      const endIdx = rawPdfStr.indexOf('endobj', idx);
-      const body = rawPdfStr.slice(idx, endIdx > idx ? endIdx : idx + 1500);
-      const tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body);
-      if (tu && cmapsByObjId.has(tu[1])) {
-        fontCmaps.set(fname, cmapsByObjId.get(tu[1]));
+    if (cmapsByObjId.size > 0) {
+      const objOffsets = new Map();
+      for (const m of rawPdfStr.matchAll(/(?:^|[\r\n])(\d+)\s+0\s+obj\b/g)) {
+        objOffsets.set(m[1], m.index);
+      }
+      for (const [, fname, fobj] of rawPdfStr.matchAll(/\/(F\d+)\s+(\d+)\s+0\s+R/g)) {
+        const idx = objOffsets.get(fobj);
+        if (idx === undefined) continue;
+        const endIdx = rawPdfStr.indexOf('endobj', idx);
+        const body = rawPdfStr.slice(idx, endIdx > idx ? endIdx : idx + 1500);
+        const tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body);
+        if (tu && cmapsByObjId.has(tu[1])) {
+          fontCmaps.set(fname, cmapsByObjId.get(tu[1]));
+        }
       }
     }
   }
 
   const allLines = [];
   for (const streamStr of decompressedStreams) {
-    const streamLines = extractTextFromStreamContent(streamStr, cmapMap, fontCmaps);
+    const streamLines = extractTextFromStreamContent(streamStr, cmapMap, fontCmaps, xObjectImages);
     if (streamLines.length > 0) {
       allLines.push(...streamLines);
     }
