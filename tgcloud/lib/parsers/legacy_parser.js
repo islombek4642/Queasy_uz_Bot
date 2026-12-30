@@ -142,7 +142,8 @@ export function parseLegacyFormat(lines) {
       const hasExplicitInlineMarker = /#=|=#|=\+/.test(qText);
       if (qText.length > 0 && (!hasMathFormula(qText) || hasExplicitInlineMarker)) {
         const inlineMatches = [...qText.matchAll(/(?:#=|=\+|=#|=)/g)];
-        if (inlineMatches.length >= 2 && inlineMatches.length <= 12) {
+        const minInline = hasExplicitInlineMarker ? 2 : 4;
+        if (inlineMatches.length >= minInline && inlineMatches.length <= 12 && (hasExplicitInlineMarker || !qText.trim().endsWith('?'))) {
           const inlineQ = qText.slice(0, inlineMatches[0].index).trim();
           const inlineOpts = [];
           let inlineCorrect = -1;
@@ -202,9 +203,32 @@ export function parseLegacyFormat(lines) {
       pendingImage = '';
     } else if (/^(?:[+✔✅☑✓]|#=)/.test(trimmed)) {
       if (currentQuestion !== null) {
-        if (trimmed.startsWith('+') && isRarePlusInEqFile && currentOptions.length >= 4) {
-          // Wrapped '+' continuation inside an '=' option (e.g. "Ctrl\n+ C и Ctrl\n+ V")
-          currentOptions[currentOptions.length - 1] += ` ${trimmed}`;
+        if (
+          trimmed.startsWith('+') &&
+          isRarePlusInEqFile &&
+          currentOptions.length === 0 &&
+          !/[?.:]$/.test(currentQuestion.trim()) &&
+          (((currentQuestion.match(/\(/g) || []).length > (currentQuestion.match(/\)/g) || []).length) ||
+            /^\+\s*[\da-zA-Z(]/.test(trimmed))
+        ) {
+          currentQuestion += ` ${trimmed}`;
+          continue;
+        }
+        const prevOpt = currentOptions.length > 0 ? currentOptions[currentOptions.length - 1] : '';
+        const openParens = (prevOpt.match(/\(/g) || []).length - (prevOpt.match(/\)/g) || []).length;
+        const isMathContinuation =
+          trimmed.startsWith('+') &&
+          isRarePlusInEqFile &&
+          currentOptions.length >= 1 &&
+          (currentOptions.length >= 4 ||
+            openParens > 0 ||
+            /^\+(?:\.\.\.|[^\s])/.test(trimmed) ||
+            /^\+\s+\.\.\./.test(trimmed) ||
+            /[+\-*/=∙]$/.test(prevOpt));
+        if (isMathContinuation) {
+          // Wrapped '+' continuation inside an '=' math/text option
+          const joiner = /^\+[^\s]/.test(trimmed) && !/[+\-*/=∙]$/.test(prevOpt) ? '' : ' ';
+          currentOptions[currentOptions.length - 1] += `${joiner}${trimmed}`;
           continue;
         }
         if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
@@ -232,6 +256,16 @@ export function parseLegacyFormat(lines) {
     } else if (trimmed.startsWith('=') || (allowDashAsOption && /^-\s*\S/.test(trimmed))) {
       pendingHyphenJoin = false;
       if (currentQuestion !== null) {
+        if (
+          trimmed.startsWith('=') &&
+          hasQuestionMarks &&
+          currentOptions.length === 0 &&
+          !/[?.:]$/.test(currentQuestion.trim()) &&
+          (/\?\s*$/.test(trimmed) || /\b(?:toping|aniqlang)\.?$/i.test(trimmed))
+        ) {
+          currentQuestion += ` ${trimmed}`;
+          continue;
+        }
         if (!hasQuestionMarks && currentOptions.length >= 4 && currentCorrect >= 0) {
           const lastOpt = currentOptions[currentOptions.length - 1] || '';
           const gluedM = lastOpt.match(/^((?:.*?\d|.+?[a-zа-яёʻʼ.)"'%;:,A-Z]))\s+((?:[A-ZА-ЯЁ"«\u201c]|['"][A-Za-z]|\d+[-a-zA-Z])\S*(?:\s+\S+){2,})$/);

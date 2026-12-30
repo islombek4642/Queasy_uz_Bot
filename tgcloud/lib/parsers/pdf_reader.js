@@ -65,6 +65,26 @@ function decodePdfLiteral(str) {
     .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)));
 }
 
+function normalizeMathUnicode(str) {
+  if (!str) return '';
+  let out = '';
+  for (const ch of str) {
+    const cp = ch.codePointAt(0);
+    // Mathematical Alphanumeric Symbols (U+1D400..U+1D7FF): map bold/italic A-Z, a-z, 0-9 to ASCII
+    if (cp >= 0x1d400 && cp <= 0x1d6a3) {
+      const offset = cp - 0x1d400;
+      const within = offset % 52;
+      out += String.fromCharCode(within < 26 ? 65 + within : 97 + (within - 26));
+    } else if (cp >= 0x1d7ce && cp <= 0x1d7ff) {
+      const digit = (cp - 0x1d7ce) % 10;
+      out += String.fromCharCode(48 + digit);
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 function hexToUnicode(hex) {
   const clean = hex.replace(/\s+/g, '');
   if (!clean) return '';
@@ -78,7 +98,7 @@ function hexToUnicode(hex) {
     const code = parseInt(chunk, 16);
     if (!Number.isNaN(code) && code > 0) out += String.fromCharCode(code);
   }
-  return out;
+  return normalizeMathUnicode(out);
 }
 
 function parseToUnicodeCMap(str, cmapMap) {
@@ -109,12 +129,26 @@ function parseToUnicodeCMap(str, cmapMap) {
     while ((rm = rangeRe.exec(m[1])) !== null) {
       const start = parseInt(rm[1], 16);
       const end = parseInt(rm[2], 16);
-      let dst = parseInt(rm[3], 16);
+      const dstHex = rm[3];
       const width = rm[1].length;
       if (end - start <= 512) {
-        for (let code = start; code <= end; code++, dst++) {
-          const key = code.toString(16).toUpperCase().padStart(width, '0');
-          cmapMap.set(key, String.fromCharCode(dst));
+        if (dstHex.length === 8) {
+          // UTF-16BE surrogate pair (e.g. D835DC34 -> U+1D434)
+          const hi = parseInt(dstHex.slice(0, 4), 16);
+          const lo = parseInt(dstHex.slice(4, 8), 16);
+          let cp = (hi >= 0xd800 && hi <= 0xdbff && lo >= 0xdc00 && lo <= 0xdfff)
+            ? 0x10000 + ((hi - 0xd800) << 10) + (lo - 0xdc00)
+            : lo;
+          for (let code = start; code <= end; code++, cp++) {
+            const key = code.toString(16).toUpperCase().padStart(width, '0');
+            cmapMap.set(key, normalizeMathUnicode(String.fromCodePoint(cp)));
+          }
+        } else {
+          let dst = parseInt(dstHex, 16);
+          for (let code = start; code <= end; code++, dst++) {
+            const key = code.toString(16).toUpperCase().padStart(width, '0');
+            cmapMap.set(key, String.fromCharCode(dst));
+          }
         }
       }
     }
@@ -197,7 +231,7 @@ function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = nu
   while ((m = tokenRe.exec(streamStr)) !== null) {
     if (m[6] !== undefined) {
       const cmY = parseFloat(m[6]);
-      if (lastCmY !== null && Math.abs(cmY - lastCmY) > 1 && currentLine.trim().length > 0) {
+      if (lastCmY !== null && Math.abs(cmY - lastCmY) > 5.5 && currentLine.trim().length > 0) {
         flushLine();
         lastTdY = null;
       }
@@ -209,7 +243,7 @@ function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = nu
     } else if (m[9] !== undefined) {
       const x = parseFloat(m[9]);
       const y = parseFloat(m[10]);
-      if (lastTdY !== null && Math.abs(y - lastTdY) > 2) {
+      if (lastTdY !== null && Math.abs(y - lastTdY) > 5.5) {
         flushLine();
       } else if (lastX !== null) {
         const dx = x - lastX;
@@ -308,7 +342,7 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
         currentLine += decodePdfHex(tm[5], activeCmap());
       } else if (tm[7] !== undefined) {
         const dy = parseFloat(tm[7]);
-        if (Math.abs(dy) > 2) {
+        if (Math.abs(dy) > 5.5) {
           flushLine();
         }
       } else if (tm[13] !== undefined) {
