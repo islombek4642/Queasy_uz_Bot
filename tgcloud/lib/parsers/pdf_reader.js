@@ -271,7 +271,7 @@ function extractPerGlyphStreamLines(streamStr, globalCmap = null, fontCmaps = nu
     }
   }
   flushLine();
-  return extractedLines;
+  return extractedItems.map((it) => it.text);
 }
 
 /**
@@ -283,12 +283,13 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
     if (perGlyphLines.length > 0) return perGlyphLines;
   }
 
-  const extractedLines = [];
-  const btRegex = /(BT[\s\S]*?ET)|\/([A-Za-z0-9_]+)\s+Do\b/g;
+  const extractedItems = [];
+  const btRegex = /(BT[\s\S]*?ET)|-?\d*\.?\d+\s+-?\d*\.?\d+\s+-?\d*\.?\d+\s+-?\d*\.?\d+\s+-?\d*\.?\d+\s+(-?\d*\.?\d+)\s+cm|\/([A-Za-z0-9_]+)\s+Do\b/g;
   let btMatch;
 
   let currentLine = '';
   let lastY = null;
+  let lastCmY = null;
   let currentFont = null;
 
   // Match font switches, text operators, and positioning operators (Tm, Td, TD, T*) without catastrophic backtracking
@@ -307,7 +308,7 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
       }
       // ReportLab custom-font apostrophes (\001-\004 between letters)
       trimmed = trimmed.replace(/([A-Za-zА-Яа-яЁё])[\x01-\x04]([A-Za-zА-Яа-яЁё])/g, "$1'$2");
-      extractedLines.push(trimmed);
+      extractedItems.push({ text: trimmed, y: lastY });
     }
     currentLine = '';
   };
@@ -316,9 +317,32 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
 
   while ((btMatch = btRegex.exec(streamStr)) !== null) {
     if (btMatch[2] !== undefined) {
-      if (xObjectImages && xObjectImages.has(btMatch[2])) {
+      lastCmY = parseFloat(btMatch[2]);
+      continue;
+    }
+    if (btMatch[3] !== undefined) {
+      if (xObjectImages && xObjectImages.has(btMatch[3])) {
         flushLine();
-        extractedLines.push(`<img src="${xObjectImages.get(btMatch[2])}" />`);
+        const imgTag = `<img src="${xObjectImages.get(btMatch[3])}" />`;
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        if (lastCmY !== null && !Number.isNaN(lastCmY)) {
+          for (let k = 0; k < extractedItems.length; k++) {
+            const iy = extractedItems[k].y;
+            if (iy !== null && !Number.isNaN(iy)) {
+              const dist = Math.abs(iy - lastCmY);
+              if (dist <= 35 && dist < bestDist) {
+                bestDist = dist;
+                bestIdx = k;
+              }
+            }
+          }
+        }
+        if (bestIdx >= 0) {
+          extractedItems.splice(bestIdx, 0, { text: imgTag, y: lastCmY });
+        } else {
+          extractedItems.push({ text: imgTag, y: lastCmY });
+        }
       }
       continue;
     }

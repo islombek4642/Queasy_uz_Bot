@@ -141,6 +141,7 @@ export function validateQuizQuestions(questions, lang = 'UZ') {
         options: q.options.map((o) => String(o).trim()).filter(Boolean),
         correctOptionId: -1,
         orderIndex: idx,
+        ...(q.photoFileId ? { photoFileId: q.photoFileId } : {}),
       })),
       foundCount: totalFound,
       noCorrectAnswers: true,
