@@ -2,23 +2,11 @@
 // Pure JavaScript Word .docx document extractor with Highlight & Styling detection
 // Ported & optimized from testyechar & QuizBot best practices
 
-import { extractFileFromZip, extractBinaryFromZip } from '../utils/unzip.js';
+import { extractFileFromZip, extractBinaryFromZip, bytesToBase64 } from '../utils/unzip.js';
 import { cleanRawTextLines } from './cleaner.js';
 import { ommlToLatex } from './math_engine.js';
 import { tableRowsToClassicLines } from './table_parser.js';
 import { getMessage } from '../constants/messages.js';
-
-function uint8ArrayToBase64(bytes) {
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(bytes).toString('base64');
-  }
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary);
-}
 
 function isRunHighlightOrShading(rPrXml) {
   if (!rPrXml) return false;
@@ -161,7 +149,7 @@ function extractParagraphText(pXml, docxBuffer, mediaRelMap, listState = null) {
         try {
           const imgBytes = extractBinaryFromZip(docxBuffer, targetPath);
           if (imgBytes && imgBytes.length > 0) {
-            const b64 = uint8ArrayToBase64(imgBytes);
+            const b64 = bytesToBase64(imgBytes);
             const mime = targetPath.toLowerCase().endsWith('.jpg') || targetPath.toLowerCase().endsWith('.jpeg') ? 'image/jpeg' : 'image/png';
             textParts.push(`\n<img src="data:${mime};base64,${b64}" class="quiz-media-img" />\n`);
           }
