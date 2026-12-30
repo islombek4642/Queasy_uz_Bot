@@ -393,16 +393,16 @@ function extractTextFromStreamContent(streamStr, globalCmap = null, fontCmaps = 
   }
   flushLine();
 
-  if (extractedLines.length === 0) {
+  if (extractedItems.length === 0) {
     const fallbackRegex = /\(((?:\\.|[^\\()])*)\)\s*Tj/g;
     let fm;
     while ((fm = fallbackRegex.exec(streamStr)) !== null) {
       const decoded = decodePdfLiteral(fm[1]).trim();
-      if (decoded.length > 0) extractedLines.push(decoded);
+      if (decoded.length > 0) extractedItems.push({ text: decoded, y: null });
     }
   }
 
-  return extractedLines;
+  return extractedItems.map((it) => it.text);
 }
 
 /**
